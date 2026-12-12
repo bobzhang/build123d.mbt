@@ -1,8 +1,12 @@
 # build123d.mbt
 
 A port of [build123d](https://github.com/gumyr/build123d), the Python CAD
-library, to [MoonBit](https://www.moonbitlang.com). Like build123d it is built on
-[OpenCascade](https://dev.opencascade.org) (OCCT), reached through a small C++
+library, to [MoonBit](https://www.moonbitlang.com).
+
+**[Try it in the browser](https://bobzhang.github.io/build123d.mbt/)**: a
+parametric part modelled in MoonBit, with OpenCascade compiled to WebAssembly.
+
+Like build123d it is built on [OpenCascade](https://dev.opencascade.org) (OCCT), reached through a small C++
 shim. It runs on MoonBit's native target.
 
 **Status: early.** Ported so far:
@@ -55,6 +59,40 @@ moon run --target native src/demo
 
 Run `moon` from the repository root: the link flags point at `./lib`, where
 `shim/build.sh` puts `libocc_shim.dylib`.
+
+## WebAssembly
+
+The library, OpenCascade included, also compiles to WebAssembly with
+Emscripten: MoonBit's native backend emits C, which `emcc` builds together
+with the MoonBit runtime, the C++ shim and a static wasm build of
+OpenCascade. `wasm/build.sh` does all of it (the first run fetches and builds
+OpenCascade, a few minutes):
+
+```bash
+EXTRA_LDFLAGS=-sNODERAWFS=1 wasm/build.sh src/demo
+```
+
+```bash
+node _build/wasm/demo.js
+```
+
+The demo gives the same results in Node as natively. The wasm file is 15 MB,
+about 4.8 MB gzipped. It uses no threads, so a plain static host such as
+GitHub Pages can serve it.
+
+The browser demo is `src/web` (the model, in MoonBit) and `web/` (the page,
+with a three.js viewer). Build it into `_build/site` and serve that folder:
+
+```bash
+web/build.sh
+```
+
+```bash
+python3 -m http.server --directory _build/site
+```
+
+`.github/workflows/pages.yml` builds and publishes it on every push to
+`main`.
 
 ## How it differs from build123d
 

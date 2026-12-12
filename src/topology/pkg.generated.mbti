@@ -45,6 +45,7 @@ pub fn Compound::distance_to(Self, &AnyShape) -> Double raise
 pub fn Compound::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Compound::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Compound::edge(Self) -> Edge raise
+pub fn Compound::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Compound::edges(Self) -> ShapeList[Edge] raise
 pub fn Compound::empty() -> Self
 pub fn Compound::face(Self) -> Face raise
@@ -88,6 +89,7 @@ pub fn Compound::solid(Self) -> Solid raise
 pub fn Compound::solids(Self) -> ShapeList[Solid] raise
 pub fn Compound::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Compound::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Compound::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Compound::topo_owner(Self) -> Shape?
 pub fn Compound::topo_parent(Self) -> Shape?
 pub fn Compound::translate(Self, @geometry.Vector) -> Self raise
@@ -124,6 +126,7 @@ pub fn Edge::distance_to(Self, &AnyShape) -> Double raise
 pub fn Edge::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Edge::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Edge::edge(Self) -> Self raise
+pub fn Edge::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Edge::edges(Self) -> ShapeList[Self] raise
 pub fn Edge::end_point(Self) -> @geometry.Vector raise
 pub fn Edge::face(Self) -> Face raise
@@ -169,6 +172,7 @@ pub fn Edge::solids(Self) -> ShapeList[Solid] raise
 pub fn Edge::start_point(Self) -> @geometry.Vector raise
 pub fn Edge::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Edge::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Edge::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Edge::topo_owner(Self) -> Shape?
 pub fn Edge::topo_parent(Self) -> Shape?
 pub fn Edge::translate(Self, @geometry.Vector) -> Self raise
@@ -206,6 +210,7 @@ pub fn Face::distance_to(Self, &AnyShape) -> Double raise
 pub fn Face::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Face::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Face::edge(Self) -> Edge raise
+pub fn Face::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Face::edges(Self) -> ShapeList[Edge] raise
 pub fn Face::face(Self) -> Self raise
 pub fn Face::faces(Self) -> ShapeList[Self] raise
@@ -248,6 +253,7 @@ pub fn Face::solid(Self) -> Solid raise
 pub fn Face::solids(Self) -> ShapeList[Solid] raise
 pub fn Face::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Face::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Face::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Face::topo_owner(Self) -> Shape?
 pub fn Face::topo_parent(Self) -> Shape?
 pub fn Face::translate(Self, @geometry.Vector) -> Self raise
@@ -301,6 +307,7 @@ pub fn Shape::distance_to(Self, &AnyShape) -> Double raise
 pub fn Shape::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Shape::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Shape::edge(Self) -> Edge raise
+pub fn Shape::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Shape::edges(Self) -> ShapeList[Edge] raise
 pub fn Shape::face(Self) -> Face raise
 pub fn Shape::faces(Self) -> ShapeList[Face] raise
@@ -341,6 +348,7 @@ pub fn Shape::solid(Self) -> Solid raise
 pub fn Shape::solids(Self) -> ShapeList[Solid] raise
 pub fn Shape::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Shape::sub(Self, Array[&AnyShape]) -> Self raise
+pub fn Shape::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Shape::to_compound(Self) -> Compound?
 pub fn Shape::to_edge(Self) -> Edge?
 pub fn Shape::to_face(Self) -> Face?
@@ -439,6 +447,7 @@ pub fn Shell::distance_to(Self, &AnyShape) -> Double raise
 pub fn Shell::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Shell::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Shell::edge(Self) -> Edge raise
+pub fn Shell::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Shell::edges(Self) -> ShapeList[Edge] raise
 pub fn Shell::face(Self) -> Face raise
 pub fn Shell::faces(Self) -> ShapeList[Face] raise
@@ -479,6 +488,7 @@ pub fn Shell::solid(Self) -> Solid raise
 pub fn Shell::solids(Self) -> ShapeList[Solid] raise
 pub fn Shell::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Shell::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Shell::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Shell::topo_owner(Self) -> Shape?
 pub fn Shell::topo_parent(Self) -> Shape?
 pub fn Shell::translate(Self, @geometry.Vector) -> Self raise
@@ -515,6 +525,7 @@ pub fn Solid::distance_to(Self, &AnyShape) -> Double raise
 pub fn Solid::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Solid::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Solid::edge(Self) -> Edge raise
+pub fn Solid::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Solid::edges(Self) -> ShapeList[Edge] raise
 pub fn Solid::face(Self) -> Face raise
 pub fn Solid::faces(Self) -> ShapeList[Face] raise
@@ -562,6 +573,7 @@ pub fn Solid::solid(Self) -> Self raise
 pub fn Solid::solids(Self) -> ShapeList[Self] raise
 pub fn Solid::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Solid::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Solid::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Solid::topo_owner(Self) -> Shape?
 pub fn Solid::topo_parent(Self) -> Shape?
 pub fn Solid::translate(Self, @geometry.Vector) -> Self raise
@@ -598,6 +610,7 @@ pub fn Vertex::distance_to(Self, &AnyShape) -> Double raise
 pub fn Vertex::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Vertex::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Vertex::edge(Self) -> Edge raise
+pub fn Vertex::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Vertex::edges(Self) -> ShapeList[Edge] raise
 pub fn Vertex::face(Self) -> Face raise
 pub fn Vertex::faces(Self) -> ShapeList[Face] raise
@@ -639,6 +652,7 @@ pub fn Vertex::solid(Self) -> Solid raise
 pub fn Vertex::solids(Self) -> ShapeList[Solid] raise
 pub fn Vertex::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Vertex::sub(Self, @geometry.Vector) -> Self raise OcctError
+pub fn Vertex::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Vertex::to_tuple(Self) -> (Double, Double, Double)
 pub fn Vertex::to_vector(Self) -> @geometry.Vector
 pub fn Vertex::topo_owner(Self) -> Shape?
@@ -679,6 +693,7 @@ pub fn Wire::distance_to(Self, &AnyShape) -> Double raise
 pub fn Wire::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Wire::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Wire::edge(Self) -> Edge raise
+pub fn Wire::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Wire::edges(Self) -> ShapeList[Edge] raise
 pub fn Wire::end_point(Self) -> @geometry.Vector raise
 pub fn Wire::face(Self) -> Face raise
@@ -724,6 +739,7 @@ pub fn Wire::solids(Self) -> ShapeList[Solid] raise
 pub fn Wire::start_point(Self) -> @geometry.Vector raise
 pub fn Wire::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Wire::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Wire::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Wire::topo_owner(Self) -> Shape?
 pub fn Wire::topo_parent(Self) -> Shape?
 pub fn Wire::translate(Self, @geometry.Vector) -> Self raise
@@ -827,4 +843,6 @@ pub(open) trait ShapeLike : AnyShape {
   fn cut(Self, Array[&AnyShape]) -> Shape raise = _
   fn add(Self, Array[&AnyShape]) -> Shape raise = _
   fn sub(Self, Array[&AnyShape]) -> Shape raise = _
+  fn tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise = _
+  fn edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise = _
 }

@@ -249,6 +249,21 @@ extern "C" fn raw_chamfer(s : RawShape, edges : FixedArray[RawShape], faces : Fi
 extern "C" fn raw_edge_first_face(s : RawShape, edge : RawShape) -> RawShape = "mbt_tp_edge_first_face"
 
 ///|
+/// Shape.tessellate; buffer: nv, nt, xyz * nv, ijk * nt; returns its length
+#borrow(s)
+extern "C" fn raw_tessellate(s : RawShape, tolerance : Double, angular_tolerance : Double) -> Int = "mbt_tp_tessellate"
+
+///|
+/// buffer: count, then per edge: n, xyz * n
+#borrow(s)
+extern "C" fn raw_edge_polylines(s : RawShape, tolerance : Double, angular_tolerance : Double) -> Int = "mbt_tp_edge_polylines"
+
+///|
+/// copy the last buffer out
+#borrow(out)
+extern "C" fn raw_buffer(out : FixedArray[Double]) -> Unit = "mbt_tp_buffer"
+
+///|
 #borrow(s, path)
 extern "C" fn raw_export_step(s : RawShape, path : Bytes) -> Bool = "mbt_tp_export_step"
 

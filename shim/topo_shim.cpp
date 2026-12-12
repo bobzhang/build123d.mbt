@@ -42,6 +42,9 @@
 #include <BRep_Tool.hxx>
 #include <Bnd_Box.hxx>
 #include <GCPnts_AbscissaPoint.hxx>
+#include <GCPnts_TangentialDeflection.hxx>
+#include <Poly_Triangulation.hxx>
+#include <algorithm>
 #include <GeomAdaptor_Surface.hxx>
 #include <GeomLib_IsPlanarSurface.hxx>
 #include <Geom_ConicalSurface.hxx>
@@ -92,6 +95,14 @@ struct QuietOcct {
 using namespace shim;
 
 namespace {
+
+// OpenCascade's parallel algorithms need threads, which a WebAssembly build
+// for an ordinary web page (no cross-origin isolation) does not have.
+#ifdef __EMSCRIPTEN__
+constexpr bool k_parallel = false;
+#else
+constexpr bool k_parallel = true;
+#endif
 
 // ---------------------------------------------------------------------------
 // Locations cross the boundary as the raw parts of a gp_Trsf (scale, the 3x3
@@ -184,6 +195,32 @@ void put_xyz(double *out, const gp_XYZ &p) {
   out[2] = p.Z();
 }
 
+std::vector<TopoDS_Shape> unique_entities(const TopoDS_Shape &s, TopAbs_ShapeEnum kind) {
+  std::vector<TopoDS_Shape> out;
+  std::unordered_map<size_t, size_t> slot;
+  for (TopExp_Explorer ex(s, kind); ex.More(); ex.Next()) {
+    size_t h = std::hash<TopoDS_Shape>{}(ex.Current());
+    auto found = slot.find(h);
+    if (found == slot.end()) {
+      slot.emplace(h, out.size());
+      out.push_back(ex.Current());
+    } else {
+      out[found->second] = ex.Current();
+    }
+  }
+  return out;
+}
+
+// Results of variable size wait here until tp_buffer copies them out.
+thread_local std::vector<double> g_buffer;
+
+// build123d's Shape.mesh: triangulate unless already triangulated finely
+// enough.
+void mesh(const TopoDS_Shape &s, double tolerance, double angular_tolerance) {
+  if (!BRepTools::Triangulation(s, tolerance))
+    BRepMesh_IncrementalMesh(s, tolerance, true, angular_tolerance, k_parallel);
+}
+
 bool props(const TopoDS_Shape &s, int kind, GProp_GProps &g) {
   switch (kind) {
     case 0: BRepGProp::LinearProperties(s, g); return true;
@@ -240,21 +277,8 @@ void *tp_child(const void *s, int index) {
 // build123d's _topods_entities: explore, keyed by hash(shape) in a dict, so a
 // shape met again keeps its first position but takes the later value.
 void *tp_entities(const void *s, int kind) {
-  return guard("entities", (void *)nullptr, [&] {
-    std::vector<TopoDS_Shape> out;
-    std::unordered_map<size_t, size_t> slot;
-    for (TopExp_Explorer ex(S(s), (TopAbs_ShapeEnum)kind); ex.More(); ex.Next()) {
-      size_t h = std::hash<TopoDS_Shape>{}(ex.Current());
-      auto found = slot.find(h);
-      if (found == slot.end()) {
-        slot.emplace(h, out.size());
-        out.push_back(ex.Current());
-      } else {
-        out[found->second] = ex.Current();
-      }
-    }
-    return wrap(compound_of(out));
-  });
+  return guard("entities", (void *)nullptr,
+               [&] { return wrap(compound_of(unique_entities(S(s), (TopAbs_ShapeEnum)kind))); });
 }
 
 // Wire.edges(): BRepTools_WireExplorer order, then any edge it missed.
@@ -412,7 +436,7 @@ int tp_bbox(const void *s, int optimal, double *out) {
 int tp_is_valid(const void *s) {
   return guard("is_valid", 0, [&] {
     BRepCheck_Analyzer check(S(s));
-    check.SetParallel(true);
+    check.SetParallel(k_parallel);
     return (int)check.IsValid();
   });
 }
@@ -468,7 +492,7 @@ void *tp_boolean(int op, const void *const *args, int args_count, const void *co
     if (fuzzy != 0.0) operation->SetFuzzyValue(fuzzy);
     operation->SetArguments(list_of(args, args_count));
     operation->SetTools(list_of(tools, tools_count));
-    operation->SetRunParallel(true);
+    operation->SetRunParallel(k_parallel);
     operation->Build();
     return wrap(operation->Shape());
   });
@@ -685,6 +709,68 @@ void *tp_edge_first_face(const void *s, const void *edge) {
   });
 }
 
+// --- meshing ----------------------------------------------------------------
+
+// build123d's Shape.tessellate: the triangulation of each face, in faces()
+// order, placed by the face location; reversed faces flip their triangles.
+int tp_tessellate(const void *s, double tolerance, double angular_tolerance) {
+  return guard("tessellate", -1, [&] {
+    mesh(S(s), tolerance, angular_tolerance);
+    std::vector<double> xyz;
+    std::vector<double> ijk;
+    long offset = 0;
+    for (const TopoDS_Shape &f : unique_entities(S(s), TopAbs_FACE)) {
+      TopLoc_Location loc;
+      const TopoDS_Face &face = TopoDS::Face(f);
+      Handle(Poly_Triangulation) poly = BRep_Tool::Triangulation(face, loc);
+      if (poly.IsNull()) continue;
+      gp_Trsf trsf = loc.Transformation();
+      bool reverse = face.Orientation() == TopAbs_REVERSED;
+      for (int i = 1; i <= poly->NbNodes(); ++i) {
+        gp_Pnt p = poly->Node(i).Transformed(trsf);
+        xyz.insert(xyz.end(), {p.X(), p.Y(), p.Z()});
+      }
+      for (int i = 1; i <= poly->NbTriangles(); ++i) {
+        int a, b, c;
+        poly->Triangle(i).Get(a, b, c);
+        if (reverse) std::swap(b, c);
+        ijk.insert(ijk.end(), {double(a + offset - 1), double(b + offset - 1), double(c + offset - 1)});
+      }
+      offset += poly->NbNodes();
+    }
+    g_buffer.clear();
+    g_buffer.push_back(double(xyz.size() / 3));
+    g_buffer.push_back(double(ijk.size() / 3));
+    g_buffer.insert(g_buffer.end(), xyz.begin(), xyz.end());
+    g_buffer.insert(g_buffer.end(), ijk.begin(), ijk.end());
+    return (int)g_buffer.size();
+  });
+}
+
+// Each non-degenerate edge as a polyline within the given deflections.
+int tp_edge_polylines(const void *s, double tolerance, double angular_tolerance) {
+  return guard("edge_polylines", -1, [&] {
+    g_buffer.assign(1, 0.0);
+    for (const TopoDS_Shape &e : unique_entities(S(s), TopAbs_EDGE)) {
+      const TopoDS_Edge &edge = TopoDS::Edge(e);
+      if (BRep_Tool::Degenerated(edge)) continue;
+      BRepAdaptor_Curve curve(edge);
+      GCPnts_TangentialDeflection points(curve, angular_tolerance, tolerance);
+      g_buffer[0] += 1;
+      g_buffer.push_back(points.NbPoints());
+      for (int i = 1; i <= points.NbPoints(); ++i) {
+        gp_Pnt p = points.Value(i);
+        g_buffer.insert(g_buffer.end(), {p.X(), p.Y(), p.Z()});
+      }
+    }
+    return (int)g_buffer.size();
+  });
+}
+
+void tp_buffer(double *out) {
+  std::copy(g_buffer.begin(), g_buffer.end(), out);
+}
+
 // --- export -------------------------------------------------------------------
 
 int tp_export_step(const void *s, const char *path) {
@@ -706,7 +792,7 @@ int tp_export_step(const void *s, const char *path) {
 int tp_export_stl(const void *s, const char *path, double tolerance, double angular_tolerance,
                   int ascii) {
   return guard("export_stl", 0, [&] {
-    BRepMesh_IncrementalMesh mesh(S(s), tolerance, true, angular_tolerance, true);
+    BRepMesh_IncrementalMesh mesh(S(s), tolerance, true, angular_tolerance, k_parallel);
     StlAPI_Writer writer;
     writer.ASCIIMode() = ascii != 0;
     if (!writer.Write(S(s), path)) {

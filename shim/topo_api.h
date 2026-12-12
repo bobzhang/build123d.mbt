@@ -91,6 +91,12 @@ void *tp_fillet(const void *s, const void *const *edges, int edges_count, double
 void *tp_chamfer(const void *s, const void *const *edges, int edges_count, const void *const *faces, int faces_count, double d1, double d2);
 // first face of `edge` in s's edge->face map
 void *tp_edge_first_face(const void *s, const void *edge);
+// Shape.tessellate; buffer: nv, nt, xyz * nv, ijk * nt; returns its length
+int tp_tessellate(const void *s, double tolerance, double angular_tolerance);
+// buffer: count, then per edge: n, xyz * n
+int tp_edge_polylines(const void *s, double tolerance, double angular_tolerance);
+// copy the last buffer out
+void tp_buffer(double *out);
 int tp_export_step(const void *s, const char *path);
 int tp_export_stl(const void *s, const char *path, double tolerance, double angular_tolerance, int ascii);
 

@@ -62,6 +62,9 @@ void *tp_make_wedge(double *ax2, double dx, double dy, double dz, double xmin, d
 void *tp_fillet(const void *s, const void *const *edges, int edges_count, double radius);
 void *tp_chamfer(const void *s, const void *const *edges, int edges_count, const void *const *faces, int faces_count, double d1, double d2);
 void *tp_edge_first_face(const void *s, const void *edge);
+int tp_tessellate(const void *s, double tolerance, double angular_tolerance);
+int tp_edge_polylines(const void *s, double tolerance, double angular_tolerance);
+void tp_buffer(double *out);
 int tp_export_step(const void *s, const char *path);
 int tp_export_stl(const void *s, const char *path, double tolerance, double angular_tolerance, int ascii);
 
@@ -363,6 +366,20 @@ MOONBIT_FFI_EXPORT raw_shape *mbt_tp_chamfer(raw_shape *s, raw_shape **edges, ra
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_edge_first_face(raw_shape *s, raw_shape *edge) {
   void *result = tp_edge_first_face(s->shape, edge->shape);
   return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_tessellate(raw_shape *s, double tolerance, double angular_tolerance) {
+  int32_t result = tp_tessellate(s->shape, tolerance, angular_tolerance);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_edge_polylines(raw_shape *s, double tolerance, double angular_tolerance) {
+  int32_t result = tp_edge_polylines(s->shape, tolerance, angular_tolerance);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_buffer(double *out) {
+  tp_buffer(out);
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_tp_export_step(raw_shape *s, moonbit_bytes_t path) {

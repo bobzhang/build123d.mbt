@@ -80,6 +80,10 @@ shape tp_fillet(shape s, shapes edges, double radius)       # BRepFilletAPI_Make
 shape tp_chamfer(shape s, shapes edges, shapes faces, double d1, double d2)   # BRepFilletAPI_MakeChamfer, one face per edge
 shape tp_edge_first_face(shape s, shape edge)               # first face of `edge` in s's edge->face map
 # --- export
+# --- meshing: results go to a buffer read with tp_buffer
+int tp_tessellate(shape s, double tolerance, double angular_tolerance)   # Shape.tessellate; buffer: nv, nt, xyz * nv, ijk * nt; returns its length
+int tp_edge_polylines(shape s, double tolerance, double angular_tolerance) # buffer: count, then per edge: n, xyz * n
+void tp_buffer(doubles out)                                  # copy the last buffer out
 bool tp_export_step(shape s, string path)
 bool tp_export_stl(shape s, string path, double tolerance, double angular_tolerance, bool ascii)
 """

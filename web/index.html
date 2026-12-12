@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build123d.mbt — CAD in MoonBit, in the browser</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<main>
+  <aside>
+    <header>
+      <h1>build123d.mbt</h1>
+      <p>A plate modelled with a MoonBit port of
+        <a href="https://github.com/gumyr/build123d">build123d</a>, running on
+        OpenCascade compiled to WebAssembly. Every change rebuilds the solid:
+        booleans, fillets and meshing all happen in your browser.</p>
+    </header>
+
+    <section aria-labelledby="params-title">
+      <h2 id="params-title">Parameters <span class="unit">mm</span></h2>
+      <form id="params"></form>
+    </section>
+
+    <section aria-labelledby="measures-title">
+      <h2 id="measures-title">Measures</h2>
+      <dl id="stats"></dl>
+      <p id="status" role="status">Loading OpenCascade (about 5 MB)…</p>
+    </section>
+
+    <section class="actions">
+      <button id="step" type="button" disabled>Download STEP</button>
+      <button id="stl" type="button" disabled>Download STL</button>
+    </section>
+
+    <details>
+      <summary>The model</summary>
+<pre><code>let block = Solid::make_box(length, width, thickness)
+plate = block.sub([hole(x = length / 4), hole(x = -length / 4)])
+let top = plate.edges().group_by(axis=Axis::z())[-1]
+plate = plate.fillet(fillet, top.to_array())
+part = plate.add([boss])</code></pre>
+      <p><a href="https://github.com/bobzhang/build123d.mbt/blob/main/src/web/main.mbt">Full source</a>
+        · <a href="https://github.com/bobzhang/build123d.mbt">Repository</a></p>
+    </details>
+  </aside>
+  <div id="view" aria-label="3D view of the part; drag to rotate, scroll to zoom"></div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

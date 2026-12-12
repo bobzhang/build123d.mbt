@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Build a MoonBit program of this repository (default: src/demo) as
+# WebAssembly with Emscripten, OpenCascade included.
+#
+#   wasm/build.sh [package-dir]       -> _build/wasm/<name>.js + .wasm
+#
+# Environment: OUT sets the output file (e.g. site/part.mjs);
+# EXTRA_LDFLAGS adds link flags (e.g. -sNODERAWFS=1 to use the real file
+# system under Node, or -sMODULARIZE=1 ... for a web page).
+#
+# Needs emcc, cmake and ninja on PATH (macOS: brew install emscripten cmake
+# ninja). The first run downloads OpenCascade 7.9.3 into $OCCT_WASM (default
+# ~/src/occt-wasm) and builds the toolkits used here as static wasm
+# libraries (a few minutes on a laptop); later runs reuse them.
+#
+# Notes:
+# - Native wasm exceptions (-fwasm-exceptions) everywhere: the shim catches
+#   OpenCascade's C++ exceptions.
+# - OpenCascade is built without OCC_CONVERT_SIGNALS: its setjmp/longjmp
+#   error handler inside C++ try blocks is miscompiled for wasm (invalid
+#   br_table in ShapeUpgrade_ShapeDivide::Perform), and there are no signals.
+# - No threads, so the page needs no cross-origin isolation (GitHub Pages
+#   cannot send those headers); the shim turns OpenCascade's parallel
+#   algorithms off under __EMSCRIPTEN__.
+set -euo pipefail
+
+here="$(cd "$(dirname "$0")/.." && pwd)"
+pkg="${1:-src/demo}"
+name="$(basename "$pkg")"
+occt="${OCCT_WASM:-$HOME/src/occt-wasm}"
+occt_tag="V7_9_3"
+toolkits="TKDESTEP TKDESTL TKBool TKFillet TKMesh TKShHealing TKBO TKPrim TKOffset"
+out="$here/_build/wasm"
+mkdir -p "$out"
+
+# --- OpenCascade -------------------------------------------------------------
+find_occt_lib() { find "$occt/build" -name libTKDESTL.a 2>/dev/null | head -1; }
+if [ -z "$(find_occt_lib)" ]; then
+  mkdir -p "$occt"
+  if [ ! -f "$occt/src/CMakeLists.txt" ]; then
+    curl -sSL -o "$occt/occt.tar.gz" \
+      "https://github.com/Open-Cascade-SAS/OCCT/archive/refs/tags/$occt_tag.tar.gz"
+    mkdir -p "$occt/src"
+    tar -xzf "$occt/occt.tar.gz" -C "$occt/src" --strip-components=1
+  fi
+  flags="$occt/src/adm/cmake/occt_defs_flags.cmake"
+  if ! grep -q 'NOT EMSCRIPTEN' "$flags"; then
+    python3 -I - "$flags" <<'EOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+s = s.replace("  add_definitions(-DOCC_CONVERT_SIGNALS)\nendif()",
+              "  if (NOT EMSCRIPTEN)\n    add_definitions(-DOCC_CONVERT_SIGNALS)\n  endif()\nendif()", 1)
+open(p, "w").write(s)
+EOF
+  fi
+  # Emscripten's sysroot (with EGL/GLES2 headers OCCT's configure looks for)
+  # exists only after a first compile.
+  echo 'int main(void){return 0;}' > "$out/probe.c"
+  emcc "$out/probe.c" -o "$out/probe.js"
+  sysinc="$(em-config CACHE)/sysroot/include"
+  emcmake cmake -G Ninja -S "$occt/src" -B "$occt/build" \
+    -DCMAKE_BUILD_TYPE=Release -DBUILD_LIBRARY_TYPE=Static \
+    -DBUILD_MODULE_Draw=OFF -DBUILD_MODULE_DETools=OFF -DBUILD_DOC_Overview=OFF \
+    -DUSE_FREETYPE=OFF -DUSE_TK=OFF -DUSE_TCL=OFF -DUSE_FREEIMAGE=OFF \
+    -D3RDPARTY_EGL_INCLUDE_DIR="$sysinc" -D3RDPARTY_GLES2_INCLUDE_DIR="$sysinc" \
+    -DCMAKE_C_FLAGS="-fwasm-exceptions" -DCMAKE_CXX_FLAGS="-fwasm-exceptions"
+  ninja -C "$occt/build" $toolkits
+fi
+occt_inc="$occt/build/include/opencascade"
+occt_lib="$(dirname "$(find_occt_lib)")"
+
+# --- MoonBit -> C ------------------------------------------------------------
+cd "$here"
+gen="_build/native/release/build/$name/$name.c"
+rm -f "$gen"
+# Only the generated C is needed here. Where the native shim is not built
+# (as in CI) the native link fails after the C is written; carry on then.
+if ! moon build --target native --release "$pkg"; then
+  [ -f "$gen" ] || { echo "moon build failed before generating $gen" >&2; exit 1; }
+  echo "(native link failed; using the generated C)"
+fi
+
+moon_home="${MOON_HOME:-$HOME/.moon}"
+rt="$moon_home/lib/runtime"
+cflags=(-O2 -fwasm-exceptions -fwrapv -fno-strict-aliasing -ffp-contract=off
+        -Wno-unused-value -DMOONBIT_ALLOCATOR=MOONBIT_ALLOCATOR_SYSTEM
+        -I"$moon_home/include")
+objs=()
+for src in "$gen" "$rt/runtime.c" "$rt/env.c" "$rt/backtrace.c" "$rt/utf.c" \
+           src/topology/stub.c $(ls "$pkg"/*.c 2>/dev/null); do
+  obj="$out/$(basename "$src" .c).o"
+  emcc "${cflags[@]}" -c "$src" -o "$obj"
+  objs+=("$obj")
+done
+em++ -std=c++17 -O2 -fwasm-exceptions -I"$occt_inc" -c shim/topo_shim.cpp \
+  -o "$out/topo_shim.o"
+objs+=("$out/topo_shim.o")
+
+# --- link --------------------------------------------------------------------
+libs=$(ls "$occt_lib"/libTK*.a | sed -E 's#.*/lib(TK[^.]*)\.a#-l\1#' | tr '\n' ' ')
+target="${OUT:-$out/$name.js}"
+mkdir -p "$(dirname "$target")"
+em++ -O2 -fwasm-exceptions "${objs[@]}" -L"$occt_lib" $libs \
+  -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8MB ${EXTRA_LDFLAGS:-} \
+  -o "$target"
+echo "built $target ($(du -h "${target%.*}.wasm" | cut -f1) wasm)"

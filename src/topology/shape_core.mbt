@@ -323,6 +323,13 @@ pub(open) trait ShapeLike: AnyShape {
   cut(Self, Array[&AnyShape]) -> Shape raise = _
   add(Self, Array[&AnyShape]) -> Shape raise = _
   sub(Self, Array[&AnyShape]) -> Shape raise = _
+  tessellate(Self, Double, angular_tolerance? : Double) -> (
+    Array[@geometry.Vector],
+    Array[(Int, Int, Int)],
+  ) raise = _
+  edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[
+    Array[@geometry.Vector],
+  ] raise = _
 }
 
 ///|
@@ -1176,4 +1183,70 @@ impl ShapeLike with sub(self, others) {
     )
   }
   self.cut(subtrahends.map(r => Shape::cast_raw(r) as &AnyShape))
+}
+
+// ---------------------------------------------------------------------------
+// Meshing
+
+///|
+/// The shim's result buffer after a call that filled `length` values.
+fn take_buffer(length : Int) -> FixedArray[Double] raise OcctError {
+  if length < 0 {
+    raise OcctError(last_error())
+  }
+  let out = FixedArray::make(length, 0.0)
+  raw_buffer(out)
+  out
+}
+
+///|
+/// Triangulate the faces (build123d `tessellate`): the vertices, and the
+/// triangles as vertex indices, wound outwards. `tolerance` is the largest
+/// distance from the surface, `angular_tolerance` the largest angle (in
+/// radians) between neighbouring triangles.
+impl ShapeLike with tessellate(self, tolerance, angular_tolerance? = 0.1) {
+  if self.is_empty() {
+    raise value_error("Cannot tessellate an empty shape")
+  }
+  let buf = take_buffer(raw_tessellate(raw_of(self), tolerance, angular_tolerance))
+  let nv = buf[0].to_int()
+  let nt = buf[1].to_int()
+  let vertices = Array::makei(nv, i => @geometry.Vector::new(
+    buf[2 + 3 * i],
+    buf[3 + 3 * i],
+    buf[4 + 3 * i],
+  ))
+  let base = 2 + 3 * nv
+  let triangles = Array::makei(nt, i => (
+    buf[base + 3 * i].to_int(),
+    buf[base + 3 * i + 1].to_int(),
+    buf[base + 3 * i + 2].to_int(),
+  ))
+  (vertices, triangles)
+}
+
+///|
+/// Each edge as a polyline, within the same tolerances as `tessellate`
+/// (not in build123d; for drawing outlines).
+impl ShapeLike with edge_polylines(self, tolerance, angular_tolerance? = 0.1) {
+  if self.is_empty() {
+    return []
+  }
+  let buf = take_buffer(
+    raw_edge_polylines(raw_of(self), tolerance, angular_tolerance),
+  )
+  let out = []
+  let mut p = 1
+  for _ in 0..<buf[0].to_int() {
+    let n = buf[p].to_int()
+    out.push(
+      Array::makei(n, i => @geometry.Vector::new(
+        buf[p + 1 + 3 * i],
+        buf[p + 2 + 3 * i],
+        buf[p + 3 + 3 * i],
+      )),
+    )
+    p += 1 + 3 * n
+  }
+  out
 }

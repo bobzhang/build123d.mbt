@@ -1,0 +1,68 @@
+# Build the browser demo (src/web + web/) with Emscripten and publish it to
+# GitHub Pages. OpenCascade's wasm build is cached between runs.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  EMSCRIPTEN_VERSION: 7.0.5
+  OCCT_WASM: ${{ github.workspace }}/../occt-wasm
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+
+      - name: Install Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: ${{ env.EMSCRIPTEN_VERSION }}
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Cache OpenCascade (wasm)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.OCCT_WASM }}/src
+            ${{ env.OCCT_WASM }}/build/include
+            ${{ env.OCCT_WASM }}/build/lin32
+          key: occt-wasm-V7_9_3-emsdk-${{ env.EMSCRIPTEN_VERSION }}-${{ hashFiles('wasm/build.sh') }}
+
+      - name: Build the site
+        run: |
+          moon version
+          web/build.sh
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -219,3 +219,23 @@ test "export" {
   @topology.export_step(b, "_build/b123d_test.step")
   @topology.export_stl(b, "_build/b123d_test.stl")
 }
+
+///|
+test "tessellate" {
+  let b = @topology.Solid::make_box(1.0, 2.0, 3.0)
+  let (vertices, triangles) = b.tessellate(1.0e-3)
+  // each face of a box is two triangles over its four corners
+  assert_eq(vertices.length(), 24)
+  assert_eq(triangles.length(), 12)
+  // triangles wind outwards: their normals point away from the centre
+  let c = b.center()
+  for t in triangles {
+    let (i, j, k) = t
+    let n = (vertices[j] - vertices[i]).cross(vertices[k] - vertices[i])
+    assert_true(n.dot(vertices[i] - c) > 0.0)
+  }
+  assert_eq(b.edge_polylines(1.0e-3).length(), 12)
+  let s = @topology.Solid::make_sphere(1.0)
+  let (sv, st) = s.tessellate(1.0e-2)
+  assert_true(sv.length() > 50 && st.length() > 50)
+}
