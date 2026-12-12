@@ -1,0 +1,720 @@
+// OpenCascade operations for the MoonBit topology package. Each function
+// wraps one OpenCascade call the way build123d (via OCP) makes it, so the
+// logic around it can stay in MoonBit. Declarations: topo_api.h (generated
+// by tools/gen_ffi.py, which also documents every function).
+
+#include "shim_common.hpp"
+#include "topo_api.h"
+
+#include <cstring>
+#include <functional>
+#include <unordered_map>
+#include <vector>
+
+#include <BOPAlgo_GlueEnum.hxx>
+#include <Message.hxx>
+#include <Message_Messenger.hxx>
+#include <Message_PrinterOStream.hxx>
+#include <BRepAdaptor_Curve.hxx>
+#include <BRepAdaptor_Surface.hxx>
+#include <BRepAlgoAPI_BooleanOperation.hxx>
+#include <BRepAlgoAPI_Common.hxx>
+#include <BRepAlgoAPI_Cut.hxx>
+#include <BRepAlgoAPI_Fuse.hxx>
+#include <BRepBndLib.hxx>
+#include <BRepBuilderAPI_MakeVertex.hxx>
+#include <BRepBuilderAPI_Transform.hxx>
+#include <BRepCheck_Analyzer.hxx>
+#include <BRepExtrema_DistShapeShape.hxx>
+#include <BRepFilletAPI_MakeChamfer.hxx>
+#include <BRepFilletAPI_MakeFillet.hxx>
+#include <BRepGProp.hxx>
+#include <BRepGProp_Face.hxx>
+#include <BRepMesh_IncrementalMesh.hxx>
+#include <BRepPrimAPI_MakeBox.hxx>
+#include <BRepPrimAPI_MakeCone.hxx>
+#include <BRepPrimAPI_MakeCylinder.hxx>
+#include <BRepPrimAPI_MakeSphere.hxx>
+#include <BRepPrimAPI_MakeTorus.hxx>
+#include <BRepPrimAPI_MakeWedge.hxx>
+#include <BRepTools.hxx>
+#include <BRepTools_WireExplorer.hxx>
+#include <BRep_Tool.hxx>
+#include <Bnd_Box.hxx>
+#include <GCPnts_AbscissaPoint.hxx>
+#include <GeomAdaptor_Surface.hxx>
+#include <GeomLib_IsPlanarSurface.hxx>
+#include <Geom_ConicalSurface.hxx>
+#include <Geom_CylindricalSurface.hxx>
+#include <Geom_OffsetSurface.hxx>
+#include <Geom_RectangularTrimmedSurface.hxx>
+#include <Geom_SphericalSurface.hxx>
+#include <Geom_SurfaceOfRevolution.hxx>
+#include <Geom_ToroidalSurface.hxx>
+#include <GProp_GProps.hxx>
+#include <GProp_PrincipalProps.hxx>
+#include <IFSelect_ReturnStatus.hxx>
+#include <Interface_Static.hxx>
+#include <NCollection_Map.hxx>
+#include <STEPControl_Writer.hxx>
+#include <ShapeFix_Shape.hxx>
+#include <ShapeUpgrade_UnifySameDomain.hxx>
+#include <StlAPI_Writer.hxx>
+#include <TopExp.hxx>
+#include <TopExp_Explorer.hxx>
+#include <TopLoc_Location.hxx>
+#include <TopTools_IndexedDataMapOfShapeListOfShape.hxx>
+#include <TopTools_ListOfShape.hxx>
+#include <TopTools_ShapeMapHasher.hxx>
+#include <TopoDS.hxx>
+#include <TopoDS_Builder.hxx>
+#include <TopoDS_Compound.hxx>
+#include <TopoDS_Iterator.hxx>
+#include <gp_Ax1.hxx>
+#include <gp_Ax2.hxx>
+#include <gp_Mat.hxx>
+#include <gp_Trsf.hxx>
+#include <gp_XYZ.hxx>
+
+namespace shim {
+thread_local std::string g_error;
+std::atomic<long> g_live{0};
+
+// OpenCascade prints progress (e.g. STEP transfer statistics) to stdout by
+// default; a library should stay quiet, so drop the console printers.
+struct QuietOcct {
+  QuietOcct() {
+    Message::DefaultMessenger()->RemovePrinters(STANDARD_TYPE(Message_PrinterOStream));
+  }
+} g_quiet;
+}  // namespace shim
+
+using namespace shim;
+
+namespace {
+
+// ---------------------------------------------------------------------------
+// Locations cross the boundary as the raw parts of a gp_Trsf (scale, the 3x3
+// matrix without the scale, the translation) so nothing is renormalised on
+// the way. gp_Trsf has no setter for its parts, so they are copied through a
+// struct with the same members in the same order.
+
+struct TrsfParts {
+  Standard_Real scale;
+  gp_TrsfForm shape;
+  gp_Mat matrix;
+  gp_XYZ loc;
+};
+static_assert(sizeof(TrsfParts) == sizeof(gp_Trsf), "gp_Trsf layout changed");
+
+gp_Trsf trsf_from(const double *p) {
+  TrsfParts t;
+  t.scale = p[0];
+  for (int r = 0; r < 3; ++r)
+    for (int c = 0; c < 3; ++c) t.matrix.SetValue(r + 1, c + 1, p[1 + 3 * r + c]);
+  t.loc.SetCoord(p[10], p[11], p[12]);
+  bool unit_matrix = true;
+  for (int r = 0; r < 3; ++r)
+    for (int c = 0; c < 3; ++c)
+      if (p[1 + 3 * r + c] != (r == c ? 1.0 : 0.0)) unit_matrix = false;
+  bool no_move = p[10] == 0.0 && p[11] == 0.0 && p[12] == 0.0;
+  // build123d's Location() is gp_Identity, which TopLoc_Location stores as no
+  // location at all; any other value is a real transformation.
+  if (p[0] == 1.0 && unit_matrix)
+    t.shape = no_move ? gp_Identity : gp_Translation;
+  else if (p[0] == 1.0)
+    t.shape = gp_Rotation;
+  else
+    t.shape = gp_CompoundTrsf;
+  gp_Trsf out;
+  std::memcpy(static_cast<void *>(&out), &t, sizeof out);
+  return out;
+}
+
+void trsf_to(const gp_Trsf &trsf, double *p) {
+  TrsfParts t;
+  std::memcpy(&t, static_cast<const void *>(&trsf), sizeof t);
+  p[0] = t.scale;
+  for (int r = 0; r < 3; ++r)
+    for (int c = 0; c < 3; ++c) p[1 + 3 * r + c] = t.matrix.Value(r + 1, c + 1);
+  p[10] = t.loc.X();
+  p[11] = t.loc.Y();
+  p[12] = t.loc.Z();
+}
+
+// The copy above relies on gp_Trsf's private layout: check it once at load.
+struct TrsfLayoutCheck {
+  TrsfLayoutCheck() {
+    gp_Trsf a;
+    a.SetRotation(gp_Ax1(gp_Pnt(1, 2, 3), gp_Dir(0.3, -0.4, 0.8)), 0.7);
+    a.SetScaleFactor(1.5);
+    double p[13];
+    trsf_to(a, p);
+    gp_Trsf b = trsf_from(p);
+    for (int r = 1; r <= 3; ++r)
+      for (int c = 1; c <= 4; ++c)
+        if (a.Value(r, c) != b.Value(r, c)) std::abort();
+  }
+} g_trsf_layout_check;
+
+TopLoc_Location loc_from(const double *p) { return TopLoc_Location(trsf_from(p)); }
+
+// A plane as gp_Ax2: origin, z direction, x direction.
+gp_Ax2 ax2_from(const double *p) {
+  return gp_Ax2(gp_Pnt(p[0], p[1], p[2]), gp_Dir(p[3], p[4], p[5]), gp_Dir(p[6], p[7], p[8]));
+}
+
+TopoDS_Compound compound_of(const std::vector<TopoDS_Shape> &shapes) {
+  TopoDS_Compound comp;
+  TopoDS_Builder builder;
+  builder.MakeCompound(comp);
+  for (const auto &s : shapes) builder.Add(comp, s);
+  return comp;
+}
+
+TopTools_ListOfShape list_of(const void *const *items, int n) {
+  TopTools_ListOfShape out;
+  for (int i = 0; i < n; ++i) out.Append(S(items[i]));
+  return out;
+}
+
+void put_xyz(double *out, const gp_XYZ &p) {
+  out[0] = p.X();
+  out[1] = p.Y();
+  out[2] = p.Z();
+}
+
+bool props(const TopoDS_Shape &s, int kind, GProp_GProps &g) {
+  switch (kind) {
+    case 0: BRepGProp::LinearProperties(s, g); return true;
+    case 1: BRepGProp::SurfaceProperties(s, g); return true;
+    case 2: BRepGProp::VolumeProperties(s, g); return true;
+    default: g_error = "unknown property kind"; return false;
+  }
+}
+
+}  // namespace
+
+extern "C" {
+
+// --- runtime ----------------------------------------------------------------
+
+const char *tp_last_error(void) { return g_error.c_str(); }
+
+long tp_live_shapes(void) { return g_live.load(); }
+
+void tp_shape_free(void *s) {
+  if (!s) return;
+  --g_live;
+  delete static_cast<TopoDS_Shape *>(s);
+}
+
+// --- structure --------------------------------------------------------------
+
+void *tp_empty_compound(void) {
+  return guard("empty_compound", (void *)nullptr, [&] { return wrap(compound_of({})); });
+}
+
+void *tp_make_compound(const void *const *items, int items_count) {
+  return guard("make_compound", (void *)nullptr, [&] {
+    std::vector<TopoDS_Shape> shapes;
+    for (int i = 0; i < items_count; ++i) shapes.push_back(S(items[i]));
+    return wrap(compound_of(shapes));
+  });
+}
+
+int tp_nb_children(const void *s) {
+  return guard("nb_children", -1, [&] { return S(s).NbChildren(); });
+}
+
+void *tp_child(const void *s, int index) {
+  return guard("child", (void *)nullptr, [&]() -> void * {
+    int i = 0;
+    for (TopoDS_Iterator it(S(s)); it.More(); it.Next(), ++i)
+      if (i == index) return wrap(it.Value());
+    g_error = "child: index out of range";
+    return nullptr;
+  });
+}
+
+// build123d's _topods_entities: explore, keyed by hash(shape) in a dict, so a
+// shape met again keeps its first position but takes the later value.
+void *tp_entities(const void *s, int kind) {
+  return guard("entities", (void *)nullptr, [&] {
+    std::vector<TopoDS_Shape> out;
+    std::unordered_map<size_t, size_t> slot;
+    for (TopExp_Explorer ex(S(s), (TopAbs_ShapeEnum)kind); ex.More(); ex.Next()) {
+      size_t h = std::hash<TopoDS_Shape>{}(ex.Current());
+      auto found = slot.find(h);
+      if (found == slot.end()) {
+        slot.emplace(h, out.size());
+        out.push_back(ex.Current());
+      } else {
+        out[found->second] = ex.Current();
+      }
+    }
+    return wrap(compound_of(out));
+  });
+}
+
+// Wire.edges(): BRepTools_WireExplorer order, then any edge it missed.
+void *tp_wire_edges(const void *s) {
+  return guard("wire_edges", (void *)nullptr, [&] {
+    std::vector<TopoDS_Shape> out;
+    NCollection_Map<TopoDS_Shape, TopTools_ShapeMapHasher> explored;
+    for (BRepTools_WireExplorer ex(TopoDS::Wire(S(s))); ex.More(); ex.Next()) {
+      explored.Add(ex.Current());
+      out.push_back(ex.Current());
+    }
+    for (TopExp_Explorer ex(S(s), TopAbs_EDGE); ex.More(); ex.Next())
+      if (explored.Add(ex.Current())) out.push_back(ex.Current());
+    return wrap(compound_of(out));
+  });
+}
+
+int tp_shape_type(const void *s) {
+  return guard("shape_type", -1, [&] { return S(s).IsNull() ? -1 : (int)S(s).ShapeType(); });
+}
+
+int tp_is_same(const void *a, const void *b) {
+  return guard("is_same", 0, [&] { return (int)S(a).IsSame(S(b)); });
+}
+
+int tp_is_equal(const void *a, const void *b) {
+  return guard("is_equal", 0, [&] { return (int)S(a).IsEqual(S(b)); });
+}
+
+long long tp_hash(const void *s) {
+  return guard("hash", 0LL, [&] { return (long long)std::hash<TopoDS_Shape>{}(S(s)); });
+}
+
+int tp_orientation(const void *s) {
+  return guard("orientation", -1, [&] { return (int)S(s).Orientation(); });
+}
+
+void *tp_oriented(const void *s, int orientation) {
+  return guard("oriented", (void *)nullptr,
+               [&] { return wrap(S(s).Oriented((TopAbs_Orientation)orientation)); });
+}
+
+// --- placement --------------------------------------------------------------
+
+void tp_location(const void *s, double *parts) {
+  guard("location", 0, [&] {
+    trsf_to(S(s).Location().Transformation(), parts);
+    return 0;
+  });
+}
+
+void *tp_located(const void *s, double *parts) {
+  return guard("located", (void *)nullptr, [&] { return wrap(S(s).Located(loc_from(parts))); });
+}
+
+void *tp_moved(const void *s, double *parts) {
+  return guard("moved", (void *)nullptr, [&] { return wrap(S(s).Moved(loc_from(parts))); });
+}
+
+void tp_set_location(const void *s, double *parts) {
+  guard("set_location", 0, [&] {
+    M(s).Location(loc_from(parts));
+    return 0;
+  });
+}
+
+void tp_move(const void *s, double *parts) {
+  guard("move", 0, [&] {
+    M(s).Move(loc_from(parts));
+    return 0;
+  });
+}
+
+void *tp_transform(const void *s, double *parts, int copy) {
+  return guard("transform", (void *)nullptr, [&] {
+    BRepBuilderAPI_Transform builder(S(s), trsf_from(parts), copy != 0);
+    return wrap(builder.Shape());
+  });
+}
+
+// build123d's mirror: gp_Trsf::SetMirror(gp_Ax2(origin, z_dir)).
+void *tp_mirror(const void *s, double *ax2) {
+  return guard("mirror", (void *)nullptr, [&] {
+    gp_Trsf t;
+    t.SetMirror(gp_Ax2(gp_Pnt(ax2[0], ax2[1], ax2[2]), gp_Dir(ax2[3], ax2[4], ax2[5])));
+    BRepBuilderAPI_Transform builder(S(s), t, true);
+    return wrap(builder.Shape());
+  });
+}
+
+void *tp_scale(const void *s, double x, double y, double z, double factor) {
+  return guard("scale", (void *)nullptr, [&] {
+    gp_Trsf t;
+    t.SetScale(gp_Pnt(x, y, z), factor);
+    BRepBuilderAPI_Transform builder(S(s), t, true);
+    return wrap(builder.Shape());
+  });
+}
+
+// --- properties ---------------------------------------------------------------
+
+int tp_gprops(const void *s, int kind, double *out) {
+  return guard("gprops", 0, [&] {
+    GProp_GProps g;
+    if (!props(S(s), kind, g)) return 0;
+    out[0] = g.Mass();
+    put_xyz(out + 1, g.CentreOfMass().XYZ());
+    gp_Mat m = g.MatrixOfInertia();
+    for (int r = 0; r < 3; ++r)
+      for (int c = 0; c < 3; ++c) out[4 + 3 * r + c] = m.Value(r + 1, c + 1);
+    g.StaticMoments(out[13], out[14], out[15]);
+    return 1;
+  });
+}
+
+int tp_principal(const void *s, int kind, double *out) {
+  return guard("principal", 0, [&] {
+    GProp_GProps g;
+    if (!props(S(s), kind, g)) return 0;
+    GProp_PrincipalProps p = g.PrincipalProperties();
+    p.Moments(out[0], out[1], out[2]);
+    put_xyz(out + 3, p.FirstAxisOfInertia().XYZ());
+    put_xyz(out + 6, p.SecondAxisOfInertia().XYZ());
+    put_xyz(out + 9, p.ThirdAxisOfInertia().XYZ());
+    return 1;
+  });
+}
+
+double tp_radius_of_gyration(const void *s, int kind, double *axis) {
+  return guard("radius_of_gyration", 0.0, [&] {
+    GProp_GProps g;
+    if (!props(S(s), kind, g)) return 0.0;
+    return g.RadiusOfGyration(
+        gp_Ax1(gp_Pnt(axis[0], axis[1], axis[2]), gp_Dir(axis[3], axis[4], axis[5])));
+  });
+}
+
+// As build123d's BoundBox(shape): drop any mesh, then AddOptimal with its
+// defaults, or Add with triangulation.
+int tp_bbox(const void *s, int optimal, double *out) {
+  return guard("bbox", 0, [&] {
+    BRepTools::Clean(S(s));
+    Bnd_Box b;
+    if (optimal)
+      BRepBndLib::AddOptimal(S(s), b);
+    else
+      BRepBndLib::Add(S(s), b, true);
+    if (b.IsVoid()) return 2;
+    b.Get(out[0], out[1], out[2], out[3], out[4], out[5]);
+    out[6] = b.GetGap();
+    return 1;
+  });
+}
+
+int tp_is_valid(const void *s) {
+  return guard("is_valid", 0, [&] {
+    BRepCheck_Analyzer check(S(s));
+    check.SetParallel(true);
+    return (int)check.IsValid();
+  });
+}
+
+void *tp_fix(const void *s) {
+  return guard("fix", (void *)nullptr, [&] {
+    ShapeFix_Shape fix(S(s));
+    fix.Perform();
+    return wrap(fix.Shape());
+  });
+}
+
+void *tp_clean(const void *s) {
+  return guard("clean", (void *)nullptr, [&] {
+    ShapeUpgrade_UnifySameDomain upgrader(S(s), true, true, true);
+    upgrader.AllowInternalEdges(false);
+    upgrader.Build();
+    return wrap(upgrader.Shape());
+  });
+}
+
+int tp_is_degenerated(const void *edge) {
+  return guard("is_degenerated", 0,
+               [&] { return (int)BRep_Tool::Degenerated(TopoDS::Edge(S(edge))); });
+}
+
+int tp_geom_type(const void *s) {
+  return guard("geom_type", -1, [&] {
+    switch (S(s).ShapeType()) {
+      case TopAbs_EDGE: return (int)BRepAdaptor_Curve(TopoDS::Edge(S(s))).GetType();
+      case TopAbs_FACE: return (int)BRepAdaptor_Surface(TopoDS::Face(S(s))).GetType();
+      default: return -1;
+    }
+  });
+}
+
+// --- booleans -----------------------------------------------------------------
+
+void *tp_boolean(int op, const void *const *args, int args_count, const void *const *tools,
+                 int tools_count, double fuzzy, int glue) {
+  return guard("boolean", (void *)nullptr, [&]() -> void * {
+    BRepAlgoAPI_Fuse fuse;
+    BRepAlgoAPI_Cut cut;
+    BRepAlgoAPI_Common common;
+    BRepAlgoAPI_BooleanOperation *operation = nullptr;
+    switch (op) {
+      case 0: operation = &fuse; break;
+      case 1: operation = &cut; break;
+      case 2: operation = &common; break;
+      default: g_error = "boolean: unknown operation"; return nullptr;
+    }
+    if (glue) operation->SetGlue(BOPAlgo_GlueShift);
+    if (fuzzy != 0.0) operation->SetFuzzyValue(fuzzy);
+    operation->SetArguments(list_of(args, args_count));
+    operation->SetTools(list_of(tools, tools_count));
+    operation->SetRunParallel(true);
+    operation->Build();
+    return wrap(operation->Shape());
+  });
+}
+
+int tp_distance(const void *a, const void *b, double *out) {
+  return guard("distance", 0, [&] {
+    BRepExtrema_DistShapeShape calc;
+    calc.LoadS1(S(a));
+    calc.LoadS2(S(b));
+    calc.Perform();
+    out[0] = calc.Value();
+    put_xyz(out + 1, calc.PointOnShape1(1).XYZ());
+    put_xyz(out + 4, calc.PointOnShape2(1).XYZ());
+    return 1;
+  });
+}
+
+// --- vertex -------------------------------------------------------------------
+
+void *tp_make_vertex(double x, double y, double z) {
+  return guard("make_vertex", (void *)nullptr,
+               [&] { return wrap(BRepBuilderAPI_MakeVertex(gp_Pnt(x, y, z)).Vertex()); });
+}
+
+void tp_vertex_point(const void *s, double *out) {
+  guard("vertex_point", 0, [&] {
+    put_xyz(out, BRep_Tool::Pnt(TopoDS::Vertex(S(s))).XYZ());
+    return 0;
+  });
+}
+
+// --- edge curves --------------------------------------------------------------
+
+void tp_edge_range(const void *e, double *out) {
+  guard("edge_range", 0, [&] {
+    BRepAdaptor_Curve c(TopoDS::Edge(S(e)));
+    out[0] = c.FirstParameter();
+    out[1] = c.LastParameter();
+    return 0;
+  });
+}
+
+double tp_edge_curve_length(const void *e) {
+  return guard("edge_curve_length", 0.0, [&] {
+    BRepAdaptor_Curve c(TopoDS::Edge(S(e)));
+    return GCPnts_AbscissaPoint::Length(c);
+  });
+}
+
+double tp_edge_param_at_length(const void *e, double length) {
+  return guard("edge_param_at_length", 0.0, [&] {
+    BRepAdaptor_Curve c(TopoDS::Edge(S(e)));
+    return GCPnts_AbscissaPoint(c, length, c.FirstParameter()).Parameter();
+  });
+}
+
+void tp_edge_d1(const void *e, double u, double *out) {
+  guard("edge_d1", 0, [&] {
+    BRepAdaptor_Curve c(TopoDS::Edge(S(e)));
+    gp_Pnt p;
+    gp_Vec v;
+    c.D1(u, p, v);
+    put_xyz(out, p.XYZ());
+    put_xyz(out + 3, v.XYZ());
+    return 0;
+  });
+}
+
+// --- faces --------------------------------------------------------------------
+
+int tp_face_is_planar(const void *f, double tolerance) {
+  return guard("face_is_planar", 0, [&] {
+    return (int)GeomLib_IsPlanarSurface(BRep_Tool::Surface(TopoDS::Face(S(f))), tolerance)
+        .IsPlanar();
+  });
+}
+
+void tp_face_normal_uv_min(const void *f, double *out) {
+  guard("face_normal_uv_min", 0, [&] {
+    const TopoDS_Face &face = TopoDS::Face(S(f));
+    double u0, u1, v0, v1;
+    BRepTools::UVBounds(face, u0, u1, v0, v1);
+    gp_Pnt p;
+    gp_Vec n;
+    BRepGProp_Face(face).Normal(u0, v0, p, n);
+    put_xyz(out, p.XYZ());
+    put_xyz(out + 3, n.XYZ());
+    return 0;
+  });
+}
+
+// build123d's _topods_face_position.
+void tp_face_position(const void *f, double u, double v, double *out) {
+  guard("face_position", 0, [&] {
+    const TopoDS_Face &face = TopoDS::Face(S(f));
+    double u0, u1, v0, v1;
+    BRepTools::UVBounds(face, u0, u1, v0, v1);
+    put_xyz(out, BRep_Tool::Surface(face)->Value(u0 + u * (u1 - u0), v0 + v * (v1 - v0)).XYZ());
+    return 0;
+  });
+}
+
+// Face.axis_of_rotation: the axis of a cone, cylinder, sphere, torus or
+// surface of revolution, looking through trimmed and offset surfaces.
+int tp_face_axis_of_rotation(const void *f, double *out) {
+  return guard("face_axis_of_rotation", 0, [&] {
+    Handle(Geom_Surface) surf = BRep_Tool::Surface(TopoDS::Face(S(f)));
+    for (;;) {
+      if (auto t = Handle(Geom_RectangularTrimmedSurface)::DownCast(surf))
+        surf = t->BasisSurface();
+      else if (auto o = Handle(Geom_OffsetSurface)::DownCast(surf))
+        surf = o->BasisSurface();
+      else
+        break;
+    }
+    gp_Ax1 axis;
+    switch (GeomAdaptor_Surface(surf).GetType()) {
+      case GeomAbs_Cone: axis = Handle(Geom_ConicalSurface)::DownCast(surf)->Cone().Axis(); break;
+      case GeomAbs_Cylinder:
+        axis = Handle(Geom_CylindricalSurface)::DownCast(surf)->Cylinder().Axis();
+        break;
+      case GeomAbs_Sphere: {
+        gp_Ax3 ax3 = Handle(Geom_SphericalSurface)::DownCast(surf)->Position();
+        axis = gp_Ax1(ax3.Location(), ax3.Direction());
+        break;
+      }
+      case GeomAbs_Torus: axis = Handle(Geom_ToroidalSurface)::DownCast(surf)->Torus().Axis(); break;
+      case GeomAbs_SurfaceOfRevolution:
+        axis = Handle(Geom_SurfaceOfRevolution)::DownCast(surf)->Axis();
+        break;
+      default: return 0;
+    }
+    put_xyz(out, axis.Location().XYZ());
+    put_xyz(out + 3, axis.Direction().XYZ());
+    return 1;
+  });
+}
+
+// --- solids -------------------------------------------------------------------
+
+void *tp_make_box(double *ax2, double length, double width, double height) {
+  return guard("make_box", (void *)nullptr, [&] {
+    return wrap(BRepPrimAPI_MakeBox(ax2_from(ax2), length, width, height).Shape());
+  });
+}
+
+void *tp_make_cone(double *ax2, double r1, double r2, double height, double angle) {
+  return guard("make_cone", (void *)nullptr, [&] {
+    return wrap(BRepPrimAPI_MakeCone(ax2_from(ax2), r1, r2, height, angle).Shape());
+  });
+}
+
+void *tp_make_cylinder(double *ax2, double radius, double height, double angle) {
+  return guard("make_cylinder", (void *)nullptr, [&] {
+    return wrap(BRepPrimAPI_MakeCylinder(ax2_from(ax2), radius, height, angle).Shape());
+  });
+}
+
+void *tp_make_sphere(double *ax2, double radius, double angle1, double angle2, double angle3) {
+  return guard("make_sphere", (void *)nullptr, [&] {
+    return wrap(BRepPrimAPI_MakeSphere(ax2_from(ax2), radius, angle1, angle2, angle3).Shape());
+  });
+}
+
+void *tp_make_torus(double *ax2, double major, double minor, double angle1, double angle2,
+                    double angle3) {
+  return guard("make_torus", (void *)nullptr, [&] {
+    return wrap(
+        BRepPrimAPI_MakeTorus(ax2_from(ax2), major, minor, angle1, angle2, angle3).Shape());
+  });
+}
+
+void *tp_make_wedge(double *ax2, double dx, double dy, double dz, double xmin, double zmin,
+                    double xmax, double zmax) {
+  return guard("make_wedge", (void *)nullptr, [&] {
+    return wrap(
+        BRepPrimAPI_MakeWedge(ax2_from(ax2), dx, dy, dz, xmin, zmin, xmax, zmax).Solid());
+  });
+}
+
+void *tp_fillet(const void *s, const void *const *edges, int edges_count, double radius) {
+  return guard("fillet", (void *)nullptr, [&] {
+    BRepFilletAPI_MakeFillet builder(S(s));
+    for (int i = 0; i < edges_count; ++i) builder.Add(radius, TopoDS::Edge(S(edges[i])));
+    return wrap(builder.Shape());
+  });
+}
+
+void *tp_chamfer(const void *s, const void *const *edges, int edges_count,
+                 const void *const *faces, int faces_count, double d1, double d2) {
+  return guard("chamfer", (void *)nullptr, [&]() -> void * {
+    if (faces_count != edges_count) {
+      g_error = "chamfer: one face is needed per edge";
+      return nullptr;
+    }
+    BRepFilletAPI_MakeChamfer builder(S(s));
+    for (int i = 0; i < edges_count; ++i)
+      builder.Add(d1, d2, TopoDS::Edge(S(edges[i])), TopoDS::Face(S(faces[i])));
+    return wrap(builder.Shape());
+  });
+}
+
+void *tp_edge_first_face(const void *s, const void *edge) {
+  return guard("edge_first_face", (void *)nullptr, [&]() -> void * {
+    TopTools_IndexedDataMapOfShapeListOfShape map;
+    TopExp::MapShapesAndAncestors(S(s), TopAbs_EDGE, TopAbs_FACE, map);
+    const TopTools_ListOfShape *faces = map.Seek(S(edge));
+    if (!faces || faces->IsEmpty()) {
+      g_error = "edge_first_face: the edge is not on a face of the shape";
+      return nullptr;
+    }
+    return wrap(faces->First());
+  });
+}
+
+// --- export -------------------------------------------------------------------
+
+int tp_export_step(const void *s, const char *path) {
+  return guard("export_step", 0, [&] {
+    STEPControl_Writer writer;
+    Interface_Static::SetCVal("write.step.unit", "MM");
+    if (writer.Transfer(S(s), STEPControl_AsIs) != IFSelect_RetDone) {
+      g_error = "export_step: transfer failed";
+      return 0;
+    }
+    if (writer.Write(path) != IFSelect_RetDone) {
+      g_error = std::string("export_step: cannot write ") + path;
+      return 0;
+    }
+    return 1;
+  });
+}
+
+int tp_export_stl(const void *s, const char *path, double tolerance, double angular_tolerance,
+                  int ascii) {
+  return guard("export_stl", 0, [&] {
+    BRepMesh_IncrementalMesh mesh(S(s), tolerance, true, angular_tolerance, true);
+    StlAPI_Writer writer;
+    writer.ASCIIMode() = ascii != 0;
+    if (!writer.Write(S(s), path)) {
+      g_error = std::string("export_stl: cannot write ") + path;
+      return 0;
+    }
+    return 1;
+  });
+}
+
+}  // extern "C"

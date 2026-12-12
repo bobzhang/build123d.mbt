@@ -1,0 +1,301 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/build123d/geometry"
+
+import {
+  "bobzhang/build123d/enums",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub let deg2rad : Double
+
+pub fn geometry_from_json(@json.Json) -> GeomValue raise ValueError
+
+pub fn hls_to_rgb(Double, Double, Double) -> (Double, Double, Double)
+
+pub fn pos(x? : Double, y? : Double, z? : Double) -> Location
+
+pub fn pos_v(Vector) -> Location
+
+pub fn py_format_f(Double, Int32) -> String
+
+pub fn py_format_g(Double, Int32) -> String
+
+pub fn py_repr(Double) -> String
+
+pub fn py_round(Double, Int32) -> Double
+
+pub let rad2deg : Double
+
+pub fn rgb_to_hls(Double, Double, Double) -> (Double, Double, Double)
+
+pub fn rot(x? : Double, y? : Double, z? : Double, ordering? : @enums.RotationOrder) -> Location
+
+pub fn to_align_offset(Vector, Vector, Array[@enums.Align], center? : Vector) -> Vector
+
+pub let tol : Double
+
+pub let tol_digits : Int32
+
+pub let tolerance : Double
+
+// Errors
+pub(all) suberror ValueError {
+  ValueError(String)
+}
+pub impl Show for ValueError
+
+// Types and methods
+pub struct Axis {
+  position : Vector
+  direction : Vector
+}
+pub fn Axis::angle_between(Self, Self) -> Double
+pub fn Axis::format(Self, String) -> String
+pub fn Axis::from_location(Location) -> Self
+pub fn Axis::from_points(Vector, Vector) -> Self raise ValueError
+pub fn Axis::intersect(Self, GeomObj) -> GeomObj?
+pub fn Axis::is_coaxial(Self, Self, angular_tolerance? : Double, linear_tolerance? : Double) -> Bool
+pub fn Axis::is_normal(Self, Self, angular_tolerance? : Double) -> Bool
+pub fn Axis::is_opposite(Self, Self, angular_tolerance? : Double) -> Bool
+pub fn Axis::is_parallel(Self, Self, angular_tolerance? : Double) -> Bool
+pub fn Axis::is_skew(Self, Self, tolerance? : Double) -> Bool
+pub fn Axis::located(Self, Location) -> Self
+pub fn Axis::location(Self) -> Location
+pub fn Axis::new(Vector, Vector) -> Self raise ValueError
+pub fn Axis::repr(Self) -> String
+pub fn Axis::reverse(Self) -> Self
+pub fn Axis::with_direction(Self, Vector) -> Self raise ValueError
+pub fn Axis::with_position(Self, Vector) -> Self
+pub fn Axis::x() -> Self
+pub fn Axis::y() -> Self
+pub fn Axis::z() -> Self
+pub impl Eq for Axis
+pub impl Hash for Axis
+pub impl Neg for Axis
+pub impl Show for Axis
+pub impl @json.ToJson for Axis
+
+pub struct BoundBox {
+  min : Vector
+  max : Vector
+  size : Vector
+  // private fields
+}
+pub fn BoundBox::add_box(Self, Self, tol? : Double) -> Self
+pub fn BoundBox::add_point(Self, Vector, tol? : Double) -> Self
+pub fn BoundBox::center(Self) -> Vector
+pub fn BoundBox::contains(Self, Self, tolerance? : Double) -> Bool
+pub fn BoundBox::contains_properly(Self, Self, tolerance? : Double) -> Bool
+pub fn BoundBox::covered_by(Self, Self, tolerance? : Double) -> Bool
+pub fn BoundBox::covers(Self, Self, tolerance? : Double) -> Bool
+pub fn BoundBox::diagonal(Self) -> Double
+pub fn BoundBox::disjoint(Self, Self, tolerance? : Double) -> Bool
+pub fn BoundBox::empty() -> Self
+pub fn BoundBox::from_extents(Vector, Vector, gap? : Double) -> Self
+pub fn BoundBox::intersects(Self, Self, tolerance? : Double) -> Bool
+pub fn BoundBox::is_empty(Self) -> Bool
+pub fn BoundBox::measure(Self) -> Double
+pub fn BoundBox::overlaps(Self, Self, tolerance? : Double) -> Bool
+pub fn BoundBox::to_align_offset(Self, Array[@enums.Align]) -> Vector
+pub fn BoundBox::touches(Self, Self, tolerance? : Double) -> Bool
+pub fn BoundBox::within(Self, Self, tolerance? : Double) -> Bool
+pub impl Show for BoundBox
+
+pub struct Color {
+  // private fields
+}
+pub fn Color::categorical_set(Int32, starting_hue? : Double, alpha? : Double, alphas? : Array[Double]) -> Array[Self] raise ValueError
+pub fn Color::categorical_set_from_code(Int32, Int32, alpha? : Double, alphas? : Array[Double]) -> Array[Self] raise ValueError
+pub fn Color::from_array(ArrayView[Double]) -> Self raise ValueError
+pub fn Color::from_code(Int32, alpha? : Int32) -> Self
+pub fn Color::from_name(String, alpha? : Double) -> Self raise ValueError
+pub fn Color::new(Double, Double, Double, alpha? : Double) -> Self
+pub fn Color::repr(Self) -> String
+pub fn Color::to_array(Self) -> Array[Double]
+pub fn Color::white() -> Self
+pub impl Eq for Color
+pub impl Hash for Color
+pub impl Show for Color
+pub impl @json.ToJson for Color
+
+pub(all) enum GeomObj {
+  Vec(Vector)
+  Ax(Axis)
+  Loc(Location)
+  Pln(Plane)
+}
+pub impl Eq for GeomObj
+pub impl Show for GeomObj
+
+pub(all) enum GeomValue {
+  GAxis(Axis)
+  GColor(Color)
+  GLocation(Location)
+  GPlane(Plane)
+  GVector(Vector)
+}
+
+pub struct Location {
+  // private fields
+}
+pub fn Location::center(Self) -> Vector
+pub fn Location::flipped(Self) -> Self
+pub fn Location::format(Self, String) -> String
+pub fn Location::from_axis_angle(Vector, Double, direction? : Vector) -> Self raise ValueError
+pub fn Location::from_plane(Plane) -> Self
+pub fn Location::from_trsf_parts(ArrayView[Double]) -> Self
+pub fn Location::identity() -> Self
+pub fn Location::intersect(Self, GeomObj) -> GeomObj?
+pub fn Location::inverse(Self) -> Self
+pub fn Location::mirror(Self, Plane) -> Self
+pub fn Location::mul(Self, Self) -> Self
+pub fn Location::mul_all(Self, Array[Self]) -> Array[Self]
+pub fn Location::mul_plane(Self, Plane) -> Plane
+pub fn Location::new(position? : Vector, orientation? : Vector, ordering? : @enums.RotationOrder) -> Self
+pub fn Location::orientation(Self) -> Vector
+pub fn Location::pos(x? : Double, y? : Double, z? : Double) -> Self
+pub fn Location::position(Self) -> Vector
+pub fn Location::pow(Self, Int32) -> Self
+pub fn Location::repr(Self) -> String
+pub fn Location::rotation(x? : Double, y? : Double, z? : Double, ordering? : @enums.RotationOrder) -> Self
+pub fn Location::rotation_about(Axis, Double) -> Self
+pub fn Location::to_matrix(Self) -> Matrix
+pub fn Location::to_trsf_parts(Self) -> FixedArray[Double]
+pub fn Location::to_tuple(Self) -> (Vector, Vector)
+pub fn Location::with_orientation(Self, Vector) -> Self
+pub fn Location::with_position(Self, Vector) -> Self
+pub fn Location::x_axis(Self) -> Axis
+pub fn Location::y_axis(Self) -> Axis
+pub fn Location::z_axis(Self) -> Axis
+pub impl Eq for Location
+pub impl Hash for Location
+pub impl Mul for Location
+pub impl Neg for Location
+pub impl Show for Location
+pub impl @json.ToJson for Location
+
+pub struct Matrix {
+  // private fields
+}
+pub fn Matrix::from_rows(Array[Array[Double]]) -> Self raise ValueError
+pub fn Matrix::get(Self, Int32, Int32) -> Double raise ValueError
+pub fn Matrix::identity() -> Self
+pub fn Matrix::inverse(Self) -> Self raise ValueError
+pub fn Matrix::multiply(Self, Self) -> Self
+pub fn Matrix::multiply_vector(Self, Vector) -> Vector
+pub fn Matrix::repr(Self) -> String
+pub fn Matrix::rotate(Self, Axis, Double) -> Unit
+pub fn Matrix::svd(Self) -> (Self, Vector, Self)
+pub fn Matrix::to_rows(Self) -> Array[Array[Double]]
+pub fn Matrix::transposed_list(Self) -> Array[Double]
+pub impl Mul for Matrix
+pub impl Show for Matrix
+
+pub struct Plane {
+  origin : Vector
+  x_dir : Vector
+  y_dir : Vector
+  z_dir : Vector
+}
+pub fn Plane::back() -> Self
+pub fn Plane::bottom() -> Self
+pub fn Plane::bound_box_from_local(Self, BoundBox) -> BoundBox
+pub fn Plane::bound_box_to_local(Self, BoundBox) -> BoundBox
+pub fn Plane::contains(Self, Vector, tolerance? : Double) -> Bool
+pub fn Plane::contains_axis(Self, Axis, tolerance? : Double) -> Bool
+pub fn Plane::format(Self, String) -> String
+pub fn Plane::forward_transform(Self) -> Matrix
+pub fn Plane::from_axis(Axis, x_dir? : Vector) -> Self raise ValueError
+pub fn Plane::from_local_coords(Self, Vector) -> Vector
+pub fn Plane::from_location(Location) -> Self
+pub fn Plane::from_points(Vector, Vector, Vector) -> Self raise ValueError
+pub fn Plane::from_x_y(Vector, Vector, Vector) -> Self raise ValueError
+pub fn Plane::front() -> Self
+pub fn Plane::intersect(Self, GeomObj) -> GeomObj?
+pub fn Plane::isometric() -> Self
+pub fn Plane::left() -> Self
+pub fn Plane::location(Self) -> Location
+pub fn Plane::location_between(Self, Self) -> Location
+pub fn Plane::moved(Self, Location) -> Self
+pub fn Plane::moved_by_plane(Self, Self) -> Self
+pub fn Plane::mul(Self, Location) -> Location
+pub fn Plane::mul_all(Self, Array[Location]) -> Array[Location]
+pub fn Plane::mul_plane(Self, Self) -> Location
+pub fn Plane::new(origin? : Vector, x_dir? : Vector, z_dir? : Vector) -> Self raise ValueError
+pub fn Plane::offset(Self, Double) -> Self
+pub fn Plane::repr(Self) -> String
+pub fn Plane::reverse(Self) -> Self
+pub fn Plane::reverse_transform(Self) -> Matrix
+pub fn Plane::right() -> Self
+pub fn Plane::rotated(Self, rotation? : Vector, ordering? : @enums.RotationOrder) -> Self
+pub fn Plane::shift_origin(Self, Vector) -> Self raise ValueError
+pub fn Plane::shift_origin_axis(Self, Axis) -> Self raise ValueError
+pub fn Plane::shift_origin_local(Self, Double, Double) -> Self
+pub fn Plane::to_local_coords(Self, Vector) -> Vector
+pub fn Plane::top() -> Self
+pub fn Plane::with_origin(Self, Vector) -> Self
+pub fn Plane::with_x_dir(Self, Vector) -> Self raise ValueError
+pub fn Plane::with_y_dir(Self, Vector) -> Self raise ValueError
+pub fn Plane::xy() -> Self
+pub fn Plane::xz() -> Self
+pub fn Plane::yx() -> Self
+pub fn Plane::yz() -> Self
+pub fn Plane::zx() -> Self
+pub fn Plane::zy() -> Self
+pub impl Eq for Plane
+pub impl Hash for Plane
+pub impl Neg for Plane
+pub impl Show for Plane
+pub impl @json.ToJson for Plane
+
+pub(all) struct Vector {
+  x : Double
+  y : Double
+  z : Double
+}
+pub fn Vector::abs(Self) -> Double
+pub fn Vector::add(Self, Self) -> Self
+pub fn Vector::center(Self) -> Self
+pub fn Vector::cross(Self, Self) -> Self
+pub fn Vector::distance_to_plane(Self, Plane) -> Double
+pub fn Vector::divide(Self, Double) -> Self
+pub fn Vector::dot(Self, Self) -> Double
+pub fn Vector::format(Self, String) -> String
+pub fn Vector::from_array(ArrayView[Double]) -> Self
+pub fn Vector::get_angle(Self, Self) -> Double raise ValueError
+pub fn Vector::get_signed_angle(Self, Self, normal? : Self) -> Double raise ValueError
+pub fn Vector::intersect(Self, GeomObj) -> GeomObj?
+pub fn Vector::is_normal(Self, Self, angular_tolerance? : Double) -> Bool raise ValueError
+pub fn Vector::is_opposite(Self, Self, angular_tolerance? : Double) -> Bool raise ValueError
+pub fn Vector::is_parallel(Self, Self, angular_tolerance? : Double) -> Bool raise ValueError
+pub fn Vector::length(Self) -> Double
+pub fn Vector::multiply(Self, Double) -> Self
+pub fn Vector::new(Double, Double, Double) -> Self
+pub fn Vector::normalized(Self) -> Self raise ValueError
+pub fn Vector::project_to_line(Self, Self) -> Self
+pub fn Vector::project_to_plane(Self, Plane) -> Self
+pub fn Vector::repr(Self) -> String
+pub fn Vector::reverse(Self) -> Self
+pub fn Vector::rotate(Self, Axis, Double) -> Self
+pub fn Vector::round(Self, Int32) -> Self
+pub fn Vector::signed_distance_from_plane(Self, Plane) -> Double
+pub fn Vector::sub(Self, Self) -> Self
+pub fn Vector::to_array(Self) -> Array[Double]
+pub fn Vector::transform(Self, Matrix, is_direction? : Bool) -> Self raise ValueError
+pub fn Vector::with_x(Self, Double) -> Self
+pub fn Vector::with_y(Self, Double) -> Self
+pub fn Vector::with_z(Self, Double) -> Self
+pub fn Vector::xy(Double, Double) -> Self
+pub fn Vector::zero() -> Self
+pub impl Add for Vector
+pub impl Eq for Vector
+pub impl Hash for Vector
+pub impl Neg for Vector
+pub impl Show for Vector
+pub impl Sub for Vector
+pub impl @json.ToJson for Vector
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,11 @@
+import {
+  "bobzhang/build123d/enums",
+  "moonbitlang/core/math",
+  "moonbitlang/core/float",
+}
+
+import {
+  "bobzhang/build123d/geometry",
+  "bobzhang/build123d/enums",
+  "moonbitlang/core/math",
+} for "test"

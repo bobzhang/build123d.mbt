@@ -1,0 +1,182 @@
+// Enumerations from build123d/build_enums.py that geometry.py needs. The rest
+// of build_enums.py will join them when the modules that use them are ported.
+
+///|
+/// Align an object about an axis (build123d `Align`). Python's `Align.NONE`
+/// is `NoAlign` here, to keep it distinct from `Option::None`.
+#derive(Eq, Hash)
+pub(all) enum Align {
+  Min
+  Center
+  Max
+  NoAlign
+}
+
+///|
+pub impl Show for Align with output(self, logger) {
+  logger.write_string(
+    match self {
+      Min => "<Align.MIN>"
+      Center => "<Align.CENTER>"
+      Max => "<Align.MAX>"
+      NoAlign => "<Align.NONE>"
+    },
+  )
+}
+
+///|
+/// Order of the three elementary rotations in an Euler-angle rotation.
+/// build123d splits these into `Intrinsic.XYZ` ... and `Extrinsic.XYZ` ...;
+/// here they are one enum, `IntrinsicXYZ` ... `ExtrinsicZYZ`. Intrinsic
+/// rotations turn about the moving axes, extrinsic about the fixed ones.
+#derive(Eq, Hash)
+pub(all) enum RotationOrder {
+  IntrinsicXYZ
+  IntrinsicXZY
+  IntrinsicYZX
+  IntrinsicYXZ
+  IntrinsicZXY
+  IntrinsicZYX
+  IntrinsicXYX
+  IntrinsicXZX
+  IntrinsicYZY
+  IntrinsicYXY
+  IntrinsicZXZ
+  IntrinsicZYZ
+  ExtrinsicXYZ
+  ExtrinsicXZY
+  ExtrinsicYZX
+  ExtrinsicYXZ
+  ExtrinsicZXY
+  ExtrinsicZYX
+  ExtrinsicXYX
+  ExtrinsicXZX
+  ExtrinsicYZY
+  ExtrinsicYXY
+  ExtrinsicZXZ
+  ExtrinsicZYZ
+}
+
+///|
+let rotation_orders : FixedArray[RotationOrder] = [
+  IntrinsicXYZ, IntrinsicXZY, IntrinsicYZX, IntrinsicYXZ, IntrinsicZXY, IntrinsicZYX,
+  IntrinsicXYX, IntrinsicXZX, IntrinsicYZY, IntrinsicYXY, IntrinsicZXZ, IntrinsicZYZ,
+  ExtrinsicXYZ, ExtrinsicXZY, ExtrinsicYZX, ExtrinsicYXZ, ExtrinsicZXY, ExtrinsicZYX,
+  ExtrinsicXYX, ExtrinsicXZX, ExtrinsicYZY, ExtrinsicYXY, ExtrinsicZXZ, ExtrinsicZYZ,
+]
+
+///|
+/// Position of this order in declaration order (0 = IntrinsicXYZ).
+pub fn RotationOrder::index(self : RotationOrder) -> Int {
+  for i in 0..<rotation_orders.length() {
+    if rotation_orders[i] == self {
+      return i
+    }
+  }
+  abort("unreachable")
+}
+
+///|
+pub fn RotationOrder::from_index(i : Int) -> RotationOrder {
+  rotation_orders[i]
+}
+
+///|
+pub fn RotationOrder::is_intrinsic(self : RotationOrder) -> Bool {
+  self.index() < 12
+}
+
+///|
+pub impl Show for RotationOrder with output(self, logger) {
+  let names = [
+    "XYZ", "XZY", "YZX", "YXZ", "ZXY", "ZYX", "XYX", "XZX", "YZY", "YXY", "ZXZ", "ZYZ",
+  ]
+  let i = self.index()
+  let kind = if i < 12 { "Intrinsic" } else { "Extrinsic" }
+  logger.write_string("<\{kind}.\{names[i % 12]}>")
+}
+
+///|
+/// Which centre of a shape to compute (build123d `CenterOf`).
+#derive(Eq, Hash)
+pub(all) enum CenterOf {
+  Geometry
+  Mass
+  BoundingBox
+}
+
+///|
+pub impl Show for CenterOf with output(self, logger) {
+  logger.write_string(
+    match self {
+      Geometry => "<CenterOf.GEOMETRY>"
+      Mass => "<CenterOf.MASS>"
+      BoundingBox => "<CenterOf.BOUNDING_BOX>"
+    },
+  )
+}
+
+///|
+/// The kind of curve or surface under an edge or face (build123d
+/// `GeomType`), in build123d's declaration order.
+#derive(Eq, Hash, Compare)
+pub(all) enum GeomType {
+  Plane
+  Cylinder
+  Cone
+  Sphere
+  Torus
+  Bezier
+  BSpline
+  Revolution
+  Extrusion
+  Offset
+  Line
+  Circle
+  Ellipse
+  Hyperbola
+  Parabola
+  Other
+}
+
+///|
+pub impl Show for GeomType with output(self, logger) {
+  let name = match self {
+    Plane => "PLANE"
+    Cylinder => "CYLINDER"
+    Cone => "CONE"
+    Sphere => "SPHERE"
+    Torus => "TORUS"
+    Bezier => "BEZIER"
+    BSpline => "BSPLINE"
+    Revolution => "REVOLUTION"
+    Extrusion => "EXTRUSION"
+    Offset => "OFFSET"
+    Line => "LINE"
+    Circle => "CIRCLE"
+    Ellipse => "ELLIPSE"
+    Hyperbola => "HYPERBOLA"
+    Parabola => "PARABOLA"
+    Other => "OTHER"
+  }
+  logger.write_string("<GeomType.\{name}>")
+}
+
+///|
+/// How a position along a curve is given (build123d `PositionMode`):
+/// as a fraction of its length (`Parameter`) or as a distance (`Length`).
+#derive(Eq, Hash)
+pub(all) enum PositionMode {
+  Length
+  Parameter
+}
+
+///|
+pub impl Show for PositionMode with output(self, logger) {
+  logger.write_string(
+    match self {
+      Length => "<PositionMode.LENGTH>"
+      Parameter => "<PositionMode.PARAMETER>"
+    },
+  )
+}

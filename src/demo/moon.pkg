@@ -1,0 +1,17 @@
+import {
+  "bobzhang/build123d/topology",
+  "bobzhang/build123d/geometry",
+  "moonbitlang/core/math",
+}
+
+supported_targets = "-all+native"
+
+pkgtype(kind: "executable")
+
+options(
+  link: {
+    "native": {
+      "cc-link-flags": "-L./lib -locc_shim -Wl,-rpath,./lib",
+    },
+  },
+)

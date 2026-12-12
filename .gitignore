@@ -1,0 +1,10 @@
+_build/
+target/
+.mooncakes/
+.repos/
+lib/
+out/
+*.dylib
+*.so
+*.o
+.DS_Store

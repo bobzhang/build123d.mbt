@@ -1,0 +1,88 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/build123d/enums"
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, Hash)
+pub(all) enum Align {
+  Min
+  Center
+  Max
+  NoAlign
+}
+pub impl Show for Align
+
+#derive(Eq, Hash)
+pub(all) enum CenterOf {
+  Geometry
+  Mass
+  BoundingBox
+}
+pub impl Show for CenterOf
+
+#derive(Compare, Eq, Hash)
+pub(all) enum GeomType {
+  Plane
+  Cylinder
+  Cone
+  Sphere
+  Torus
+  Bezier
+  BSpline
+  Revolution
+  Extrusion
+  Offset
+  Line
+  Circle
+  Ellipse
+  Hyperbola
+  Parabola
+  Other
+}
+pub impl Show for GeomType
+
+#derive(Eq, Hash)
+pub(all) enum PositionMode {
+  Length
+  Parameter
+}
+pub impl Show for PositionMode
+
+#derive(Eq, Hash)
+pub(all) enum RotationOrder {
+  IntrinsicXYZ
+  IntrinsicXZY
+  IntrinsicYZX
+  IntrinsicYXZ
+  IntrinsicZXY
+  IntrinsicZYX
+  IntrinsicXYX
+  IntrinsicXZX
+  IntrinsicYZY
+  IntrinsicYXY
+  IntrinsicZXZ
+  IntrinsicZYZ
+  ExtrinsicXYZ
+  ExtrinsicXZY
+  ExtrinsicYZX
+  ExtrinsicYXZ
+  ExtrinsicZXY
+  ExtrinsicZYX
+  ExtrinsicXYX
+  ExtrinsicXZX
+  ExtrinsicYZY
+  ExtrinsicYXY
+  ExtrinsicZXZ
+  ExtrinsicZYZ
+}
+pub fn RotationOrder::from_index(Int32) -> Self
+pub fn RotationOrder::index(Self) -> Int32
+pub fn RotationOrder::is_intrinsic(Self) -> Bool
+pub impl Show for RotationOrder
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,10 @@
+build123d.mbt
+A MoonBit port of build123d (https://github.com/gumyr/build123d),
+Copyright (c) the build123d authors, licensed under the Apache License 2.0.
+
+This port translates build123d's Python sources (geometry.py and the
+topology package) to MoonBit; the structure, behaviour, documentation
+wording and test expectations follow build123d.
+
+It links against Open CASCADE Technology (https://dev.opencascade.org),
+licensed under the GNU LGPL 2.1 with the OCCT exception.

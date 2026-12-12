@@ -1,0 +1,830 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/build123d/topology"
+
+import {
+  "bobzhang/build123d/enums",
+  "bobzhang/build123d/geometry",
+}
+
+// Values
+pub fn[S : AnyShape] export_step(S, String) -> Unit raise OcctError
+
+pub fn[S : AnyShape] export_stl(S, String, tolerance? : Double, angular_tolerance? : Double, ascii_format? : Bool) -> Unit raise OcctError
+
+pub fn live_shape_count() -> Int64
+
+// Errors
+pub suberror OcctError {
+  OcctError(String)
+}
+pub impl Show for OcctError
+
+// Types and methods
+pub struct Compound {
+  // private fields
+}
+pub fn Compound::add(Self, Array[&AnyShape]) -> Shape raise
+pub fn Compound::area(Self) -> Double
+pub fn Compound::as_shape(Self) -> Shape
+pub fn Compound::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn Compound::center(Self) -> @geometry.Vector raise
+pub fn Compound::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
+pub fn Compound::chamfer(Self, Double, Array[Edge], length2? : Double, face? : Face) -> Self raise
+pub fn Compound::children(Self) -> Array[Shape]
+pub fn Compound::class_type(Self) -> ShapeType
+pub fn Compound::clean(Self) -> Self
+pub fn Compound::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn Compound::color(Self) -> @geometry.Color?
+pub fn Compound::compound(Self) -> Self raise
+pub fn Compound::compounds(Self) -> ShapeList[Self] raise
+pub fn Compound::compute_volume(Self) -> Double raise
+pub fn Compound::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Compound::dim(Self) -> Int32?
+pub fn Compound::distance(Self, &AnyShape) -> Double raise
+pub fn Compound::distance_to(Self, &AnyShape) -> Double raise
+pub fn Compound::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn Compound::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Compound::edge(Self) -> Edge raise
+pub fn Compound::edges(Self) -> ShapeList[Edge] raise
+pub fn Compound::empty() -> Self
+pub fn Compound::face(Self) -> Face raise
+pub fn Compound::faces(Self) -> ShapeList[Face] raise
+pub fn Compound::fillet(Self, Double, Array[Edge]) -> Self raise
+pub fn Compound::fix(Self) -> Self raise
+pub fn Compound::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
+pub fn Compound::geom_type(Self) -> @enums.GeomType raise
+pub fn Compound::get_top_level_shapes(Self) -> ShapeList[Shape] raise
+pub fn Compound::hash_code(Self) -> Int64
+pub fn Compound::is_empty(Self) -> Bool
+pub fn Compound::is_equal(Self, &AnyShape) -> Bool
+pub fn Compound::is_same(Self, &AnyShape) -> Bool
+pub fn Compound::is_valid(Self) -> Bool
+pub fn Compound::label(Self) -> String
+pub fn Compound::locate(Self, @geometry.Location) -> Self
+pub fn Compound::located(Self, @geometry.Location) -> Self raise
+pub fn Compound::location(Self) -> @geometry.Location raise
+pub fn Compound::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn Compound::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn Compound::move_by(Self, @geometry.Location) -> Self
+pub fn Compound::moved(Self, @geometry.Location) -> Self raise
+pub fn Compound::new(Array[&AnyShape]) -> Self raise OcctError
+pub fn Compound::order(Self) -> Double
+pub fn Compound::orientation(Self) -> @geometry.Vector raise
+pub fn Compound::position(Self) -> @geometry.Vector raise
+pub fn Compound::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Compound::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Compound::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn Compound::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn Compound::set_color(Self, @geometry.Color?) -> Unit
+pub fn Compound::set_label(Self, String) -> Unit
+pub fn Compound::set_location(Self, @geometry.Location) -> Unit
+pub fn Compound::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn Compound::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn Compound::shape_data(Self) -> ShapeData
+pub fn Compound::shape_type(Self) -> ShapeType
+pub fn Compound::shell(Self) -> Shell raise
+pub fn Compound::shells(Self) -> ShapeList[Shell] raise
+pub fn Compound::solid(Self) -> Solid raise
+pub fn Compound::solids(Self) -> ShapeList[Solid] raise
+pub fn Compound::static_moments(Self) -> (Double, Double, Double) raise
+pub fn Compound::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Compound::topo_owner(Self) -> Shape?
+pub fn Compound::topo_parent(Self) -> Shape?
+pub fn Compound::translate(Self, @geometry.Vector) -> Self raise
+pub fn Compound::vertex(Self) -> Vertex raise
+pub fn Compound::vertices(Self) -> ShapeList[Vertex] raise
+pub fn Compound::volume(Self) -> Double
+pub fn Compound::wire(Self) -> Wire raise
+pub fn Compound::wires(Self) -> ShapeList[Wire] raise
+pub impl AnyShape for Compound
+pub impl Mixin3D for Compound
+pub impl ShapeLike for Compound
+pub impl Show for Compound
+
+pub struct Edge {
+  // private fields
+}
+pub fn Edge::add(Self, Array[&AnyShape]) -> Shape raise
+pub fn Edge::area(Self) -> Double
+pub fn Edge::as_shape(Self) -> Shape
+pub fn Edge::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn Edge::center(Self) -> @geometry.Vector raise
+pub fn Edge::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
+pub fn Edge::class_type(Self) -> ShapeType
+pub fn Edge::clean(Self) -> Self
+pub fn Edge::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn Edge::color(Self) -> @geometry.Color?
+pub fn Edge::compound(Self) -> Compound raise
+pub fn Edge::compounds(Self) -> ShapeList[Compound] raise
+pub fn Edge::compute_volume(Self) -> Double raise
+pub fn Edge::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Edge::dim(Self) -> Int32?
+pub fn Edge::distance(Self, &AnyShape) -> Double raise
+pub fn Edge::distance_to(Self, &AnyShape) -> Double raise
+pub fn Edge::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn Edge::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Edge::edge(Self) -> Self raise
+pub fn Edge::edges(Self) -> ShapeList[Self] raise
+pub fn Edge::end_point(Self) -> @geometry.Vector raise
+pub fn Edge::face(Self) -> Face raise
+pub fn Edge::faces(Self) -> ShapeList[Face] raise
+pub fn Edge::fix(Self) -> Self raise
+pub fn Edge::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
+pub fn Edge::geom_type(Self) -> @enums.GeomType raise
+pub fn Edge::get_top_level_shapes(Self) -> ShapeList[Shape] raise
+pub fn Edge::hash_code(Self) -> Int64
+pub fn Edge::is_empty(Self) -> Bool
+pub fn Edge::is_equal(Self, &AnyShape) -> Bool
+pub fn Edge::is_forward(Self) -> Bool raise
+pub fn Edge::is_same(Self, &AnyShape) -> Bool
+pub fn Edge::is_valid(Self) -> Bool
+pub fn Edge::label(Self) -> String
+pub fn Edge::length(Self) -> Double
+pub fn Edge::locate(Self, @geometry.Location) -> Self
+pub fn Edge::located(Self, @geometry.Location) -> Self raise
+pub fn Edge::location(Self) -> @geometry.Location raise
+pub fn Edge::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn Edge::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn Edge::move_by(Self, @geometry.Location) -> Self
+pub fn Edge::moved(Self, @geometry.Location) -> Self raise
+pub fn Edge::order(Self) -> Double
+pub fn Edge::orientation(Self) -> @geometry.Vector raise
+pub fn Edge::position(Self) -> @geometry.Vector raise
+pub fn Edge::position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn Edge::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Edge::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Edge::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn Edge::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn Edge::set_color(Self, @geometry.Color?) -> Unit
+pub fn Edge::set_label(Self, String) -> Unit
+pub fn Edge::set_location(Self, @geometry.Location) -> Unit
+pub fn Edge::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn Edge::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn Edge::shape_data(Self) -> ShapeData
+pub fn Edge::shape_type(Self) -> ShapeType
+pub fn Edge::shell(Self) -> Shell raise
+pub fn Edge::shells(Self) -> ShapeList[Shell] raise
+pub fn Edge::solid(Self) -> Solid raise
+pub fn Edge::solids(Self) -> ShapeList[Solid] raise
+pub fn Edge::start_point(Self) -> @geometry.Vector raise
+pub fn Edge::static_moments(Self) -> (Double, Double, Double) raise
+pub fn Edge::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Edge::topo_owner(Self) -> Shape?
+pub fn Edge::topo_parent(Self) -> Shape?
+pub fn Edge::translate(Self, @geometry.Vector) -> Self raise
+pub fn Edge::vertex(Self) -> Vertex raise
+pub fn Edge::vertices(Self) -> ShapeList[Vertex] raise
+pub fn Edge::volume(Self) -> Double
+pub fn Edge::wire(Self) -> Wire raise
+pub fn Edge::wires(Self) -> ShapeList[Wire] raise
+pub impl AnyShape for Edge
+pub impl Mixin1D for Edge
+pub impl ShapeLike for Edge
+pub impl Show for Edge
+
+pub struct Face {
+  // private fields
+}
+pub fn Face::add(Self, Array[&AnyShape]) -> Shape raise
+pub fn Face::area(Self) -> Double
+pub fn Face::as_shape(Self) -> Shape
+pub fn Face::axis_of_rotation(Self) -> @geometry.Axis? raise
+pub fn Face::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn Face::center(Self) -> @geometry.Vector raise
+pub fn Face::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
+pub fn Face::class_type(Self) -> ShapeType
+pub fn Face::clean(Self) -> Self
+pub fn Face::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn Face::color(Self) -> @geometry.Color?
+pub fn Face::compound(Self) -> Compound raise
+pub fn Face::compounds(Self) -> ShapeList[Compound] raise
+pub fn Face::compute_volume(Self) -> Double raise
+pub fn Face::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Face::dim(Self) -> Int32?
+pub fn Face::distance(Self, &AnyShape) -> Double raise
+pub fn Face::distance_to(Self, &AnyShape) -> Double raise
+pub fn Face::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn Face::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Face::edge(Self) -> Edge raise
+pub fn Face::edges(Self) -> ShapeList[Edge] raise
+pub fn Face::face(Self) -> Self raise
+pub fn Face::faces(Self) -> ShapeList[Self] raise
+pub fn Face::fix(Self) -> Self raise
+pub fn Face::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
+pub fn Face::geom_type(Self) -> @enums.GeomType raise
+pub fn Face::get_top_level_shapes(Self) -> ShapeList[Shape] raise
+pub fn Face::hash_code(Self) -> Int64
+pub fn Face::is_empty(Self) -> Bool
+pub fn Face::is_equal(Self, &AnyShape) -> Bool
+pub fn Face::is_planar_face(Self) -> Bool
+pub fn Face::is_same(Self, &AnyShape) -> Bool
+pub fn Face::is_valid(Self) -> Bool
+pub fn Face::label(Self) -> String
+pub fn Face::locate(Self, @geometry.Location) -> Self
+pub fn Face::located(Self, @geometry.Location) -> Self raise
+pub fn Face::location(Self) -> @geometry.Location raise
+pub fn Face::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn Face::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn Face::move_by(Self, @geometry.Location) -> Self
+pub fn Face::moved(Self, @geometry.Location) -> Self raise
+pub fn Face::order(Self) -> Double
+pub fn Face::orientation(Self) -> @geometry.Vector raise
+pub fn Face::position(Self) -> @geometry.Vector raise
+pub fn Face::position_at(Self, Double, Double) -> @geometry.Vector raise
+pub fn Face::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Face::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Face::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn Face::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn Face::set_color(Self, @geometry.Color?) -> Unit
+pub fn Face::set_label(Self, String) -> Unit
+pub fn Face::set_location(Self, @geometry.Location) -> Unit
+pub fn Face::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn Face::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn Face::shape_data(Self) -> ShapeData
+pub fn Face::shape_type(Self) -> ShapeType
+pub fn Face::shell(Self) -> Shell raise
+pub fn Face::shells(Self) -> ShapeList[Shell] raise
+pub fn Face::solid(Self) -> Solid raise
+pub fn Face::solids(Self) -> ShapeList[Solid] raise
+pub fn Face::static_moments(Self) -> (Double, Double, Double) raise
+pub fn Face::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Face::topo_owner(Self) -> Shape?
+pub fn Face::topo_parent(Self) -> Shape?
+pub fn Face::translate(Self, @geometry.Vector) -> Self raise
+pub fn Face::vertex(Self) -> Vertex raise
+pub fn Face::vertices(Self) -> ShapeList[Vertex] raise
+pub fn Face::volume(Self) -> Double
+pub fn Face::wire(Self) -> Wire raise
+pub fn Face::wires(Self) -> ShapeList[Wire] raise
+pub impl AnyShape for Face
+pub impl ShapeLike for Face
+pub impl Show for Face
+
+pub struct GroupBy[T] {
+  // private fields
+}
+#alias("_[_]")
+pub fn[T] GroupBy::at(Self[T], Int32) -> ShapeList[T]
+pub fn[T] GroupBy::group(Self[T], Double) -> ShapeList[T] raise
+pub fn[T : ShapeLike] GroupBy::group_for(Self[T], T) -> ShapeList[T] raise
+pub fn[T] GroupBy::iter(Self[T]) -> Iter[ShapeList[T]]
+pub fn[T] GroupBy::keys(Self[T]) -> Array[Double]
+pub fn[T] GroupBy::length(Self[T]) -> Int32
+
+type RawShape
+
+pub(all) enum Shape {
+  Vertex(Vertex)
+  Edge(Edge)
+  Wire(Wire)
+  Face(Face)
+  Shell(Shell)
+  Solid(Solid)
+  Compound(Compound)
+}
+pub fn Shape::add(Self, Array[&AnyShape]) -> Self raise
+pub fn Shape::area(Self) -> Double
+pub fn Shape::as_shape(Self) -> Self
+pub fn Shape::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn Shape::center(Self) -> @geometry.Vector raise
+pub fn Shape::class_type(Self) -> ShapeType
+pub fn Shape::clean(Self) -> Self
+pub fn Shape::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn Shape::color(Self) -> @geometry.Color?
+pub fn Shape::compound(Self) -> Compound raise
+pub fn Shape::compounds(Self) -> ShapeList[Compound] raise
+pub fn Shape::compute_volume(Self) -> Double raise
+pub fn Shape::cut(Self, Array[&AnyShape]) -> Self raise
+pub fn Shape::dim(Self) -> Int32?
+pub fn Shape::distance(Self, &AnyShape) -> Double raise
+pub fn Shape::distance_to(Self, &AnyShape) -> Double raise
+pub fn Shape::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn Shape::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Shape::edge(Self) -> Edge raise
+pub fn Shape::edges(Self) -> ShapeList[Edge] raise
+pub fn Shape::face(Self) -> Face raise
+pub fn Shape::faces(Self) -> ShapeList[Face] raise
+pub fn Shape::fix(Self) -> Self raise
+pub fn Shape::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Self raise
+pub fn Shape::geom_type(Self) -> @enums.GeomType raise
+pub fn Shape::get_top_level_shapes(Self) -> ShapeList[Self] raise
+pub fn Shape::hash_code(Self) -> Int64
+pub fn Shape::is_empty(Self) -> Bool
+pub fn Shape::is_equal(Self, &AnyShape) -> Bool
+pub fn Shape::is_same(Self, &AnyShape) -> Bool
+pub fn Shape::is_valid(Self) -> Bool
+pub fn Shape::label(Self) -> String
+pub fn Shape::locate(Self, @geometry.Location) -> Self
+pub fn Shape::located(Self, @geometry.Location) -> Self raise
+pub fn Shape::location(Self) -> @geometry.Location raise
+pub fn Shape::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn Shape::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn Shape::move_by(Self, @geometry.Location) -> Self
+pub fn Shape::moved(Self, @geometry.Location) -> Self raise
+pub fn Shape::order(Self) -> Double
+pub fn Shape::orientation(Self) -> @geometry.Vector raise
+pub fn Shape::position(Self) -> @geometry.Vector raise
+pub fn Shape::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Shape::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Shape::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn Shape::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn Shape::set_color(Self, @geometry.Color?) -> Unit
+pub fn Shape::set_label(Self, String) -> Unit
+pub fn Shape::set_location(Self, @geometry.Location) -> Unit
+pub fn Shape::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn Shape::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn Shape::shape_data(Self) -> ShapeData
+pub fn Shape::shape_type(Self) -> ShapeType
+pub fn Shape::shell(Self) -> Shell raise
+pub fn Shape::shells(Self) -> ShapeList[Shell] raise
+pub fn Shape::solid(Self) -> Solid raise
+pub fn Shape::solids(Self) -> ShapeList[Solid] raise
+pub fn Shape::static_moments(Self) -> (Double, Double, Double) raise
+pub fn Shape::sub(Self, Array[&AnyShape]) -> Self raise
+pub fn Shape::to_compound(Self) -> Compound?
+pub fn Shape::to_edge(Self) -> Edge?
+pub fn Shape::to_face(Self) -> Face?
+pub fn Shape::to_shell(Self) -> Shell?
+pub fn Shape::to_solid(Self) -> Solid?
+pub fn Shape::to_vertex(Self) -> Vertex?
+pub fn Shape::to_wire(Self) -> Wire?
+pub fn Shape::topo_owner(Self) -> Self?
+pub fn Shape::topo_parent(Self) -> Self?
+pub fn Shape::translate(Self, @geometry.Vector) -> Self raise
+pub fn Shape::vertex(Self) -> Vertex raise
+pub fn Shape::vertices(Self) -> ShapeList[Vertex] raise
+pub fn Shape::volume(Self) -> Double
+pub fn Shape::wire(Self) -> Wire raise
+pub fn Shape::wires(Self) -> ShapeList[Wire] raise
+pub impl AnyShape for Shape
+pub impl ShapeLike for Shape
+pub impl Eq for Shape
+pub impl Hash for Shape
+pub impl Show for Shape
+
+pub struct ShapeData {
+  // private fields
+}
+
+pub struct ShapeList[T] {
+  // private fields
+}
+pub fn[T : AnyShape] ShapeList::as_any(Self[T]) -> Array[&AnyShape]
+#alias("_[_]")
+pub fn[T] ShapeList::at(Self[T], Int32) -> T
+pub fn[T] ShapeList::concat(Self[T], Self[T]) -> Self[T]
+pub fn[T : ShapeLike] ShapeList::difference(Self[T], Self[T]) -> Self[T]
+pub fn[T : ShapeLike] ShapeList::edges(Self[T]) -> Self[Edge] raise
+pub fn[T : ShapeLike] ShapeList::faces(Self[T]) -> Self[Face] raise
+pub fn[T] ShapeList::filter_by(Self[T], (T) -> Bool raise?, reverse? : Bool) -> Self[T] raise?
+pub fn[T : ShapeLike] ShapeList::filter_by_axis(Self[T], @geometry.Axis, reverse? : Bool, tolerance? : Double) -> Self[T] raise
+pub fn[T : ShapeLike] ShapeList::filter_by_geom_type(Self[T], @enums.GeomType, reverse? : Bool) -> Self[T] raise
+pub fn[T : ShapeLike] ShapeList::filter_by_plane(Self[T], @geometry.Plane, reverse? : Bool, tolerance? : Double) -> Self[T] raise
+pub fn[T : ShapeLike] ShapeList::filter_by_position(Self[T], @geometry.Axis, Double, Double, inclusive? : (Bool, Bool)) -> Self[T] raise
+pub fn[T] ShapeList::filter_by_value(Self[T], (T) -> Double raise?, Double, tolerance? : Double, reverse? : Bool) -> Self[T] raise?
+pub fn[T] ShapeList::first(Self[T]) -> T raise
+pub fn[T : ShapeLike] ShapeList::group_by(Self[T], axis? : @geometry.Axis, reverse? : Bool, tol_digits? : Int32) -> GroupBy[T] raise
+pub fn[T] ShapeList::group_by_key(Self[T], (T) -> Double raise?, reverse? : Bool, tol_digits? : Int32) -> GroupBy[T] raise?
+pub fn[T : ShapeLike] ShapeList::intersection(Self[T], Self[T]) -> Self[T]
+pub fn[T] ShapeList::is_empty(Self[T]) -> Bool
+pub fn[T] ShapeList::iter(Self[T]) -> Iter[T]
+pub fn[T] ShapeList::last(Self[T]) -> T raise
+pub fn[T] ShapeList::length(Self[T]) -> Int32
+pub fn[T] ShapeList::new(Array[T]) -> Self[T]
+pub fn[T : ShapeLike] ShapeList::shells(Self[T]) -> Self[Shell] raise
+pub fn[T : ShapeLike] ShapeList::solids(Self[T]) -> Self[Solid] raise
+pub fn[T : ShapeLike] ShapeList::sort_by(Self[T], @geometry.Axis, reverse? : Bool) -> Self[T] raise
+pub fn[T : ShapeLike] ShapeList::sort_by_distance(Self[T], @geometry.Vector, reverse? : Bool) -> Self[T] raise
+pub fn[T, K : Compare] ShapeList::sort_by_key(Self[T], (T) -> K raise?, reverse? : Bool) -> Self[T] raise?
+pub fn[T] ShapeList::to_array(Self[T]) -> Array[T]
+pub fn[T : ShapeLike] ShapeList::to_shapes(Self[T]) -> Self[Shape]
+pub fn[T : ShapeLike] ShapeList::vertices(Self[T]) -> Self[Vertex] raise
+pub fn[T : ShapeLike] ShapeList::wires(Self[T]) -> Self[Wire] raise
+pub impl[T] Add for ShapeList[T]
+pub impl[T : ShapeLike] BitAnd for ShapeList[T]
+pub impl[T : ShapeLike] Sub for ShapeList[T]
+
+#derive(Compare, Eq, Hash)
+pub(all) enum ShapeType {
+  Compound
+  CompSolid
+  Solid
+  Shell
+  Face
+  Wire
+  Edge
+  Vertex
+}
+pub impl Show for ShapeType
+
+pub struct Shell {
+  // private fields
+}
+pub fn Shell::add(Self, Array[&AnyShape]) -> Shape raise
+pub fn Shell::area(Self) -> Double
+pub fn Shell::as_shape(Self) -> Shape
+pub fn Shell::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn Shell::center(Self) -> @geometry.Vector raise
+pub fn Shell::class_type(Self) -> ShapeType
+pub fn Shell::clean(Self) -> Self
+pub fn Shell::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn Shell::color(Self) -> @geometry.Color?
+pub fn Shell::compound(Self) -> Compound raise
+pub fn Shell::compounds(Self) -> ShapeList[Compound] raise
+pub fn Shell::compute_volume(Self) -> Double raise
+pub fn Shell::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Shell::dim(Self) -> Int32?
+pub fn Shell::distance(Self, &AnyShape) -> Double raise
+pub fn Shell::distance_to(Self, &AnyShape) -> Double raise
+pub fn Shell::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn Shell::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Shell::edge(Self) -> Edge raise
+pub fn Shell::edges(Self) -> ShapeList[Edge] raise
+pub fn Shell::face(Self) -> Face raise
+pub fn Shell::faces(Self) -> ShapeList[Face] raise
+pub fn Shell::fix(Self) -> Self raise
+pub fn Shell::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
+pub fn Shell::geom_type(Self) -> @enums.GeomType raise
+pub fn Shell::get_top_level_shapes(Self) -> ShapeList[Shape] raise
+pub fn Shell::hash_code(Self) -> Int64
+pub fn Shell::is_empty(Self) -> Bool
+pub fn Shell::is_equal(Self, &AnyShape) -> Bool
+pub fn Shell::is_same(Self, &AnyShape) -> Bool
+pub fn Shell::is_valid(Self) -> Bool
+pub fn Shell::label(Self) -> String
+pub fn Shell::locate(Self, @geometry.Location) -> Self
+pub fn Shell::located(Self, @geometry.Location) -> Self raise
+pub fn Shell::location(Self) -> @geometry.Location raise
+pub fn Shell::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn Shell::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn Shell::move_by(Self, @geometry.Location) -> Self
+pub fn Shell::moved(Self, @geometry.Location) -> Self raise
+pub fn Shell::order(Self) -> Double
+pub fn Shell::orientation(Self) -> @geometry.Vector raise
+pub fn Shell::position(Self) -> @geometry.Vector raise
+pub fn Shell::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Shell::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Shell::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn Shell::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn Shell::set_color(Self, @geometry.Color?) -> Unit
+pub fn Shell::set_label(Self, String) -> Unit
+pub fn Shell::set_location(Self, @geometry.Location) -> Unit
+pub fn Shell::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn Shell::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn Shell::shape_data(Self) -> ShapeData
+pub fn Shell::shape_type(Self) -> ShapeType
+pub fn Shell::shell(Self) -> Self raise
+pub fn Shell::shells(Self) -> ShapeList[Self] raise
+pub fn Shell::solid(Self) -> Solid raise
+pub fn Shell::solids(Self) -> ShapeList[Solid] raise
+pub fn Shell::static_moments(Self) -> (Double, Double, Double) raise
+pub fn Shell::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Shell::topo_owner(Self) -> Shape?
+pub fn Shell::topo_parent(Self) -> Shape?
+pub fn Shell::translate(Self, @geometry.Vector) -> Self raise
+pub fn Shell::vertex(Self) -> Vertex raise
+pub fn Shell::vertices(Self) -> ShapeList[Vertex] raise
+pub fn Shell::volume(Self) -> Double
+pub fn Shell::wire(Self) -> Wire raise
+pub fn Shell::wires(Self) -> ShapeList[Wire] raise
+pub impl AnyShape for Shell
+pub impl ShapeLike for Shell
+pub impl Show for Shell
+
+pub struct Solid {
+  // private fields
+}
+pub fn Solid::add(Self, Array[&AnyShape]) -> Shape raise
+pub fn Solid::area(Self) -> Double
+pub fn Solid::as_shape(Self) -> Shape
+pub fn Solid::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn Solid::center(Self) -> @geometry.Vector raise
+pub fn Solid::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
+pub fn Solid::chamfer(Self, Double, Array[Edge], length2? : Double, face? : Face) -> Self raise
+pub fn Solid::class_type(Self) -> ShapeType
+pub fn Solid::clean(Self) -> Self
+pub fn Solid::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn Solid::color(Self) -> @geometry.Color?
+pub fn Solid::compound(Self) -> Compound raise
+pub fn Solid::compounds(Self) -> ShapeList[Compound] raise
+pub fn Solid::compute_volume(Self) -> Double raise
+pub fn Solid::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Solid::dim(Self) -> Int32?
+pub fn Solid::distance(Self, &AnyShape) -> Double raise
+pub fn Solid::distance_to(Self, &AnyShape) -> Double raise
+pub fn Solid::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn Solid::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Solid::edge(Self) -> Edge raise
+pub fn Solid::edges(Self) -> ShapeList[Edge] raise
+pub fn Solid::face(Self) -> Face raise
+pub fn Solid::faces(Self) -> ShapeList[Face] raise
+pub fn Solid::fillet(Self, Double, Array[Edge]) -> Self raise
+pub fn Solid::fix(Self) -> Self raise
+pub fn Solid::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
+pub fn Solid::geom_type(Self) -> @enums.GeomType raise
+pub fn Solid::get_top_level_shapes(Self) -> ShapeList[Shape] raise
+pub fn Solid::hash_code(Self) -> Int64
+pub fn Solid::is_empty(Self) -> Bool
+pub fn Solid::is_equal(Self, &AnyShape) -> Bool
+pub fn Solid::is_same(Self, &AnyShape) -> Bool
+pub fn Solid::is_valid(Self) -> Bool
+pub fn Solid::label(Self) -> String
+pub fn Solid::locate(Self, @geometry.Location) -> Self
+pub fn Solid::located(Self, @geometry.Location) -> Self raise
+pub fn Solid::location(Self) -> @geometry.Location raise
+pub fn Solid::make_box(Double, Double, Double, plane? : @geometry.Plane) -> Self raise OcctError
+pub fn Solid::make_cone(Double, Double, Double, plane? : @geometry.Plane, angle? : Double) -> Self raise OcctError
+pub fn Solid::make_cylinder(Double, Double, plane? : @geometry.Plane, angle? : Double) -> Self raise OcctError
+pub fn Solid::make_sphere(Double, plane? : @geometry.Plane, angle1? : Double, angle2? : Double, angle3? : Double) -> Self raise OcctError
+pub fn Solid::make_torus(Double, Double, plane? : @geometry.Plane, start_angle? : Double, end_angle? : Double, major_angle? : Double) -> Self raise OcctError
+pub fn Solid::make_wedge(Double, Double, Double, Double, Double, Double, Double, plane? : @geometry.Plane) -> Self raise OcctError
+pub fn Solid::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn Solid::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn Solid::move_by(Self, @geometry.Location) -> Self
+pub fn Solid::moved(Self, @geometry.Location) -> Self raise
+pub fn Solid::order(Self) -> Double
+pub fn Solid::orientation(Self) -> @geometry.Vector raise
+pub fn Solid::position(Self) -> @geometry.Vector raise
+pub fn Solid::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Solid::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Solid::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn Solid::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn Solid::set_color(Self, @geometry.Color?) -> Unit
+pub fn Solid::set_label(Self, String) -> Unit
+pub fn Solid::set_location(Self, @geometry.Location) -> Unit
+pub fn Solid::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn Solid::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn Solid::shape_data(Self) -> ShapeData
+pub fn Solid::shape_type(Self) -> ShapeType
+pub fn Solid::shell(Self) -> Shell raise
+pub fn Solid::shells(Self) -> ShapeList[Shell] raise
+pub fn Solid::solid(Self) -> Self raise
+pub fn Solid::solids(Self) -> ShapeList[Self] raise
+pub fn Solid::static_moments(Self) -> (Double, Double, Double) raise
+pub fn Solid::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Solid::topo_owner(Self) -> Shape?
+pub fn Solid::topo_parent(Self) -> Shape?
+pub fn Solid::translate(Self, @geometry.Vector) -> Self raise
+pub fn Solid::vertex(Self) -> Vertex raise
+pub fn Solid::vertices(Self) -> ShapeList[Vertex] raise
+pub fn Solid::volume(Self) -> Double
+pub fn Solid::wire(Self) -> Wire raise
+pub fn Solid::wires(Self) -> ShapeList[Wire] raise
+pub impl AnyShape for Solid
+pub impl Mixin3D for Solid
+pub impl ShapeLike for Solid
+pub impl Show for Solid
+
+pub struct Vertex {
+  // private fields
+}
+pub fn Vertex::add(Self, @geometry.Vector) -> Self raise OcctError
+pub fn Vertex::area(Self) -> Double
+pub fn Vertex::as_shape(Self) -> Shape
+pub fn Vertex::at(@geometry.Vector) -> Self raise OcctError
+pub fn Vertex::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn Vertex::center(Self) -> @geometry.Vector raise
+pub fn Vertex::class_type(Self) -> ShapeType
+pub fn Vertex::clean(Self) -> Self
+pub fn Vertex::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn Vertex::color(Self) -> @geometry.Color?
+pub fn Vertex::compound(Self) -> Compound raise
+pub fn Vertex::compounds(Self) -> ShapeList[Compound] raise
+pub fn Vertex::compute_volume(Self) -> Double raise
+pub fn Vertex::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Vertex::dim(Self) -> Int32?
+pub fn Vertex::distance(Self, &AnyShape) -> Double raise
+pub fn Vertex::distance_to(Self, &AnyShape) -> Double raise
+pub fn Vertex::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn Vertex::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Vertex::edge(Self) -> Edge raise
+pub fn Vertex::edges(Self) -> ShapeList[Edge] raise
+pub fn Vertex::face(Self) -> Face raise
+pub fn Vertex::faces(Self) -> ShapeList[Face] raise
+pub fn Vertex::fix(Self) -> Self raise
+pub fn Vertex::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
+pub fn Vertex::geom_type(Self) -> @enums.GeomType raise
+pub fn Vertex::get_top_level_shapes(Self) -> ShapeList[Shape] raise
+pub fn Vertex::hash_code(Self) -> Int64
+pub fn Vertex::is_empty(Self) -> Bool
+pub fn Vertex::is_equal(Self, &AnyShape) -> Bool
+pub fn Vertex::is_same(Self, &AnyShape) -> Bool
+pub fn Vertex::is_valid(Self) -> Bool
+pub fn Vertex::label(Self) -> String
+pub fn Vertex::locate(Self, @geometry.Location) -> Self
+pub fn Vertex::located(Self, @geometry.Location) -> Self raise
+pub fn Vertex::location(Self) -> @geometry.Location raise
+pub fn Vertex::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn Vertex::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn Vertex::move_by(Self, @geometry.Location) -> Self
+pub fn Vertex::moved(Self, @geometry.Location) -> Self raise
+pub fn Vertex::new(Double, Double, Double) -> Self raise OcctError
+pub fn Vertex::order(Self) -> Double
+pub fn Vertex::orientation(Self) -> @geometry.Vector raise
+pub fn Vertex::position(Self) -> @geometry.Vector raise
+pub fn Vertex::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Vertex::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Vertex::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn Vertex::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn Vertex::set_color(Self, @geometry.Color?) -> Unit
+pub fn Vertex::set_label(Self, String) -> Unit
+pub fn Vertex::set_location(Self, @geometry.Location) -> Unit
+pub fn Vertex::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn Vertex::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn Vertex::shape_data(Self) -> ShapeData
+pub fn Vertex::shape_type(Self) -> ShapeType
+pub fn Vertex::shell(Self) -> Shell raise
+pub fn Vertex::shells(Self) -> ShapeList[Shell] raise
+pub fn Vertex::solid(Self) -> Solid raise
+pub fn Vertex::solids(Self) -> ShapeList[Solid] raise
+pub fn Vertex::static_moments(Self) -> (Double, Double, Double) raise
+pub fn Vertex::sub(Self, @geometry.Vector) -> Self raise OcctError
+pub fn Vertex::to_tuple(Self) -> (Double, Double, Double)
+pub fn Vertex::to_vector(Self) -> @geometry.Vector
+pub fn Vertex::topo_owner(Self) -> Shape?
+pub fn Vertex::topo_parent(Self) -> Shape?
+pub fn Vertex::translate(Self, @geometry.Vector) -> Self raise
+pub fn Vertex::vertex(Self) -> Self raise
+pub fn Vertex::vertices(Self) -> ShapeList[Self] raise
+pub fn Vertex::volume(Self) -> Double
+pub fn Vertex::wire(Self) -> Wire raise
+pub fn Vertex::wires(Self) -> ShapeList[Wire] raise
+pub fn Vertex::x(Self) -> Double
+pub fn Vertex::y(Self) -> Double
+pub fn Vertex::z(Self) -> Double
+pub impl AnyShape for Vertex
+pub impl ShapeLike for Vertex
+pub impl Show for Vertex
+
+pub struct Wire {
+  // private fields
+}
+pub fn Wire::add(Self, Array[&AnyShape]) -> Shape raise
+pub fn Wire::area(Self) -> Double
+pub fn Wire::as_shape(Self) -> Shape
+pub fn Wire::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn Wire::center(Self) -> @geometry.Vector raise
+pub fn Wire::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
+pub fn Wire::class_type(Self) -> ShapeType
+pub fn Wire::clean(Self) -> Self
+pub fn Wire::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn Wire::color(Self) -> @geometry.Color?
+pub fn Wire::compound(Self) -> Compound raise
+pub fn Wire::compounds(Self) -> ShapeList[Compound] raise
+pub fn Wire::compute_volume(Self) -> Double raise
+pub fn Wire::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Wire::dim(Self) -> Int32?
+pub fn Wire::distance(Self, &AnyShape) -> Double raise
+pub fn Wire::distance_to(Self, &AnyShape) -> Double raise
+pub fn Wire::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn Wire::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Wire::edge(Self) -> Edge raise
+pub fn Wire::edges(Self) -> ShapeList[Edge] raise
+pub fn Wire::end_point(Self) -> @geometry.Vector raise
+pub fn Wire::face(Self) -> Face raise
+pub fn Wire::faces(Self) -> ShapeList[Face] raise
+pub fn Wire::fix(Self) -> Self raise
+pub fn Wire::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
+pub fn Wire::geom_type(Self) -> @enums.GeomType raise
+pub fn Wire::get_top_level_shapes(Self) -> ShapeList[Shape] raise
+pub fn Wire::hash_code(Self) -> Int64
+pub fn Wire::is_empty(Self) -> Bool
+pub fn Wire::is_equal(Self, &AnyShape) -> Bool
+pub fn Wire::is_forward(Self) -> Bool raise
+pub fn Wire::is_same(Self, &AnyShape) -> Bool
+pub fn Wire::is_valid(Self) -> Bool
+pub fn Wire::label(Self) -> String
+pub fn Wire::length(Self) -> Double
+pub fn Wire::locate(Self, @geometry.Location) -> Self
+pub fn Wire::located(Self, @geometry.Location) -> Self raise
+pub fn Wire::location(Self) -> @geometry.Location raise
+pub fn Wire::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn Wire::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn Wire::move_by(Self, @geometry.Location) -> Self
+pub fn Wire::moved(Self, @geometry.Location) -> Self raise
+pub fn Wire::order(Self) -> Double
+pub fn Wire::orientation(Self) -> @geometry.Vector raise
+pub fn Wire::position(Self) -> @geometry.Vector raise
+pub fn Wire::position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn Wire::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Wire::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Wire::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn Wire::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn Wire::set_color(Self, @geometry.Color?) -> Unit
+pub fn Wire::set_label(Self, String) -> Unit
+pub fn Wire::set_location(Self, @geometry.Location) -> Unit
+pub fn Wire::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn Wire::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn Wire::shape_data(Self) -> ShapeData
+pub fn Wire::shape_type(Self) -> ShapeType
+pub fn Wire::shell(Self) -> Shell raise
+pub fn Wire::shells(Self) -> ShapeList[Shell] raise
+pub fn Wire::solid(Self) -> Solid raise
+pub fn Wire::solids(Self) -> ShapeList[Solid] raise
+pub fn Wire::start_point(Self) -> @geometry.Vector raise
+pub fn Wire::static_moments(Self) -> (Double, Double, Double) raise
+pub fn Wire::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Wire::topo_owner(Self) -> Shape?
+pub fn Wire::topo_parent(Self) -> Shape?
+pub fn Wire::translate(Self, @geometry.Vector) -> Self raise
+pub fn Wire::vertex(Self) -> Vertex raise
+pub fn Wire::vertices(Self) -> ShapeList[Vertex] raise
+pub fn Wire::volume(Self) -> Double
+pub fn Wire::wire(Self) -> Self raise
+pub fn Wire::wires(Self) -> ShapeList[Self] raise
+pub impl AnyShape for Wire
+pub impl Mixin1D for Wire
+pub impl ShapeLike for Wire
+pub impl Show for Wire
+
+// Type aliases
+
+// Traits
+pub(open) trait AnyShape {
+  fn shape_data(Self) -> ShapeData
+  fn class_type(Self) -> ShapeType
+}
+
+pub(open) trait Mixin1D : ShapeLike {
+  fn length(Self) -> Double = _
+  fn is_forward(Self) -> Bool raise = _
+  fn center_of(Self, @enums.CenterOf) -> @geometry.Vector raise = _
+  fn position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+  fn start_point(Self) -> @geometry.Vector raise = _
+  fn end_point(Self) -> @geometry.Vector raise = _
+}
+
+pub(open) trait Mixin3D : ShapeLike {
+  fn center_of(Self, @enums.CenterOf) -> @geometry.Vector raise = _
+  fn fillet(Self, Double, Array[Edge]) -> Self raise = _
+  fn chamfer(Self, Double, Array[Edge], length2? : Double, face? : Face) -> Self raise = _
+}
+
+pub(open) trait ShapeLike : AnyShape {
+  fn from_data(ShapeData) -> Self
+  fn dim(Self) -> Int32?
+  fn order(Self) -> Double
+  fn center(Self) -> @geometry.Vector raise
+  fn volume(Self) -> Double = _
+  fn is_empty(Self) -> Bool = _
+  fn shape_type(Self) -> ShapeType = _
+  fn as_shape(Self) -> Shape = _
+  fn label(Self) -> String = _
+  fn set_label(Self, String) -> Unit = _
+  fn color(Self) -> @geometry.Color? = _
+  fn set_color(Self, @geometry.Color?) -> Unit = _
+  fn topo_parent(Self) -> Shape? = _
+  fn topo_owner(Self) -> Shape? = _
+  fn is_valid(Self) -> Bool = _
+  fn area(Self) -> Double = _
+  fn geom_type(Self) -> @enums.GeomType raise = _
+  fn location(Self) -> @geometry.Location raise = _
+  fn set_location(Self, @geometry.Location) -> Unit = _
+  fn position(Self) -> @geometry.Vector raise = _
+  fn set_position(Self, @geometry.Vector) -> Unit raise = _
+  fn orientation(Self) -> @geometry.Vector raise = _
+  fn set_orientation(Self, @geometry.Vector) -> Unit raise = _
+  fn matrix_of_inertia(Self) -> Array[Array[Double]] raise = _
+  fn static_moments(Self) -> (Double, Double, Double) raise = _
+  fn principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise = _
+  fn radius_of_gyration(Self, @geometry.Axis) -> Double raise = _
+  fn compute_volume(Self) -> Double raise = _
+  fn bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise = _
+  fn clean(Self) -> Self = _
+  fn fix(Self) -> Self raise = _
+  fn is_same(Self, &AnyShape) -> Bool = _
+  fn is_equal(Self, &AnyShape) -> Bool = _
+  fn hash_code(Self) -> Int64 = _
+  fn vertices(Self) -> ShapeList[Vertex] raise = _
+  fn vertex(Self) -> Vertex raise = _
+  fn edges(Self) -> ShapeList[Edge] raise = _
+  fn edge(Self) -> Edge raise = _
+  fn wires(Self) -> ShapeList[Wire] raise = _
+  fn wire(Self) -> Wire raise = _
+  fn faces(Self) -> ShapeList[Face] raise = _
+  fn face(Self) -> Face raise = _
+  fn shells(Self) -> ShapeList[Shell] raise = _
+  fn shell(Self) -> Shell raise = _
+  fn solids(Self) -> ShapeList[Solid] raise = _
+  fn solid(Self) -> Solid raise = _
+  fn compounds(Self) -> ShapeList[Compound] raise = _
+  fn compound(Self) -> Compound raise = _
+  fn get_top_level_shapes(Self) -> ShapeList[Shape] raise = _
+  fn moved(Self, @geometry.Location) -> Self raise = _
+  fn located(Self, @geometry.Location) -> Self raise = _
+  fn move_by(Self, @geometry.Location) -> Self = _
+  fn locate(Self, @geometry.Location) -> Self = _
+  fn rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise = _
+  fn translate(Self, @geometry.Vector) -> Self raise = _
+  fn scale(Self, Double, about? : @geometry.Vector) -> Self raise = _
+  fn mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise = _
+  fn distance(Self, &AnyShape) -> Double raise = _
+  fn distance_to(Self, &AnyShape) -> Double raise = _
+  fn distance_to_point(Self, @geometry.Vector) -> Double raise = _
+  fn distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise = _
+  fn closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise = _
+  fn fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise = _
+  fn cut(Self, Array[&AnyShape]) -> Shape raise = _
+  fn add(Self, Array[&AnyShape]) -> Shape raise = _
+  fn sub(Self, Array[&AnyShape]) -> Shape raise = _
+}
