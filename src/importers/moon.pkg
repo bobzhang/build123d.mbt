@@ -5,11 +5,11 @@ import {
   "bobzhang/build123d/geometry",
   "bobzhang/build123d/enums",
   "bobzhang/build123d/topology",
+  "bobzhang/build123d/build123d",
 }
 
 import {
   "bobzhang/build123d/exporters",
-  "bobzhang/build123d/build123d",
 } for "test"
 
 supported_targets = "-all+native"

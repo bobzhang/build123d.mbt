@@ -177,6 +177,14 @@ void *tp_project_wire(const void *w, const void *target, int parallel, double *v
 int tp_convexity(const void *e, const void *parent);
 // TopExp::FirstVertex (the curve's first, ignoring orientation)
 void *tp_first_vertex(const void *e);
+// BinTools::Write to a stream (with triangulation)
+int tp_brep_to_bytes(const void *s);
+// BinTools::Read from a stream
+void *tp_brep_from_bytes(const char *data, int length);
+// 7 float32: TranslationPart xyz, GetRotation xyzw
+int tp_location_to_bytes(double *trsf);
+// buffer: the 13 trsf parts of SetTransformation(q, v)
+int tp_location_from_bytes(const char *data, int length);
 // topo_explore_connected_faces: compound of the parent's faces at the edge
 void *tp_sheet_connected_faces(const void *edge, const void *parent);
 // _topods_material_side: out[3]; false: not an edge of the face

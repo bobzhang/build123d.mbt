@@ -3,9 +3,11 @@
 //
 // Fonts are OpenCascade's (Font_FontMgr, which finds the system fonts) plus
 // build123d's bundled single-line font "Relief SingleLine Clean", aliased
-// "singleline" (shim/fonts). Text is not available in the WebAssembly build:
-// every function there raises OcctError("Text isn't available in the web
-// build").
+// "singleline" (shim/fonts). The WebAssembly build has text too (OpenCascade
+// built with Emscripten's FreeType port) but no system fonts: the
+// single-line font is compiled into it, a font file can be registered, and
+// asking for any other font by name (find_font, make_text, resolve_font)
+// raises OcctError saying that browsers have no system fonts.
 //
 // Differences from build123d: a font file is read by OpenCascade (FreeType)
 // rather than fontTools, so faces are named by their FreeType family and

@@ -5809,13 +5809,13 @@ pub fn Text::sketch(self : Text) -> Sketch {
 ///|
 /// The object moved to `place` (build123d `Pos(...) * obj`).
 pub fn Text::at(self : Text, place : &Placement) -> Text raise {
-  self.moved(place.location())
+  { ..self, base: self.moved(place.location()).base }
 }
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
 pub fn[L : Places] Text::at_each(self : Text, places : L) -> Array[Text] raise {
-  places.locations().map(loc => self.moved(loc))
+  places.locations().map(loc => { ..self, base: self.moved(loc).base })
 }
 
 ///|
@@ -6303,13 +6303,13 @@ pub fn DimensionLine::sketch(self : DimensionLine) -> Sketch {
 ///|
 /// The object moved to `place` (build123d `Pos(...) * obj`).
 pub fn DimensionLine::at(self : DimensionLine, place : &Placement) -> DimensionLine raise {
-  self.moved(place.location())
+  { ..self, base: self.moved(place.location()).base }
 }
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
 pub fn[L : Places] DimensionLine::at_each(self : DimensionLine, places : L) -> Array[DimensionLine] raise {
-  places.locations().map(loc => self.moved(loc))
+  places.locations().map(loc => { ..self, base: self.moved(loc).base })
 }
 
 ///|
@@ -6469,13 +6469,13 @@ pub fn ExtensionLine::sketch(self : ExtensionLine) -> Sketch {
 ///|
 /// The object moved to `place` (build123d `Pos(...) * obj`).
 pub fn ExtensionLine::at(self : ExtensionLine, place : &Placement) -> ExtensionLine raise {
-  self.moved(place.location())
+  { ..self, base: self.moved(place.location()).base }
 }
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
 pub fn[L : Places] ExtensionLine::at_each(self : ExtensionLine, places : L) -> Array[ExtensionLine] raise {
-  places.locations().map(loc => self.moved(loc))
+  places.locations().map(loc => { ..self, base: self.moved(loc).base })
 }
 
 ///|

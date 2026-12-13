@@ -111,6 +111,13 @@ def gen(name, base):
     extra = EXTRA.get(name, [])
     fields = "".join(f"  {f} : {t}\n" for f, t, _ in extra)
     defaults = "".join(f", {f}: {d}" for f, _, d in extra)
+    # moving keeps the attributes, as build123d's moved copy does
+    if extra:
+        moved_at = "{ ..self, base: self.moved(place.location()).base }"
+        moved_each = "places.locations().map(loc => { ..self, base: self.moved(loc).base })"
+    else:
+        moved_at = "self.moved(place.location())"
+        moved_each = "places.locations().map(loc => self.moved(loc))"
     w(f"///|\npub struct {name} {{\n  priv base : {b['inner']}\n{fields}}}\n")
     w(f"///|\npub impl @topology.AnyShape for {name} with shape_data(self) {{\n  self.base.shape_data()\n}}\n")
     w(f"///|\npub impl @topology.AnyShape for {name} with class_type(_) {{\n  {b['cls']}\n}}\n")
@@ -251,13 +258,13 @@ pub fn {name}::as_{acc}(self : {name}) -> @topology.{base} {{
     w(f"""///|
 /// The object moved to `place` (build123d `Pos(...) * obj`).
 pub fn {name}::at(self : {name}, place : &Placement) -> {name} raise {{
-  self.moved(place.location())
+  {moved_at}
 }}
 """)
     w(f"""///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
 pub fn[L : Places] {name}::at_each(self : {name}, places : L) -> Array[{name}] raise {{
-  places.locations().map(loc => self.moved(loc))
+  {moved_each}
 }}
 """)
     w(f"""///|

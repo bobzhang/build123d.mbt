@@ -111,6 +111,45 @@ fn run() -> Unit raise {
   println("square-to-round adapter: volume = \{adapter.volume()}")
   report("loft valid", adapter.is_valid())
   algebra_and_builders()
+  text()
+}
+
+///|
+/// Text in build123d's bundled single-line font, outlined and extruded.
+/// This works natively and in the WebAssembly build (where the font is
+/// compiled in and there are no system fonts).
+fn text() -> Unit raise {
+  println("8. text")
+  let font = @topology.FontManager::new().find_font("singleline", Regular)
+  report(
+    "bundled single-line font found",
+    font is Some(f) && f.single_stroke && f.name == "Relief SingleLine Clean",
+  )
+  // each digit's strokes, 1 mm wide, merge into one face per glyph
+  let label = @build123d.Text("123", 10, font="singleline", single_line_width=1.0)
+  let raised = label.extrude(amount=2)
+  let bb = raised.bounding_box()
+  println("  \"123\" extruded 2: \{raised.solids().length()} solids, \{raised.faces().length()} faces, volume = \{raised.volume()}")
+  report("one face per glyph", label.faces().length() == 3)
+  report("three solids, 2 high", raised.solids().length() == 3 && approx(bb.size.z, 2.0, 1.0e-6))
+  report("text solids valid", raised.is_valid())
+  // a named system font: OpenCascade's natively; the web build has none,
+  // and its error says so
+  let system = try @topology.FontManager::new().find_font("Arial", Regular) catch {
+    e => Err("\{e}")
+  } noraise {
+    f => Ok(f)
+  }
+  match system {
+    Ok(_) => report("a system font is found (native build)", true)
+    Err(msg) => {
+      println("    -> \{msg}")
+      report(
+        "no system fonts in the web build, and the error says so",
+        msg.contains("browsers have no system fonts"),
+      )
+    }
+  }
 }
 
 ///|

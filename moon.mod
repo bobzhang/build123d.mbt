@@ -15,3 +15,8 @@ readme = "README.md"
 preferred_target = "native"
 
 source = "src"
+
+import {
+  "bobzhang/ocp_gordon@0.1.0",
+  "bobzhang/bd_materials@0.1.0",
+}
