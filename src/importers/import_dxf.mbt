@@ -33,6 +33,7 @@ priv struct DxfBlock {
 priv struct DxfDoc {
   entities : Array[DxfEntity]
   blocks : Map[String, DxfBlock]
+  inserting : Array[String] // the blocks being inserted, innermost last
 }
 
 ///|
@@ -172,7 +173,7 @@ fn parse_dxf(text : String) -> DxfDoc raise {
   if !tags.iter().any(t => t.code == 0 && t.value.trim(chars=" ") == "SECTION") {
     raise value_error("no sections")
   }
-  let doc = { entities: [], blocks: Map([]), }
+  let doc = { entities: [], blocks: Map([]), inserting: [] }
   let mut i = 0
   while i < tags.length() {
     let t = tags[i]
@@ -445,6 +446,21 @@ fn process_spline(entity : DxfEntity) -> @topology.Edge raise {
 }
 
 ///|
+/// The start angle and signed size of a HATCH arc or ellipse edge from its
+/// group codes 50, 51 and 73. A clockwise edge (73 = 0) stores its angles
+/// clockwise, as 360 - angle (ezdxf turns them into counter-clockwise
+/// start 360 - end and end 360 - start): it starts at 360 - start and runs
+/// clockwise to 360 - end. (build123d starts it at ezdxf's start angle,
+/// which draws the mirror image of the arc.)
+fn hatch_angles(start : Double, end : Double, ccw : Double) -> (Double, Double) {
+  if ccw != 0.0 {
+    (start, end - start)
+  } else {
+    (360.0 - start, -(end - start))
+  }
+}
+
+///|
 /// build123d `process_hatch`: the boundary paths the hatch style renders,
 /// polyline paths as bulge polylines and edge paths as their edges.
 fn process_hatch(
@@ -514,9 +530,7 @@ fn process_hatch(
           }
           2 => {
             let (cx, cy, r) = (next(10), next(20), next(40))
-            let (s, e) = (next(50), next(51))
-            let ccw = next(73) != 0.0
-            let size = if ccw { e - s } else { -(e - s) }
+            let (s, size) = hatch_angles(next(50), next(51), next(73))
             edges.push(
               center_arc(@geometry.Vector::new(cx, cy, z_value), r, s, size),
             )
@@ -524,9 +538,7 @@ fn process_hatch(
           3 => {
             let (cx, cy, mx, my) = (next(10), next(20), next(11), next(21))
             let ratio = next(40)
-            let (s, e) = (next(50), next(51))
-            let ccw = next(73) != 0.0
-            let size = if ccw { e - s } else { -(e - s) }
+            let (s, size) = hatch_angles(next(50), next(51), next(73))
             let x_radius = (mx * mx + my * my).sqrt()
             edges.push(
               elliptical_center_arc(
@@ -872,6 +884,11 @@ fn process_insert(
     Some(b) => b
     None => raise value_error("Undefined block: \{name}")
   }
+  // a block that (indirectly) inserts itself would never end
+  if doc.inserting.contains(name.to_upper()) {
+    raise value_error("Recursive block reference: \{name}")
+  }
+  doc.inserting.push(name.to_upper())
   let insert = entity.point(10)
   let sx = entity.num(41, default=1.0)
   let sy = entity.num(42, default=1.0)
@@ -927,6 +944,7 @@ fn process_insert(
       }
     }
   }
+  doc.inserting.pop() |> ignore
   out
 }
 
@@ -941,10 +959,11 @@ pub fn import_dxf(
     raise @topology.FileNotFoundError(dxf_file)
   }
   let bytes = @topology.read_file(dxf_file)
-  import_dxf_text(latin1(bytes), warnings~) catch {
-    @geometry.ValueError(m) if m.has_prefix("Unsupported") =>
-      raise value_error(m)
-    @geometry.ValueError(_) => raise value_error("Failed to read \{dxf_file}")
+  // only a file that cannot be read becomes "Failed to read" (ezdxf's
+  // DXFStructureError); errors converting its entities stay as they are
+  import_dxf_text(dxf_decode(bytes), warnings~) catch {
+    @geometry.ValueError("Failed to read DXF text") =>
+      raise value_error("Failed to read \{dxf_file}")
     e => raise e
   }
 }
@@ -966,6 +985,30 @@ pub fn import_dxf_text(
     out.append(process_entity(entity, doc, warnings))
   }
   out
+}
+
+///|
+/// The text of a DXF file as ezdxf reads it: UTF-8 from R2007 ($ACADVER
+/// AC1021 and later), else one byte per character.
+fn dxf_decode(bytes : Bytes) -> String {
+  let text = latin1(bytes)
+  let version = match text.find("$ACADVER") {
+    Some(i) => {
+      // the value two lines further on: "$ACADVER", " 1", "AC1032"
+      let lines = text.view(start_offset=i).split("\n").take(3).collect()
+      if lines.length() == 3 {
+        lines[2].trim(chars=" \t\r").to_string()
+      } else {
+        ""
+      }
+    }
+    None => ""
+  }
+  if version >= "AC1021" {
+    @utf8.decode_lossy(bytes)
+  } else {
+    text
+  }
 }
 
 ///|
