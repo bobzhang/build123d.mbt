@@ -269,7 +269,7 @@ pub fn export_gltf_assembly(
   angular_deflection~ : Double = 0.1,
 ) -> Bool raise {
   nothing_to_export(to_export.shape)
-  @topology.io_export_gltf_xde(
+  let ok = @topology.io_export_gltf_xde(
     xde_nodes(to_export, false),
     file_path,
     length_unit_m(unit),
@@ -277,6 +277,11 @@ pub fn export_gltf_assembly(
     linear_deflection,
     angular_deflection,
   )
+  if ok {
+    // materials.mbt: the nodes' PBR materials
+    inject_node_materials(to_export, file_path, binary)
+  }
+  ok
 }
 
 ///|

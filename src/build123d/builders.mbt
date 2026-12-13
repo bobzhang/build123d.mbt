@@ -33,12 +33,14 @@ priv struct Core {
   mut before : @topology.Compound
   mut added : Array[@topology.Shape]
   mut locations : Array[@geometry.Location]
+  /// the material assigned to the builder's output (materials.mbt)
+  mut material : @bd_materials.FinishedMaterial?
 }
 
 ///|
 fn Core::new(dim : Int, locations : Array[@geometry.Location]) -> Core {
   let empty = @topology.Compound::empty()
-  { dim, obj: empty, before: empty, added: [], locations }
+  { dim, obj: empty, before: empty, added: [], locations, material: None }
 }
 
 ///|
@@ -286,6 +288,7 @@ pub fn BuildPart::BuildPart(
     pending_sheets: [],
   }
   body(b)
+  b.core.publish_material()
   b
 }
 
@@ -697,6 +700,7 @@ pub fn BuildSketch::BuildSketch(
     pending_edges: [],
   }
   body(s)
+  s.core.publish_material()
   s
 }
 
@@ -909,6 +913,7 @@ pub fn BuildLine::BuildLine(
     workplane,
   }
   body(l)
+  l.core.publish_material()
   l
 }
 
