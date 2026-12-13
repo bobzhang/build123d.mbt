@@ -761,3 +761,18 @@ pub fn Assembly::pre_order(self : Assembly) -> Array[(Assembly, Int)] {
 pub fn Shape::from_any(shape : &AnyShape) -> Shape {
   Shape::of_data(raw_type(any_raw(shape)), shape.shape_data())
 }
+
+///|
+/// The shape mapped by the affine transformation `matrix` (three rows of
+/// four: the linear part, then the translation). Similarities keep the
+/// curve types; non-uniform scales go through BRepBuilderAPI_GTransform.
+pub fn io_affine_transform(shape : &AnyShape, matrix : Array[Double]) -> Shape raise {
+  if matrix.length() != 12 {
+    raise @geometry.ValueError("affine_transform: 12 values expected")
+  }
+  let raw = raw_affine_transform(any_raw(shape), FixedArray::from_array(matrix))
+  if raw_is_null(raw) {
+    raise OcctError(last_error())
+  }
+  Shape::of_data(raw_type(raw), ShapeData::new(raw))
+}

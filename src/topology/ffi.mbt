@@ -111,6 +111,11 @@ extern "C" fn raw_shape_from_mesh(xyz : FixedArray[Double], vertex_count : Int, 
 extern "C" fn raw_make_bspline(poles : FixedArray[Double], count : Int, knots : FixedArray[Double], knot_count : Int, weights : FixedArray[Double], weight_count : Int, degree : Int, periodic : Bool) -> RawShape = "mbt_tp_make_bspline"
 
 ///|
+/// 3x4 affine map, non-uniform scale allowed
+#borrow(s, m)
+extern "C" fn raw_affine_transform(s : RawShape, m : FixedArray[Double]) -> RawShape = "mbt_tp_affine_transform"
+
+///|
 /// points[6]: start, end
 #borrow(points)
 extern "C" fn raw_make_line(points : FixedArray[Double]) -> RawShape = "mbt_tp_make_line"

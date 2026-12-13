@@ -25,3 +25,4 @@ shape tp_export_parts(shape s, int mode)                    # 1 wires not in fac
 int tp_mesh_shape(shape s, doubles parts, double linear_deflection, double angular_deflection)   # buffer: nv, nt, skipped, xyz, ijk
 shape tp_shape_from_mesh(doubles xyz, int vertex_count, doubles ijk, int triangle_count)   # Mesher._get_shape
 shape tp_make_bspline(doubles poles, int count, doubles knots, int knot_count, doubles weights, int weight_count, int degree, bool periodic)
+shape tp_affine_transform(shape s, doubles m)    # 3x4 affine map, non-uniform scale allowed

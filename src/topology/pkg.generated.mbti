@@ -11,6 +11,8 @@ pub fn[S : AnyShape] export_step(S, String) -> Unit raise OcctError
 
 pub fn[S : AnyShape] export_stl(S, String, tolerance? : Double, angular_tolerance? : Double, ascii_format? : Bool) -> Unit raise OcctError
 
+pub fn io_affine_transform(&AnyShape, Array[Double]) -> Shape raise
+
 pub fn io_export_brep(&AnyShape, String, Bool, Int32, Bool) -> Bool raise OcctError
 
 pub fn io_export_gltf_xde(Array[XdeNode], String, Double, Bool, Double, Double) -> Bool raise OcctError

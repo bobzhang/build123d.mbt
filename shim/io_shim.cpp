@@ -16,6 +16,10 @@
 #include <unistd.h>
 
 #include <APIHeaderSection_MakeHeader.hxx>
+#include <gp_Mat.hxx>
+#include <gp_GTrsf.hxx>
+#include <BRepBuilderAPI_GTransform.hxx>
+#include <BRepBuilderAPI_Transform.hxx>
 #include <BRep_Tool.hxx>
 #include <Geom_TrimmedCurve.hxx>
 #include <GCPnts_AbscissaPoint.hxx>
@@ -1013,4 +1017,38 @@ void *tp_make_bspline(double *poles, int count, double *knots, int knot_count, d
   });
 }
 
+// The shape transformed by the affine map m (3 rows of 4: rotation/scale
+// then translation): a similarity is applied as gp_Trsf, keeping lines and
+// circles, anything else (non-uniform scale) by BRepBuilderAPI_GTransform.
+void *tp_affine_transform(const void *s, double *m) {
+  return guard("affine_transform", (void *)nullptr, [&]() -> void * {
+    gp_Mat mat(m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]);
+    gp_XYZ t(m[3], m[7], m[11]);
+    gp_Mat mtm = mat.Transposed() * mat;
+    double k = mtm.Value(1, 1);
+    bool similar = k > 0;
+    for (int i = 1; i <= 3 && similar; ++i)
+      for (int j = 1; j <= 3; ++j)
+        if (std::abs(mtm.Value(i, j) - (i == j ? k : 0.0)) > 1e-12 * std::max(1.0, k)) {
+          similar = false;
+          break;
+        }
+    if (similar && mat.Determinant() > 0) {
+      double scale = std::sqrt(k);
+      gp_Trsf trsf;
+      trsf.SetValues(m[0] / scale, m[1] / scale, m[2] / scale, 0, m[4] / scale, m[5] / scale,
+                     m[6] / scale, 0, m[8] / scale, m[9] / scale, m[10] / scale, 0);
+      gp_Trsf sc;
+      sc.SetScale(gp_Pnt(0, 0, 0), scale);
+      gp_Trsf tr;
+      tr.SetTranslation(gp_Vec(t));
+      gp_Trsf all = tr * trsf * sc;
+      return wrap(BRepBuilderAPI_Transform(S(s), all, true).Shape());
+    }
+    gp_GTrsf g(mat, t);
+    return wrap(BRepBuilderAPI_GTransform(S(s), g, true).Shape());
+  });
+}
+
 }  // extern "C"
+

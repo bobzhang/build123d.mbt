@@ -9,6 +9,10 @@ import {
 // Values
 pub fn import_brep(String, binary? : Bool) -> @topology.Shape raise
 
+pub fn import_dxf(String, warnings? : Array[String]) -> Array[@topology.Shape] raise
+
+pub fn import_dxf_text(String, warnings? : Array[String]) -> Array[@topology.Shape] raise
+
 pub fn import_step(String) -> @topology.Shape raise
 
 pub fn import_step_assembly(String) -> @topology.Assembly raise

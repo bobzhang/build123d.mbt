@@ -42,6 +42,8 @@ int tp_mesh_shape(const void *s, double *parts, double linear_deflection, double
 // Mesher._get_shape
 void *tp_shape_from_mesh(double *xyz, int vertex_count, double *ijk, int triangle_count);
 void *tp_make_bspline(double *poles, int count, double *knots, int knot_count, double *weights, int weight_count, int degree, int periodic);
+// 3x4 affine map, non-uniform scale allowed
+void *tp_affine_transform(const void *s, double *m);
 // points[6]: start, end
 void *tp_make_line(double *points);
 // start == end: full circle
