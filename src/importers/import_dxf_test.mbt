@@ -162,11 +162,14 @@ test "import_dxf: hatches and blocks" {
     [bb.min.x, bb.min.y, bb.max.x, bb.max.y].map(x => @geometry.py_round(x, 5)),
     content="[30, 40, 50, 70]",
   )
-  // TEXT and MTEXT are not converted
+  // a TEXT and two MTEXTs (one in a block) become Texts
   let warnings = []
   let result = dxf("blocks2.dxf", warnings~)
-  inspect(result.length(), content="11")
-  assert_true(warnings.contains("Unable to convert MTEXT"))
+  inspect(result.length(), content="14")
+  assert_false(warnings.iter().any(w => w.contains("TEXT")))
+  let texts = dxf("texts.dxf")
+  inspect(texts.length(), content="2")
+  assert_true(texts.iter().all(t => t.faces().length() > 0))
 }
 
 ///|
@@ -374,7 +377,7 @@ test "import_dxf: entities" {
   inspect(
     kinds(result),
     content=(
-      #|[Face, Face, Face, Edge]
+      #|[Face, Face, Face, Edge, Compound]
     ),
   )
   // SOLID corners 0, 1, 3, 2
@@ -393,7 +396,7 @@ test "import_dxf: entities" {
   inspect(
     warnings,
     content=(
-      #|[Skipping degenerate LINE, Unable to convert TEXT]
+      #|[Skipping degenerate LINE]
     ),
   )
 }

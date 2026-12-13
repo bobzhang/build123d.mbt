@@ -4,9 +4,10 @@
 //
 // API differences: shapes come back as `@topology.Shape` (lines, arcs and
 // splines are Edges, polylines Wires, filled SOLID/TRACE/3DFACE entities
-// Faces, POINTs Vertices); TEXT and MTEXT are not converted (there is no Text
-// object) and, like every other unsupported entity, are reported in
-// `warnings` ("Unable to convert TEXT"); binary DXF is not read.
+// Faces, POINTs Vertices, TEXT and MTEXT the Compound of a Text's glyph
+// faces, its Text attributes left behind: process_text and process_mtext
+// give the Text objects themselves). Unsupported entities are reported in
+// `warnings` ("Unable to convert X"); binary DXF is not read.
 
 ///|
 priv struct DxfTag {
@@ -726,11 +727,135 @@ fn process_entity(
       ]
     "HATCH" => process_hatch(entity, warnings)
     "INSERT" => process_insert(entity, doc, warnings)
+    "TEXT" => [as_shape(process_text(entity))]
+    "MTEXT" => [as_shape(process_mtext(entity))]
     kind => {
       warnings.push("Unable to convert \{kind}")
       []
     }
   }
+}
+
+///|
+/// build123d `process_text`: TEXT (group codes 1 text, 10 insert, 11 align
+/// point, 40 height, 50 rotation, 72/73 alignment) as a Text.
+fn process_text(entity : DxfEntity) -> @build123d.Text raise {
+  let h_alignment : @enums.TextAlign = match entity.int(72) {
+    1 | 4 => Center // centre, middle
+    2 => Right
+    _ => Left // left, aligned, fit
+  }
+  let v_alignment : @enums.TextAlign = match entity.int(73) {
+    2 => Center
+    3 => Top
+    _ => Bottom // baseline approximated by the bottom
+  }
+  let position = if (entity.int(72) != 0 || entity.int(73) != 0) &&
+    entity.first(11) is Some(_) {
+    entity.point(11)
+  } else {
+    entity.point(10)
+  }
+  @build123d.Text(
+    entity.first(1).unwrap_or(""),
+    entity.num(40, default=2.5), // ezdxf's default height
+    rotation=entity.num(50),
+    text_align=(h_alignment, v_alignment),
+  ).at(@build123d.Pos::of(position))
+}
+
+///|
+/// build123d `process_mtext`: MTEXT (text in codes 3 then 1, 10 insert, 40
+/// character height, 50 rotation, 71 attachment point) as a Text of its
+/// plain text.
+fn process_mtext(entity : DxfEntity) -> @build123d.Text raise {
+  let text_align : (@enums.TextAlign, @enums.TextAlign) = match entity.int(71) {
+    2 => (Center, TopFirstLine)
+    3 => (Right, TopFirstLine)
+    4 => (Left, Center)
+    5 => (Center, Center)
+    6 => (Right, Center)
+    7 => (Left, Bottom)
+    8 => (Center, Bottom)
+    9 => (Right, Bottom)
+    _ => (Left, TopFirstLine)
+  }
+  let raw = StringBuilder::new()
+  for t in entity.tags {
+    if t.code == 3 {
+      raw.write_string(t.value)
+    }
+  }
+  raw.write_string(entity.first(1).unwrap_or(""))
+  @build123d.Text(
+    mtext_plain_text(raw.to_string()),
+    entity.num(40, default=2.5),
+    rotation=entity.num(50),
+    text_align~,
+  ).at(@build123d.Pos::of(entity.point(10)))
+}
+
+///|
+/// The text of an MTEXT without its inline formatting (ezdxf `plain_text`):
+/// `\P` is a line break, `\~` a space, `\S a^b;` a stacked fraction
+/// shown as a/b; font, height, colour and other `\X...;` codes, the
+/// underline/overline/strike toggles and grouping braces go.
+fn mtext_plain_text(raw : String) -> String {
+  let chars = raw.to_array()
+  let out = StringBuilder::new()
+  let n = chars.length()
+  let mut i = 0
+  while i < n {
+    let c = chars[i]
+    if c == '{' || c == '}' {
+      i += 1
+      continue
+    }
+    if c != '\\' || i + 1 >= n {
+      out.write_char(c)
+      i += 1
+      continue
+    }
+    let code = chars[i + 1]
+    match code {
+      'P' | 'X' => {
+        out.write_char('\n')
+        i += 2
+      }
+      '~' => {
+        out.write_char(' ')
+        i += 2
+      }
+      '\\' | '{' | '}' => {
+        out.write_char(code)
+        i += 2
+      }
+      'L' | 'l' | 'O' | 'o' | 'K' | 'k' => i += 2
+      'S' => {
+        // stacked text up to ';': a^b, a/b or a#b
+        i += 2
+        while i < n && chars[i] != ';' {
+          let s = chars[i]
+          out.write_char(if s == '^' || s == '#' { '/' } else { s })
+          i += 1
+        }
+        i += 1
+      }
+      'f' | 'F' | 'H' | 'W' | 'Q' | 'T' | 'A' | 'C' | 'c' | 'p' => {
+        // a code with an argument ending at ';'
+        i += 2
+        while i < n && chars[i] != ';' {
+          i += 1
+        }
+        i += 1
+      }
+      _ => {
+        out.write_char(code)
+        i += 2
+      }
+    }
+  }
+  out.to_string()
 }
 
 ///|
