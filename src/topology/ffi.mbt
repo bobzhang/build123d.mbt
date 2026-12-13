@@ -25,6 +25,16 @@ extern "C" fn raw_face_convexity(f : RawShape) -> Int = "mbt_tp_face_convexity"
 extern "C" fn raw_vertex_corner_convexity(v : RawShape, f : RawShape) -> Int = "mbt_tp_vertex_corner_convexity"
 
 ///|
+/// buffer: degree, periodic, nb knots, nb poles, rational, knots, mults, poles xyz, weights if rational
+#borrow(edge)
+extern "C" fn raw_edge_gordon_bspline(edge : RawShape) -> Int = "mbt_tp_edge_gordon_bspline"
+
+///|
+/// data: u degree, v degree, nb u knots, nb v knots, nb u poles, nb v poles, u knots, v knots, u mults, v mults, poles xyz (u major)
+#borrow(data)
+extern "C" fn raw_make_bspline_face(data : FixedArray[Double]) -> RawShape = "mbt_tp_make_bspline_face"
+
+///|
 /// buffer: the bytes; returns the length, -1 if unreadable
 #borrow(path)
 extern "C" fn raw_read_file(path : Bytes) -> Int = "mbt_tp_read_file"

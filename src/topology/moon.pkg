@@ -3,6 +3,7 @@ import {
   "moonbitlang/core/math",
   "bobzhang/build123d/geometry",
   "bobzhang/build123d/enums",
+  "bobzhang/ocp_gordon/ocp_gordon",
 }
 
 import {

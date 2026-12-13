@@ -9,6 +9,10 @@ extern "C" {
 int tp_face_convexity(const void *f);
 // the corner of face f at v; same codes
 int tp_vertex_corner_convexity(const void *v, const void *f);
+// buffer: degree, periodic, nb knots, nb poles, rational, knots, mults, poles xyz, weights if rational
+int tp_edge_gordon_bspline(const void *edge);
+// data: u degree, v degree, nb u knots, nb v knots, nb u poles, nb v poles, u knots, v knots, u mults, v mults, poles xyz (u major)
+void *tp_make_bspline_face(double *data);
 // buffer: the bytes; returns the length, -1 if unreadable
 int tp_read_file(const char *path);
 // write length bytes of data
