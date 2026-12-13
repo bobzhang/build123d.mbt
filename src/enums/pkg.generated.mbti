@@ -30,6 +30,23 @@ pub(all) enum CenterOf {
 }
 pub impl Show for CenterOf
 
+#derive(Eq, Hash)
+pub(all) enum Convexity {
+  Convex
+  Concave
+  Smooth
+  Saddle
+}
+pub impl Show for Convexity
+
+#derive(Eq, Hash)
+pub(all) enum FrameMethod {
+  Frenet
+  Corrected
+  Continuous
+}
+pub impl Show for FrameMethod
+
 #derive(Compare, Eq, Hash)
 pub(all) enum GeomType {
   Plane
@@ -50,6 +67,23 @@ pub(all) enum GeomType {
   Other
 }
 pub impl Show for GeomType
+
+#derive(Eq, Hash)
+pub(all) enum Hit {
+  All
+  Nearest
+  Farthest
+  Visible
+}
+pub impl Show for Hit
+
+#derive(Eq, Hash)
+pub(all) enum Kind {
+  Arc
+  Intersection
+  Tangent
+}
+pub impl Show for Kind
 
 #derive(Eq, Hash)
 pub(all) enum PositionMode {
@@ -89,6 +123,14 @@ pub fn RotationOrder::from_index(Int32) -> Self
 pub fn RotationOrder::index(Self) -> Int32
 pub fn RotationOrder::is_intrinsic(Self) -> Bool
 pub impl Show for RotationOrder
+
+#derive(Eq, Hash)
+pub(all) enum Side {
+  Left
+  Right
+  Both
+}
+pub impl Show for Side
 
 #derive(Eq, Hash)
 pub(all) enum SweepFrame {

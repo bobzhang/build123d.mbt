@@ -240,3 +240,109 @@ pub impl Show for Transition with output(self, logger) {
     },
   )
 }
+
+///|
+/// How the corners of a 2D offset are joined (build123d `Kind`).
+#derive(Eq, Hash)
+pub(all) enum Kind {
+  Arc
+  Intersection
+  Tangent
+}
+
+///|
+pub impl Show for Kind with output(self, logger) {
+  logger.write_string(
+    match self {
+      Arc => "<Kind.ARC>"
+      Intersection => "<Kind.INTERSECTION>"
+      Tangent => "<Kind.TANGENT>"
+    },
+  )
+}
+
+///|
+/// Which side of a curve to work on (build123d `Side`).
+#derive(Eq, Hash)
+pub(all) enum Side {
+  Left
+  Right
+  Both
+}
+
+///|
+pub impl Show for Side with output(self, logger) {
+  logger.write_string(
+    match self {
+      Left => "<Side.LEFT>"
+      Right => "<Side.RIGHT>"
+      Both => "<Side.BOTH>"
+    },
+  )
+}
+
+///|
+/// The moving frame used to place locations along a curve (build123d
+/// `FrameMethod`).
+#derive(Eq, Hash)
+pub(all) enum FrameMethod {
+  Frenet
+  Corrected
+  Continuous
+}
+
+///|
+pub impl Show for FrameMethod with output(self, logger) {
+  logger.write_string(
+    match self {
+      Frenet => "<FrameMethod.FRENET>"
+      Corrected => "<FrameMethod.CORRECTED>"
+      Continuous => "<FrameMethod.CONTINUOUS>"
+    },
+  )
+}
+
+///|
+/// Which of the surfaces a projection meets to keep (build123d `Hit`).
+#derive(Eq, Hash)
+pub(all) enum Hit {
+  All
+  Nearest
+  Farthest
+  Visible
+}
+
+///|
+pub impl Show for Hit with output(self, logger) {
+  logger.write_string(
+    match self {
+      All => "<Hit.ALL>"
+      Nearest => "<Hit.NEAREST>"
+      Farthest => "<Hit.FARTHEST>"
+      Visible => "<Hit.VISIBLE>"
+    },
+  )
+}
+
+///|
+/// How the shape an element was selected from sits around it (build123d
+/// `Convexity`).
+#derive(Eq, Hash)
+pub(all) enum Convexity {
+  Convex
+  Concave
+  Smooth
+  Saddle
+}
+
+///|
+pub impl Show for Convexity with output(self, logger) {
+  logger.write_string(
+    match self {
+      Convex => "<Convexity.CONVEX>"
+      Concave => "<Convexity.CONCAVE>"
+      Smooth => "<Convexity.SMOOTH>"
+      Saddle => "<Convexity.SADDLE>"
+    },
+  )
+}

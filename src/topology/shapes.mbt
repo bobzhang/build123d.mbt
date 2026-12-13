@@ -449,6 +449,78 @@ pub(open) trait Mixin1D: ShapeLike {
   position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
   start_point(Self) -> @geometry.Vector raise = _
   end_point(Self) -> @geometry.Vector raise = _
+  // the rest of build123d's Mixin1D is in one_d.mbt
+  param_at(Self, Double) -> Double raise
+  param_at_point(Self, @geometry.Vector, normalize? : Bool) -> Double raise
+  trim(Self, Double, Double) -> Self raise
+  geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int) -> Bool raise
+  derivative_at(
+    Self,
+    Double,
+    order? : Int,
+    position_mode? : @enums.PositionMode,
+  ) -> @geometry.Vector raise = _
+  derivative_at_point(Self, @geometry.Vector, order? : Int) -> @geometry.Vector raise = _
+  tangent_at(
+    Self,
+    position? : Double,
+    position_mode? : @enums.PositionMode,
+  ) -> @geometry.Vector raise = _
+  tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise = _
+  tangent_angle_at(
+    Self,
+    location_param? : Double,
+    position_mode? : @enums.PositionMode,
+    plane? : @geometry.Plane,
+  ) -> Double raise = _
+  normal(Self) -> @geometry.Vector raise = _
+  radius(Self) -> Double raise = _
+  location_at(
+    Self,
+    Double,
+    position_mode? : @enums.PositionMode,
+    frame_method? : @enums.FrameMethod,
+    x_dir? : @geometry.Vector,
+  ) -> @geometry.Location raise = _
+  locations(
+    Self,
+    distances? : Array[Double],
+    position_mode? : @enums.PositionMode,
+    frame_method? : @enums.FrameMethod,
+    x_dir? : @geometry.Vector,
+    deflection? : Double,
+  ) -> Array[@geometry.Location] raise = _
+  positions(
+    Self,
+    distances? : Array[Double],
+    position_mode? : @enums.PositionMode,
+    deflection? : Double,
+  ) -> Array[@geometry.Vector] raise = _
+  distribute_locations(
+    Self,
+    Int,
+    start? : Double,
+    stop? : Double,
+    positions_only? : Bool,
+  ) -> Array[@geometry.Location] raise = _
+  perpendicular_line(Self, Double, Double, plane? : @geometry.Plane) -> Edge raise = _
+  common_plane(
+    Self,
+    lines? : Array[&AnyShape],
+    tolerance? : Double,
+  ) -> @geometry.Plane? raise = _
+  offset_2d(
+    Self,
+    Double,
+    kind? : @enums.Kind,
+    side? : @enums.Side,
+    closed? : Bool,
+    plane? : @geometry.Plane,
+    as_bspline? : Bool,
+  ) -> Shape raise = _
+  curvature_comb(Self, count? : Int, max_tooth_size? : Double) -> ShapeList[Edge] raise = _
+  convexity(Self) -> @enums.Convexity raise = _
+  is_interior(Self) -> Bool raise = _
 }
 
 ///|

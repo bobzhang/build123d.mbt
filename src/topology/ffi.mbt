@@ -107,6 +107,215 @@ extern "C" fn raw_loft(sections : FixedArray[RawShape], filled : Bool, ruled : B
 extern "C" fn raw_sweep(profile : RawShape, path : RawShape, make_solid : Bool, transition : Int, frame : Int, direction : FixedArray[Double], tolerance : Double) -> RawShape = "mbt_tp_sweep"
 
 ///|
+/// out[3]: an edge curve's DN(u, order)
+#borrow(e, out)
+extern "C" fn raw_curve_dn(e : RawShape, u : Double, order : Int, out : FixedArray[Double]) -> Unit = "mbt_tp_curve_dn"
+
+///|
+/// out[3]
+#borrow(s, out)
+extern "C" fn raw_curve_value(s : RawShape, u : Double, out : FixedArray[Double]) -> Unit = "mbt_tp_curve_value"
+
+///|
+/// out[2]: first, last parameter
+#borrow(s, out)
+extern "C" fn raw_curve_range(s : RawShape, out : FixedArray[Double]) -> Unit = "mbt_tp_curve_range"
+
+///|
+/// out[13] trsf parts; 0 error, 1 done, 2 bad x_dir (out[0..2] tangent)
+#borrow(s, x_dir, out)
+extern "C" fn raw_frame_location(s : RawShape, u : Double, corrected : Bool, has_x_dir : Bool, x_dir : FixedArray[Double], out : FixedArray[Double]) -> Int = "mbt_tp_frame_location"
+
+///|
+/// buffer: parameters; returns count, -1 on error
+#borrow(s)
+extern "C" fn raw_deflection_params(s : RawShape, deflection : Double) -> Int = "mbt_tp_deflection_params"
+
+///|
+/// GCPnts_AbscissaPoint::Length(c, u1, u2)
+#borrow(e)
+extern "C" fn raw_edge_length_between(e : RawShape, u1 : Double, u2 : Double) -> Double = "mbt_tp_edge_length_between"
+
+///|
+/// BRep_Tool::Parameter
+#borrow(v, e)
+extern "C" fn raw_vertex_param(v : RawShape, e : RawShape) -> Double = "mbt_tp_vertex_param"
+
+///|
+/// out[1]: projected parameter folded into the range
+#borrow(e, point, out)
+extern "C" fn raw_edge_project_param(e : RawShape, point : FixedArray[Double], out : FixedArray[Double]) -> Bool = "mbt_tp_edge_project_param"
+
+///|
+/// out[2]: comp-curve parameter, distance
+#borrow(w, point, out)
+extern "C" fn raw_wire_param_at(w : RawShape, point : FixedArray[Double], out : FixedArray[Double]) -> Bool = "mbt_tp_wire_param_at"
+
+///|
+/// out[1]: distance along the wire to the nearest point
+#borrow(w, point, out)
+extern "C" fn raw_wire_distance_along(w : RawShape, point : FixedArray[Double], out : FixedArray[Double]) -> Bool = "mbt_tp_wire_distance_along"
+
+///|
+/// out[3]
+#borrow(s, out)
+extern "C" fn raw_curve_normal(s : RawShape, out : FixedArray[Double]) -> Bool = "mbt_tp_curve_normal"
+
+///|
+/// out[1]
+#borrow(e, out)
+extern "C" fn raw_edge_radius(e : RawShape, out : FixedArray[Double]) -> Bool = "mbt_tp_edge_radius"
+
+///|
+/// the reversed curve between the reversed parameters
+#borrow(e)
+extern "C" fn raw_edge_reversed_rebuilt(e : RawShape) -> RawShape = "mbt_tp_edge_reversed_rebuilt"
+
+///|
+/// MakeEdge(BRep_Tool::Curve(e), u1, u2)
+#borrow(e)
+extern "C" fn raw_edge_trim(e : RawShape, u1 : Double, u2 : Double) -> RawShape = "mbt_tp_edge_trim"
+
+///|
+/// signed length from parameter u
+#borrow(e)
+extern "C" fn raw_edge_trim_to_length(e : RawShape, u : Double, length : Double) -> RawShape = "mbt_tp_edge_trim_to_length"
+
+///|
+/// axis[6]: an unbounded Geom_Line edge
+#borrow(axis)
+extern "C" fn raw_edge_from_axis(axis : FixedArray[Double]) -> RawShape = "mbt_tp_edge_from_axis"
+
+///|
+#borrow(ax2)
+extern "C" fn raw_make_parabola(ax2 : FixedArray[Double], focal : Double, start : Double, end : Double, ccw : Bool) -> RawShape = "mbt_tp_make_parabola"
+
+///|
+#borrow(ax2)
+extern "C" fn raw_make_hyperbola(ax2 : FixedArray[Double], x_radius : Double, y_radius : Double, start : Double, end : Double, ccw : Bool) -> RawShape = "mbt_tp_make_hyperbola"
+
+///|
+#borrow(poles, weights, knots, mults)
+extern "C" fn raw_make_bspline(poles : FixedArray[Double], count : Int, weights : FixedArray[Double], weight_count : Int, knots : FixedArray[Double], mults : FixedArray[Double], knot_count : Int, degree : Int, periodic : Bool) -> RawShape = "mbt_tp_make_bspline"
+
+///|
+#borrow(points, weights)
+extern "C" fn raw_make_spline_approx(points : FixedArray[Double], count : Int, tol : Double, smoothing : Bool, weights : FixedArray[Double], min_deg : Int, max_deg : Int) -> RawShape = "mbt_tp_make_spline_approx"
+
+///|
+/// buffer: x, y on the plane per crossing; returns length
+#borrow(a, b, ax2)
+extern "C" fn raw_intersect_2d(a : RawShape, b : RawShape, has_b : Bool, ax2 : FixedArray[Double], tol : Double) -> Int = "mbt_tp_intersect_2d"
+
+///|
+/// BRepAlgoAPI_Section
+#borrow(a, b)
+extern "C" fn raw_section(a : RawShape, b : RawShape) -> RawShape = "mbt_tp_section"
+
+///|
+/// unbounded planar face
+#borrow(ax2)
+extern "C" fn raw_plane_face(ax2 : FixedArray[Double]) -> RawShape = "mbt_tp_plane_face"
+
+///|
+/// 1 line, 2 circle (out[10]: ax2, radius), 0 neither
+#borrow(e, out)
+extern "C" fn raw_canonical_curve(e : RawShape, tol : Double, out : FixedArray[Double]) -> Int = "mbt_tp_canonical_curve"
+
+///|
+/// points[12]: start, middle, end, quarter
+#borrow(ax2, points)
+extern "C" fn raw_conic_edge(ellipse : Bool, ax2 : FixedArray[Double], r1 : Double, r2 : Double, points : FixedArray[Double], closed : Bool) -> RawShape = "mbt_tp_conic_edge"
+
+///|
+/// out[11]: ax2, major, minor
+#borrow(e, plane, out)
+extern "C" fn raw_ellipse_through(e : RawShape, plane : FixedArray[Double], tol : Double, out : FixedArray[Double]) -> Bool = "mbt_tp_ellipse_through"
+
+///|
+/// points[15]
+#borrow(outer, points)
+extern "C" fn raw_analytic_subset(outer : RawShape, points : FixedArray[Double], inner_closed : Bool, tol : Double) -> Bool = "mbt_tp_analytic_subset"
+
+///|
+/// null without error when not mergeable
+#borrow(base, points)
+extern "C" fn raw_extended_to(base : RawShape, points : FixedArray[Double], tol : Double, base_length : Double) -> RawShape = "mbt_tp_extended_to"
+
+///|
+/// buffer: the curve's defining values; returns length
+#borrow(e)
+extern "C" fn raw_curve_data(e : RawShape) -> Int = "mbt_tp_curve_data"
+
+///|
+/// edge of an offset curve's basis curve
+#borrow(e)
+extern "C" fn raw_offset_basis(e : RawShape) -> RawShape = "mbt_tp_offset_basis"
+
+///|
+/// kind 0 arc, 1 intersection, 2 tangent
+#borrow(wire, ax2)
+extern "C" fn raw_offset_2d(wire : RawShape, kind : Int, distance : Double, on_plane : Bool, ax2 : FixedArray[Double]) -> RawShape = "mbt_tp_offset_2d"
+
+///|
+/// GeomConvert_ApproxCurve of an offset edge
+#borrow(e)
+extern "C" fn raw_offset_to_bspline(e : RawShape) -> RawShape = "mbt_tp_offset_to_bspline"
+
+///|
+/// compound of ShapeAnalysis_FreeBounds wires
+#borrow(edges)
+extern "C" fn raw_connect_edges(edges : FixedArray[RawShape], tol : Double) -> RawShape = "mbt_tp_connect_edges"
+
+///|
+#borrow(a, b)
+extern "C" fn raw_stitch(a : RawShape, b : RawShape) -> RawShape = "mbt_tp_stitch"
+
+///|
+/// BRepBuilderAPI_MakeWire adding each edge in turn
+#borrow(edges)
+extern "C" fn raw_make_wire_in_turn(edges : FixedArray[RawShape]) -> RawShape = "mbt_tp_make_wire_in_turn"
+
+///|
+/// ShapeFix_Wireframe
+#borrow(w)
+extern "C" fn raw_fix_degenerate_edges(w : RawShape, precision : Double) -> RawShape = "mbt_tp_fix_degenerate_edges"
+
+///|
+/// GeomConvert_CompCurveToBSplineCurve
+#borrow(w)
+extern "C" fn raw_wire_to_bspline(w : RawShape) -> RawShape = "mbt_tp_wire_to_bspline"
+
+///|
+#borrow(wire, vertices, reference)
+extern "C" fn raw_chamfer_2d(wire : RawShape, vertices : FixedArray[RawShape], d1 : Double, d2 : Double, reference : RawShape, has_reference : Bool) -> RawShape = "mbt_tp_chamfer_2d"
+
+///|
+/// compound: both arcs of each tangent circle on XY
+#borrow(e1, e2)
+extern "C" fn raw_2tan_rad_arcs(e1 : RawShape, e2 : RawShape, radius : Double) -> RawShape = "mbt_tp_2tan_rad_arcs"
+
+///|
+/// compound of the pieces (BOPAlgo_Splitter)
+#borrow(e, point)
+extern "C" fn raw_split_edge_at(e : RawShape, point : FixedArray[Double]) -> RawShape = "mbt_tp_split_edge_at"
+
+///|
+/// compound of wires oriented as w
+#borrow(w, target, v)
+extern "C" fn raw_project_wire(w : RawShape, target : RawShape, parallel : Bool, v : FixedArray[Double]) -> RawShape = "mbt_tp_project_wire"
+
+///|
+/// 0 convex, 1 concave, 2 smooth, 3 saddle, -1 error
+#borrow(e, parent)
+extern "C" fn raw_convexity(e : RawShape, parent : RawShape) -> Int = "mbt_tp_convexity"
+
+///|
+/// TopExp::FirstVertex (the curve's first, ignoring orientation)
+#borrow(e)
+extern "C" fn raw_first_vertex(e : RawShape) -> RawShape = "mbt_tp_first_vertex"
+
+///|
 /// TopoDS_Compound with no children
 extern "C" fn raw_empty_compound() -> RawShape = "mbt_tp_empty_compound"
 

@@ -40,6 +40,86 @@ void *tp_revolve(const void *s, double *axis, double angle);
 void *tp_loft(const void *const *sections, int sections_count, int filled, int ruled);
 // one wire of Solid.sweep
 void *tp_sweep(const void *profile, const void *path, int make_solid, int transition, int frame, double *direction, double tolerance);
+// out[3]: an edge curve's DN(u, order)
+void tp_curve_dn(const void *e, double u, int order, double *out);
+// out[3]
+void tp_curve_value(const void *s, double u, double *out);
+// out[2]: first, last parameter
+void tp_curve_range(const void *s, double *out);
+// out[13] trsf parts; 0 error, 1 done, 2 bad x_dir (out[0..2] tangent)
+int tp_frame_location(const void *s, double u, int corrected, int has_x_dir, double *x_dir, double *out);
+// buffer: parameters; returns count, -1 on error
+int tp_deflection_params(const void *s, double deflection);
+// GCPnts_AbscissaPoint::Length(c, u1, u2)
+double tp_edge_length_between(const void *e, double u1, double u2);
+// BRep_Tool::Parameter
+double tp_vertex_param(const void *v, const void *e);
+// out[1]: projected parameter folded into the range
+int tp_edge_project_param(const void *e, double *point, double *out);
+// out[2]: comp-curve parameter, distance
+int tp_wire_param_at(const void *w, double *point, double *out);
+// out[1]: distance along the wire to the nearest point
+int tp_wire_distance_along(const void *w, double *point, double *out);
+// out[3]
+int tp_curve_normal(const void *s, double *out);
+// out[1]
+int tp_edge_radius(const void *e, double *out);
+// the reversed curve between the reversed parameters
+void *tp_edge_reversed_rebuilt(const void *e);
+// MakeEdge(BRep_Tool::Curve(e), u1, u2)
+void *tp_edge_trim(const void *e, double u1, double u2);
+// signed length from parameter u
+void *tp_edge_trim_to_length(const void *e, double u, double length);
+// axis[6]: an unbounded Geom_Line edge
+void *tp_edge_from_axis(double *axis);
+void *tp_make_parabola(double *ax2, double focal, double start, double end, int ccw);
+void *tp_make_hyperbola(double *ax2, double x_radius, double y_radius, double start, double end, int ccw);
+void *tp_make_bspline(double *poles, int count, double *weights, int weight_count, double *knots, double *mults, int knot_count, int degree, int periodic);
+void *tp_make_spline_approx(double *points, int count, double tol, int smoothing, double *weights, int min_deg, int max_deg);
+// buffer: x, y on the plane per crossing; returns length
+int tp_intersect_2d(const void *a, const void *b, int has_b, double *ax2, double tol);
+// BRepAlgoAPI_Section
+void *tp_section(const void *a, const void *b);
+// unbounded planar face
+void *tp_plane_face(double *ax2);
+// 1 line, 2 circle (out[10]: ax2, radius), 0 neither
+int tp_canonical_curve(const void *e, double tol, double *out);
+// points[12]: start, middle, end, quarter
+void *tp_conic_edge(int ellipse, double *ax2, double r1, double r2, double *points, int closed);
+// out[11]: ax2, major, minor
+int tp_ellipse_through(const void *e, double *plane, double tol, double *out);
+// points[15]
+int tp_analytic_subset(const void *outer, double *points, int inner_closed, double tol);
+// null without error when not mergeable
+void *tp_extended_to(const void *base, double *points, double tol, double base_length);
+// buffer: the curve's defining values; returns length
+int tp_curve_data(const void *e);
+// edge of an offset curve's basis curve
+void *tp_offset_basis(const void *e);
+// kind 0 arc, 1 intersection, 2 tangent
+void *tp_offset_2d(const void *wire, int kind, double distance, int on_plane, double *ax2);
+// GeomConvert_ApproxCurve of an offset edge
+void *tp_offset_to_bspline(const void *e);
+// compound of ShapeAnalysis_FreeBounds wires
+void *tp_connect_edges(const void *const *edges, int edges_count, double tol);
+void *tp_stitch(const void *a, const void *b);
+// BRepBuilderAPI_MakeWire adding each edge in turn
+void *tp_make_wire_in_turn(const void *const *edges, int edges_count);
+// ShapeFix_Wireframe
+void *tp_fix_degenerate_edges(const void *w, double precision);
+// GeomConvert_CompCurveToBSplineCurve
+void *tp_wire_to_bspline(const void *w);
+void *tp_chamfer_2d(const void *wire, const void *const *vertices, int vertices_count, double d1, double d2, const void *reference, int has_reference);
+// compound: both arcs of each tangent circle on XY
+void *tp_2tan_rad_arcs(const void *e1, const void *e2, double radius);
+// compound of the pieces (BOPAlgo_Splitter)
+void *tp_split_edge_at(const void *e, double *point);
+// compound of wires oriented as w
+void *tp_project_wire(const void *w, const void *target, int parallel, double *v);
+// 0 convex, 1 concave, 2 smooth, 3 saddle, -1 error
+int tp_convexity(const void *e, const void *parent);
+// TopExp::FirstVertex (the curve's first, ignoring orientation)
+void *tp_first_vertex(const void *e);
 // TopoDS_Compound with no children
 void *tp_empty_compound(void);
 // TopoDS_Builder compound of items

@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn edges_to_wires(Array[Edge], tol? : Double) -> ShapeList[Wire] raise
+
 pub fn[S : AnyShape] export_step(S, String) -> Unit raise OcctError
 
 pub fn[S : AnyShape] export_stl(S, String, tolerance? : Double, angular_tolerance? : Double, ascii_format? : Bool) -> Unit raise OcctError
@@ -119,56 +121,92 @@ pub fn Edge::clean(Self) -> Self
 pub fn Edge::close(Self) -> Wire raise
 pub fn Edge::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
 pub fn Edge::color(Self) -> @geometry.Color?
+pub fn Edge::common_plane(Self, lines? : Array[&AnyShape], tolerance? : Double) -> @geometry.Plane? raise
 pub fn Edge::compound(Self) -> Compound raise
 pub fn Edge::compounds(Self) -> ShapeList[Compound] raise
 pub fn Edge::compute_volume(Self) -> Double raise
+pub fn Edge::convexity(Self) -> @enums.Convexity raise
+pub fn Edge::curvature_comb(Self, count? : Int32, max_tooth_size? : Double) -> ShapeList[Self] raise
 pub fn Edge::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Edge::derivative_at(Self, Double, order? : Int32, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn Edge::derivative_at_point(Self, @geometry.Vector, order? : Int32) -> @geometry.Vector raise
 pub fn Edge::dim(Self) -> Int32?
 pub fn Edge::distance(Self, &AnyShape) -> Double raise
 pub fn Edge::distance_to(Self, &AnyShape) -> Double raise
 pub fn Edge::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Edge::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Edge::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn Edge::edge(Self) -> Self raise
 pub fn Edge::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Edge::edges(Self) -> ShapeList[Self] raise
+pub fn Edge::empty() -> Self
 pub fn Edge::end_point(Self) -> @geometry.Vector raise
 pub fn Edge::extrude(Vertex, @geometry.Vector) -> Self raise
 pub fn Edge::face(Self) -> Face raise
 pub fn Edge::faces(Self) -> ShapeList[Face] raise
+pub fn Edge::find_intersection_points(Self, other? : Self, tolerance? : Double) -> ShapeList[@geometry.Vector] raise
+pub fn Edge::find_intersection_points_axis(Self, @geometry.Axis, tolerance? : Double) -> ShapeList[@geometry.Vector] raise
+pub fn Edge::find_tangent(Self, Double) -> Array[Double] raise
 pub fn Edge::fix(Self) -> Self raise
+pub fn Edge::from_axis(@geometry.Axis) -> Self raise
 pub fn Edge::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
+pub fn Edge::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn Edge::geom_type(Self) -> @enums.GeomType raise
 pub fn Edge::get_top_level_shapes(Self) -> ShapeList[Shape] raise
 pub fn Edge::hash_code(Self) -> Int64
+pub fn Edge::intersect(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise
+pub fn Edge::intersect_axis(Self, @geometry.Axis, tolerance? : Double) -> ShapeList[Shape] raise
+pub fn Edge::intersect_plane(Self, @geometry.Plane) -> ShapeList[Shape] raise
+pub fn Edge::intersect_point(Self, @geometry.Vector, tolerance? : Double) -> ShapeList[Shape] raise
 pub fn Edge::is_closed(Self) -> Bool raise
 pub fn Edge::is_empty(Self) -> Bool
 pub fn Edge::is_equal(Self, &AnyShape) -> Bool
 pub fn Edge::is_forward(Self) -> Bool raise
+pub fn Edge::is_infinite(Self) -> Bool raise
+pub fn Edge::is_interior(Self) -> Bool raise
 pub fn Edge::is_same(Self, &AnyShape) -> Bool
+pub fn Edge::is_subset_of(Self, Self, tolerance? : Double, deflection? : Double) -> Bool raise
 pub fn Edge::is_valid(Self) -> Bool
 pub fn Edge::label(Self) -> String
 pub fn Edge::length(Self) -> Double
 pub fn Edge::locate(Self, @geometry.Location) -> Self
 pub fn Edge::located(Self, @geometry.Location) -> Self raise
 pub fn Edge::location(Self) -> @geometry.Location raise
+pub fn Edge::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
+pub fn Edge::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
 pub fn Edge::make_bezier(Array[@geometry.Vector], weights? : Array[Double]) -> Self raise
+pub fn Edge::make_bspline(Array[@geometry.Vector], Array[Double], Int32, weights? : Array[Double], periodic? : Bool) -> Self raise
 pub fn Edge::make_circle(Double, plane? : @geometry.Plane, start_angle? : Double, end_angle? : Double, angular_direction? : @enums.AngularDirection) -> Self raise
 pub fn Edge::make_ellipse(Double, Double, plane? : @geometry.Plane, start_angle? : Double, end_angle? : Double, angular_direction? : @enums.AngularDirection) -> Self raise
 pub fn Edge::make_helix(Double, Double, Double, center? : @geometry.Vector, normal? : @geometry.Vector, angle? : Double, lefthand? : Bool) -> Self raise
+pub fn Edge::make_hyperbola(Double, Double, plane? : @geometry.Plane, start_angle? : Double, end_angle? : Double, angular_direction? : @enums.AngularDirection) -> Self raise
 pub fn Edge::make_line(@geometry.Vector, @geometry.Vector) -> Self raise
+pub fn Edge::make_mid_way(Self, Self, middle? : Double) -> Self raise
+pub fn Edge::make_parabola(Double, plane? : @geometry.Plane, start_angle? : Double, end_angle? : Double, angular_direction? : @enums.AngularDirection) -> Self raise
 pub fn Edge::make_spline(Array[@geometry.Vector], tangents? : Array[@geometry.Vector], periodic? : Bool, parameters? : Array[Double], scale? : Bool, tol? : Double) -> Self raise
+pub fn Edge::make_spline_approx(Array[@geometry.Vector], tol? : Double, smoothing? : (Double, Double, Double), min_deg? : Int32, max_deg? : Int32) -> Self raise
 pub fn Edge::make_tangent_arc(@geometry.Vector, @geometry.Vector, @geometry.Vector) -> Self raise
 pub fn Edge::make_three_point_arc(@geometry.Vector, @geometry.Vector, @geometry.Vector) -> Self raise
 pub fn Edge::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn Edge::merge(Self, Self, tolerance? : Double, deflection? : Double) -> Self? raise
 pub fn Edge::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Edge::move_by(Self, @geometry.Location) -> Self
 pub fn Edge::moved(Self, @geometry.Location) -> Self raise
+pub fn Edge::normal(Self) -> @geometry.Vector raise
+pub fn Edge::offset_2d(Self, Double, kind? : @enums.Kind, side? : @enums.Side, closed? : Bool, plane? : @geometry.Plane, as_bspline? : Bool) -> Shape raise
 pub fn Edge::order(Self) -> Double
 pub fn Edge::orientation(Self) -> @geometry.Vector raise
+pub fn Edge::param_at(Self, Double) -> Double raise
+pub fn Edge::param_at_point(Self, @geometry.Vector, normalize? : Bool) -> Double raise
+pub fn Edge::perpendicular_line(Self, Double, Double, plane? : @geometry.Plane) -> Self raise
 pub fn Edge::position(Self) -> @geometry.Vector raise
 pub fn Edge::position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn Edge::positions(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, deflection? : Double) -> Array[@geometry.Vector] raise
 pub fn Edge::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Edge::project_to_shape(Self, &AnyShape, direction? : @geometry.Vector, center? : @geometry.Vector, hit? : @enums.Hit) -> ShapeList[Self] raise
+pub fn Edge::radius(Self) -> Double raise
 pub fn Edge::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Edge::reversed(Self, reconstruct? : Bool) -> Self raise
 pub fn Edge::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Edge::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Edge::set_color(Self, @geometry.Color?) -> Unit
@@ -185,10 +223,20 @@ pub fn Edge::solids(Self) -> ShapeList[Solid] raise
 pub fn Edge::start_point(Self) -> @geometry.Vector raise
 pub fn Edge::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Edge::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Edge::tangent_angle_at(Self, location_param? : Double, position_mode? : @enums.PositionMode, plane? : @geometry.Plane) -> Double raise
+pub fn Edge::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn Edge::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn Edge::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Edge::to_analytic(Self, tolerance? : Double) -> Self raise
 pub fn Edge::topo_owner(Self) -> Shape?
 pub fn Edge::topo_parent(Self) -> Shape?
 pub fn Edge::translate(Self, @geometry.Vector) -> Self raise
+pub fn Edge::trim(Self, Double, Double) -> Self raise
+pub fn Edge::trim_infinite(Self, Double) -> Self raise
+pub fn Edge::trim_to_axis(Self, @geometry.Axis) -> Self raise
+pub fn Edge::trim_to_length(Self, Double, Double) -> Self raise
+pub fn Edge::trim_to_other(Self, &AnyShape) -> Self raise
+pub fn Edge::trim_to_plane(Self, @geometry.Plane) -> Self raise
 pub fn Edge::vertex(Self) -> Vertex raise
 pub fn Edge::vertices(Self) -> ShapeList[Vertex] raise
 pub fn Edge::volume(Self) -> Double
@@ -420,6 +468,7 @@ pub fn[T] ShapeList::length(Self[T]) -> Int32
 pub fn[T] ShapeList::new(Array[T]) -> Self[T]
 pub fn[T : ShapeLike] ShapeList::shells(Self[T]) -> Self[Shell] raise
 pub fn[T : ShapeLike] ShapeList::solids(Self[T]) -> Self[Solid] raise
+pub fn[T : ShapeLike, C : Mixin1D] ShapeList::sort_along(Self[T], C, reverse? : Bool) -> Self[T] raise
 pub fn[T : ShapeLike] ShapeList::sort_by(Self[T], @geometry.Axis, reverse? : Bool) -> Self[T] raise
 pub fn[T : ShapeLike] ShapeList::sort_by_distance(Self[T], @geometry.Vector, reverse? : Bool) -> Self[T] raise
 pub fn[T, K : Compare] ShapeList::sort_by_key(Self[T], (T) -> K raise?, reverse? : Bool) -> Self[T] raise?
@@ -705,35 +754,51 @@ pub fn Wire::as_shape(Self) -> Shape
 pub fn Wire::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Wire::center(Self) -> @geometry.Vector raise
 pub fn Wire::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
+pub fn Wire::chamfer_2d(Self, Double, Double, Array[Vertex], edge? : Edge) -> Self raise
 pub fn Wire::class_type(Self) -> ShapeType
 pub fn Wire::clean(Self) -> Self
 pub fn Wire::close(Self) -> Self raise
 pub fn Wire::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
 pub fn Wire::color(Self) -> @geometry.Color?
+pub fn Wire::combine(Array[&AnyShape], tol? : Double) -> ShapeList[Self] raise
+pub fn Wire::common_plane(Self, lines? : Array[&AnyShape], tolerance? : Double) -> @geometry.Plane? raise
 pub fn Wire::compound(Self) -> Compound raise
 pub fn Wire::compounds(Self) -> ShapeList[Compound] raise
 pub fn Wire::compute_volume(Self) -> Double raise
+pub fn Wire::convexity(Self) -> @enums.Convexity raise
+pub fn Wire::curvature_comb(Self, count? : Int32, max_tooth_size? : Double) -> ShapeList[Edge] raise
 pub fn Wire::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Wire::derivative_at(Self, Double, order? : Int32, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn Wire::derivative_at_point(Self, @geometry.Vector, order? : Int32) -> @geometry.Vector raise
 pub fn Wire::dim(Self) -> Int32?
 pub fn Wire::distance(Self, &AnyShape) -> Double raise
 pub fn Wire::distance_to(Self, &AnyShape) -> Double raise
 pub fn Wire::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Wire::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Wire::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn Wire::edge(Self) -> Edge raise
 pub fn Wire::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Wire::edges(Self) -> ShapeList[Edge] raise
+pub fn Wire::empty() -> Self
 pub fn Wire::end_point(Self) -> @geometry.Vector raise
 pub fn Wire::face(Self) -> Face raise
 pub fn Wire::faces(Self) -> ShapeList[Face] raise
+pub fn Wire::fillet_2d(Self, Double, Array[Vertex]) -> Self raise
 pub fn Wire::fix(Self) -> Self raise
+pub fn Wire::fix_degenerate_edges(Self, Double) -> Self raise
 pub fn Wire::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
+pub fn Wire::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn Wire::geom_type(Self) -> @enums.GeomType raise
 pub fn Wire::get_top_level_shapes(Self) -> ShapeList[Shape] raise
 pub fn Wire::hash_code(Self) -> Int64
+pub fn Wire::intersect(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise
+pub fn Wire::intersect_axis(Self, @geometry.Axis, tolerance? : Double) -> ShapeList[Shape] raise
+pub fn Wire::intersect_plane(Self, @geometry.Plane) -> ShapeList[Shape] raise
 pub fn Wire::is_closed(Self) -> Bool raise
 pub fn Wire::is_empty(Self) -> Bool
 pub fn Wire::is_equal(Self, &AnyShape) -> Bool
 pub fn Wire::is_forward(Self) -> Bool raise
+pub fn Wire::is_interior(Self) -> Bool raise
 pub fn Wire::is_same(Self, &AnyShape) -> Bool
 pub fn Wire::is_valid(Self) -> Bool
 pub fn Wire::label(Self) -> String
@@ -741,7 +806,10 @@ pub fn Wire::length(Self) -> Double
 pub fn Wire::locate(Self, @geometry.Location) -> Self
 pub fn Wire::located(Self, @geometry.Location) -> Self raise
 pub fn Wire::location(Self) -> @geometry.Location raise
+pub fn Wire::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
+pub fn Wire::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
 pub fn Wire::make_circle(Double, plane? : @geometry.Plane) -> Self raise
+pub fn Wire::make_convex_hull(Array[&AnyShape], tolerance? : Double) -> Self raise
 pub fn Wire::make_ellipse(Double, Double, plane? : @geometry.Plane, start_angle? : Double, end_angle? : Double, angular_direction? : @enums.AngularDirection, closed? : Bool) -> Self raise
 pub fn Wire::make_polygon(Array[@geometry.Vector], close? : Bool) -> Self raise
 pub fn Wire::make_rect(Double, Double, plane? : @geometry.Plane) -> Self raise
@@ -750,11 +818,20 @@ pub fn Wire::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Wire::move_by(Self, @geometry.Location) -> Self
 pub fn Wire::moved(Self, @geometry.Location) -> Self raise
 pub fn Wire::new(Array[Edge], sequenced? : Bool) -> Self raise
+pub fn Wire::normal(Self) -> @geometry.Vector raise
+pub fn Wire::offset_2d(Self, Double, kind? : @enums.Kind, side? : @enums.Side, closed? : Bool, plane? : @geometry.Plane, as_bspline? : Bool) -> Shape raise
 pub fn Wire::order(Self) -> Double
+pub fn Wire::order_edges(Self) -> ShapeList[Edge] raise
 pub fn Wire::orientation(Self) -> @geometry.Vector raise
+pub fn Wire::param_at(Self, Double) -> Double raise
+pub fn Wire::param_at_point(Self, @geometry.Vector, normalize? : Bool) -> Double raise
+pub fn Wire::perpendicular_line(Self, Double, Double, plane? : @geometry.Plane) -> Edge raise
 pub fn Wire::position(Self) -> @geometry.Vector raise
 pub fn Wire::position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn Wire::positions(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, deflection? : Double) -> Array[@geometry.Vector] raise
 pub fn Wire::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Wire::project_to_shape(Self, &AnyShape, direction? : @geometry.Vector, center? : @geometry.Vector, hit? : @enums.Hit) -> ShapeList[Self] raise
+pub fn Wire::radius(Self) -> Double raise
 pub fn Wire::radius_of_gyration(Self, @geometry.Axis) -> Double raise
 pub fn Wire::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Wire::scale(Self, Double, about? : @geometry.Vector) -> Self raise
@@ -771,11 +848,17 @@ pub fn Wire::solid(Self) -> Solid raise
 pub fn Wire::solids(Self) -> ShapeList[Solid] raise
 pub fn Wire::start_point(Self) -> @geometry.Vector raise
 pub fn Wire::static_moments(Self) -> (Double, Double, Double) raise
+pub fn Wire::stitch(Self, Self) -> Self raise
 pub fn Wire::sub(Self, Array[&AnyShape]) -> Shape raise
+pub fn Wire::tangent_angle_at(Self, location_param? : Double, position_mode? : @enums.PositionMode, plane? : @geometry.Plane) -> Double raise
+pub fn Wire::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn Wire::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn Wire::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Wire::to_bspline(Self) -> Edge raise
 pub fn Wire::topo_owner(Self) -> Shape?
 pub fn Wire::topo_parent(Self) -> Shape?
 pub fn Wire::translate(Self, @geometry.Vector) -> Self raise
+pub fn Wire::trim(Self, Double, Double) -> Self raise
 pub fn Wire::vertex(Self) -> Vertex raise
 pub fn Wire::vertices(Self) -> ShapeList[Vertex] raise
 pub fn Wire::volume(Self) -> Double
@@ -802,6 +885,27 @@ pub(open) trait Mixin1D : ShapeLike {
   fn position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
   fn start_point(Self) -> @geometry.Vector raise = _
   fn end_point(Self) -> @geometry.Vector raise = _
+  fn param_at(Self, Double) -> Double raise
+  fn param_at_point(Self, @geometry.Vector, normalize? : Bool) -> Double raise
+  fn trim(Self, Double, Double) -> Self raise
+  fn geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
+  fn derivative_at(Self, Double, order? : Int32, position_mode? : @enums.PositionMode) -> @geometry.Vector raise = _
+  fn derivative_at_point(Self, @geometry.Vector, order? : Int32) -> @geometry.Vector raise = _
+  fn tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise = _
+  fn tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise = _
+  fn tangent_angle_at(Self, location_param? : Double, position_mode? : @enums.PositionMode, plane? : @geometry.Plane) -> Double raise = _
+  fn normal(Self) -> @geometry.Vector raise = _
+  fn radius(Self) -> Double raise = _
+  fn location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise = _
+  fn locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise = _
+  fn positions(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, deflection? : Double) -> Array[@geometry.Vector] raise = _
+  fn distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise = _
+  fn perpendicular_line(Self, Double, Double, plane? : @geometry.Plane) -> Edge raise = _
+  fn common_plane(Self, lines? : Array[&AnyShape], tolerance? : Double) -> @geometry.Plane? raise = _
+  fn offset_2d(Self, Double, kind? : @enums.Kind, side? : @enums.Side, closed? : Bool, plane? : @geometry.Plane, as_bspline? : Bool) -> Shape raise = _
+  fn curvature_comb(Self, count? : Int32, max_tooth_size? : Double) -> ShapeList[Edge] raise = _
+  fn convexity(Self) -> @enums.Convexity raise = _
+  fn is_interior(Self) -> Bool raise = _
 }
 
 pub(open) trait Mixin3D : ShapeLike {
