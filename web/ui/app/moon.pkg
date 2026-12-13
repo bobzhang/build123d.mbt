@@ -6,6 +6,7 @@ import {
   "moonbit-community/rabbita",
   "moonbit-community/rabbita/cmd",
   "moonbit-community/rabbita/html",
+  "moonbit-community/rabbita/dom",
   "bobzhang/build123d/web/spec",
   "bobzhang/gallery/logic",
   "bobzhang/gallery/browser",

@@ -12,9 +12,28 @@ let the_viewer : Ref[@viewer.Viewer?] = { val: None }
 let latest : Ref[(@browser.Mesh, @logic.Snapshot)?] = { val: None }
 
 ///|
+/// Where the focus was before the palette opened, to give it back.
+let focus_before : Ref[@browser.Element?] = { val: None }
+
+///|
 /// A command that runs `f`.
 fn run(f : () -> Unit) -> @cmd.Cmd {
   @cmd.custom_cmd(_ => f())
+}
+
+///|
+/// A command that runs `f` once the page has been drawn.
+fn after_render(f : () -> Unit) -> @cmd.Cmd {
+  @cmd.custom_cmd(_ => f(), kind=@cmd.after_render)
+}
+
+///|
+/// Give the focus back to where it was before the palette opened.
+fn restore_focus() -> Unit {
+  if focus_before.val is Some(e) {
+    e.focus()
+  }
+  focus_before.val = None
 }
 
 ///|
@@ -250,6 +269,55 @@ fn step(s : State, msg : Msg) -> (State, @cmd.Cmd) {
       ({ ..s, panel }, run(() => @browser.store_number(panel_key, panel)))
     }
     PanelBy(dx) => step(s, PanelWidth(s.panel + dx))
+    PaletteToggle =>
+      if s.palette is Some(_) {
+        step(s, PaletteClose)
+      } else {
+        (
+          { ..s, palette: Some({ query: "", selected: 0 }), view_menu: false },
+          @rabbita.batch([
+            run(() => focus_before.val = Some(@browser.active_element())),
+            after_render(() => @browser.focus_select("palette-input")),
+          ]),
+        )
+      }
+    PaletteClose => ({ ..s, palette: None }, run(restore_focus))
+    PaletteQuery(query) =>
+      match s.palette {
+        Some(_) => ({ ..s, palette: Some({ query, selected: 0 }) }, @rabbita.none)
+        None => (s, @rabbita.none)
+      }
+    PaletteMove(by) => {
+      guard s.palette is Some(p) else { return (s, @rabbita.none) }
+      let n = matching(s, p).length()
+      if n == 0 {
+        return (s, @rabbita.none)
+      }
+      // round the ends, as a menu does
+      let selected = (p.selected.clamp(min=0, max=n - 1) + by + n) % n
+      (
+        { ..s, palette: Some({ ..p, selected, }) },
+        after_render(() => @browser.scroll_into_view("cmd-\{selected}")),
+      )
+    }
+    PaletteRun(k) => {
+      guard s.palette is Some(p) else { return (s, @rabbita.none) }
+      let found = matching(s, p)
+      guard k >= 0 && k < found.length() else { return (s, @rabbita.none) }
+      let (next, cmd) = step({ ..s, palette: None }, found[k].msg)
+      (next, @rabbita.batch([run(restore_focus), cmd]))
+    }
+    FocusParam(i) => {
+      // on a phone, raise the sheet enough to show the box
+      let s = if s.sheet == Peek { { ..s, sheet: Half } } else { s }
+      (
+        s,
+        after_render(() => {
+          @browser.scroll_into_view("n-\{i}")
+          @browser.focus_select("n-\{i}")
+        }),
+      )
+    }
   }
 }
 

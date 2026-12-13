@@ -73,6 +73,7 @@ fn start_page(emit : @cmd.Emit[Msg]) -> (State, @cmd.Cmd) {
     )
     @browser.on_hash_change(() => send(HashChanged))
     @browser.on_undo_keys(() => send(Undo), () => send(Redo))
+    @browser.on_palette_key(() => send(PaletteToggle))
     @browser.fetch_text("models.json", text => send(Sources(text)))
   })
   let view = @cmd.custom_cmd(

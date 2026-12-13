@@ -2,6 +2,8 @@
 package "bobzhang/gallery/browser"
 
 // Values
+pub fn active_element() -> Element
+
 pub fn create(String) -> Element
 
 pub fn create_svg(String) -> Element
@@ -22,9 +24,13 @@ pub fn next_frame(() -> Unit) -> Unit
 
 pub fn on_hash_change(() -> Unit) -> Unit
 
+pub fn on_palette_key(() -> Unit) -> Unit
+
 pub fn on_undo_keys(() -> Unit, () -> Unit) -> Unit
 
 pub fn replace_hash(String) -> Unit
+
+pub fn scroll_into_view(String) -> Unit
 
 pub fn set_input_value(String, String) -> Unit
 

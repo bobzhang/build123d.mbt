@@ -14,6 +14,7 @@ using @html {
   header,
   input,
   label,
+  li,
   main_,
   nav,
   p,
@@ -22,6 +23,7 @@ using @html {
   span,
   summary,
   text,
+  ul,
   type Attrs,
   type Html,
 }
@@ -71,6 +73,7 @@ fn view(s : State, emit : @cmd.Emit[Msg]) -> Html {
       ]),
       splitter(s),
       stage(s, emit),
+      palette_view(s, emit),
     ],
   )
 }
@@ -162,6 +165,14 @@ fn parameters(s : State, emit : @cmd.Emit[Msg]) -> Html {
           disabled=s.values() == m.defaults(),
           on_click=emit(Reset),
           "Reset",
+        ),
+        button(
+          type_="button",
+          class="palette-button",
+          title="Commands (\{mod_key} K)",
+          on_click=emit(PaletteToggle),
+          attrs=attrs().aria_label("Commands").aria_haspopup("dialog"),
+          "⌘K",
         ),
       ]),
     ]),

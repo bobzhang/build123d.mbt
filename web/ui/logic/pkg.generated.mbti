@@ -10,6 +10,8 @@ pub fn fmt_value(Double) -> String
 
 pub fn format_hash(Int32, Array[Double]) -> String
 
+pub fn fuzzy_score(String, String) -> Int32?
+
 pub fn highlight(String) -> Array[(Token, String)]
 
 pub let history_limit : Int32
@@ -27,6 +29,8 @@ pub fn parse_hash(StringView) -> (Int32, Array[Double])
 pub fn parse_number(StringView) -> Double?
 
 pub fn place_dimension(V3, V3, Int32, Double, Double, (V3) -> P2?, offset? : Double, shortest? : Double) -> Placed?
+
+pub fn rank(String, Array[String], also? : Array[String]) -> Array[Int32]
 
 pub fn settle_sheet(Double, Double, Array[Double]) -> Sheet
 

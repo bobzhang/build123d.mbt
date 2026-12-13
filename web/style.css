@@ -220,6 +220,30 @@ code .p { color: #4078f2; }
   background: linear-gradient(to right, transparent 3px, var(--accent) 3px 5px, transparent 5px);
 }
 
+/* the command palette (⌘K) */
+#palette[hidden] { display: none; }
+.palette-backdrop { position: fixed; inset: 0; z-index: 40; background: rgb(20 30 50 / 0.28); }
+.palette-box {
+  position: fixed; z-index: 41; top: 12vh; left: 50%; transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px)); display: flex; flex-direction: column;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 18px 50px rgb(20 30 50 / 0.25); overflow: hidden;
+}
+.palette-box input {
+  font: inherit; font-size: 16px; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--line);
+  outline: none; color: var(--ink); background: none;
+}
+#palette-list { list-style: none; margin: 0; padding: 6px; max-height: min(50vh, 420px); overflow-y: auto; }
+.palette-item {
+  display: flex; justify-content: space-between; gap: 12px; align-items: baseline;
+  padding: 8px 10px; border-radius: 7px; cursor: pointer; font-size: 14px;
+}
+.palette-item:hover { background: var(--code-bg); }
+.palette-item[aria-selected="true"] { background: rgb(47 95 208 / 0.1); color: var(--accent); }
+.palette-hint { color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.palette-empty { margin: 0; padding: 16px; color: var(--muted); font-size: 14px; }
+.history .palette-button { font-size: 12px; color: var(--muted); }
+
 /* the handle of the phone's sheet of controls */
 .sheet-handle { display: none; }
 

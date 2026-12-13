@@ -72,3 +72,23 @@ pub extern "js" fn stored_number(key : String) -> Double =
 /// Save a number in this browser, for the next visit.
 pub extern "js" fn store_number(key : String, x : Double) -> Unit =
   #|(k, x) => { try { localStorage.setItem(k, String(x)); } catch {} }
+
+///|
+/// The element that has the keyboard's focus (the page's body if none).
+pub extern "js" fn active_element() -> Element =
+  #|() => document.activeElement ?? document.body
+
+///|
+/// Scroll the element with this id into view, as little as needed.
+pub extern "js" fn scroll_into_view(id : String) -> Unit =
+  #|(id) => document.getElementById(id)?.scrollIntoView({ block: "nearest" })
+
+///|
+/// Call `f` for ⌘K (Ctrl+K elsewhere), wherever the focus is.
+pub extern "js" fn on_palette_key(f : () -> Unit) -> Unit =
+  #|(f) => window.addEventListener("keydown", (e) => {
+  #|  if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
+  #|    e.preventDefault();
+  #|    f();
+  #|  }
+  #|})

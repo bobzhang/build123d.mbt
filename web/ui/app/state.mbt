@@ -68,6 +68,8 @@ struct State {
   sheet : @logic.Sheet
   /// on a wide screen, the panel's width in pixels (dragged by its edge)
   panel : Double
+  /// the command palette, while it is open
+  palette : Palette?
 }
 
 ///|
@@ -114,6 +116,17 @@ enum Msg {
   PanelWidth(Double)
   /// a key moved the panel's edge by this many pixels
   PanelBy(Double)
+  /// ⌘K: open the command palette, or close it
+  PaletteToggle
+  PaletteClose
+  /// what is typed in the palette changed
+  PaletteQuery(String)
+  /// pick the next (1) or previous (-1) command
+  PaletteMove(Int)
+  /// run the palette's command at this place in its list
+  PaletteRun(Int)
+  /// go to parameter i's number box
+  FocusParam(Int)
 }
 
 ///|
@@ -151,6 +164,7 @@ fn State::new(hash : String, panel? : Double = @logic.panel_default) -> State {
     view_menu: false,
     sheet: Peek,
     panel: @logic.panel_width(panel),
+    palette: None,
   }
 }
 

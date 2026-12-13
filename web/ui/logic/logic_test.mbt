@@ -241,3 +241,34 @@ test "the panel's width stays within its bounds, in whole pixels" {
   assert_eq(@logic.panel_width(5000.0), @logic.panel_max)
   assert_eq(@logic.panel_width(0.0 / 0.0), @logic.panel_default)
 }
+
+///|
+test "the palette finds commands by their letters, word starts first" {
+  let texts = [
+    "Set Length", "Download STL", "Download STEP", "Plate", "Spring", "Turn edges off",
+    "View: Top",
+  ]
+  let ranked = (q : String) => @logic.rank(q, texts).map(i => texts[i])
+  // everything, in order, for no query
+  assert_eq(ranked("").length(), texts.length())
+  // the letters of a word's start win over scattered ones
+  assert_eq(ranked("stl")[0], "Download STL")
+  assert_eq(ranked("step"), ["Download STEP"])
+  assert_eq(ranked("spr")[0], "Spring")
+  assert_eq(ranked("PLATE"), ["Plate"])
+  assert_eq(ranked("vt")[0], "View: Top")
+  assert_eq(ranked("edges")[0], "Turn edges off")
+  // letters out of order don't match
+  assert_eq(ranked("etalp"), [])
+  assert_eq(@logic.fuzzy_score("zz", "Plate"), None)
+}
+
+///|
+test "other words find a command too, but its own words come first" {
+  let texts = ["Set length", "Download STL"]
+  let also = ["parameter", "export save file"]
+  assert_eq(@logic.rank("export", texts, also~), [1])
+  // letters aren't picked from the label and the other words together
+  assert_eq(@logic.rank("spr", texts, also~), [])
+  assert_eq(@logic.rank("len", texts, also~), [0])
+}
