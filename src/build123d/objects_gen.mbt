@@ -93,8 +93,8 @@ pub fn Part::at(self : Part, place : &Placement) -> Part raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Part::at_each(self : Part, places : Array[P]) -> Array[Part] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Part::at_each(self : Part, places : L) -> Array[Part] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -189,8 +189,8 @@ pub fn Sketch::at(self : Sketch, place : &Placement) -> Sketch raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Sketch::at_each(self : Sketch, places : Array[P]) -> Array[Sketch] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Sketch::at_each(self : Sketch, places : L) -> Array[Sketch] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -285,8 +285,8 @@ pub fn Curve::at(self : Curve, place : &Placement) -> Curve raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Curve::at_each(self : Curve, places : Array[P]) -> Array[Curve] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Curve::at_each(self : Curve, places : L) -> Array[Curve] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -393,8 +393,8 @@ pub fn Box::at(self : Box, place : &Placement) -> Box raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Box::at_each(self : Box, places : Array[P]) -> Array[Box] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Box::at_each(self : Box, places : L) -> Array[Box] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -501,8 +501,8 @@ pub fn Cone::at(self : Cone, place : &Placement) -> Cone raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Cone::at_each(self : Cone, places : Array[P]) -> Array[Cone] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Cone::at_each(self : Cone, places : L) -> Array[Cone] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -609,8 +609,8 @@ pub fn Cylinder::at(self : Cylinder, place : &Placement) -> Cylinder raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Cylinder::at_each(self : Cylinder, places : Array[P]) -> Array[Cylinder] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Cylinder::at_each(self : Cylinder, places : L) -> Array[Cylinder] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -717,8 +717,8 @@ pub fn Sphere::at(self : Sphere, place : &Placement) -> Sphere raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Sphere::at_each(self : Sphere, places : Array[P]) -> Array[Sphere] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Sphere::at_each(self : Sphere, places : L) -> Array[Sphere] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -825,8 +825,8 @@ pub fn Torus::at(self : Torus, place : &Placement) -> Torus raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Torus::at_each(self : Torus, places : Array[P]) -> Array[Torus] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Torus::at_each(self : Torus, places : L) -> Array[Torus] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -933,8 +933,8 @@ pub fn Wedge::at(self : Wedge, place : &Placement) -> Wedge raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Wedge::at_each(self : Wedge, places : Array[P]) -> Array[Wedge] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Wedge::at_each(self : Wedge, places : L) -> Array[Wedge] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -1041,8 +1041,8 @@ pub fn Hole::at(self : Hole, place : &Placement) -> Hole raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Hole::at_each(self : Hole, places : Array[P]) -> Array[Hole] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Hole::at_each(self : Hole, places : L) -> Array[Hole] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -1149,8 +1149,8 @@ pub fn CounterBoreHole::at(self : CounterBoreHole, place : &Placement) -> Counte
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] CounterBoreHole::at_each(self : CounterBoreHole, places : Array[P]) -> Array[CounterBoreHole] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] CounterBoreHole::at_each(self : CounterBoreHole, places : L) -> Array[CounterBoreHole] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -1257,8 +1257,8 @@ pub fn CounterSinkHole::at(self : CounterSinkHole, place : &Placement) -> Counte
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] CounterSinkHole::at_each(self : CounterSinkHole, places : Array[P]) -> Array[CounterSinkHole] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] CounterSinkHole::at_each(self : CounterSinkHole, places : L) -> Array[CounterSinkHole] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -1359,8 +1359,8 @@ pub fn Circle::at(self : Circle, place : &Placement) -> Circle raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Circle::at_each(self : Circle, places : Array[P]) -> Array[Circle] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Circle::at_each(self : Circle, places : L) -> Array[Circle] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -1461,8 +1461,8 @@ pub fn Ellipse::at(self : Ellipse, place : &Placement) -> Ellipse raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Ellipse::at_each(self : Ellipse, places : Array[P]) -> Array[Ellipse] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Ellipse::at_each(self : Ellipse, places : L) -> Array[Ellipse] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -1563,8 +1563,8 @@ pub fn Polygon::at(self : Polygon, place : &Placement) -> Polygon raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Polygon::at_each(self : Polygon, places : Array[P]) -> Array[Polygon] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Polygon::at_each(self : Polygon, places : L) -> Array[Polygon] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -1665,8 +1665,8 @@ pub fn Rectangle::at(self : Rectangle, place : &Placement) -> Rectangle raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Rectangle::at_each(self : Rectangle, places : Array[P]) -> Array[Rectangle] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Rectangle::at_each(self : Rectangle, places : L) -> Array[Rectangle] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -1767,8 +1767,8 @@ pub fn RegularPolygon::at(self : RegularPolygon, place : &Placement) -> RegularP
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] RegularPolygon::at_each(self : RegularPolygon, places : Array[P]) -> Array[RegularPolygon] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] RegularPolygon::at_each(self : RegularPolygon, places : L) -> Array[RegularPolygon] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -1869,8 +1869,8 @@ pub fn Trapezoid::at(self : Trapezoid, place : &Placement) -> Trapezoid raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Trapezoid::at_each(self : Trapezoid, places : Array[P]) -> Array[Trapezoid] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Trapezoid::at_each(self : Trapezoid, places : L) -> Array[Trapezoid] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -1971,8 +1971,8 @@ pub fn Triangle::at(self : Triangle, place : &Placement) -> Triangle raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Triangle::at_each(self : Triangle, places : Array[P]) -> Array[Triangle] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Triangle::at_each(self : Triangle, places : L) -> Array[Triangle] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -2073,8 +2073,8 @@ pub fn SlotCenterToCenter::at(self : SlotCenterToCenter, place : &Placement) -> 
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] SlotCenterToCenter::at_each(self : SlotCenterToCenter, places : Array[P]) -> Array[SlotCenterToCenter] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] SlotCenterToCenter::at_each(self : SlotCenterToCenter, places : L) -> Array[SlotCenterToCenter] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -2175,8 +2175,8 @@ pub fn SlotOverall::at(self : SlotOverall, place : &Placement) -> SlotOverall ra
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] SlotOverall::at_each(self : SlotOverall, places : Array[P]) -> Array[SlotOverall] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] SlotOverall::at_each(self : SlotOverall, places : L) -> Array[SlotOverall] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -2277,8 +2277,8 @@ pub fn SlotCenterPoint::at(self : SlotCenterPoint, place : &Placement) -> SlotCe
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] SlotCenterPoint::at_each(self : SlotCenterPoint, places : Array[P]) -> Array[SlotCenterPoint] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] SlotCenterPoint::at_each(self : SlotCenterPoint, places : L) -> Array[SlotCenterPoint] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -2379,8 +2379,8 @@ pub fn SlotCurve::at(self : SlotCurve, place : &Placement) -> SlotCurve raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] SlotCurve::at_each(self : SlotCurve, places : Array[P]) -> Array[SlotCurve] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] SlotCurve::at_each(self : SlotCurve, places : L) -> Array[SlotCurve] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -2481,8 +2481,8 @@ pub fn SlotArc::at(self : SlotArc, place : &Placement) -> SlotArc raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] SlotArc::at_each(self : SlotArc, places : Array[P]) -> Array[SlotArc] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] SlotArc::at_each(self : SlotArc, places : L) -> Array[SlotArc] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -2583,8 +2583,8 @@ pub fn Superellipse::at(self : Superellipse, place : &Placement) -> Superellipse
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Superellipse::at_each(self : Superellipse, places : Array[P]) -> Array[Superellipse] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Superellipse::at_each(self : Superellipse, places : L) -> Array[Superellipse] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -2666,8 +2666,8 @@ pub fn Line::at(self : Line, place : &Placement) -> Line raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Line::at_each(self : Line, places : Array[P]) -> Array[Line] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Line::at_each(self : Line, places : L) -> Array[Line] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -2749,8 +2749,8 @@ pub fn Spline::at(self : Spline, place : &Placement) -> Spline raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Spline::at_each(self : Spline, places : Array[P]) -> Array[Spline] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Spline::at_each(self : Spline, places : L) -> Array[Spline] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -2832,8 +2832,8 @@ pub fn Bezier::at(self : Bezier, place : &Placement) -> Bezier raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Bezier::at_each(self : Bezier, places : Array[P]) -> Array[Bezier] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Bezier::at_each(self : Bezier, places : L) -> Array[Bezier] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -2915,8 +2915,8 @@ pub fn ThreePointArc::at(self : ThreePointArc, place : &Placement) -> ThreePoint
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] ThreePointArc::at_each(self : ThreePointArc, places : Array[P]) -> Array[ThreePointArc] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] ThreePointArc::at_each(self : ThreePointArc, places : L) -> Array[ThreePointArc] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -2998,8 +2998,8 @@ pub fn CenterArc::at(self : CenterArc, place : &Placement) -> CenterArc raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] CenterArc::at_each(self : CenterArc, places : Array[P]) -> Array[CenterArc] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] CenterArc::at_each(self : CenterArc, places : L) -> Array[CenterArc] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -3081,8 +3081,8 @@ pub fn RadiusArc::at(self : RadiusArc, place : &Placement) -> RadiusArc raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] RadiusArc::at_each(self : RadiusArc, places : Array[P]) -> Array[RadiusArc] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] RadiusArc::at_each(self : RadiusArc, places : L) -> Array[RadiusArc] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -3164,8 +3164,8 @@ pub fn SagittaArc::at(self : SagittaArc, place : &Placement) -> SagittaArc raise
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] SagittaArc::at_each(self : SagittaArc, places : Array[P]) -> Array[SagittaArc] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] SagittaArc::at_each(self : SagittaArc, places : L) -> Array[SagittaArc] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -3247,8 +3247,8 @@ pub fn TangentArc::at(self : TangentArc, place : &Placement) -> TangentArc raise
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] TangentArc::at_each(self : TangentArc, places : Array[P]) -> Array[TangentArc] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] TangentArc::at_each(self : TangentArc, places : L) -> Array[TangentArc] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -3330,8 +3330,8 @@ pub fn JernArc::at(self : JernArc, place : &Placement) -> JernArc raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] JernArc::at_each(self : JernArc, places : Array[P]) -> Array[JernArc] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] JernArc::at_each(self : JernArc, places : L) -> Array[JernArc] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -3413,8 +3413,8 @@ pub fn PolarLine::at(self : PolarLine, place : &Placement) -> PolarLine raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] PolarLine::at_each(self : PolarLine, places : Array[P]) -> Array[PolarLine] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] PolarLine::at_each(self : PolarLine, places : L) -> Array[PolarLine] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -3496,8 +3496,8 @@ pub fn Helix::at(self : Helix, place : &Placement) -> Helix raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Helix::at_each(self : Helix, places : Array[P]) -> Array[Helix] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Helix::at_each(self : Helix, places : L) -> Array[Helix] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -3579,8 +3579,8 @@ pub fn EllipticalCenterArc::at(self : EllipticalCenterArc, place : &Placement) -
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] EllipticalCenterArc::at_each(self : EllipticalCenterArc, places : Array[P]) -> Array[EllipticalCenterArc] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] EllipticalCenterArc::at_each(self : EllipticalCenterArc, places : L) -> Array[EllipticalCenterArc] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|
@@ -3667,8 +3667,8 @@ pub fn Polyline::at(self : Polyline, place : &Placement) -> Polyline raise {
 
 ///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] Polyline::at_each(self : Polyline, places : Array[P]) -> Array[Polyline] raise {
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] Polyline::at_each(self : Polyline, places : L) -> Array[Polyline] raise {
+  places.locations().map(loc => self.moved(loc))
 }
 
 ///|

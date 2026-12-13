@@ -22,7 +22,7 @@ pub fn Bezier::area(Self) -> Double
 pub fn Bezier::as_edge(Self) -> @topology.Edge
 pub fn Bezier::as_shape(Self) -> @topology.Shape
 pub fn Bezier::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Bezier::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Bezier::at_each(Self, L) -> Array[Self] raise
 pub fn Bezier::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Bezier::center(Self) -> @geometry.Vector raise
 pub fn Bezier::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -109,7 +109,7 @@ pub fn Box::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Box::area(Self) -> Double
 pub fn Box::as_shape(Self) -> @topology.Shape
 pub fn Box::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Box::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Box::at_each(Self, L) -> Array[Self] raise
 pub fn Box::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Box::center(Self) -> @geometry.Vector raise
 pub fn Box::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -195,7 +195,7 @@ pub fn CenterArc::area(Self) -> Double
 pub fn CenterArc::as_edge(Self) -> @topology.Edge
 pub fn CenterArc::as_shape(Self) -> @topology.Shape
 pub fn CenterArc::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] CenterArc::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] CenterArc::at_each(Self, L) -> Array[Self] raise
 pub fn CenterArc::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn CenterArc::center(Self) -> @geometry.Vector raise
 pub fn CenterArc::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -282,7 +282,7 @@ pub fn Circle::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Circle::area(Self) -> Double
 pub fn Circle::as_shape(Self) -> @topology.Shape
 pub fn Circle::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Circle::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Circle::at_each(Self, L) -> Array[Self] raise
 pub fn Circle::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Circle::center(Self) -> @geometry.Vector raise
 pub fn Circle::class_type(Self) -> @topology.ShapeType
@@ -362,7 +362,7 @@ pub fn Cone::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Cone::area(Self) -> Double
 pub fn Cone::as_shape(Self) -> @topology.Shape
 pub fn Cone::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Cone::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Cone::at_each(Self, L) -> Array[Self] raise
 pub fn Cone::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Cone::center(Self) -> @geometry.Vector raise
 pub fn Cone::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -447,7 +447,7 @@ pub fn CounterBoreHole::add(Self, &@topology.AnyShape) -> Part raise
 pub fn CounterBoreHole::area(Self) -> Double
 pub fn CounterBoreHole::as_shape(Self) -> @topology.Shape
 pub fn CounterBoreHole::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] CounterBoreHole::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] CounterBoreHole::at_each(Self, L) -> Array[Self] raise
 pub fn CounterBoreHole::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn CounterBoreHole::center(Self) -> @geometry.Vector raise
 pub fn CounterBoreHole::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -532,7 +532,7 @@ pub fn CounterSinkHole::add(Self, &@topology.AnyShape) -> Part raise
 pub fn CounterSinkHole::area(Self) -> Double
 pub fn CounterSinkHole::as_shape(Self) -> @topology.Shape
 pub fn CounterSinkHole::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] CounterSinkHole::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] CounterSinkHole::at_each(Self, L) -> Array[Self] raise
 pub fn CounterSinkHole::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn CounterSinkHole::center(Self) -> @geometry.Vector raise
 pub fn CounterSinkHole::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -617,7 +617,7 @@ pub fn Curve::add(Self, &@topology.AnyShape) -> Self raise
 pub fn Curve::area(Self) -> Double
 pub fn Curve::as_shape(Self) -> @topology.Shape
 pub fn Curve::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Curve::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Curve::at_each(Self, L) -> Array[Self] raise
 pub fn Curve::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Curve::center(Self) -> @geometry.Vector raise
 pub fn Curve::class_type(Self) -> @topology.ShapeType
@@ -698,7 +698,7 @@ pub fn Cylinder::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Cylinder::area(Self) -> Double
 pub fn Cylinder::as_shape(Self) -> @topology.Shape
 pub fn Cylinder::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Cylinder::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Cylinder::at_each(Self, L) -> Array[Self] raise
 pub fn Cylinder::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Cylinder::center(Self) -> @geometry.Vector raise
 pub fn Cylinder::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -783,7 +783,7 @@ pub fn Ellipse::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Ellipse::area(Self) -> Double
 pub fn Ellipse::as_shape(Self) -> @topology.Shape
 pub fn Ellipse::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Ellipse::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Ellipse::at_each(Self, L) -> Array[Self] raise
 pub fn Ellipse::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Ellipse::center(Self) -> @geometry.Vector raise
 pub fn Ellipse::class_type(Self) -> @topology.ShapeType
@@ -864,7 +864,7 @@ pub fn EllipticalCenterArc::area(Self) -> Double
 pub fn EllipticalCenterArc::as_edge(Self) -> @topology.Edge
 pub fn EllipticalCenterArc::as_shape(Self) -> @topology.Shape
 pub fn EllipticalCenterArc::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] EllipticalCenterArc::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] EllipticalCenterArc::at_each(Self, L) -> Array[Self] raise
 pub fn EllipticalCenterArc::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn EllipticalCenterArc::center(Self) -> @geometry.Vector raise
 pub fn EllipticalCenterArc::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -943,6 +943,15 @@ pub impl @topology.Mixin1D for EllipticalCenterArc
 pub impl @topology.ShapeLike for EllipticalCenterArc
 pub impl Show for EllipticalCenterArc
 
+pub struct GridLocations {
+  locs : Array[@geometry.Location]
+  size : @geometry.Vector
+  min : @geometry.Vector
+  max : @geometry.Vector
+}
+pub fn GridLocations::GridLocations(Double, Double, Int32, Int32, align? : (@enums.Align, @enums.Align)) -> Self raise
+pub impl Places for GridLocations
+
 pub struct Helix {
   // private fields
 }
@@ -952,7 +961,7 @@ pub fn Helix::area(Self) -> Double
 pub fn Helix::as_edge(Self) -> @topology.Edge
 pub fn Helix::as_shape(Self) -> @topology.Shape
 pub fn Helix::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Helix::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Helix::at_each(Self, L) -> Array[Self] raise
 pub fn Helix::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Helix::center(Self) -> @geometry.Vector raise
 pub fn Helix::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -1031,6 +1040,14 @@ pub impl @topology.Mixin1D for Helix
 pub impl @topology.ShapeLike for Helix
 pub impl Show for Helix
 
+pub struct HexLocations {
+  locs : Array[@geometry.Location]
+  apothem : Double
+  diagonal : Double
+}
+pub fn HexLocations::HexLocations(Double, Int32, Int32, major_radius? : Bool, align? : (@enums.Align, @enums.Align)) -> Self raise
+pub impl Places for HexLocations
+
 pub struct Hole {
   // private fields
 }
@@ -1039,7 +1056,7 @@ pub fn Hole::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Hole::area(Self) -> Double
 pub fn Hole::as_shape(Self) -> @topology.Shape
 pub fn Hole::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Hole::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Hole::at_each(Self, L) -> Array[Self] raise
 pub fn Hole::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Hole::center(Self) -> @geometry.Vector raise
 pub fn Hole::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -1125,7 +1142,7 @@ pub fn JernArc::area(Self) -> Double
 pub fn JernArc::as_edge(Self) -> @topology.Edge
 pub fn JernArc::as_shape(Self) -> @topology.Shape
 pub fn JernArc::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] JernArc::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] JernArc::at_each(Self, L) -> Array[Self] raise
 pub fn JernArc::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn JernArc::center(Self) -> @geometry.Vector raise
 pub fn JernArc::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -1213,7 +1230,7 @@ pub fn Line::area(Self) -> Double
 pub fn Line::as_edge(Self) -> @topology.Edge
 pub fn Line::as_shape(Self) -> @topology.Shape
 pub fn Line::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Line::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Line::at_each(Self, L) -> Array[Self] raise
 pub fn Line::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Line::center(Self) -> @geometry.Vector raise
 pub fn Line::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -1292,6 +1309,13 @@ pub impl @topology.Mixin1D for Line
 pub impl @topology.ShapeLike for Line
 pub impl Show for Line
 
+pub struct Locations {
+  locs : Array[@geometry.Location]
+}
+pub fn[P : Placement] Locations::Locations(Array[P]) -> Self
+pub fn[P : VectorLike] Locations::points(Array[P]) -> Self
+pub impl Places for Locations
+
 pub struct Part {
   // private fields
 }
@@ -1300,7 +1324,7 @@ pub fn Part::add(Self, &@topology.AnyShape) -> Self raise
 pub fn Part::area(Self) -> Double
 pub fn Part::as_shape(Self) -> @topology.Shape
 pub fn Part::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Part::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Part::at_each(Self, L) -> Array[Self] raise
 pub fn Part::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Part::center(Self) -> @geometry.Vector raise
 pub fn Part::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -1388,7 +1412,7 @@ pub fn PolarLine::area(Self) -> Double
 pub fn PolarLine::as_edge(Self) -> @topology.Edge
 pub fn PolarLine::as_shape(Self) -> @topology.Shape
 pub fn PolarLine::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] PolarLine::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] PolarLine::at_each(Self, L) -> Array[Self] raise
 pub fn PolarLine::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn PolarLine::center(Self) -> @geometry.Vector raise
 pub fn PolarLine::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -1467,6 +1491,12 @@ pub impl @topology.Mixin1D for PolarLine
 pub impl @topology.ShapeLike for PolarLine
 pub impl Show for PolarLine
 
+pub struct PolarLocations {
+  locs : Array[@geometry.Location]
+}
+pub fn PolarLocations::PolarLocations(Double, Int32, start_angle? : Double, angular_range? : Double, rotate? : Bool, endpoint? : Bool) -> Self raise
+pub impl Places for PolarLocations
+
 pub struct Polygon {
   // private fields
 }
@@ -1475,7 +1505,7 @@ pub fn Polygon::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Polygon::area(Self) -> Double
 pub fn Polygon::as_shape(Self) -> @topology.Shape
 pub fn Polygon::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Polygon::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Polygon::at_each(Self, L) -> Array[Self] raise
 pub fn Polygon::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Polygon::center(Self) -> @geometry.Vector raise
 pub fn Polygon::class_type(Self) -> @topology.ShapeType
@@ -1556,7 +1586,7 @@ pub fn Polyline::area(Self) -> Double
 pub fn Polyline::as_shape(Self) -> @topology.Shape
 pub fn Polyline::as_wire(Self) -> @topology.Wire
 pub fn Polyline::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Polyline::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Polyline::at_each(Self, L) -> Array[Self] raise
 pub fn Polyline::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Polyline::center(Self) -> @geometry.Vector raise
 pub fn Polyline::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -1654,7 +1684,7 @@ pub fn RadiusArc::area(Self) -> Double
 pub fn RadiusArc::as_edge(Self) -> @topology.Edge
 pub fn RadiusArc::as_shape(Self) -> @topology.Shape
 pub fn RadiusArc::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] RadiusArc::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] RadiusArc::at_each(Self, L) -> Array[Self] raise
 pub fn RadiusArc::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn RadiusArc::center(Self) -> @geometry.Vector raise
 pub fn RadiusArc::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -1741,7 +1771,7 @@ pub fn Rectangle::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Rectangle::area(Self) -> Double
 pub fn Rectangle::as_shape(Self) -> @topology.Shape
 pub fn Rectangle::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Rectangle::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Rectangle::at_each(Self, L) -> Array[Self] raise
 pub fn Rectangle::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Rectangle::center(Self) -> @geometry.Vector raise
 pub fn Rectangle::class_type(Self) -> @topology.ShapeType
@@ -1821,7 +1851,7 @@ pub fn RegularPolygon::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn RegularPolygon::area(Self) -> Double
 pub fn RegularPolygon::as_shape(Self) -> @topology.Shape
 pub fn RegularPolygon::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] RegularPolygon::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] RegularPolygon::at_each(Self, L) -> Array[Self] raise
 pub fn RegularPolygon::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn RegularPolygon::center(Self) -> @geometry.Vector raise
 pub fn RegularPolygon::class_type(Self) -> @topology.ShapeType
@@ -1911,7 +1941,7 @@ pub fn SagittaArc::area(Self) -> Double
 pub fn SagittaArc::as_edge(Self) -> @topology.Edge
 pub fn SagittaArc::as_shape(Self) -> @topology.Shape
 pub fn SagittaArc::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] SagittaArc::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] SagittaArc::at_each(Self, L) -> Array[Self] raise
 pub fn SagittaArc::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn SagittaArc::center(Self) -> @geometry.Vector raise
 pub fn SagittaArc::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -1998,7 +2028,7 @@ pub fn Sketch::add(Self, &@topology.AnyShape) -> Self raise
 pub fn Sketch::area(Self) -> Double
 pub fn Sketch::as_shape(Self) -> @topology.Shape
 pub fn Sketch::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Sketch::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Sketch::at_each(Self, L) -> Array[Self] raise
 pub fn Sketch::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Sketch::center(Self) -> @geometry.Vector raise
 pub fn Sketch::class_type(Self) -> @topology.ShapeType
@@ -2079,7 +2109,7 @@ pub fn SlotArc::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotArc::area(Self) -> Double
 pub fn SlotArc::as_shape(Self) -> @topology.Shape
 pub fn SlotArc::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] SlotArc::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] SlotArc::at_each(Self, L) -> Array[Self] raise
 pub fn SlotArc::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn SlotArc::center(Self) -> @geometry.Vector raise
 pub fn SlotArc::class_type(Self) -> @topology.ShapeType
@@ -2158,7 +2188,7 @@ pub fn SlotCenterPoint::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterPoint::area(Self) -> Double
 pub fn SlotCenterPoint::as_shape(Self) -> @topology.Shape
 pub fn SlotCenterPoint::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] SlotCenterPoint::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] SlotCenterPoint::at_each(Self, L) -> Array[Self] raise
 pub fn SlotCenterPoint::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn SlotCenterPoint::center(Self) -> @geometry.Vector raise
 pub fn SlotCenterPoint::class_type(Self) -> @topology.ShapeType
@@ -2237,7 +2267,7 @@ pub fn SlotCenterToCenter::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterToCenter::area(Self) -> Double
 pub fn SlotCenterToCenter::as_shape(Self) -> @topology.Shape
 pub fn SlotCenterToCenter::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] SlotCenterToCenter::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] SlotCenterToCenter::at_each(Self, L) -> Array[Self] raise
 pub fn SlotCenterToCenter::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn SlotCenterToCenter::center(Self) -> @geometry.Vector raise
 pub fn SlotCenterToCenter::class_type(Self) -> @topology.ShapeType
@@ -2316,7 +2346,7 @@ pub fn SlotCurve::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCurve::area(Self) -> Double
 pub fn SlotCurve::as_shape(Self) -> @topology.Shape
 pub fn SlotCurve::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] SlotCurve::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] SlotCurve::at_each(Self, L) -> Array[Self] raise
 pub fn SlotCurve::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn SlotCurve::center(Self) -> @geometry.Vector raise
 pub fn SlotCurve::class_type(Self) -> @topology.ShapeType
@@ -2395,7 +2425,7 @@ pub fn SlotOverall::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotOverall::area(Self) -> Double
 pub fn SlotOverall::as_shape(Self) -> @topology.Shape
 pub fn SlotOverall::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] SlotOverall::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] SlotOverall::at_each(Self, L) -> Array[Self] raise
 pub fn SlotOverall::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn SlotOverall::center(Self) -> @geometry.Vector raise
 pub fn SlotOverall::class_type(Self) -> @topology.ShapeType
@@ -2475,7 +2505,7 @@ pub fn Sphere::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Sphere::area(Self) -> Double
 pub fn Sphere::as_shape(Self) -> @topology.Shape
 pub fn Sphere::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Sphere::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Sphere::at_each(Self, L) -> Array[Self] raise
 pub fn Sphere::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Sphere::center(Self) -> @geometry.Vector raise
 pub fn Sphere::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -2561,7 +2591,7 @@ pub fn Spline::area(Self) -> Double
 pub fn Spline::as_edge(Self) -> @topology.Edge
 pub fn Spline::as_shape(Self) -> @topology.Shape
 pub fn Spline::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Spline::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Spline::at_each(Self, L) -> Array[Self] raise
 pub fn Spline::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Spline::center(Self) -> @geometry.Vector raise
 pub fn Spline::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -2648,7 +2678,7 @@ pub fn Superellipse::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Superellipse::area(Self) -> Double
 pub fn Superellipse::as_shape(Self) -> @topology.Shape
 pub fn Superellipse::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Superellipse::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Superellipse::at_each(Self, L) -> Array[Self] raise
 pub fn Superellipse::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Superellipse::center(Self) -> @geometry.Vector raise
 pub fn Superellipse::class_type(Self) -> @topology.ShapeType
@@ -2729,7 +2759,7 @@ pub fn TangentArc::area(Self) -> Double
 pub fn TangentArc::as_edge(Self) -> @topology.Edge
 pub fn TangentArc::as_shape(Self) -> @topology.Shape
 pub fn TangentArc::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] TangentArc::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] TangentArc::at_each(Self, L) -> Array[Self] raise
 pub fn TangentArc::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn TangentArc::center(Self) -> @geometry.Vector raise
 pub fn TangentArc::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -2817,7 +2847,7 @@ pub fn ThreePointArc::area(Self) -> Double
 pub fn ThreePointArc::as_edge(Self) -> @topology.Edge
 pub fn ThreePointArc::as_shape(Self) -> @topology.Shape
 pub fn ThreePointArc::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] ThreePointArc::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] ThreePointArc::at_each(Self, L) -> Array[Self] raise
 pub fn ThreePointArc::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn ThreePointArc::center(Self) -> @geometry.Vector raise
 pub fn ThreePointArc::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -2904,7 +2934,7 @@ pub fn Torus::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Torus::area(Self) -> Double
 pub fn Torus::as_shape(Self) -> @topology.Shape
 pub fn Torus::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Torus::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Torus::at_each(Self, L) -> Array[Self] raise
 pub fn Torus::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Torus::center(Self) -> @geometry.Vector raise
 pub fn Torus::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -2989,7 +3019,7 @@ pub fn Trapezoid::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Trapezoid::area(Self) -> Double
 pub fn Trapezoid::as_shape(Self) -> @topology.Shape
 pub fn Trapezoid::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Trapezoid::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Trapezoid::at_each(Self, L) -> Array[Self] raise
 pub fn Trapezoid::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Trapezoid::center(Self) -> @geometry.Vector raise
 pub fn Trapezoid::class_type(Self) -> @topology.ShapeType
@@ -3069,7 +3099,7 @@ pub fn Triangle::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Triangle::area(Self) -> Double
 pub fn Triangle::as_shape(Self) -> @topology.Shape
 pub fn Triangle::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Triangle::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Triangle::at_each(Self, L) -> Array[Self] raise
 pub fn Triangle::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Triangle::center(Self) -> @geometry.Vector raise
 pub fn Triangle::class_type(Self) -> @topology.ShapeType
@@ -3149,7 +3179,7 @@ pub fn Wedge::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Wedge::area(Self) -> Double
 pub fn Wedge::as_shape(Self) -> @topology.Shape
 pub fn Wedge::at(Self, &Placement) -> Self raise
-pub fn[P : Placement] Wedge::at_each(Self, Array[P]) -> Array[Self] raise
+pub fn[L : Places] Wedge::at_each(Self, L) -> Array[Self] raise
 pub fn Wedge::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Wedge::center(Self) -> @geometry.Vector raise
 pub fn Wedge::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
@@ -3234,6 +3264,11 @@ pub(open) trait Placement {
 }
 pub impl Placement for @geometry.Location
 pub impl Placement for @geometry.Plane
+
+pub(open) trait Places {
+  fn locations(Self) -> Array[@geometry.Location]
+}
+pub impl[P : Placement] Places for Array[P]
 
 pub(open) trait VectorLike {
   fn to_vector(Self) -> @geometry.Vector

@@ -162,8 +162,8 @@ pub fn {name}::at(self : {name}, place : &Placement) -> {name} raise {{
 """)
     w(f"""///|
 /// A copy at each of `places` (build123d `Locations(...) * obj`).
-pub fn[P : Placement] {name}::at_each(self : {name}, places : Array[P]) -> Array[{name}] raise {{
-  places.map(p => self.moved(p.location()))
+pub fn[L : Places] {name}::at_each(self : {name}, places : L) -> Array[{name}] raise {{
+  places.locations().map(loc => self.moved(loc))
 }}
 """)
     w(f"""///|
