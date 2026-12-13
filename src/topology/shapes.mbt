@@ -106,6 +106,7 @@ fn copy_data(s : Shape, from : ShapeData) -> Shape {
   d.label = from.label
   d.color = from.color
   d.topo_path = from.topo_path
+  d.material = from.material
   d.history = from.history
   d.history_at = from.history_at
   s
@@ -146,6 +147,7 @@ pub impl ShapeLike for Shape with center(self) {
 pub impl ShapeLike for Shape with volume(self) {
   match self {
     Solid(s) => s.volume()
+    Shell(s) => s.volume()
     Compound(s) => s.volume()
     _ => 0.0
   }
@@ -154,6 +156,32 @@ pub impl ShapeLike for Shape with volume(self) {
 ///|
 pub impl ShapeLike for Shape with as_shape(self) {
   self
+}
+
+///|
+/// A compound's own override (itself and the compounds inside it).
+pub impl ShapeLike for Shape with compounds(self) {
+  match self {
+    Compound(s) => s.compounds()
+    _ => ShapeList::new([])
+  }
+}
+
+///|
+/// A wire's own override (its edges in connection order); the rest as any
+/// shape does.
+pub impl ShapeLike for Shape with edges(self, select? = All) {
+  match self {
+    Wire(s) => s.edges(select~)
+    _ => {
+      let all : ShapeList[Edge] = shape_list_of(self, Edge)
+      select_recorded(
+        data_of(self),
+        all.filter_by(e => !raw_is_degenerated(raw_of(e))),
+        select,
+      )
+    }
+  }
 }
 
 ///|
