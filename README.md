@@ -86,17 +86,53 @@ let rounded = part.fillet(1.5, top_edges.to_array())
 `src/demo/main.mbt` is a longer example that checks its results and
 confirms no OpenCascade shapes leak (MoonBit's reference counting frees them).
 
+## Using it in your project
+
+The native build links OpenCascade, so a project that uses build123d needs
+OpenCascade installed and the shim built once, into the project's `lib/`.
+macOS and Linux are supported; Windows hasn't been tried.
+
+1. Install OpenCascade 7.9: `brew install opencascade` on macOS; on Linux
+   conda-forge's `occt` package (`conda install -c conda-forge occt=7.9`,
+   then build with that environment active), or any install with
+   `include/opencascade` and `lib/libTK*.so` under one prefix, given as
+   `OCCT_PREFIX`.
+2. Add the module: `moon add bobzhang/build123d`.
+3. From the project root, build the shim into `lib/` (on a new machine run
+   `moon update` first; the build script uses `moonbitlang/async`):
+
+   ```bash
+   moonx .mooncakes/bobzhang/build123d/shim/build.mbtx
+   ```
+
+4. Link it from your main package's `moon.pkg` (moon doesn't pass a
+   dependency's link flags on to your program):
+
+   ```moonbit
+   import {
+     "bobzhang/build123d/build123d",
+     "bobzhang/build123d/geometry",
+     "bobzhang/build123d/topology",
+   }
+
+   options(
+     "is-main": true,
+     link: { "native": { "cc-link-flags": "-L./lib -locc_shim -Wl,-rpath,./lib" } },
+   )
+   ```
+
+5. `moon run --target native src/main`, from the project root (the program
+   finds `lib/` relative to the directory it runs in).
+
+`moonx tools/check_install.mbtx` runs these steps on a fresh project built
+from this checkout's package; CI runs it on macOS and Linux.
+
 ## Building
 
-Requires macOS with [Homebrew](https://brew.sh) (Linux support for the shim
-build script is still to do) and the MoonBit toolchain, whose `moonx` runs the
-build scripts (`*.mbtx`, MoonBit scripts; on a new machine run `moon update`
-once first: they import `moonbitlang/async` and `moonbitlang/x` from the
-registry).
-
-```bash
-brew install opencascade
-```
+To work on this repository: install OpenCascade as above and the MoonBit
+toolchain, whose `moonx` runs the build scripts (`*.mbtx`, MoonBit scripts;
+on a new machine run `moon update` once first: they import
+`moonbitlang/async` and `moonbitlang/x` from the registry).
 
 ```bash
 moonx shim/build.mbtx
@@ -111,7 +147,9 @@ moon run --target native src/demo
 ```
 
 Run `moon` from the repository root: the link flags point at `./lib`, where
-`shim/build.mbtx` puts `libocc_shim.dylib`.
+`shim/build.mbtx` puts `libocc_shim.dylib` (`libocc_shim.so` on Linux).
+`shim/build.mbtx` finds OpenCascade through its argument, `OCCT_PREFIX`,
+then Homebrew on macOS or `CONDA_PREFIX` on Linux.
 
 ## WebAssembly
 

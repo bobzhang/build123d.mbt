@@ -1,0 +1,196 @@
+---
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/env",
+}
+---
+
+// Check that build123d installs and runs in a project of its own, the way
+// the README tells a user to: package the module as `moon publish` would,
+// unpack it into a fresh project (a workspace stands in for the registry
+// download), build the shim from the package into the project's lib/, link
+// it from the project's main package, and run a small part through
+// booleans, a fillet and a STEP export.
+//
+// Usage: moonx tools/check_install.mbtx [work-dir]
+//   (default work dir: _build/install_check; OpenCascade is found as
+//    shim/build.mbtx finds it)
+
+///|
+async fn fail(msg : String, code? : Int = 1) -> Unit {
+  @stdio.stderr.write(msg + "\n")
+  @env.exit(code)
+}
+
+///|
+/// Run a command in `cwd` with the terminal as its output; stop when it
+/// fails.
+async fn run(cmd : String, args : Array[String], cwd : String) -> Unit {
+  let code = @process.run(cmd, args, cwd~) catch {
+    e => {
+      fail("\{cmd}: \{e}", code=127)
+      return
+    }
+  }
+  if code != 0 {
+    fail("\{cmd} \{args.join(" ")} failed (exit \{code}) in \{cwd}", code~)
+  }
+}
+
+///|
+/// Run a command in `cwd` and return its output (stdout and stderr), showing
+/// it only when the command fails.
+async fn quiet(cmd : String, args : Array[String], cwd : String) -> String {
+  let (code, out) = @process.collect_output_merged(cmd, args, cwd~) catch {
+    e => {
+      fail("\{cmd}: \{e}", code=127)
+      return ""
+    }
+  }
+  let text = out.text()
+  if code != 0 {
+    @stdio.stderr.write(text)
+    fail("\{cmd} \{args.join(" ")} failed (exit \{code}) in \{cwd}", code~)
+  }
+  text
+}
+
+///|
+/// The directory of this script: `moonx` runs it from <dir>/_build/check_install.mbtx/.
+fn script_dir(fallback : String) -> String {
+  let prog = @env.args()[0]
+  match prog.rev_find("/_build/check_install.mbtx/") {
+    Some(i) => prog.exact_view(end=i).to_owned()
+    None => fallback
+  }
+}
+
+///|
+/// The value of `key = "..."` in a moon.mod.
+fn mod_field(text : String, key : String) -> String? {
+  for line in text.split("\n") {
+    if line.trim().has_prefix("\{key} = \"") {
+      let rest = line.trim()
+      let start = key.length() + 4
+      let end = rest.length() - 1
+      if end > start && rest.has_suffix("\"") {
+        return Some(rest.exact_view(start~, end~).to_owned())
+      }
+    }
+  }
+  None
+}
+
+///|
+let main_mbt : String =
+  #|fn main {
+  #|  let hole = @build123d.Cylinder(5, 10)
+  #|  let plate = @build123d.Box(60, 40, 10)
+  #|    .sub(hole.at(@build123d.Pos(x=15)))
+  #|    .sub(hole.at(@build123d.Pos(x=-15)))
+  #|  let top = plate.edges().group_by(axis=@geometry.Axis::z())[-1]
+  #|  let part = plate
+  #|    .fillet(1.5, top.to_array())
+  #|    .add(@build123d.Cylinder(8, 10).at(@build123d.Pos(z=10)))
+  #|  @topology.export_step(part, "part.step")
+  #|  println("volume \{part.volume()}")
+  #|}
+
+///|
+let main_pkg : String =
+  #|import {
+  #|  "bobzhang/build123d/build123d",
+  #|  "bobzhang/build123d/geometry",
+  #|  "bobzhang/build123d/topology",
+  #|}
+  #|
+  #|options(
+  #|  "is-main": true,
+  #|  link: { "native": { "cc-link-flags": "-L./lib -locc_shim -Wl,-rpath,./lib" } },
+  #|)
+
+///|
+async fn main {
+  let repo = @fs.realpath(script_dir("tools") + "/..")
+  let args = @env.args()
+  let work = match args.get(1) {
+    Some(d) if d != "" => d
+    _ => "\{repo}/_build/install_check"
+  }
+  let version = match mod_field(@fs.read_file("\{repo}/moon.mod").text(), "version") {
+    Some(v) => v
+    None => {
+      fail("no version in \{repo}/moon.mod")
+      ""
+    }
+  }
+
+  // 1. the package, exactly as `moon publish` would upload it
+  ignore(quiet("moon", ["package"], repo))
+  let zip = "\{repo}/_build/publish/bobzhang-build123d-\{version}.zip"
+  if !@fs.exists(zip) {
+    fail("moon package made no \{zip}")
+  }
+  ignore(quiet("rm", ["-rf", work], repo))
+  let pkg = "\{work}/pkg"
+  let app = "\{work}/app"
+  @fs.mkdir("\{app}/src/main", recursive=true)
+  ignore(quiet("unzip", ["-q", zip, "-d", pkg], repo))
+  for path in ["modules", "web", "src/web", "moon.work", "lib"] {
+    if @fs.exists("\{pkg}/\{path}") {
+      fail("the package should leave out \{path} (see .moonignore)")
+    }
+  }
+
+  // 2. a fresh project that depends on it; the companion modules come from
+  //    this checkout, so a change to them is checked too
+  @fs.write_file(
+    "\{app}/moon.mod",
+    (
+      $|name = "check/app"
+      $|
+      $|version = "0.0.1"
+      $|
+      $|source = "src"
+      $|
+      $|import {
+      $|  "bobzhang/build123d@\{version}",
+      $|}
+      $|
+    ),
+  )
+  @fs.write_file(
+    "\{app}/moon.work",
+    (
+      $|members = [
+      $|  ".",
+      $|  "../pkg",
+      $|  "\{repo}/modules/ocp_gordon",
+      $|  "\{repo}/modules/bd_materials",
+      $|]
+      $|
+    ),
+  )
+  @fs.write_file("\{app}/src/main/moon.pkg", main_pkg)
+  @fs.write_file("\{app}/src/main/main.mbt", main_mbt)
+
+  // 3. the README's steps: build the shim into the project's lib/, then run
+  run("moonx", ["\{pkg}/shim/build.mbtx"], app)
+  let out = quiet("moon", ["run", "--target", "native", "src/main"], app)
+  let volume = match out.split("\n").filter(l => l.has_prefix("volume ")).last() {
+    Some(l) => l.to_string()
+    None => {
+      @stdio.stderr.write(out)
+      fail("the program printed no volume")
+      ""
+    }
+  }
+  let step = @fs.read_file("\{app}/part.step").text()
+  if !step.has_prefix("ISO-10303-21;") {
+    fail("part.step is not a STEP file")
+  }
+  println("install check passed: \{volume}, part.step \{step.length()} bytes")
+}

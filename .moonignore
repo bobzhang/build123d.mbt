@@ -1,0 +1,21 @@
+# What `moon publish` leaves out. This file replaces .gitignore for
+# packaging, so it repeats .gitignore's entries.
+_build/
+target/
+.mooncakes/
+.repos/
+lib/
+out/
+*.dylib
+*.so
+*.o
+.DS_Store
+.claude/
+# Published as their own modules (bobzhang/ocp_gordon, bobzhang/bd_materials).
+/modules/
+# Only for the gallery site.
+/web/
+/src/web/
+/tools/web_models.mbtx
+/.github/
+/moon.work
