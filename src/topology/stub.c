@@ -94,6 +94,9 @@ void *tp_split_edge_at(const void *e, double *point);
 void *tp_project_wire(const void *w, const void *target, int parallel, double *v);
 int tp_convexity(const void *e, const void *parent);
 void *tp_first_vertex(const void *e);
+void *tp_svg_wire(double *segs, int count, int closed);
+void *tp_svg_faces(const void *const *wires, int wires_count);
+void *tp_svg_place(const void *s, double x, double y, int flip);
 void *tp_section_op(const void *const *args, int args_count, const void *const *tools, int tools_count);
 void *tp_ocp_section(const void *a, const void *b);
 void *tp_infinite_face(double *ax2);
@@ -705,6 +708,23 @@ MOONBIT_FFI_EXPORT int32_t mbt_tp_convexity(raw_shape *e, raw_shape *parent) {
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_first_vertex(raw_shape *e) {
   void *result = tp_first_vertex(e->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_svg_wire(double *segs, int32_t count, int32_t closed) {
+  void *result = tp_svg_wire(segs, count, closed);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_svg_faces(raw_shape **wires) {
+  const void **wires_c = unwrap_all(wires);
+  void *result = tp_svg_faces(wires_c, Moonbit_array_length(wires));
+  free((void *)wires_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_svg_place(raw_shape *s, double x, double y, int32_t flip) {
+  void *result = tp_svg_place(s->shape, x, y, flip);
   return wrap(result);
 }
 

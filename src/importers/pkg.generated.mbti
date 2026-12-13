@@ -19,6 +19,12 @@ pub fn import_step_assembly(String) -> @topology.Assembly raise
 
 pub fn import_stl(String, model_unit? : @enums.MeasureUnit) -> @topology.Face raise
 
+pub fn import_svg(String, flip_y? : Bool, align? : (@enums.Align, @enums.Align)?, ignore_visibility? : Bool, label_by? : String) -> @topology.ShapeList[@topology.Shape] raise
+
+pub fn import_svg_as_buildline_code(String, precision? : Int32) -> (String, String) raise
+
+pub fn import_svg_text(String, flip_y? : Bool, align? : (@enums.Align, @enums.Align)?, ignore_visibility? : Bool, label_by? : String) -> @topology.ShapeList[@topology.Shape] raise
+
 // Errors
 
 // Types and methods

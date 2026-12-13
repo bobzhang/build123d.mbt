@@ -407,6 +407,21 @@ extern "C" fn raw_convexity(e : RawShape, parent : RawShape) -> Int = "mbt_tp_co
 extern "C" fn raw_first_vertex(e : RawShape) -> RawShape = "mbt_tp_first_vertex"
 
 ///|
+/// edges that can be made, in order, as one wire (closed: closing segment added); null if none
+#borrow(segs)
+extern "C" fn raw_svg_wire(segs : FixedArray[Double], count : Int, closed : Bool) -> RawShape = "mbt_tp_svg_wire"
+
+///|
+/// faces_from_wire_soup: a compound of faces; error "InvalidWiresForFace: ..." if not coplanar
+#borrow(wires)
+extern "C" fn raw_svg_faces(wires : FixedArray[RawShape]) -> RawShape = "mbt_tp_svg_faces"
+
+///|
+/// translate by (x, y), then mirror about the X axis (orientation kept) if flip
+#borrow(s)
+extern "C" fn raw_svg_place(s : RawShape, x : Double, y : Double, flip : Bool) -> RawShape = "mbt_tp_svg_place"
+
+///|
 /// BRepAlgoAPI_Section as an operation of _bool_op
 #borrow(args, tools)
 extern "C" fn raw_section_op(args : FixedArray[RawShape], tools : FixedArray[RawShape]) -> RawShape = "mbt_tp_section_op"

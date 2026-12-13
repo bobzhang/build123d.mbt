@@ -37,6 +37,12 @@ pub fn io_read_step(String) -> Array[StepNode] raise OcctError
 
 pub fn io_shape_from_mesh(Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) -> Shape raise OcctError
 
+pub fn io_svg_faces(Array[Wire]) -> Array[Face]? raise OcctError
+
+pub fn io_svg_place(Shape, Double, Double, Bool) -> Shape raise OcctError
+
+pub fn io_svg_wire(Array[Double], Bool) -> Wire?
+
 pub fn is_dir(String) -> Bool
 
 pub fn live_shape_count() -> Int64

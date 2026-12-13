@@ -155,6 +155,12 @@ void *tp_project_wire(const void *w, const void *target, int parallel, double *v
 int tp_convexity(const void *e, const void *parent);
 // TopExp::FirstVertex (the curve's first, ignoring orientation)
 void *tp_first_vertex(const void *e);
+// edges that can be made, in order, as one wire (closed: closing segment added); null if none
+void *tp_svg_wire(double *segs, int count, int closed);
+// faces_from_wire_soup: a compound of faces; error "InvalidWiresForFace: ..." if not coplanar
+void *tp_svg_faces(const void *const *wires, int wires_count);
+// translate by (x, y), then mirror about the X axis (orientation kept) if flip
+void *tp_svg_place(const void *s, double x, double y, int flip);
 // BRepAlgoAPI_Section as an operation of _bool_op
 void *tp_section_op(const void *const *args, int args_count, const void *const *tools, int tools_count);
 // Shape._ocp_section: approximated, pcurves on both
