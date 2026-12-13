@@ -262,3 +262,9 @@ fn[S : @topology.ShapeLike] sketch_object(
 fn v3(x : Double, y : Double, z : Double) -> @geometry.Vector {
   @geometry.Vector::new(x, y, z)
 }
+
+///|
+/// The total length of the curve's edges.
+pub fn Curve::length(self : Curve) -> Double raise {
+  self.edges().to_array().fold(init=0.0, (sum, e) => sum + e.length())
+}

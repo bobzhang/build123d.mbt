@@ -18,9 +18,13 @@ pub fn fillet_vertices(&@topology.AnyShape, Double, Array[@topology.Vertex]) -> 
 
 pub fn loft(Array[&@topology.AnyShape], ruled? : Bool, clean? : Bool) -> Part raise
 
+pub fn make_face(Array[@topology.Edge]) -> Sketch raise
+
+pub fn make_hull(Array[&@topology.AnyShape]) -> Sketch raise
+
 pub fn mirror(Array[&@topology.AnyShape], about? : @geometry.Plane) -> Compound3 raise
 
-pub fn offset(Array[&@topology.AnyShape], Double, openings? : Array[@topology.Face], kind? : @enums.Kind) -> Compound3 raise
+pub fn offset(Array[&@topology.AnyShape], Double, openings? : Array[@topology.Face], kind? : @enums.Kind, side? : @enums.Side, closed? : Bool) -> Compound3 raise
 
 pub fn revolve(&@topology.AnyShape, axis? : @geometry.Axis, revolution_arc? : Double, clean? : Bool) -> Part raise
 
@@ -33,6 +37,8 @@ pub fn sweep(Array[&@topology.AnyShape], &@topology.AnyShape, multisection? : Bo
 pub fn thicken(&@topology.AnyShape, Double, normal_override? : @geometry.Vector, both? : Bool, clean? : Bool) -> Part raise
 
 pub fn[A : Placement, B : Placement] times(A, B) -> @geometry.Location
+
+pub fn trace(Array[&@topology.AnyShape], line_width? : Double) -> Sketch raise
 
 // Errors
 
@@ -231,6 +237,70 @@ pub impl @topology.AnyShape for Box
 pub impl @topology.Mixin3D for Box
 pub impl @topology.ShapeLike for Box
 pub impl Show for Box
+
+pub struct BuildLine {
+  // private fields
+}
+pub fn BuildLine::BuildLine((Self) -> Unit raise, workplane? : @geometry.Plane) -> Self raise
+pub fn BuildLine::add(Self, &@topology.AnyShape, mode? : @enums.Mode) -> Unit raise
+pub fn BuildLine::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
+pub fn BuildLine::line(Self) -> Curve
+pub fn[L : Places] BuildLine::locate(Self, L, () -> Unit raise) -> Unit raise
+pub fn BuildLine::mirror(Self, objects? : Array[&@topology.AnyShape], about? : @geometry.Plane) -> Curve raise
+pub fn BuildLine::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn BuildLine::workplane(Self) -> @geometry.Plane
+
+pub struct BuildPart {
+  // private fields
+}
+pub fn BuildPart::BuildPart((Self) -> Unit raise, workplanes? : Array[@geometry.Plane]) -> Self raise
+pub fn BuildPart::add(Self, &@topology.AnyShape, mode? : @enums.Mode) -> Unit raise
+pub fn BuildPart::chamfer(Self, Array[@topology.Edge], Double, length2? : Double, angle? : Double, reference? : @topology.Face) -> Part raise
+pub fn BuildPart::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
+pub fn BuildPart::extrude(Self, to_extrude? : &@topology.AnyShape, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double, mode? : @enums.Mode) -> Part raise
+pub fn BuildPart::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
+pub fn BuildPart::fillet(Self, Array[@topology.Edge], Double) -> Part raise
+pub fn BuildPart::intersect(Self, &@topology.AnyShape) -> Unit raise
+pub fn BuildPart::line(Self, (BuildLine) -> Unit raise, mode? : @enums.Mode) -> Curve raise
+pub fn[L : Places] BuildPart::locate(Self, L, () -> Unit raise) -> Unit raise
+pub fn BuildPart::loft(Self, sections? : Array[&@topology.AnyShape], ruled? : Bool, mode? : @enums.Mode) -> Part raise
+pub fn BuildPart::mirror(Self, objects? : Array[&@topology.AnyShape], about? : @geometry.Plane, mode? : @enums.Mode) -> Part raise
+pub fn BuildPart::offset(Self, Double, objects? : Array[&@topology.AnyShape], openings? : Array[@topology.Face], kind? : @enums.Kind, mode? : @enums.Mode) -> Part raise
+pub fn BuildPart::part(Self) -> Part
+pub fn BuildPart::pending_edges(Self) -> Array[@topology.Edge]
+pub fn BuildPart::pending_faces(Self) -> Array[@topology.Face]
+pub fn BuildPart::revolve(Self, profiles? : &@topology.AnyShape, axis? : @geometry.Axis, revolution_arc? : Double, mode? : @enums.Mode) -> Part raise
+pub fn BuildPart::section(Self, section_by? : Array[@geometry.Plane], height? : Double) -> Sketch raise
+pub fn BuildPart::sketch(Self, (BuildSketch) -> Unit raise, on? : Array[@geometry.Plane], mode? : @enums.Mode) -> Sketch raise
+pub fn BuildPart::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
+pub fn BuildPart::split(Self, bisect_by? : @topology.SplitTool, keep? : @enums.Keep, mode? : @enums.Mode) -> Part raise
+pub fn BuildPart::sub(Self, &@topology.AnyShape) -> Unit raise
+pub fn BuildPart::sweep(Self, sections? : Array[&@topology.AnyShape], path? : &@topology.AnyShape, multisection? : Bool, transition? : @enums.Transition, frame? : @enums.SweepFrame, normal? : @geometry.Vector, binormal? : @geometry.Vector, mode? : @enums.Mode) -> Part raise
+pub fn BuildPart::thicken(Self, Double, to_thicken? : &@topology.AnyShape, normal_override? : @geometry.Vector, both? : Bool, mode? : @enums.Mode) -> Part raise
+pub fn BuildPart::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn BuildPart::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
+
+pub struct BuildSketch {
+  // private fields
+}
+pub fn BuildSketch::BuildSketch((Self) -> Unit raise, workplanes? : Array[@geometry.Plane]) -> Self raise
+pub fn BuildSketch::add(Self, &@topology.AnyShape, mode? : @enums.Mode) -> Unit raise
+pub fn BuildSketch::chamfer(Self, Array[@topology.Vertex], Double, length2? : Double, angle? : Double) -> Sketch raise
+pub fn BuildSketch::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
+pub fn BuildSketch::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
+pub fn BuildSketch::fillet(Self, Array[@topology.Vertex], Double) -> Sketch raise
+pub fn BuildSketch::intersect(Self, &@topology.AnyShape) -> Unit raise
+pub fn BuildSketch::line(Self, (BuildLine) -> Unit raise) -> Curve raise
+pub fn[L : Places] BuildSketch::locate(Self, L, () -> Unit raise) -> Unit raise
+pub fn BuildSketch::make_face(Self, edges? : Array[@topology.Edge], mode? : @enums.Mode) -> Sketch raise
+pub fn BuildSketch::mirror(Self, objects? : Array[&@topology.AnyShape], about? : @geometry.Plane, mode? : @enums.Mode) -> Sketch raise
+pub fn BuildSketch::offset(Self, Double, kind? : @enums.Kind, mode? : @enums.Mode) -> Sketch raise
+pub fn BuildSketch::pending_edges(Self) -> Array[@topology.Edge]
+pub fn BuildSketch::sketch(Self) -> Sketch raise
+pub fn BuildSketch::sketch_local(Self) -> Sketch
+pub fn BuildSketch::sub(Self, &@topology.AnyShape) -> Unit raise
+pub fn BuildSketch::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn BuildSketch::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 
 pub struct CenterArc {
   // private fields
