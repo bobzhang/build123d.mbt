@@ -447,6 +447,9 @@ fn bend_miter_cut(
   parameters : SheetMetalParameters,
 ) -> (@topology.Face, @topology.UVFrame, Double, Double) raise {
   let tangents = cylinder.edges().to_array().filter(e => e.geom_type() == Line)
+  if tangents.is_empty() {
+    raise sheet_error("the bend has no straight tangent edges")
+  }
   let mut fold = tangents[0]
   let mut farthest = fold.distance_to_point(corner)
   for edge in tangents[1:] {
@@ -1706,9 +1709,12 @@ fn sheet_corner_op(
   let target = sheet_corner_target(ctx, vertices, what)
   let target_faces = target.faces().to_array()
   for vertex in vertices {
-    let supporting = target_faces.filter(face => (try! face.vertices())
-      .iter()
-      .any(v => v.is_same(vertex)))
+    let supporting = []
+    for face in target_faces {
+      if face.vertices().iter().any(v => v.is_same(vertex)) {
+        supporting.push(face)
+      }
+    }
     if supporting.length() != 1 {
       raise sheet_error(
         "BuildSheet \{what} vertices must be on the free boundary of one face",
