@@ -1,7 +1,7 @@
 // OpenCascade operations for the MoonBit topology package. Each function
 // wraps one OpenCascade call the way build123d (via OCP) makes it, so the
 // logic around it can stay in MoonBit. Declarations: topo_api.h (generated
-// by tools/gen_ffi.py, which also documents every function).
+// by tools/gen_ffi.mbtx, which also documents every function).
 
 #include "topo_api.h"
 

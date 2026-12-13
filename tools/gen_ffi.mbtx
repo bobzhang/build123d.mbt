@@ -1,0 +1,441 @@
+---
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/x/fs",
+}
+---
+
+// Generate the MoonBit <-> C glue for the topology package from the specs
+// in shim/*.spec (one per C++ file of the shim).
+//
+// Writes:
+//   shim/topo_api.h            C declarations implemented by the shim/*_shim.cpp files
+//   src/topology/stub.c        wrappers that turn shim pointers into MoonBit objects
+//   src/topology/ffi.mbt       MoonBit `extern "C"` declarations
+//
+// Spec line:  <return> <name>(<type> <arg>, ...)  # optional comment
+// Types:
+//   shape    one shape (MoonBit RawShape)           -> const void*
+//   shapes   FixedArray[RawShape]                   -> const void* const*, int n
+//   doubles  FixedArray[Double] (in or out)         -> double*
+//   double, int, bool, int64, void, string (Bytes, NUL-terminated for C)
+// A `shape` return is a new shape (NULL on failure: check `raw_is_null`).
+//
+// Usage (from the repository root): moon run tools/gen_ffi.mbtx
+
+///|
+fn read_text(path : String) -> String {
+  let text = @fs.read_file_to_string(path) catch {
+    _ => abort("cannot read \{path}")
+  }
+  // CRLF and CR line ends read as LF
+  text.replace_all(old="\r\n", new="\n").replace_all(old="\r", new="\n")
+}
+
+///|
+fn write_text(path : String, text : String) -> Unit {
+  @fs.write_string_to_file(path, text) catch {
+    _ => abort("cannot write \{path}")
+  }
+}
+
+///|
+/// Plain lexicographic order (String::compare puts shorter strings first).
+fn lex_less(a : String, b : String) -> Bool {
+  let n = if a.length() < b.length() { a.length() } else { b.length() }
+  for i in 0..<n {
+    if a.code_unit_at(i) != b.code_unit_at(i) {
+      return a.code_unit_at(i) < b.code_unit_at(i)
+    }
+  }
+  a.length() < b.length()
+}
+
+///|
+/// The files of `dir` whose name ends with `suffix`, sorted by name.
+fn files_with_suffix(dir : String, suffix : String) -> Array[String] {
+  let names = @fs.read_dir(dir) catch { _ => abort("cannot list \{dir}") }
+  let out = []
+  for name in names {
+    if name.has_suffix(suffix) &&
+      !(@fs.is_dir("\{dir}/\{name}") catch { _ => false }) {
+      out.push(name)
+    }
+  }
+  out.sort_by((a, b) => if lex_less(a, b) { -1 } else if a == b { 0 } else { 1 })
+  out
+}
+
+///|
+fn is_word(c : UInt16) -> Bool {
+  (c >= 'a' && c <= 'z') ||
+  (c >= 'A' && c <= 'Z') ||
+  (c >= '0' && c <= '9') ||
+  c == '_'
+}
+
+///|
+/// Words separated by runs of whitespace.
+fn words(s : StringView) -> Array[String] {
+  let out = []
+  let cur = StringBuilder()
+  let mut any = false
+  for c in s {
+    if c == ' ' || (c >= '\t' && c <= '\r') {
+      if any {
+        out.push(cur.to_string())
+        cur.reset()
+        any = false
+      }
+    } else {
+      cur.write_char(c)
+      any = true
+    }
+  }
+  if any {
+    out.push(cur.to_string())
+  }
+  out
+}
+
+///|
+struct Func {
+  ret : String
+  name : String
+  params : Array[(String, String)] // (type, name)
+  comment : String
+}
+
+///|
+fn parse(spec : String) -> Array[Func] {
+  let funcs = []
+  for raw in spec.split("\n") {
+    let mut line = raw.trim().to_owned()
+    if line == "" || line.has_prefix("#") {
+      continue
+    }
+    let mut comment = ""
+    if line.split_once("#") is Some((code, rest)) {
+      line = code.trim().to_owned()
+      comment = rest.trim().to_owned()
+    }
+    // <ret> <name>(<args>)
+    let n = line.length()
+    let mut i = 0
+    while i < n && is_word(line.code_unit_at(i)) {
+      i += 1
+    }
+    let ret_end = i
+    let ok_ret = ret_end > 0 && i < n && line.code_unit_at(i) == ' '
+    i += 1
+    let name_start = i
+    while i < n && is_word(line.code_unit_at(i)) {
+      i += 1
+    }
+    guard ok_ret &&
+      i > name_start &&
+      i < n &&
+      line.code_unit_at(i) == '(' &&
+      line.code_unit_at(n - 1) == ')' else {
+      abort("bad spec line: \{line}")
+    }
+    let params = []
+    for a in line.exact_view(start=i + 1, end=n - 1).split(",") {
+      let a = a.trim()
+      if a == "" {
+        continue
+      }
+      guard words(a) is [ty, name] else { abort("bad argument: \{a}") }
+      params.push((ty, name))
+    }
+    funcs.push({
+      ret: line.exact_view(end=ret_end).to_owned(),
+      name: line.exact_view(start=name_start, end=i).to_owned(),
+      params,
+      comment,
+    })
+  }
+  funcs
+}
+
+///|
+fn lookup(table : Array[(String, String)], key : String) -> String {
+  for entry in table {
+    if entry.0 == key {
+      return entry.1
+    }
+  }
+  abort("unknown type \{key}")
+}
+
+///|
+let c_arg : Array[(String, String)] = [
+  ("shape", "const void *{n}"),
+  ("shapes", "const void *const *{n}, int {n}_count"),
+  ("doubles", "double *{n}"),
+  ("double", "double {n}"),
+  ("int", "int {n}"),
+  ("bool", "int {n}"),
+  ("string", "const char *{n}"),
+]
+
+///|
+let c_ret : Array[(String, String)] = [
+  ("shape", "void *"),
+  ("int", "int "),
+  ("bool", "int "),
+  ("double", "double "),
+  ("int64", "long long "),
+  ("void", "void "),
+]
+
+///|
+let stub_arg : Array[(String, String)] = [
+  ("shape", "raw_shape *{n}"),
+  ("shapes", "raw_shape **{n}"),
+  ("doubles", "double *{n}"),
+  ("double", "double {n}"),
+  ("int", "int32_t {n}"),
+  ("bool", "int32_t {n}"),
+  ("string", "moonbit_bytes_t {n}"),
+]
+
+///|
+let stub_ret : Array[(String, String)] = [
+  ("shape", "raw_shape *"),
+  ("int", "int32_t "),
+  ("bool", "int32_t "),
+  ("double", "double "),
+  ("int64", "int64_t "),
+  ("void", "void "),
+]
+
+///|
+/// The C type of a stub's `result` variable.
+let result_type : Array[(String, String)] = [
+  ("shape", "void *"),
+  ("int", "int32_t "),
+  ("bool", "int32_t "),
+  ("double", "double "),
+  ("int64", "int64_t "),
+]
+
+///|
+let mbt_arg : Array[(String, String)] = [
+  ("shape", "RawShape"),
+  ("shapes", "FixedArray[RawShape]"),
+  ("doubles", "FixedArray[Double]"),
+  ("double", "Double"),
+  ("int", "Int"),
+  ("bool", "Bool"),
+  ("string", "Bytes"),
+]
+
+///|
+let mbt_ret : Array[(String, String)] = [
+  ("shape", "RawShape"),
+  ("int", "Int"),
+  ("bool", "Bool"),
+  ("double", "Double"),
+  ("int64", "Int64"),
+  ("void", "Unit"),
+]
+
+///|
+let borrowed : Array[String] = ["shape", "shapes", "doubles", "string"]
+
+///|
+fn arg(table : Array[(String, String)], ty : String, name : String) -> String {
+  lookup(table, ty).replace_all(old="{n}", new=name)
+}
+
+///|
+fn c_args(f : Func) -> String {
+  if f.params.is_empty() {
+    "void"
+  } else {
+    f.params.map(p => arg(c_arg, p.0, p.1)).join(", ")
+  }
+}
+
+///|
+fn mbt_name(name : String) -> String {
+  "raw_" + name.exact_view(start=3).to_owned()
+}
+
+///|
+fn main {
+  let specs = files_with_suffix("shim", ".spec").map(f => read_text("shim/\{f}"))
+  let funcs = parse(specs.join("\n"))
+  let h = [
+    "// Generated by tools/gen_ffi.mbtx. Do not edit; edit the spec there.",
+    "// Implemented in shim/topo_shim.cpp. Shapes are heap TopoDS_Shape*.",
+    "#pragma once",
+    "#ifdef __cplusplus",
+    "extern \"C\" {",
+    "#endif",
+    "",
+  ]
+  for f in funcs {
+    if f.comment != "" {
+      h.push("// \{f.comment}")
+    }
+    h.push("\{lookup(c_ret, f.ret)}\{f.name}(\{c_args(f)});")
+  }
+  h.push_iter(["", "#ifdef __cplusplus", "}", "#endif", ""].iter())
+  write_text("shim/topo_api.h", h.join("\n"))
+  let c = [
+    "// Generated by tools/gen_ffi.mbtx. Do not edit; edit the spec there.",
+    "//",
+    "// A MoonBit RawShape is an external object holding one pointer to a heap",
+    "// TopoDS_Shape owned by libocc_shim; its finalizer frees the C++ shape.",
+    "",
+    "#include <moonbit.h>",
+    "#include <stdint.h>",
+    "#include <stdlib.h>",
+    "#include <string.h>",
+    "",
+    "const char *tp_last_error(void);",
+    "long tp_live_shapes(void);",
+    "void tp_shape_free(void *s);",
+    "",
+  ]
+  for f in funcs {
+    c.push("\{lookup(c_ret, f.ret)}\{f.name}(\{c_args(f)});")
+  }
+  c.push_iter(
+    [
+      "",
+      "typedef struct {",
+      "  void *shape; // TopoDS_Shape*, or NULL when the operation failed",
+      "} raw_shape;",
+      "",
+      "static void finalize_shape(void *self) {",
+      "  raw_shape *r = (raw_shape *)self;",
+      "  if (r->shape) {",
+      "    tp_shape_free(r->shape);",
+      "    r->shape = NULL;",
+      "  }",
+      "}",
+      "",
+      "static raw_shape *wrap(void *shape) {",
+      "  raw_shape *r = (raw_shape *)moonbit_make_external_object(finalize_shape,",
+      "                                                           sizeof(raw_shape));",
+      "  r->shape = shape;",
+      "  return r;",
+      "}",
+      "",
+      "static char *to_cstr(moonbit_bytes_t b) {",
+      "  int32_t n = Moonbit_array_length(b);",
+      "  char *s = (char *)malloc((size_t)n + 1);",
+      "  memcpy(s, b, (size_t)n);",
+      "  s[n] = '\\0';",
+      "  return s;",
+      "}",
+      "",
+      "static const void **unwrap_all(raw_shape **items) {",
+      "  int32_t n = Moonbit_array_length(items);",
+      "  const void **out = (const void **)malloc(sizeof(void *) * (n > 0 ? n : 1));",
+      "  for (int32_t i = 0; i < n; ++i) out[i] = items[i]->shape;",
+      "  return out;",
+      "}",
+      "",
+      "MOONBIT_FFI_EXPORT int32_t mbt_tp_is_null(raw_shape *r) { return r->shape == NULL; }",
+      "",
+      "MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_tp_last_error(void) {",
+      "  const char *msg = tp_last_error();",
+      "  int32_t n = (int32_t)strlen(msg);",
+      "  moonbit_bytes_t b = moonbit_make_bytes(n, 0);",
+      "  memcpy(b, msg, (size_t)n);",
+      "  return b;",
+      "}",
+      "",
+      "MOONBIT_FFI_EXPORT int64_t mbt_tp_live_shapes(void) { return tp_live_shapes(); }",
+      "",
+    ].iter(),
+  )
+  for f in funcs {
+    let sargs = if f.params.is_empty() {
+      "void"
+    } else {
+      f.params.map(p => arg(stub_arg, p.0, p.1)).join(", ")
+    }
+    let pre = []
+    let post = []
+    let call = []
+    for p in f.params {
+      let (t, n) = p
+      match t {
+        "shape" => call.push("\{n}->shape")
+        "shapes" => {
+          pre.push("  const void **\{n}_c = unwrap_all(\{n});")
+          post.push("  free((void *)\{n}_c);")
+          call.push("\{n}_c, Moonbit_array_length(\{n})")
+        }
+        "string" => {
+          pre.push("  char *\{n}_c = to_cstr(\{n});")
+          post.push("  free(\{n}_c);")
+          call.push("\{n}_c")
+        }
+        _ => call.push(n)
+      }
+    }
+    let expr = "\{f.name}(\{call.join(", ")})"
+    c.push(
+      "MOONBIT_FFI_EXPORT \{lookup(stub_ret, f.ret)}mbt_\{f.name}(\{sargs}) {",
+    )
+    c.push_iter(pre.iter())
+    if f.ret == "void" {
+      c.push("  \{expr};")
+      c.push_iter(post.iter())
+    } else {
+      c.push("  \{lookup(result_type, f.ret)}result = \{expr};")
+      c.push_iter(post.iter())
+      c.push(
+        if f.ret == "shape" {
+          "  return wrap(result);"
+        } else {
+          "  return result;"
+        },
+      )
+    }
+    c.push("}")
+    c.push("")
+  }
+  write_text("src/topology/stub.c", c.join("\n"))
+  let m = [
+    "// Generated by tools/gen_ffi.mbtx. Do not edit; edit the spec there.",
+    "",
+    "///|",
+    "/// A handle to one OpenCascade TopoDS_Shape; freed when unreachable.",
+    "type RawShape",
+    "",
+    "///|",
+    "#borrow(s)",
+    "extern \"C\" fn raw_is_null(s : RawShape) -> Bool = \"mbt_tp_is_null\"",
+    "",
+    "///|",
+    "extern \"C\" fn raw_last_error() -> Bytes = \"mbt_tp_last_error\"",
+    "",
+    "///|",
+    "extern \"C\" fn raw_live_shapes() -> Int64 = \"mbt_tp_live_shapes\"",
+    "",
+  ]
+  for f in funcs {
+    let borrowed_names = f.params.filter(p => borrowed.contains(p.0)).map(p => p.1)
+    let margs = f.params.map(p => "\{p.1} : \{lookup(mbt_arg, p.0)}").join(", ")
+    m.push("///|")
+    if f.comment != "" {
+      m.push("/// \{f.comment}")
+    }
+    if !borrowed_names.is_empty() {
+      m.push("#borrow(\{borrowed_names.join(", ")})")
+    }
+    m.push(
+      "extern \"C\" fn \{mbt_name(f.name)}(\{margs}) -> \{lookup(mbt_ret, f.ret)} = \"mbt_\{f.name}\"",
+    )
+    m.push("")
+  }
+  write_text("src/topology/ffi.mbt", m.join("\n"))
+  println("generated \{funcs.length()} functions")
+}

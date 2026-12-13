@@ -142,7 +142,7 @@ web/build.sh
 ```
 
 ```bash
-python3 -m http.server --directory _build/site
+npx http-server _build/site
 ```
 
 `.github/workflows/pages.yml` builds and publishes it on every push to
@@ -190,12 +190,14 @@ some of build123d's API changes shape:
 - `src/geometry`, `src/enums`, `src/topology`: the library's lower layers;
   `src/build123d`: the algebra objects, operations and builders;
   `src/importers`, `src/exporters`: file formats.
-  `tools/gen_objects.py` generates the trait plumbing each object shares.
+  `tools/gen_objects.mbtx` generates the trait plumbing each object shares.
 - `shim/`: the C++ side, one `*_shim.cpp` per area (`make`, `one_d`,
   `two_d`, `three_d`, `io`, ...) with one function per OpenCascade
-  operation; `tools/gen_ffi.py` generates the C header, the MoonBit externs
+  operation; `tools/gen_ffi.mbtx` generates the C header, the MoonBit externs
   (`src/topology/ffi.mbt`) and the C glue (`src/topology/stub.c`) from the
-  `shim/*.spec` files. `tools/gen_extends.py` generates `src/topology/extends.mbt`.
+  `shim/*.spec` files. `tools/gen_extends.mbtx` generates `src/topology/extends.mbt`.
+  The generators are MoonBit scripts: run them from the repository root with
+  `moon run tools/<name>.mbtx`.
 
 ## License
 

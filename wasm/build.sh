@@ -67,14 +67,15 @@ if [ -z "$(find_occt_lib)" ]; then
   fi
   flags="$occt/src/adm/cmake/occt_defs_flags.cmake"
   if ! grep -q 'NOT EMSCRIPTEN' "$flags"; then
-    python3 -I - "$flags" <<'EOF'
-import sys
-p = sys.argv[1]
-s = open(p).read()
-s = s.replace("  add_definitions(-DOCC_CONVERT_SIGNALS)\nendif()",
-              "  if (NOT EMSCRIPTEN)\n    add_definitions(-DOCC_CONVERT_SIGNALS)\n  endif()\nendif()", 1)
-open(p, "w").write(s)
-EOF
+    # no signals to convert in WebAssembly: wrap the first
+    # add_definitions(-DOCC_CONVERT_SIGNALS) in `if (NOT EMSCRIPTEN)`
+    text="$(cat "$flags"; printf x)"
+    text="${text%x}"
+    old=$'  add_definitions(-DOCC_CONVERT_SIGNALS)\nendif()'
+    new=$'  if (NOT EMSCRIPTEN)\n    add_definitions(-DOCC_CONVERT_SIGNALS)\n  endif()\nendif()'
+    case "$text" in
+      *"$old"*) printf '%s%s%s' "${text%%"$old"*}" "$new" "${text#*"$old"}" >"$flags" ;;
+    esac
   fi
   configure_occt
   ninja -C "$occt/build" $toolkits

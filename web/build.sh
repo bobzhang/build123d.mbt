@@ -17,20 +17,6 @@ cp "$here"/web/index.html "$here"/web/style.css "$here"/web/app.js "$here"/web/w
 
 # the code between "// model: <id>" and "// end model" in models.mbt and
 # car.mbt, by id
-python3 - "$site/models.json" "$here/src/web/models.mbt" "$here/src/web/car.mbt" <<'EOF'
-import json, sys
-models, current, block = {}, None, []
-lines = [l for f in sys.argv[2:] for l in open(f, encoding="utf-8").read().splitlines()]
-for line in lines:
-    if line.startswith("// model: "):
-        current, block = line[len("// model: "):].strip(), []
-    elif line.strip() == "// end model" and current:
-        text = "\n".join(block).strip("\n")
-        models[current] = models[current] + "\n\n" + text if current in models else text
-        current = None
-    elif current is not None and line.strip() != "///|":
-        block.append(line)
-json.dump(models, open(sys.argv[1], "w", encoding="utf-8"), indent=1)
-print("models.json:", ", ".join(models))
-EOF
+(cd "$here" && moon run tools/web_models.mbtx "$site/models.json" \
+  "$here/src/web/models.mbt" "$here/src/web/car.mbt")
 echo "site ready in $site"
