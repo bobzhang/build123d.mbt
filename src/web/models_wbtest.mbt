@@ -107,3 +107,42 @@ test "the worker snaps parameters to the spec's ranges" {
   assert_eq(p[3], 5.0)
   assert_true(build_model(0, p).is_valid())
 }
+
+///|
+test "the glTF export is a well-formed .glb with a material per finish" {
+  let parts = model_parts(7, @spec.models[7].defaults())
+  let mesh = show(parts, 0.35)
+  let file = glb(mesh, "#a3111c")
+  let u32 = (at : Int) => file[at].to_int() |
+    (file[at + 1].to_int() << 8) |
+    (file[at + 2].to_int() << 16) |
+    (file[at + 3].to_int() << 24)
+  assert_eq(u32(0), 0x46546C67)
+  assert_eq(u32(4), 2)
+  assert_eq(u32(8), file.length())
+  let json_length = u32(12)
+  assert_eq(u32(16), 0x4E4F534A)
+  let json = @utf8.decode(file[20:20 + json_length])
+  let doc = @json.parse(json)
+  guard doc is Object(top) else { fail("not an object") }
+  guard top.get("materials") is Some(Array(materials)) else { fail("no materials") }
+  // a material per finish the car uses
+  let finishes : Array[Int] = []
+  for q in parts {
+    if !finishes.contains(q.1) {
+      finishes.push(q.1)
+    }
+  }
+  assert_true(finishes.length() > 4)
+  assert_eq(materials.length(), finishes.length())
+  guard top.get("meshes") is Some(Array([Object(m)])) else { fail("no mesh") }
+  guard m.get("primitives") is Some(Array(primitives)) else { fail("no primitives") }
+  assert_eq(primitives.length(), parts.length())
+  // the binary chunk holds what the buffer says
+  let bin_at = 20 + json_length
+  assert_eq(u32(bin_at + 4), 0x004E4942)
+  guard top.get("buffers") is Some(Array([Object(b)])) else { fail("no buffer") }
+  guard b.get("byteLength") is Some(Number(n, ..)) else { fail("no length") }
+  assert_true(u32(bin_at) >= n.to_int())
+  assert_eq(bin_at + 8 + u32(bin_at), file.length())
+}

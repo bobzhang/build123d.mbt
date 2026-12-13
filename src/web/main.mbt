@@ -29,8 +29,17 @@ extern "C" fn register(
 ) -> Unit = "web_register"
 
 ///|
-/// The last part built, for export.
-let current : Ref[@topology.Shape?] = { val: None }
+/// A part's mesh as the page gets it: flat vertex coordinates, triangles
+/// as vertex indices, and (first triangle, count, finish) per part.
+struct Mesh {
+  vertices : FixedArray[Double]
+  triangles : FixedArray[Double]
+  groups : FixedArray[Double]
+}
+
+///|
+/// The last part built, for export: the shape, its mesh and its model.
+let current : Ref[(@topology.Shape, Mesh, @spec.Model)?] = { val: None }
 
 ///|
 /// A part the parameters can't make, with a message for the page.
@@ -94,7 +103,7 @@ fn flat(points : Array[@geometry.Vector]) -> FixedArray[Double] {
 /// Mesh the parts and send them to the page with their measures. Each
 /// part has a finish (Finish::index); `groups` tells the page which run
 /// of triangles has which: (first triangle, count, finish) triples.
-fn show(parts : Array[(@topology.Shape, Int)], angle : Double) -> Unit raise {
+fn show(parts : Array[(@topology.Shape, Int)], angle : Double) -> Mesh raise {
   let whole : @topology.Shape = if parts.length() == 1 {
     parts[0].0
   } else {
@@ -147,13 +156,13 @@ fn show(parts : Array[(@topology.Shape, Int)], angle : Double) -> Unit raise {
     if valid { 1.0 } else { 0.0 },
     parts.length().to_double(),
   ])
-  emit_mesh(
-    flat(vertices),
-    FixedArray::from_array(tri),
-    flat(segments),
-    stats,
-    FixedArray::from_array(groups),
-  )
+  let mesh = {
+    vertices: flat(vertices),
+    triangles: FixedArray::from_array(tri),
+    groups: FixedArray::from_array(groups),
+  }
+  emit_mesh(mesh.vertices, mesh.triangles, flat(segments), stats, mesh.groups)
+  mesh
 }
 
 ///|
@@ -184,14 +193,13 @@ fn rebuild(index : Int, params : Array[Double]) -> Unit {
     // thin tubes (spring, knot) and the car mesh finely enough with
     // coarser angles
     let coarse = ["spring", "knot", "car"].contains(model.id)
-    show(parts, if coarse { 0.35 } else { 0.2 })
-    current.val = Some(
-      if parts.length() == 1 {
-        parts[0].0
-      } else {
-        Compound(@topology.Compound::new(parts.map(q => q.0 as &@topology.AnyShape)))
-      },
-    )
+    let mesh = show(parts, if coarse { 0.35 } else { 0.2 })
+    let whole : @topology.Shape = if parts.length() == 1 {
+      parts[0].0
+    } else {
+      Compound(@topology.Compound::new(parts.map(q => q.0 as &@topology.AnyShape)))
+    }
+    current.val = Some((whole, mesh, model))
   } catch {
     e => emit_error(@utf8.encode(message_of(e)))
   }
@@ -199,9 +207,10 @@ fn rebuild(index : Int, params : Array[Double]) -> Unit {
 
 ///|
 /// Write the current part to the page's in-memory file system:
-/// 0 = STEP, 1 = STL, 2 = glTF (binary, .glb).
+/// 0 = STEP, 1 = STL, 2 = glTF (binary, .glb, the mesh on screen with its
+/// finishes).
 fn export_part(kind : Int) -> Unit {
-  guard current.val is Some(part) else {
+  guard current.val is Some((part, mesh, model)) else {
     emit_error(@utf8.encode("nothing has been built yet"))
     return
   }
@@ -214,20 +223,7 @@ fn export_part(kind : Int) -> Unit {
     match kind {
       0 => @topology.export_step(part, path)
       1 => @topology.export_stl(part, path, tolerance=1.0e-2)
-      _ => {
-        // as fine as the page's own mesh
-        let size = part.bounding_box().diagonal()
-        let written = @exporters.export_gltf(
-          part,
-          path,
-          binary=true,
-          linear_deflection=@cmp.maximum(size * 1.0e-3, 1.0e-3),
-          angular_deflection=0.2,
-        )
-        if !written {
-          raise PartError("the glTF writer failed")
-        }
-      }
+      _ => @topology.write_file(path, glb(mesh, model.color))
     }
     emit_export(@utf8.encode(path))
   } catch {

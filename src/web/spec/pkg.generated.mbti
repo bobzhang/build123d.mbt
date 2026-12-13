@@ -8,6 +8,8 @@ import {
 // Values
 pub fn find(StringView) -> (Int32, Model)?
 
+pub let finishes : Array[Finish]
+
 pub let max_params : Int32
 
 pub let models : Array[Model]
@@ -20,6 +22,17 @@ pub(all) struct Dimension {
   axis : Int32
   param : Int32
   span : Span
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Finish {
+  name : String
+  color : String
+  metalness : Double
+  roughness : Double
+  emissive : String
+  emissive_strength : Double
+  clearcoat : Double
 }
 
 #derive(Eq, @debug.Debug)

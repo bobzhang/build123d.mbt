@@ -283,3 +283,46 @@ pub fn Model::accept(
   guard values.length() == self.params.length() else { return None }
   Some(self.params.mapi((i, p) => p.snap(values[i])))
 }
+
+///|
+/// What a part is made of, as the page draws it and the glTF export
+/// paints it: by `Finish::index` in src/web/car.mbt. The first, the
+/// paint, takes the model's colour (or the swatch picked).
+#derive(Eq, Debug)
+pub(all) struct Finish {
+  name : String
+  /// #rrggbb; empty for the paint
+  color : String
+  metalness : Double
+  roughness : Double
+  /// #rrggbb, or empty when it doesn't glow
+  emissive : String
+  emissive_strength : Double
+  /// a clear lacquer over it, 0..1 (the page only)
+  clearcoat : Double
+}
+
+///|
+pub let finishes : Array[Finish] = [
+  finish("paint", "", 0.35, 0.38, clearcoat=0.6),
+  finish("glass", "#1a2533", 0.1, 0.04, clearcoat=1.0),
+  finish("rubber", "#1b1c1f", 0.0, 0.85),
+  finish("chrome", "#dfe3e8", 1.0, 0.16),
+  finish("lamp", "#fff6dc", 0.0, 0.1, emissive="#ffe9a8", strength=0.55),
+  finish("tail lamp", "#b3121f", 0.0, 0.15, emissive="#6a0710", strength=0.6),
+  finish("trim", "#24272c", 0.2, 0.55),
+  finish("alloy", "#5d636b", 0.9, 0.3),
+]
+
+///|
+fn finish(
+  name : String,
+  color : String,
+  metalness : Double,
+  roughness : Double,
+  emissive? : String = "",
+  strength? : Double = 0.0,
+  clearcoat? : Double = 0.0,
+) -> Finish {
+  { name, color, metalness, roughness, emissive, emissive_strength: strength, clearcoat }
+}
