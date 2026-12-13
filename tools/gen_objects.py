@@ -41,6 +41,10 @@ OBJECTS = {
     "BSpline": "Edge", "ParabolicCenterArc": "Edge", "HyperbolicCenterArc": "Edge",
     # objects_curve.py: wires
     "Polyline": "Wire", "FilletPolyline": "Wire",
+    # objects_curve.py, the rest (objects_curve2.mbt)
+    "ConstrainedArcs": "Curve", "ConstrainedLines": "Curve",
+    "DoubleTangentArc": "Edge", "EllipticalStartArc": "Edge",
+    "BlendCurve": "Edge", "IntersectingLine": "Edge", "Airfoil": "Wire",
 }
 
 # What each base contributes.
@@ -50,6 +54,7 @@ BASE = {
     "curve": dict(cls="Compound", dim="Some(1)", order="4.0", mixins=[], booleans="Curve", inner="@topology.Compound"),
     "Part": dict(cls="Compound", dim="Some(3)", order="4.0", mixins=["Mixin3D"], booleans="Part", inner="Part"),
     "Sketch": dict(cls="Compound", dim="Some(2)", order="4.0", mixins=[], booleans="Sketch", inner="Sketch"),
+    "Curve": dict(cls="Compound", dim="Some(1)", order="4.0", mixins=[], booleans="Curve", inner="Curve"),
     "Edge": dict(cls="Edge", dim="Some(1)", order="1.0", mixins=["Mixin1D"], booleans=None, inner="@topology.Edge"),
     "Wire": dict(cls="Wire", dim="Some(1)", order="1.5", mixins=["Mixin1D"], booleans=None, inner="@topology.Wire"),
 }

@@ -5649,3 +5649,764 @@ pub fn[L : Places] FilletPolyline::at_each(self : FilletPolyline, places : L) ->
 pub impl Show for FilletPolyline with output(self, logger) {
   logger.write_string(describe("FilletPolyline", self))
 }
+
+// --- ConstrainedArcs
+
+///|
+pub struct ConstrainedArcs {
+  priv base : Curve
+}
+
+///|
+pub impl @topology.AnyShape for ConstrainedArcs with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for ConstrainedArcs with class_type(_) {
+  Compound
+}
+
+///|
+pub impl @topology.ShapeLike for ConstrainedArcs with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data) }
+}
+
+///|
+pub impl @topology.ShapeLike for ConstrainedArcs with dim(_) {
+  Some(1)
+}
+
+///|
+pub impl @topology.ShapeLike for ConstrainedArcs with order(_) {
+  4.0
+}
+
+///|
+pub impl @topology.ShapeLike for ConstrainedArcs with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for ConstrainedArcs with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub extend ConstrainedArcs with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend ConstrainedArcs with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, tessellate, edge_polylines}
+
+///|
+/// Fuse with `other` (build123d `+`).
+pub fn ConstrainedArcs::add(self : ConstrainedArcs, other : &@topology.AnyShape) -> Curve raise {
+  Curve::from_shape(@topology.ShapeLike::add(self, [other]))
+}
+
+///|
+/// Cut `other` away (build123d `-`).
+pub fn ConstrainedArcs::sub(self : ConstrainedArcs, other : &@topology.AnyShape) -> Curve raise {
+  Curve::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn ConstrainedArcs::intersect(self : ConstrainedArcs, other : &@topology.AnyShape) -> Curve raise {
+  Curve::from_shape(self.as_shape().common([other]))
+}
+
+///|
+/// Fuse with all of `others` at once (build123d `fuse`).
+pub fn[T : @topology.AnyShape] ConstrainedArcs::fuse(
+  self : ConstrainedArcs,
+  others : Array[T],
+  glue? : Bool = false,
+  tol? : Double,
+) -> Curve raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Curve::from_shape(@topology.ShapeLike::fuse(self, others, glue~, tol?=tol))
+}
+
+///|
+/// Cut all of `others` away at once (build123d `cut`).
+pub fn[T : @topology.AnyShape] ConstrainedArcs::cut(self : ConstrainedArcs, others : Array[T]) -> Curve raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Curve::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// The object as a plain Curve.
+pub fn ConstrainedArcs::curve(self : ConstrainedArcs) -> Curve {
+  (@topology.ShapeLike::from_data(self.shape_data()) : Curve)
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn ConstrainedArcs::at(self : ConstrainedArcs, place : &Placement) -> ConstrainedArcs raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] ConstrainedArcs::at_each(self : ConstrainedArcs, places : L) -> Array[ConstrainedArcs] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for ConstrainedArcs with output(self, logger) {
+  logger.write_string(describe("ConstrainedArcs", self))
+}
+
+// --- ConstrainedLines
+
+///|
+pub struct ConstrainedLines {
+  priv base : Curve
+}
+
+///|
+pub impl @topology.AnyShape for ConstrainedLines with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for ConstrainedLines with class_type(_) {
+  Compound
+}
+
+///|
+pub impl @topology.ShapeLike for ConstrainedLines with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data) }
+}
+
+///|
+pub impl @topology.ShapeLike for ConstrainedLines with dim(_) {
+  Some(1)
+}
+
+///|
+pub impl @topology.ShapeLike for ConstrainedLines with order(_) {
+  4.0
+}
+
+///|
+pub impl @topology.ShapeLike for ConstrainedLines with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for ConstrainedLines with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub extend ConstrainedLines with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend ConstrainedLines with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, tessellate, edge_polylines}
+
+///|
+/// Fuse with `other` (build123d `+`).
+pub fn ConstrainedLines::add(self : ConstrainedLines, other : &@topology.AnyShape) -> Curve raise {
+  Curve::from_shape(@topology.ShapeLike::add(self, [other]))
+}
+
+///|
+/// Cut `other` away (build123d `-`).
+pub fn ConstrainedLines::sub(self : ConstrainedLines, other : &@topology.AnyShape) -> Curve raise {
+  Curve::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn ConstrainedLines::intersect(self : ConstrainedLines, other : &@topology.AnyShape) -> Curve raise {
+  Curve::from_shape(self.as_shape().common([other]))
+}
+
+///|
+/// Fuse with all of `others` at once (build123d `fuse`).
+pub fn[T : @topology.AnyShape] ConstrainedLines::fuse(
+  self : ConstrainedLines,
+  others : Array[T],
+  glue? : Bool = false,
+  tol? : Double,
+) -> Curve raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Curve::from_shape(@topology.ShapeLike::fuse(self, others, glue~, tol?=tol))
+}
+
+///|
+/// Cut all of `others` away at once (build123d `cut`).
+pub fn[T : @topology.AnyShape] ConstrainedLines::cut(self : ConstrainedLines, others : Array[T]) -> Curve raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Curve::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// The object as a plain Curve.
+pub fn ConstrainedLines::curve(self : ConstrainedLines) -> Curve {
+  (@topology.ShapeLike::from_data(self.shape_data()) : Curve)
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn ConstrainedLines::at(self : ConstrainedLines, place : &Placement) -> ConstrainedLines raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] ConstrainedLines::at_each(self : ConstrainedLines, places : L) -> Array[ConstrainedLines] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for ConstrainedLines with output(self, logger) {
+  logger.write_string(describe("ConstrainedLines", self))
+}
+
+// --- DoubleTangentArc
+
+///|
+pub struct DoubleTangentArc {
+  priv base : @topology.Edge
+}
+
+///|
+pub impl @topology.AnyShape for DoubleTangentArc with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for DoubleTangentArc with class_type(_) {
+  Edge
+}
+
+///|
+pub impl @topology.ShapeLike for DoubleTangentArc with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data) }
+}
+
+///|
+pub impl @topology.ShapeLike for DoubleTangentArc with dim(_) {
+  Some(1)
+}
+
+///|
+pub impl @topology.ShapeLike for DoubleTangentArc with order(_) {
+  1.0
+}
+
+///|
+pub impl @topology.ShapeLike for DoubleTangentArc with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for DoubleTangentArc with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub impl @topology.Mixin1D for DoubleTangentArc with position_at(
+  self,
+  position,
+  position_mode? = Parameter,
+) {
+  self.base.position_at(position, position_mode~)
+}
+
+///|
+pub impl @topology.Mixin1D for DoubleTangentArc with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for DoubleTangentArc with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for DoubleTangentArc with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for DoubleTangentArc with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
+pub extend DoubleTangentArc with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend DoubleTangentArc with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
+
+///|
+pub extend DoubleTangentArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
+
+///|
+/// The object as a plain Edge.
+pub fn DoubleTangentArc::as_edge(self : DoubleTangentArc) -> @topology.Edge {
+  self.base
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn DoubleTangentArc::at(self : DoubleTangentArc, place : &Placement) -> DoubleTangentArc raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] DoubleTangentArc::at_each(self : DoubleTangentArc, places : L) -> Array[DoubleTangentArc] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for DoubleTangentArc with output(self, logger) {
+  logger.write_string(describe("DoubleTangentArc", self))
+}
+
+// --- EllipticalStartArc
+
+///|
+pub struct EllipticalStartArc {
+  priv base : @topology.Edge
+}
+
+///|
+pub impl @topology.AnyShape for EllipticalStartArc with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for EllipticalStartArc with class_type(_) {
+  Edge
+}
+
+///|
+pub impl @topology.ShapeLike for EllipticalStartArc with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data) }
+}
+
+///|
+pub impl @topology.ShapeLike for EllipticalStartArc with dim(_) {
+  Some(1)
+}
+
+///|
+pub impl @topology.ShapeLike for EllipticalStartArc with order(_) {
+  1.0
+}
+
+///|
+pub impl @topology.ShapeLike for EllipticalStartArc with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for EllipticalStartArc with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub impl @topology.Mixin1D for EllipticalStartArc with position_at(
+  self,
+  position,
+  position_mode? = Parameter,
+) {
+  self.base.position_at(position, position_mode~)
+}
+
+///|
+pub impl @topology.Mixin1D for EllipticalStartArc with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for EllipticalStartArc with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for EllipticalStartArc with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for EllipticalStartArc with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
+pub extend EllipticalStartArc with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend EllipticalStartArc with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
+
+///|
+pub extend EllipticalStartArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
+
+///|
+/// The object as a plain Edge.
+pub fn EllipticalStartArc::as_edge(self : EllipticalStartArc) -> @topology.Edge {
+  self.base
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn EllipticalStartArc::at(self : EllipticalStartArc, place : &Placement) -> EllipticalStartArc raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] EllipticalStartArc::at_each(self : EllipticalStartArc, places : L) -> Array[EllipticalStartArc] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for EllipticalStartArc with output(self, logger) {
+  logger.write_string(describe("EllipticalStartArc", self))
+}
+
+// --- BlendCurve
+
+///|
+pub struct BlendCurve {
+  priv base : @topology.Edge
+}
+
+///|
+pub impl @topology.AnyShape for BlendCurve with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for BlendCurve with class_type(_) {
+  Edge
+}
+
+///|
+pub impl @topology.ShapeLike for BlendCurve with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data) }
+}
+
+///|
+pub impl @topology.ShapeLike for BlendCurve with dim(_) {
+  Some(1)
+}
+
+///|
+pub impl @topology.ShapeLike for BlendCurve with order(_) {
+  1.0
+}
+
+///|
+pub impl @topology.ShapeLike for BlendCurve with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for BlendCurve with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub impl @topology.Mixin1D for BlendCurve with position_at(
+  self,
+  position,
+  position_mode? = Parameter,
+) {
+  self.base.position_at(position, position_mode~)
+}
+
+///|
+pub impl @topology.Mixin1D for BlendCurve with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for BlendCurve with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for BlendCurve with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for BlendCurve with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
+pub extend BlendCurve with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend BlendCurve with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
+
+///|
+pub extend BlendCurve with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
+
+///|
+/// The object as a plain Edge.
+pub fn BlendCurve::as_edge(self : BlendCurve) -> @topology.Edge {
+  self.base
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn BlendCurve::at(self : BlendCurve, place : &Placement) -> BlendCurve raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] BlendCurve::at_each(self : BlendCurve, places : L) -> Array[BlendCurve] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for BlendCurve with output(self, logger) {
+  logger.write_string(describe("BlendCurve", self))
+}
+
+// --- IntersectingLine
+
+///|
+pub struct IntersectingLine {
+  priv base : @topology.Edge
+}
+
+///|
+pub impl @topology.AnyShape for IntersectingLine with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for IntersectingLine with class_type(_) {
+  Edge
+}
+
+///|
+pub impl @topology.ShapeLike for IntersectingLine with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data) }
+}
+
+///|
+pub impl @topology.ShapeLike for IntersectingLine with dim(_) {
+  Some(1)
+}
+
+///|
+pub impl @topology.ShapeLike for IntersectingLine with order(_) {
+  1.0
+}
+
+///|
+pub impl @topology.ShapeLike for IntersectingLine with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for IntersectingLine with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub impl @topology.Mixin1D for IntersectingLine with position_at(
+  self,
+  position,
+  position_mode? = Parameter,
+) {
+  self.base.position_at(position, position_mode~)
+}
+
+///|
+pub impl @topology.Mixin1D for IntersectingLine with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for IntersectingLine with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for IntersectingLine with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for IntersectingLine with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
+pub extend IntersectingLine with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend IntersectingLine with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
+
+///|
+pub extend IntersectingLine with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
+
+///|
+/// The object as a plain Edge.
+pub fn IntersectingLine::as_edge(self : IntersectingLine) -> @topology.Edge {
+  self.base
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn IntersectingLine::at(self : IntersectingLine, place : &Placement) -> IntersectingLine raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] IntersectingLine::at_each(self : IntersectingLine, places : L) -> Array[IntersectingLine] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for IntersectingLine with output(self, logger) {
+  logger.write_string(describe("IntersectingLine", self))
+}
+
+// --- Airfoil
+
+///|
+pub struct Airfoil {
+  priv base : @topology.Wire
+}
+
+///|
+pub impl @topology.AnyShape for Airfoil with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for Airfoil with class_type(_) {
+  Wire
+}
+
+///|
+pub impl @topology.ShapeLike for Airfoil with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data) }
+}
+
+///|
+pub impl @topology.ShapeLike for Airfoil with dim(_) {
+  Some(1)
+}
+
+///|
+pub impl @topology.ShapeLike for Airfoil with order(_) {
+  1.5
+}
+
+///|
+pub impl @topology.ShapeLike for Airfoil with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for Airfoil with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub impl @topology.ShapeLike for Airfoil with edges(self) {
+  self.base.edges()
+}
+
+///|
+pub impl @topology.Mixin1D for Airfoil with position_at(
+  self,
+  position,
+  position_mode? = Parameter,
+) {
+  self.base.position_at(position, position_mode~)
+}
+
+///|
+pub impl @topology.Mixin1D for Airfoil with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for Airfoil with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for Airfoil with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for Airfoil with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
+pub extend Airfoil with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend Airfoil with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
+
+///|
+pub extend Airfoil with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
+
+///|
+/// The object as a plain Wire.
+pub fn Airfoil::as_wire(self : Airfoil) -> @topology.Wire {
+  self.base
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn Airfoil::at(self : Airfoil, place : &Placement) -> Airfoil raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] Airfoil::at_each(self : Airfoil, places : L) -> Array[Airfoil] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for Airfoil with output(self, logger) {
+  logger.write_string(describe("Airfoil", self))
+}

@@ -15,6 +15,46 @@ extern "C" fn raw_last_error() -> Bytes = "mbt_tp_last_error"
 extern "C" fn raw_live_shapes() -> Int64 = "mbt_tp_live_shapes"
 
 ///|
+/// kind 0 2tan+radius, 1 2tan+center_on, 2 3tan, 3 tan+center, 4 tan+radius+center_on; a compound of edges
+#borrow(edges, args)
+extern "C" fn raw_constrained_arcs(edges : FixedArray[RawShape], args : FixedArray[Double], count : Int) -> RawShape = "mbt_tp_constrained_arcs"
+
+///|
+/// kind 0 2tan; 1 tan+angle: args[1..6] axis, args[7] angle (radians); inputs from args[8]
+#borrow(edges, args)
+extern "C" fn raw_constrained_lines(edges : FixedArray[RawShape], args : FixedArray[Double], count : Int) -> RawShape = "mbt_tp_constrained_lines"
+
+///|
+/// Contap_Contour's contour as edges on the face (a compound)
+#borrow(face, view)
+extern "C" fn raw_contour_edges(face : RawShape, eye : Bool, view : FixedArray[Double]) -> RawShape = "mbt_tp_contour_edges"
+
+///|
+/// 1 the normal turns through the view, 0 not, -1 error
+#borrow(face, view)
+extern "C" fn raw_normal_turns_through(face : RawShape, eye : Bool, view : FixedArray[Double]) -> Int = "mbt_tp_normal_turns_through"
+
+///|
+/// 1 the face looks toward the viewer, 0 not, -1 error
+#borrow(face, view)
+extern "C" fn raw_front_facing(face : RawShape, eye : Bool, view : FixedArray[Double]) -> Int = "mbt_tp_front_facing"
+
+///|
+/// BRepAlgoAPI_Splitter of s by the tools
+#borrow(s, tools)
+extern "C" fn raw_split_by_edges(s : RawShape, tools : FixedArray[RawShape]) -> RawShape = "mbt_tp_split_by_edges"
+
+///|
+/// GeomProjLib::ProjectOnPlane of the trimmed curve along dir (plane as gp_Ax2); null without error when it collapses
+#borrow(e, plane, dir)
+extern "C" fn raw_curve_shadow(e : RawShape, plane : FixedArray[Double], dir : FixedArray[Double]) -> RawShape = "mbt_tp_curve_shadow"
+
+///|
+/// OrientedBoundBox(s).corners as a compound of vertices, in build123d's order
+#borrow(s)
+extern "C" fn raw_obb_corners(s : RawShape) -> RawShape = "mbt_tp_obb_corners"
+
+///|
 /// points[6]: start, end
 #borrow(points)
 extern "C" fn raw_make_line(points : FixedArray[Double]) -> RawShape = "mbt_tp_make_line"

@@ -2017,10 +2017,8 @@ fn intersect_1d(
       } else {
         []
       }
-    _ =>
-      raise OcctError(
-        "intersect of an Edge or Wire with a \{other.class_type()} is not ported yet",
-      )
+    // faces, shells, solids and compounds: their own _intersect
+    _ => intersect_one(other, Of(Shape::cast_raw(self)), tolerance, false)
   }
 }
 
@@ -2082,7 +2080,8 @@ fn intersect_plane_raw(
 
 ///|
 /// Where the edge meets another shape: overlapping edges and crossing
-/// vertices (build123d `intersect` with one Edge, Wire or Vertex).
+/// vertices, or the parts in or on a face, shell, solid or compound
+/// (build123d `intersect` with one shape).
 pub fn Edge::intersect(
   self : Edge,
   other : &AnyShape,
@@ -2151,8 +2150,8 @@ pub fn Wire::intersect_plane(
 ///|
 /// Project the wire onto a shape along `direction` or from `center`
 /// (exactly one), nearest first; `hit` keeps all, the nearest or the
-/// farthest (build123d `Wire.project_to_shape`; Hit.VISIBLE is not
-/// ported).
+/// farthest, or what a viewer looking along `direction` sees (Hit.VISIBLE,
+/// silhouette.mbt) (build123d `Wire.project_to_shape`).
 pub fn Wire::project_to_shape(
   self : Wire,
   target_object : &AnyShape,
@@ -2172,9 +2171,7 @@ pub fn Wire::project_to_shape(
     if !parallel {
       raise value_error("Hit.VISIBLE needs a direction, not a center")
     }
-    raise OcctError(
-      "Hit.VISIBLE (build123d's silhouette module) is not ported yet",
-    )
+    return visible_curves(self, target_object, v)
   }
   let compound = check(
     raw_project_wire(self.data.raw, any_raw(target_object), parallel, pnt(v)),
