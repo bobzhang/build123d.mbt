@@ -837,9 +837,12 @@ test "offset_2d faces of solids: a fillet grown across the other seam" {
 test "offset_2d faces of solids: a kernel offset that comes back in pieces" {
   let cone = uo_cone_side(uo_cone(7, 4, 12))
   let on_the_cone = uo_wrap(cone, uo_letter(), cone.location_at_uv(0.3, 0.5))
+  // the kernel's offset breaks up; which step reports it varies by platform
+  // (macOS: the offset itself, Linux: making a face of the broken wire)
   let message = failure(() => on_the_cone.offset_2d(-1.0, kind=Intersection))
   if !(message.contains("2D offset failed") ||
-    message.contains("nothing is left")) {
+    message.contains("nothing is left") ||
+    message.contains("closed wires")) {
     fail("unexpected outcome: \{message}")
   }
 }
