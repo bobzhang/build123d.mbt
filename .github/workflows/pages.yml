@@ -33,7 +33,7 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-          # the tools/*.mbtx scripts import moonbitlang/x from the registry
+          # the *.mbtx scripts import moonbitlang/x and async from the registry
           "$HOME/.moon/bin/moon" update
 
       - name: Install Emscripten
