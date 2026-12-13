@@ -674,6 +674,14 @@ pub impl ShapeLike for Face with center(self) {
 }
 
 ///|
+/// False for a face that is only a triangle mesh, as `import_stl` makes:
+/// it has an area, a centre and a bounding box, but no surface to
+/// evaluate.
+pub fn Face::has_surface(self : Face) -> Bool {
+  !self.is_empty() && raw_face_has_surface(self.data.raw)
+}
+
+///|
 /// True for a face on a plane (GeomLib_IsPlanarSurface).
 pub fn Face::is_planar_face(self : Face) -> Bool {
   !self.is_empty() && raw_face_is_planar(self.data.raw, @geometry.tolerance)
@@ -689,7 +697,8 @@ pub fn Face::center_of(
   needs_geometry(self, "center")
   match center_of {
     Mass => gprops(self.data.raw, 1).center
-    Geometry if self.is_planar_face() => gprops(self.data.raw, 1).center
+    Geometry if self.is_planar_face() || !self.has_surface() =>
+      gprops(self.data.raw, 1).center
     BoundingBox => bbox_center(self)
     Geometry => self.position_at(0.5, 0.5)
   }

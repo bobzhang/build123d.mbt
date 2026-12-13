@@ -3,6 +3,7 @@ import {
   "bobzhang/build123d/geometry",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/cmp",
+  "moonbitlang/core/math",
 }
 
 supported_targets = "-all+native"
@@ -17,3 +18,7 @@ options(
     },
   },
 )
+
+import {
+  "moonbitlang/core/env",
+} for "wbtest"

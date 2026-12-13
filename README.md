@@ -4,7 +4,10 @@ A port of [build123d](https://github.com/gumyr/build123d), the Python CAD
 library, to [MoonBit](https://www.moonbitlang.com).
 
 **[Try it in the browser](https://bobzhang.github.io/build123d.mbt/)**: a
-parametric part modelled in MoonBit, with OpenCascade compiled to WebAssembly.
+gallery of parametric parts modelled in MoonBit (a filleted plate, a coil
+spring, involute spur/helical/herringbone gears, a twisted tower, a turned
+vase, torus knots and a flanged pipe elbow), with OpenCascade compiled to
+WebAssembly.
 
 Like build123d it is built on [OpenCascade](https://dev.opencascade.org) (OCCT), reached through a small C++
 shim. It runs on MoonBit's native target.
@@ -22,10 +25,11 @@ shim. It runs on MoonBit's native target.
 | builder mode: `build_part.py`, `build_sketch.py`, `build_line.py` | `src/build123d/builders.mbt` | BuildPart, BuildSketch, BuildLine with modes, locations, workplanes, pending faces/edges and `Select.LAST`/`NEW` selectors |
 | `joints.py`, `pack.py` | `src/build123d` | Rigid, Revolute, Linear, Cylindrical and Ball joints (kept in a `JointDict` beside the part); `pack` |
 | `drafting.py`, `objects_sketch.py` Text, text in `composite.py` | `src/build123d`, `src/topology/text.mbt` | Text (system fonts and build123d's single-line font), Drafting, Arrow, DimensionLine, ExtensionLine, TechnicalDrawing; native only, the web build has no fonts |
-| `importers.py`, `import_dxf.py` | `src/importers` | STEP (with assemblies, names, colours), BREP, STL, DXF |
+| `build_sheet.py`, `operations_sheet.py`, `sheet_utils.py` | `src/build123d` | BuildSheet, flange, bend, jog, hem, unfold, thickening; miter and reliefs to come |
+| `importers.py`, `import_dxf.py` | `src/importers` | STEP (with assemblies, names, colours), BREP, STL, DXF, SVG; `detect_primitives` (`brep_from_stl.py`) rebuilds planes, cylinders and spheres from a mesh |
 | `exporters.py`, `exporters3d.py`, `mesher.py` | `src/exporters` | STEP (with assemblies), BREP, STL, glTF, OBJ, 3MF; SVG and DXF drawings with hidden-line removal |
 
-Still to come: sheet metal, SVG import, mesh-to-B-rep conversion, and
+Still to come: sheet-metal miters and reliefs, and
 wrapping onto curved faces (`Face.wrap`, `uv_write.py`, non-planar
 `offset_2d`).
 
@@ -122,8 +126,12 @@ The demo gives the same results in Node as natively. The wasm file is 15 MB,
 about 4.8 MB gzipped. It uses no threads, so a plain static host such as
 GitHub Pages can serve it.
 
-The browser demo is `src/web` (the model, in MoonBit) and `web/` (the page,
-with a three.js viewer). Build it into `_build/site` and serve that folder:
+The browser gallery is `src/web` (the models in `models.mbt`, in MoonBit)
+and `web/` (the page, with a three.js viewer). The models run in a Web
+Worker (`web/worker.js`), so the page stays responsive while a part builds,
+and the page shows each model's MoonBit source, extracted from
+`models.mbt` at build time. Build it into `_build/site` and serve that
+folder:
 
 ```bash
 web/build.sh

@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn detect_primitives(&@topology.AnyShape) -> (@topology.ShapeList[@topology.Face], @topology.ShapeList[@topology.Face], Array[String]) raise
+
 pub fn import_brep(String, binary? : Bool) -> @topology.Shape raise
 
 pub fn import_dxf(String, warnings? : Array[String]) -> Array[@topology.Shape] raise
@@ -18,6 +20,12 @@ pub fn import_step(String) -> @topology.Shape raise
 pub fn import_step_assembly(String) -> @topology.Assembly raise
 
 pub fn import_stl(String, model_unit? : @enums.MeasureUnit) -> @topology.Face raise
+
+pub fn import_svg(String, flip_y? : Bool, align? : (@enums.Align, @enums.Align)?, ignore_visibility? : Bool, label_by? : String) -> @topology.ShapeList[@topology.Shape] raise
+
+pub fn import_svg_as_buildline_code(String, precision? : Int32) -> (String, String) raise
+
+pub fn import_svg_text(String, flip_y? : Bool, align? : (@enums.Align, @enums.Align)?, ignore_visibility? : Bool, label_by? : String) -> @topology.ShapeList[@topology.Shape] raise
 
 // Errors
 

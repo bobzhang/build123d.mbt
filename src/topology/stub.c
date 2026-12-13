@@ -34,6 +34,7 @@ int tp_mesh_shape(const void *s, double *parts, double linear_deflection, double
 void *tp_shape_from_mesh(double *xyz, int vertex_count, double *ijk, int triangle_count);
 void *tp_io_make_bspline(double *poles, int count, double *knots, int knot_count, double *weights, int weight_count, int degree, int periodic);
 void *tp_affine_transform(const void *s, double *m);
+int tp_face_has_surface(const void *f);
 void *tp_constrained_arcs(const void *const *edges, int edges_count, double *args, int count);
 void *tp_constrained_lines(const void *const *edges, int edges_count, double *args, int count);
 void *tp_contour_edges(const void *face, int eye, double *view);
@@ -102,6 +103,19 @@ void *tp_split_edge_at(const void *e, double *point);
 void *tp_project_wire(const void *w, const void *target, int parallel, double *v);
 int tp_convexity(const void *e, const void *parent);
 void *tp_first_vertex(const void *e);
+void *tp_sheet_connected_faces(const void *edge, const void *parent);
+int tp_sheet_material_side(const void *face, const void *edge, double *out);
+int tp_sheet_is_partner(const void *a, const void *b);
+double tp_sheet_precise_area(const void *s, double eps);
+int tp_sheet_is_positive_bend(const void *face);
+void *tp_sheet_unfold(const void *shell, int has_parameters, double thickness, double k_factor, int surface);
+void *tp_sheet_wrap_strip(const void *strip, double *frame, double angle, double radius, double allowance);
+void *tp_sheet2_uv_face(const void *face);
+void *tp_sheet2_lift(const void *planar, double *map);
+void *tp_sheet2_write_face(const void *target, const void *planar, double *map);
+void *tp_svg_wire(double *segs, int count, int closed);
+void *tp_svg_faces(const void *const *wires, int wires_count);
+void *tp_svg_place(const void *s, double x, double y, int flip);
 int tp_font_find(const char *name, int style);
 int tp_font_check(const char *path);
 int tp_font_register(const char *path, int override_, int single_stroke);
@@ -429,6 +443,11 @@ MOONBIT_FFI_EXPORT raw_shape *mbt_tp_io_make_bspline(double *poles, int32_t coun
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_affine_transform(raw_shape *s, double *m) {
   void *result = tp_affine_transform(s->shape, m);
   return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_face_has_surface(raw_shape *f) {
+  int32_t result = tp_face_has_surface(f->shape);
+  return result;
 }
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_constrained_arcs(raw_shape **edges, double *args, int32_t count) {
@@ -783,6 +802,73 @@ MOONBIT_FFI_EXPORT int32_t mbt_tp_convexity(raw_shape *e, raw_shape *parent) {
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_first_vertex(raw_shape *e) {
   void *result = tp_first_vertex(e->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet_connected_faces(raw_shape *edge, raw_shape *parent) {
+  void *result = tp_sheet_connected_faces(edge->shape, parent->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_sheet_material_side(raw_shape *face, raw_shape *edge, double *out) {
+  int32_t result = tp_sheet_material_side(face->shape, edge->shape, out);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_sheet_is_partner(raw_shape *a, raw_shape *b) {
+  int32_t result = tp_sheet_is_partner(a->shape, b->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT double mbt_tp_sheet_precise_area(raw_shape *s, double eps) {
+  double result = tp_sheet_precise_area(s->shape, eps);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_sheet_is_positive_bend(raw_shape *face) {
+  int32_t result = tp_sheet_is_positive_bend(face->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet_unfold(raw_shape *shell, int32_t has_parameters, double thickness, double k_factor, int32_t surface) {
+  void *result = tp_sheet_unfold(shell->shape, has_parameters, thickness, k_factor, surface);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet_wrap_strip(raw_shape *strip, double *frame, double angle, double radius, double allowance) {
+  void *result = tp_sheet_wrap_strip(strip->shape, frame, angle, radius, allowance);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet2_uv_face(raw_shape *face) {
+  void *result = tp_sheet2_uv_face(face->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet2_lift(raw_shape *planar, double *map) {
+  void *result = tp_sheet2_lift(planar->shape, map);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet2_write_face(raw_shape *target, raw_shape *planar, double *map) {
+  void *result = tp_sheet2_write_face(target->shape, planar->shape, map);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_svg_wire(double *segs, int32_t count, int32_t closed) {
+  void *result = tp_svg_wire(segs, count, closed);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_svg_faces(raw_shape **wires) {
+  const void **wires_c = unwrap_all(wires);
+  void *result = tp_svg_faces(wires_c, Moonbit_array_length(wires));
+  free((void *)wires_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_svg_place(raw_shape *s, double x, double y, int32_t flip) {
+  void *result = tp_svg_place(s->shape, x, y, flip);
   return wrap(result);
 }
 

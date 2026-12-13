@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>build123d.mbt — CAD in MoonBit, in the browser</title>
+<title>build123d.mbt — parametric CAD in MoonBit, in the browser</title>
+<meta name="description" content="A gallery of parametric parts modelled with a MoonBit port of build123d, running on OpenCascade compiled to WebAssembly.">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 { "imports": {
@@ -16,22 +17,25 @@
 <main>
   <aside>
     <header>
-      <h1>build123d.mbt</h1>
-      <p>A plate modelled with a MoonBit port of
-        <a href="https://github.com/gumyr/build123d">build123d</a>, running on
-        OpenCascade compiled to WebAssembly. Every change rebuilds the solid:
-        booleans, fillets and meshing all happen in your browser.</p>
+      <h1>build123d<span>.mbt</span></h1>
+      <p>Parametric parts modelled with a MoonBit port of
+        <a href="https://github.com/gumyr/build123d">build123d</a>, on
+        OpenCascade compiled to WebAssembly. Every change rebuilds the solid
+        in your browser: sweeps, lofts, booleans, fillets and meshing.</p>
     </header>
 
-    <section aria-labelledby="params-title">
-      <h2 id="params-title">Parameters <span class="unit">mm</span></h2>
+    <nav id="models" aria-label="Models"></nav>
+
+    <section aria-labelledby="model-title">
+      <h2 id="model-title"></h2>
+      <p id="model-blurb" class="blurb"></p>
       <form id="params"></form>
     </section>
 
     <section aria-labelledby="measures-title">
       <h2 id="measures-title">Measures</h2>
       <dl id="stats"></dl>
-      <p id="status" role="status">Loading OpenCascade (about 5 MB)…</p>
+      <p id="status" role="status"><span class="spinner"></span>Loading OpenCascade (about 5 MB)…</p>
     </section>
 
     <section class="actions">
@@ -39,18 +43,27 @@
       <button id="stl" type="button" disabled>Download STL</button>
     </section>
 
-    <details>
-      <summary>The model</summary>
-<pre><code>let block = Solid::make_box(length, width, thickness)
-plate = block.sub([hole(x = length / 4), hole(x = -length / 4)])
-let top = plate.edges().group_by(axis=Axis::z())[-1]
-plate = plate.fillet(fillet, top.to_array())
-part = plate.add([boss])</code></pre>
-      <p><a href="https://github.com/bobzhang/build123d.mbt/blob/main/src/web/main.mbt">Full source</a>
-        · <a href="https://github.com/bobzhang/build123d.mbt">Repository</a></p>
+    <details id="source">
+      <summary>MoonBit source of this model</summary>
+      <pre><code id="code"></code></pre>
+      <p><a href="https://github.com/bobzhang/build123d.mbt/blob/main/src/web/models.mbt">All models</a>
+        · <a href="https://github.com/bobzhang/build123d.mbt">Repository</a>
+        · <a href="https://mooncakes.io/docs/bobzhang/build123d">Package</a></p>
     </details>
   </aside>
-  <div id="view" aria-label="3D view of the part; drag to rotate, scroll to zoom"></div>
+
+  <div id="stage">
+    <div id="view" aria-label="3D view of the part; drag to rotate, scroll to zoom, right-drag to pan"></div>
+    <div id="busy" hidden><span class="spinner"></span>building…</div>
+    <div id="tools" role="toolbar" aria-label="View options">
+      <label class="toggle"><input type="checkbox" id="spin"> Turntable</label>
+      <label class="toggle"><input type="checkbox" id="lines" checked> Edges</label>
+      <label class="toggle"><input type="checkbox" id="xray"> X-ray</label>
+      <label class="section">Section <input type="range" id="cut" min="0" max="100" value="100" aria-label="Section plane position"></label>
+      <span class="swatches" id="swatches" aria-label="Colour"></span>
+      <button type="button" id="fit" title="Frame the part">Fit</button>
+    </div>
+  </div>
 </main>
 <script type="module" src="app.js"></script>
 </body>

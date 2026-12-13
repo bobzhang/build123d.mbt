@@ -44,6 +44,8 @@ void *tp_shape_from_mesh(double *xyz, int vertex_count, double *ijk, int triangl
 void *tp_io_make_bspline(double *poles, int count, double *knots, int knot_count, double *weights, int weight_count, int degree, int periodic);
 // 3x4 affine map, non-uniform scale allowed
 void *tp_affine_transform(const void *s, double *m);
+// false for a mesh face (import_stl)
+int tp_face_has_surface(const void *f);
 // kind 0 2tan+radius, 1 2tan+center_on, 2 3tan, 3 tan+center, 4 tan+radius+center_on; a compound of edges
 void *tp_constrained_arcs(const void *const *edges, int edges_count, double *args, int count);
 // kind 0 2tan; 1 tan+angle: args[1..6] axis, args[7] angle (radians); inputs from args[8]
@@ -171,6 +173,32 @@ void *tp_project_wire(const void *w, const void *target, int parallel, double *v
 int tp_convexity(const void *e, const void *parent);
 // TopExp::FirstVertex (the curve's first, ignoring orientation)
 void *tp_first_vertex(const void *e);
+// topo_explore_connected_faces: compound of the parent's faces at the edge
+void *tp_sheet_connected_faces(const void *edge, const void *parent);
+// _topods_material_side: out[3]; false: not an edge of the face
+int tp_sheet_material_side(const void *face, const void *edge, double *out);
+// TopoDS_Shape::IsPartner: same TShape, any location
+int tp_sheet_is_partner(const void *a, const void *b);
+// BRepGProp::SurfaceProperties to precision eps
+double tp_sheet_precise_area(const void *s, double eps);
+// sheet_utils.is_positive_bend
+int tp_sheet_is_positive_bend(const void *face);
+// _unfold_shell: compound (flat shell, then flat face, source face per face); buffer: 11 per face
+void *tp_sheet_unfold(const void *shell, int has_parameters, double thickness, double k_factor, int surface);
+// _wrap_strip: frame[9] near, across, normal
+void *tp_sheet_wrap_strip(const void *strip, double *frame, double angle, double radius, double allowance);
+// Face.uv_face: the boundary pcurves as a face on Plane.XY (x = u, y = v)
+void *tp_sheet2_uv_face(const void *face);
+// UVFrame.lift: map[6] (a, b, u0, c, d, v0): u = a x + b y + u0, v = c x + d y + v0
+void *tp_sheet2_lift(const void *planar, double *map);
+// UVFrame(target, map).write_face: one face on the target's surface
+void *tp_sheet2_write_face(const void *target, const void *planar, double *map);
+// edges that can be made, in order, as one wire (closed: closing segment added); null if none
+void *tp_svg_wire(double *segs, int count, int closed);
+// faces_from_wire_soup: a compound of faces; error "InvalidWiresForFace: ..." if not coplanar
+void *tp_svg_faces(const void *const *wires, int wires_count);
+// translate by (x, y), then mirror about the X axis (orientation kept) if flip
+void *tp_svg_place(const void *s, double x, double y, int flip);
 // FontManager.find_font; buffer: one font; 0 when none
 int tp_font_find(const char *name, int style);
 // FontManager.check_font; buffer: one font; 0 when not a font

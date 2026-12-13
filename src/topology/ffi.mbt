@@ -116,6 +116,11 @@ extern "C" fn raw_io_make_bspline(poles : FixedArray[Double], count : Int, knots
 extern "C" fn raw_affine_transform(s : RawShape, m : FixedArray[Double]) -> RawShape = "mbt_tp_affine_transform"
 
 ///|
+/// false for a mesh face (import_stl)
+#borrow(f)
+extern "C" fn raw_face_has_surface(f : RawShape) -> Bool = "mbt_tp_face_has_surface"
+
+///|
 /// kind 0 2tan+radius, 1 2tan+center_on, 2 3tan, 3 tan+center, 4 tan+radius+center_on; a compound of edges
 #borrow(edges, args)
 extern "C" fn raw_constrained_arcs(edges : FixedArray[RawShape], args : FixedArray[Double], count : Int) -> RawShape = "mbt_tp_constrained_arcs"
@@ -445,6 +450,71 @@ extern "C" fn raw_convexity(e : RawShape, parent : RawShape) -> Int = "mbt_tp_co
 /// TopExp::FirstVertex (the curve's first, ignoring orientation)
 #borrow(e)
 extern "C" fn raw_first_vertex(e : RawShape) -> RawShape = "mbt_tp_first_vertex"
+
+///|
+/// topo_explore_connected_faces: compound of the parent's faces at the edge
+#borrow(edge, parent)
+extern "C" fn raw_sheet_connected_faces(edge : RawShape, parent : RawShape) -> RawShape = "mbt_tp_sheet_connected_faces"
+
+///|
+/// _topods_material_side: out[3]; false: not an edge of the face
+#borrow(face, edge, out)
+extern "C" fn raw_sheet_material_side(face : RawShape, edge : RawShape, out : FixedArray[Double]) -> Bool = "mbt_tp_sheet_material_side"
+
+///|
+/// TopoDS_Shape::IsPartner: same TShape, any location
+#borrow(a, b)
+extern "C" fn raw_sheet_is_partner(a : RawShape, b : RawShape) -> Bool = "mbt_tp_sheet_is_partner"
+
+///|
+/// BRepGProp::SurfaceProperties to precision eps
+#borrow(s)
+extern "C" fn raw_sheet_precise_area(s : RawShape, eps : Double) -> Double = "mbt_tp_sheet_precise_area"
+
+///|
+/// sheet_utils.is_positive_bend
+#borrow(face)
+extern "C" fn raw_sheet_is_positive_bend(face : RawShape) -> Bool = "mbt_tp_sheet_is_positive_bend"
+
+///|
+/// _unfold_shell: compound (flat shell, then flat face, source face per face); buffer: 11 per face
+#borrow(shell)
+extern "C" fn raw_sheet_unfold(shell : RawShape, has_parameters : Bool, thickness : Double, k_factor : Double, surface : Int) -> RawShape = "mbt_tp_sheet_unfold"
+
+///|
+/// _wrap_strip: frame[9] near, across, normal
+#borrow(strip, frame)
+extern "C" fn raw_sheet_wrap_strip(strip : RawShape, frame : FixedArray[Double], angle : Double, radius : Double, allowance : Double) -> RawShape = "mbt_tp_sheet_wrap_strip"
+
+///|
+/// Face.uv_face: the boundary pcurves as a face on Plane.XY (x = u, y = v)
+#borrow(face)
+extern "C" fn raw_sheet2_uv_face(face : RawShape) -> RawShape = "mbt_tp_sheet2_uv_face"
+
+///|
+/// UVFrame.lift: map[6] (a, b, u0, c, d, v0): u = a x + b y + u0, v = c x + d y + v0
+#borrow(planar, map)
+extern "C" fn raw_sheet2_lift(planar : RawShape, map : FixedArray[Double]) -> RawShape = "mbt_tp_sheet2_lift"
+
+///|
+/// UVFrame(target, map).write_face: one face on the target's surface
+#borrow(target, planar, map)
+extern "C" fn raw_sheet2_write_face(target : RawShape, planar : RawShape, map : FixedArray[Double]) -> RawShape = "mbt_tp_sheet2_write_face"
+
+///|
+/// edges that can be made, in order, as one wire (closed: closing segment added); null if none
+#borrow(segs)
+extern "C" fn raw_svg_wire(segs : FixedArray[Double], count : Int, closed : Bool) -> RawShape = "mbt_tp_svg_wire"
+
+///|
+/// faces_from_wire_soup: a compound of faces; error "InvalidWiresForFace: ..." if not coplanar
+#borrow(wires)
+extern "C" fn raw_svg_faces(wires : FixedArray[RawShape]) -> RawShape = "mbt_tp_svg_faces"
+
+///|
+/// translate by (x, y), then mirror about the X axis (orientation kept) if flip
+#borrow(s)
+extern "C" fn raw_svg_place(s : RawShape, x : Double, y : Double, flip : Bool) -> RawShape = "mbt_tp_svg_place"
 
 ///|
 /// FontManager.find_font; buffer: one font; 0 when none

@@ -47,17 +47,29 @@ pub fn io_read_step(String) -> Array[StepNode] raise OcctError
 
 pub fn io_shape_from_mesh(Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) -> Shape raise OcctError
 
+pub fn io_svg_faces(Array[Wire]) -> Array[Face]? raise OcctError
+
+pub fn io_svg_place(Shape, Double, Double, Bool) -> Shape raise OcctError
+
+pub fn io_svg_wire(Array[Double], Bool) -> Wire?
+
 pub fn is_dir(String) -> Bool
+
+pub fn is_partner(&AnyShape, &AnyShape) -> Bool
 
 pub fn live_shape_count() -> Int64
 
 pub fn make_temp_dir() -> String raise OcctError
+
+pub fn merge_coplanar_faces(Array[Face], fresh? : Array[Face]) -> Array[Face] raise
 
 pub fn occt_error(String) -> OcctError
 
 pub fn[S : ShapeLike] oriented_box_corners(S) -> Array[@geometry.Vector] raise
 
 pub fn path_exists(String) -> Bool
+
+pub fn precise_area(&AnyShape, eps? : Double) -> Double
 
 pub fn read_file(String) -> Bytes raise OcctError
 
@@ -70,6 +82,12 @@ pub fn sort_wires_by_build_order(Array[Wire]) -> Array[Array[Wire]] raise
 pub fn split_by_silhouette(&AnyShape, Viewer) -> Shape raise
 
 pub fn topo_explore_common_vertex(Edge, Edge) -> Vertex raise
+
+pub fn topo_explore_connected_faces(Edge, parent? : &AnyShape) -> Array[Face] raise
+
+pub fn[S : ShapeLike] topo_path_of(S) -> Array[Shape]
+
+pub fn unfold_shell(Shell, parameters? : (Double, Double, @enums.SheetSurface)) -> (Shell, Array[(Face, UnfoldedFace)]) raise
 
 pub fn visible_curves(Wire, &AnyShape, @geometry.Vector) -> ShapeList[Wire] raise
 
@@ -432,11 +450,13 @@ pub fn Face::faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> S
 pub fn Face::fillet_2d(Self, Double, Array[Vertex]) -> Self raise
 pub fn Face::find_intersection_points(Self, @geometry.Axis, tolerance? : Double) -> Array[(@geometry.Vector, @geometry.Vector)] raise
 pub fn Face::fix(Self) -> Self raise
+pub fn Face::fold_lines(Self) -> ShapeList[Edge] raise
 pub fn Face::from_plane(@geometry.Plane) -> Self raise
 pub fn Face::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
 pub fn Face::geom_type(Self) -> @enums.GeomType raise
 pub fn Face::geometry(Self) -> String? raise
 pub fn Face::get_top_level_shapes(Self) -> ShapeList[Shape] raise
+pub fn Face::has_surface(Self) -> Bool
 pub fn Face::hash_code(Self) -> Int64
 pub fn Face::inner_wires(Self) -> ShapeList[Wire] raise
 pub fn Face::intersect(Self, Array[&AnyShape], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
@@ -447,8 +467,10 @@ pub fn Face::is_equal(Self, &AnyShape) -> Bool
 pub fn Face::is_inside(Self, @geometry.Vector, tolerance? : Double) -> Bool raise
 pub fn Face::is_inside_uv(Self, Double, Double, tolerance? : Double) -> Bool raise
 pub fn Face::is_manifold(Self) -> Bool
+pub fn Face::is_partner(Self, Self) -> Bool
 pub fn Face::is_planar(Self) -> @geometry.Plane?
 pub fn Face::is_planar_face(Self) -> Bool
+pub fn Face::is_positive_bend(Self) -> Bool raise
 pub fn Face::is_same(Self, &AnyShape) -> Bool
 pub fn Face::is_valid(Self) -> Bool
 pub fn Face::label(Self) -> String
@@ -466,6 +488,7 @@ pub fn Face::make_surface_from_array_of_points(Array[Array[@geometry.Vector]], t
 pub fn Face::make_surface_from_curves(Edge, Edge) -> Self raise
 pub fn Face::make_surface_from_wires(Wire, Wire) -> Shell raise
 pub fn Face::make_surface_patch(edge_face_constraints? : Array[(Edge, Self, @enums.ContinuityLevel)], edge_constraints? : Array[Edge], point_constraints? : Array[@geometry.Vector], interior_edges? : Array[Edge]) -> Self raise
+pub fn Face::material_side(Self, Edge) -> @geometry.Vector raise
 pub fn Face::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Face::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Face::move_by(Self, @geometry.Location) -> Self
@@ -491,6 +514,7 @@ pub fn Face::radii(Self) -> (Double, Double)? raise
 pub fn Face::radius(Self) -> Double? raise
 pub fn Face::radius_of_gyration(Self, @geometry.Axis) -> Double raise
 pub fn Face::revolve(Edge, Double, @geometry.Axis) -> Self raise
+pub fn Face::rims(Self) -> ShapeList[Edge] raise
 pub fn Face::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Face::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Face::seams(Self) -> ShapeList[Edge] raise
@@ -526,6 +550,7 @@ pub fn Face::transform_geometry(Self, @geometry.Matrix) -> Self raise
 pub fn Face::transform_shape(Self, @geometry.Matrix) -> Self raise
 pub fn Face::transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise
 pub fn Face::translate(Self, @geometry.Vector) -> Self raise
+pub fn Face::uv_extent(Self) -> (Double, Double, Double, Double) raise
 pub fn Face::uv_face(Self) -> Self raise
 pub fn Face::uv_frame(Self, @geometry.Location, tolerance? : Double) -> UVFrame raise
 pub fn Face::vertex(Self) -> Vertex raise
@@ -538,6 +563,7 @@ pub fn Face::without_holes(Self) -> Self raise
 pub fn Face::wrap(Self, &AnyShape, @geometry.Location, tolerance? : Double) -> Shape raise
 pub fn Face::wrap_edge(Self, Edge, @geometry.Location, tolerance? : Double) -> Edge raise
 pub fn[P : Mixin1D] Face::wrap_faces(Self, Array[Self], P, start? : Double, tolerance? : Double) -> ShapeList[Self] raise
+pub fn Face::wrap_strip(Self, @geometry.Vector, @geometry.Vector, @geometry.Vector, Double, Double, Double) -> Self raise
 pub fn Face::wrap_wire(Self, Wire, @geometry.Location, tolerance? : Double) -> Wire raise
 pub impl AnyShape for Face
 pub impl ShapeLike for Face
@@ -761,6 +787,7 @@ pub fn Shell::compounds(Self) -> ShapeList[Compound] raise
 pub fn Shell::compute_volume(Self) -> Double raise
 pub fn Shell::copy(Self) -> Self raise
 pub fn Shell::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Shell::cut_sheet(Self, Array[Shape]) -> Self raise
 pub fn Shell::deep_copy(Self) -> Self raise
 pub fn Shell::dim(Self) -> Int32?
 pub fn Shell::distance(Self, &AnyShape) -> Double raise
@@ -778,6 +805,7 @@ pub fn Shell::faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> 
 pub fn Shell::find_intersection_points(Self, @geometry.Axis, tolerance? : Double) -> Array[(@geometry.Vector, @geometry.Vector)] raise
 pub fn Shell::fix(Self) -> Self raise
 pub fn Shell::flats(Self) -> ShapeList[Face] raise
+pub fn Shell::fold_lines(Self) -> ShapeList[Edge] raise
 pub fn Shell::from_face(Face) -> Self raise
 pub fn Shell::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
 pub fn Shell::geom_type(Self) -> @enums.GeomType raise
@@ -796,6 +824,7 @@ pub fn Shell::located(Self, @geometry.Location) -> Self raise
 pub fn Shell::location(Self) -> @geometry.Location raise
 pub fn Shell::location_at(Self, @geometry.Vector, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn Shell::loft(Array[&AnyShape], ruled? : Bool) -> Self raise
+pub fn Shell::make_sheet(Array[Face], merge_coplanar? : Bool, merge? : Array[Face]) -> Self raise
 pub fn Shell::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Shell::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Shell::move_by(Self, @geometry.Location) -> Self
@@ -811,6 +840,7 @@ pub fn Shell::principal_properties(Self) -> Array[(@geometry.Vector, Double)] ra
 pub fn Shell::project_faces(Self, Array[Face], &AnyShape, start? : Double) -> ShapeList[Shape] raise
 pub fn Shell::radius_of_gyration(Self, @geometry.Axis) -> Double raise
 pub fn Shell::revolve(&AnyShape, Double, @geometry.Axis) -> Self raise
+pub fn Shell::rims(Self) -> ShapeList[Edge] raise
 pub fn Shell::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Shell::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Shell::set_color(Self, @geometry.Color?) -> Unit
@@ -1014,7 +1044,9 @@ pub struct UVFrame {
   tolerance : Double
   // private fields
 }
+pub fn UVFrame::affine(Face, Double, Double, Double, Double, Double, Double) -> Self raise
 pub fn UVFrame::at(Face, @geometry.Location, tolerance? : Double) -> Self raise
+pub fn UVFrame::identity(Face) -> Self raise
 pub fn UVFrame::lift(Self, Face) -> Face raise
 pub fn UVFrame::new(Face, UVMap, tolerance? : Double) -> Self raise
 pub fn UVFrame::punch(Self, Face) -> ShapeList[Face] raise
@@ -1026,6 +1058,16 @@ pub fn UVFrame::write_wire(Self, Wire) -> Wire raise
 pub(all) enum UVMap {
   Affine(@geometry.Matrix)
   Mapping((Double, Double) -> (Double, Double) raise)
+}
+
+pub(all) struct UnfoldedFace {
+  sheet_face : Face
+  is_bend : Bool
+  angle : Double
+  inside_radius : Double
+  neutral_radius : Double
+  bend_line : Edge?
+  up : Bool
 }
 
 pub struct Vertex {
