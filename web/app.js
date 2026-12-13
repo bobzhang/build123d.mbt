@@ -92,6 +92,20 @@ const MODELS = [
       ["bolts", "Bolts", 0, 12, 1, 6],
     ],
   },
+  {
+    id: "car", name: "Car", color: "#c8102e",
+    blurb: "An assembly of 30-odd parts. The body is lofted through cross-sections whose underside lifts into an arch over each wheel; the cabin is a second loft, split by a plane into glass and roof. Lamps sit where rays from the front and back meet the body; the wheels are revolved tyres and drilled rims.",
+    params: [
+      ["length", "Length", 320, 520, 5, 420],
+      ["width", "Width", 150, 220, 1, 180],
+      ["height", "Height", 110, 170, 1, 125],
+      ["cabin", "Cabin length", 0.25, 0.5, 0.01, 0.36],
+      ["shift", "Cabin position", -0.12, 0.12, 0.01, 0],
+      ["wheel", "Wheel radius", 24, 40, 1, 34],
+      ["style", "Style", ["Coupé", "Saloon", "Hatchback"], 0],
+      ["spoiler", "Spoiler", ["Off", "On"], 1],
+    ],
+  },
 ];
 
 const SWATCHES = ["model", "#c0c4cc", "#d4af37", "#b87333", "#2f5fd0", "#e8e4dc", "#222831"];
@@ -289,6 +303,20 @@ const material = new THREE.MeshStandardMaterial({
   polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
   clippingPlanes: [cutPlane],
 });
+// the car's other finishes, by Finish::index in car.mbt (0 is the paint)
+const finish = (options) => new THREE.MeshPhysicalMaterial({
+  polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+  clippingPlanes: [cutPlane], ...options,
+});
+const materials = [
+  material,
+  finish({ color: 0x1a2533, metalness: 0.1, roughness: 0.04, clearcoat: 1 }), // glass
+  finish({ color: 0x1b1c1f, metalness: 0, roughness: 0.85 }), // rubber
+  finish({ color: 0xdfe3e8, metalness: 1, roughness: 0.16 }), // chrome
+  finish({ color: 0xfff6dc, emissive: 0xffe9a8, emissiveIntensity: 0.55, roughness: 0.1 }), // lamp
+  finish({ color: 0xb3121f, emissive: 0x6a0710, emissiveIntensity: 0.6, roughness: 0.15 }), // tail lamp
+  finish({ color: 0x24272c, metalness: 0.2, roughness: 0.55 }), // trim
+];
 // the inside of a section shows in a flat colour, like a cut face
 const inside = new THREE.MeshBasicMaterial({ color: 0xd94f3d, side: THREE.BackSide, clippingPlanes: [cutPlane] });
 const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x1d2433, transparent: true, opacity: 0.75, clippingPlanes: [cutPlane] });
@@ -337,16 +365,20 @@ function place() {
   applyCut();
 }
 
-function showMesh({ vertices, triangles, lines, stats: s }) {
+function showMesh({ vertices, triangles, lines, stats: s, groups }) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(vertices), 3));
   geometry.setIndex(new THREE.BufferAttribute(Uint32Array.from(triangles), 1));
+  // (first triangle, count, finish) per part
+  for (let i = 0; i + 2 < groups.length; i += 3) {
+    geometry.addGroup(groups[i] * 3, groups[i + 1] * 3, groups[i + 2]);
+  }
   geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   const outline = new THREE.BufferGeometry();
   outline.setAttribute("position", new THREE.BufferAttribute(new Float32Array(lines), 3));
   for (const o of [mesh, back, edges]) if (o) { scene.remove(o); o.geometry.dispose(); }
-  mesh = new THREE.Mesh(geometry, material);
+  mesh = new THREE.Mesh(geometry, materials);
   mesh.castShadow = true;
   back = new THREE.Mesh(geometry, inside);
   edges = new THREE.LineSegments(outline, edgeMaterial);
@@ -357,7 +389,7 @@ function showMesh({ vertices, triangles, lines, stats: s }) {
   place();
   if (!framed) { fit(); framed = true; }
 
-  const [volume, area, faces, nEdges, vertexCount, sx, sy, sz, tris, valid] = s;
+  const [volume, area, faces, nEdges, vertexCount, sx, sy, sz, tris, valid, parts] = s;
   const fmt = (x, d = 1) => x.toLocaleString(undefined, { maximumFractionDigits: d });
   stats.innerHTML = [
     ["Volume", `${fmt(volume)} mm³`],
@@ -365,7 +397,8 @@ function showMesh({ vertices, triangles, lines, stats: s }) {
     ["Bounding box", `${fmt(sx)} × ${fmt(sy)} × ${fmt(sz)} mm`],
     ["Faces / edges / vertices", `${faces} / ${nEdges} / ${vertexCount}`],
     ["Triangles", fmt(tris, 0)],
-    ["Valid solid", valid ? "yes" : "no"],
+    ...(parts > 1 ? [["Parts", fmt(parts, 0)]] : []),
+    [parts > 1 ? "Every part valid" : "Valid solid", valid ? "yes" : "no"],
   ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
 }
 
@@ -374,10 +407,12 @@ $("spin").addEventListener("change", (e) => { controls.autoRotate = e.target.che
 $("lines").addEventListener("change", (e) => { if (edges) edges.visible = e.target.checked; });
 $("xray").addEventListener("change", (e) => {
   const on = e.target.checked;
-  Object.assign(material, { transparent: on, opacity: on ? 0.35 : 1, depthWrite: !on });
+  for (const m of materials) {
+    Object.assign(m, { transparent: on, opacity: on ? 0.35 : 1, depthWrite: !on });
+    m.needsUpdate = true;
+  }
   showInside();
   edgeMaterial.opacity = on ? 1 : 0.75;
-  material.needsUpdate = true;
 });
 $("fit").addEventListener("click", fit);
 

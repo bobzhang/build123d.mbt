@@ -15,11 +15,13 @@ OUT="$site/part.mjs" EXTRA_LDFLAGS="-sMODULARIZE=1 -sEXPORT_ES6=1 \
   "$here/wasm/build.sh" src/web
 cp "$here"/web/index.html "$here"/web/style.css "$here"/web/app.js "$here"/web/worker.js "$site/"
 
-# the code between "// model: <id>" and "// end model" in models.mbt, by id
-python3 - "$here/src/web/models.mbt" "$site/models.json" <<'EOF'
+# the code between "// model: <id>" and "// end model" in models.mbt and
+# car.mbt, by id
+python3 - "$site/models.json" "$here/src/web/models.mbt" "$here/src/web/car.mbt" <<'EOF'
 import json, sys
 models, current, block = {}, None, []
-for line in open(sys.argv[1], encoding="utf-8").read().splitlines():
+lines = [l for f in sys.argv[2:] for l in open(f, encoding="utf-8").read().splitlines()]
+for line in lines:
     if line.startswith("// model: "):
         current, block = line[len("// model: "):].strip(), []
     elif line.strip() == "// end model" and current:
@@ -28,7 +30,7 @@ for line in open(sys.argv[1], encoding="utf-8").read().splitlines():
         current = None
     elif current is not None and line.strip() != "///|":
         block.append(line)
-json.dump(models, open(sys.argv[2], "w", encoding="utf-8"), indent=1)
+json.dump(models, open(sys.argv[1], "w", encoding="utf-8"), indent=1)
 print("models.json:", ", ".join(models))
 EOF
 echo "site ready in $site"

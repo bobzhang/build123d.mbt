@@ -3,12 +3,13 @@
 // the page (web/worker.js runs it off the page's main thread).
 
 ///|
-#borrow(vertices, triangles, lines, stats)
+#borrow(vertices, triangles, lines, stats, groups)
 extern "C" fn emit_mesh(
   vertices : FixedArray[Double],
   triangles : FixedArray[Double],
   lines : FixedArray[Double],
   stats : FixedArray[Double],
+  groups : FixedArray[Double],
 ) -> Unit = "web_emit_mesh"
 
 ///|
@@ -90,49 +91,96 @@ fn flat(points : Array[@geometry.Vector]) -> FixedArray[Double] {
 }
 
 ///|
-/// Mesh the part and send it to the page with its measures.
-fn show(part : @topology.Shape, angle : Double) -> Unit raise {
-  let bb = part.bounding_box()
+/// Mesh the parts and send them to the page with their measures. Each
+/// part has a finish (Finish::index); `groups` tells the page which run
+/// of triangles has which: (first triangle, count, finish) triples.
+fn show(parts : Array[(@topology.Shape, Int)], angle : Double) -> Unit raise {
+  let whole : @topology.Shape = if parts.length() == 1 {
+    parts[0].0
+  } else {
+    Compound(@topology.Compound::new(parts.map(q => q.0 as &@topology.AnyShape)))
+  }
+  let bb = whole.bounding_box()
   // a deflection relative to the part's size keeps long swept surfaces light
   let tolerance = @cmp.maximum(bb.diagonal() * 1.0e-3, 1.0e-3)
-  let (vertices, triangles) = part.tessellate(tolerance, angular_tolerance=angle)
-  let tri = FixedArray::make(3 * triangles.length(), 0.0)
-  for i, t in triangles {
-    tri[3 * i] = t.0.to_double()
-    tri[3 * i + 1] = t.1.to_double()
-    tri[3 * i + 2] = t.2.to_double()
-  }
-  // outlines as line segments: each polyline's consecutive point pairs
+  let vertices = []
+  let tri = []
+  let groups = []
   let segments = []
-  for line in part.edge_polylines(tolerance, angular_tolerance=angle) {
-    for i in 1..<line.length() {
-      segments.push(line[i - 1])
-      segments.push(line[i])
+  let mut volume = 0.0
+  let mut area = 0.0
+  let mut valid = true
+  for q in parts {
+    let (part, finish) = q
+    let (points, triangles) = part.tessellate(tolerance, angular_tolerance=angle)
+    let base = vertices.length()
+    groups.push((tri.length() / 3).to_double())
+    groups.push(triangles.length().to_double())
+    groups.push(finish.to_double())
+    for t in triangles {
+      tri.push((base + t.0).to_double())
+      tri.push((base + t.1).to_double())
+      tri.push((base + t.2).to_double())
     }
+    vertices.push_iter(points.iter())
+    // outlines as line segments: each polyline's consecutive point pairs
+    for line in part.edge_polylines(tolerance, angular_tolerance=angle) {
+      for i in 1..<line.length() {
+        segments.push(line[i - 1])
+        segments.push(line[i])
+      }
+    }
+    volume += part.volume()
+    area += part.area()
+    valid = valid && part.is_valid()
   }
   let stats = FixedArray::from_array([
-    part.volume(),
-    part.area(),
-    part.faces().length().to_double(),
-    part.edges().length().to_double(),
-    part.vertices().length().to_double(),
+    volume,
+    area,
+    whole.faces().length().to_double(),
+    whole.edges().length().to_double(),
+    whole.vertices().length().to_double(),
     bb.size.x,
     bb.size.y,
     bb.size.z,
-    triangles.length().to_double(),
-    if part.is_valid() { 1.0 } else { 0.0 },
+    (tri.length() / 3).to_double(),
+    if valid { 1.0 } else { 0.0 },
+    parts.length().to_double(),
   ])
-  emit_mesh(flat(vertices), tri, flat(segments), stats)
+  emit_mesh(
+    flat(vertices),
+    FixedArray::from_array(tri),
+    flat(segments),
+    stats,
+    FixedArray::from_array(groups),
+  )
+}
+
+///|
+/// Model `index`'s parts with their finishes: the car has many, every
+/// other model one.
+fn model_parts(index : Int, params : Array[Double]) -> Array[(@topology.Shape, Int)] raise {
+  if index == 7 {
+    car(params).map(q => (q.0, q.1.index()))
+  } else {
+    [(build_model(index, params), 0)]
+  }
 }
 
 ///|
 /// Build model `index` from the page's parameters and send it back.
 fn rebuild(index : Int, params : Array[Double]) -> Unit {
   try {
-    let part = build_model(index, params)
+    let parts = model_parts(index, params)
     // thin tubes (spring, knot) mesh finely enough with coarser angles
-    show(part, if index == 1 || index == 5 { 0.35 } else { 0.2 })
-    current.val = Some(part)
+    show(parts, if index == 1 || index == 5 || index == 7 { 0.35 } else { 0.2 })
+    current.val = Some(
+      if parts.length() == 1 {
+        parts[0].0
+      } else {
+        Compound(@topology.Compound::new(parts.map(q => q.0 as &@topology.AnyShape)))
+      },
+    )
   } catch {
     e => emit_error(@utf8.encode(message_of(e)))
   }

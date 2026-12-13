@@ -4,7 +4,7 @@
 //
 // In:  { type: "build", id, model, params }   { type: "export", kind }
 // Out: { type: "ready" }
-//      { type: "mesh", id, ms, vertices, triangles, lines, stats }
+//      { type: "mesh", id, ms, vertices, triangles, lines, stats, groups }
 //      { type: "error", id, ms, message }
 //      { type: "file", name, bytes }   { type: "failed", message }
 import createPart from "./part.mjs";
@@ -13,8 +13,8 @@ let reply = null;
 let file = null;
 
 const part = await createPart({
-  onMesh(vertices, triangles, lines, stats) {
-    reply = { type: "mesh", vertices, triangles, lines, stats };
+  onMesh(vertices, triangles, lines, stats, groups) {
+    reply = { type: "mesh", vertices, triangles, lines, stats, groups };
   },
   onError(message) {
     reply = { type: "error", message };
@@ -28,7 +28,7 @@ const part = await createPart({
 
 function transferables(r) {
   return r.type === "mesh"
-    ? [r.vertices.buffer, r.triangles.buffer, r.lines.buffer, r.stats.buffer]
+    ? [r.vertices.buffer, r.triangles.buffer, r.lines.buffer, r.stats.buffer, r.groups.buffer]
     : [];
 }
 

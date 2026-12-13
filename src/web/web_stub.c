@@ -40,15 +40,16 @@ EMSCRIPTEN_KEEPALIVE void web_export(int32_t kind) {
 
 // The arrays are borrowed from MoonBit; the page copies them.
 MOONBIT_FFI_EXPORT void web_emit_mesh(double *vertices, double *triangles,
-                                      double *lines, double *stats) {
+                                      double *lines, double *stats, double *groups) {
   EM_ASM(
       {
         const f64 = (p, n) => HEAPF64.slice(p >> 3, (p >> 3) + n);
-        Module.onMesh(f64($0, $1), f64($2, $3), f64($4, $5), f64($6, $7));
+        Module.onMesh(f64($0, $1), f64($2, $3), f64($4, $5), f64($6, $7), f64($8, $9));
       },
       vertices, Moonbit_array_length(vertices), triangles, Moonbit_array_length(triangles),
-      lines, Moonbit_array_length(lines), stats, Moonbit_array_length(stats));
-  (void)vertices; (void)triangles; (void)lines; (void)stats;
+      lines, Moonbit_array_length(lines), stats, Moonbit_array_length(stats), groups,
+      Moonbit_array_length(groups));
+  (void)vertices; (void)triangles; (void)lines; (void)stats; (void)groups;
 }
 
 MOONBIT_FFI_EXPORT void web_emit_error(moonbit_bytes_t msg) {

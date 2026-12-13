@@ -7,6 +7,8 @@ package "bobzhang/build123d/web"
 type PartError
 
 // Types and methods
+#derive(Eq)
+type Finish
 
 // Type aliases
 
