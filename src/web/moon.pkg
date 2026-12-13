@@ -2,7 +2,7 @@ import {
   "bobzhang/build123d/topology",
   "bobzhang/build123d/geometry",
   "moonbitlang/core/encoding/utf8",
-  "moonbitlang/core/math",
+  "moonbitlang/core/cmp",
 }
 
 supported_targets = "-all+native"

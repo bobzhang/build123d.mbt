@@ -180,3 +180,63 @@ pub impl Show for PositionMode with output(self, logger) {
     },
   )
 }
+
+///|
+/// The direction an arc runs (build123d `AngularDirection`).
+#derive(Eq, Hash)
+pub(all) enum AngularDirection {
+  Clockwise
+  CounterClockwise
+}
+
+///|
+pub impl Show for AngularDirection with output(self, logger) {
+  logger.write_string(
+    match self {
+      Clockwise => "<AngularDirection.CLOCKWISE>"
+      CounterClockwise => "<AngularDirection.COUNTER_CLOCKWISE>"
+    },
+  )
+}
+
+///|
+/// How a sweep carries its section along the path (build123d `SweepFrame`):
+/// `Corrected` with the least twist, `Fixed` without turning it, `Frenet`
+/// following the path's curvature.
+#derive(Eq, Hash)
+pub(all) enum SweepFrame {
+  Corrected
+  Fixed
+  Frenet
+}
+
+///|
+pub impl Show for SweepFrame with output(self, logger) {
+  logger.write_string(
+    match self {
+      Corrected => "<SweepFrame.CORRECTED>"
+      Fixed => "<SweepFrame.FIXED>"
+      Frenet => "<SweepFrame.FRENET>"
+    },
+  )
+}
+
+///|
+/// How a sweep turns a corner of its path (build123d `Transition`).
+#derive(Eq, Hash)
+pub(all) enum Transition {
+  Right
+  Round
+  Transformed
+}
+
+///|
+pub impl Show for Transition with output(self, logger) {
+  logger.write_string(
+    match self {
+      Right => "<Transition.RIGHT>"
+      Round => "<Transition.ROUND>"
+      Transformed => "<Transition.TRANSFORMED>"
+    },
+  )
+}

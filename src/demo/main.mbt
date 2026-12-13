@@ -78,6 +78,38 @@ fn run() -> Unit raise {
   @topology.export_step(part, "out/part.step")
   @topology.export_stl(part, "out/part.stl")
   println("wrote out/part.step and out/part.stl")
+
+  // 6. From sketches: a profile extruded, a pipe swept, a transition lofted
+  let v = @geometry.Vector::new
+  let outline = @topology.Wire::make_polygon([
+    v(0, 0, 0),
+    v(30, 0, 0),
+    v(30, 10, 0),
+    v(10, 10, 0),
+    v(10, 30, 0),
+    v(0, 30, 0),
+  ])
+  let bracket = @topology.Solid::extrude(@topology.Face::new(outline), v(0, 0, 5))
+  println("L bracket from a polygon: volume = \{bracket.volume()}")
+  report("extruded volume = 500 mm2 x 5", approx(bracket.volume(), 2500.0, 1.0e-6))
+  let path = @topology.Wire::new([
+    @topology.Edge::make_line(v(0, 0, 0), v(0, 0, 20)),
+    @topology.Edge::make_three_point_arc(v(0, 0, 20), v(2.93, 0, 27.07), v(10, 0, 30)),
+  ])
+  let ring = @topology.Face::new(@topology.Wire::make_circle(3.0), inner_wires=[
+    @topology.Wire::make_circle(2.0),
+  ])
+  let pipe = @topology.Solid::sweep(ring, path)
+  let pipe_expected = pi * (9.0 - 4.0) * path.length()
+  println("bent pipe: volume = \{pipe.volume()} (expected \{pipe_expected})")
+  report("swept volume = ring area x path length", approx(pipe.volume(), pipe_expected, 1.0e-2))
+  report("pipe valid", pipe.is_valid())
+  let adapter = @topology.Solid::loft([
+    @topology.Wire::make_rect(20.0, 20.0),
+    @topology.Wire::make_circle(6.0, plane=@geometry.Plane::xy().offset(15.0)),
+  ])
+  println("square-to-round adapter: volume = \{adapter.volume()}")
+  report("loft valid", adapter.is_valid())
 }
 
 ///|

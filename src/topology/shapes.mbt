@@ -443,6 +443,7 @@ pub impl ShapeLike for Wire with edges(self) {
 /// Behaviour shared by edges and wires (build123d `Mixin1D`).
 pub(open) trait Mixin1D: ShapeLike {
   length(Self) -> Double = _
+  is_closed(Self) -> Bool raise = _
   is_forward(Self) -> Bool raise = _
   center_of(Self, @enums.CenterOf) -> @geometry.Vector raise = _
   position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
@@ -456,6 +457,14 @@ impl Mixin1D with length(self) {
     return 0.0
   }
   (try gprops(raw_of(self), 0) catch { _ => return 0.0 }).mass
+}
+
+///|
+impl Mixin1D with is_closed(self) {
+  if ShapeLike::is_empty(self) {
+    raise value_error("Can't determine if empty Edge or Wire is closed")
+  }
+  raw_is_closed(raw_of(self))
 }
 
 ///|
@@ -822,6 +831,7 @@ fn unwrapped_type(raw : RawShape) -> ShapeType {
 pub(open) trait Mixin3D: ShapeLike {
   center_of(Self, @enums.CenterOf) -> @geometry.Vector raise = _
   fillet(Self, Double, Array[Edge]) -> Self raise = _
+  max_fillet(Self, Array[Edge], tolerance? : Double, max_iterations? : Int) -> Double raise = _
   chamfer(Self, Double, Array[Edge], length2? : Double, face? : Face) -> Self raise = _
 }
 
@@ -845,14 +855,60 @@ fn[S : Mixin3D] checked_3d(self : S, raw : RawShape, message : String) -> S rais
 }
 
 ///|
+/// The fillet of `edges` at `radius`, or None where OpenCascade can't make
+/// a valid one.
+fn[S : AnyShape] fillet_raw(
+  self : S,
+  edges : Array[Edge],
+  radius : Double,
+) -> RawShape? {
+  let raws = FixedArray::from_array(edges.map(e => e.data.raw))
+  let raw = raw_fillet(raw_of(self), raws, radius)
+  if raw_is_null(raw) || !raw_is_valid(raw) {
+    None
+  } else {
+    Some(raw)
+  }
+}
+
+///|
 /// Round the given edges to `radius` (build123d `fillet`).
 impl Mixin3D with fillet(self, radius, edges) {
   needs_geometry(self, "edges to fillet")
-  let raws = FixedArray::from_array(edges.map(e => e.data.raw))
-  checked_3d(
-    self,
-    raw_fillet(raw_of(self), raws, radius),
-    "Failed creating a fillet with radius of \{radius}, try a smaller value or use max_fillet() to find the largest valid fillet radius",
+  match fillet_raw(self, edges, radius) {
+    Some(raw) => placed(self, raw)
+    None =>
+      raise value_error(
+        "Failed creating a fillet with radius of \{radius}, try a smaller value or use max_fillet() to find the largest valid fillet radius",
+      )
+  }
+}
+
+///|
+/// The largest radius the edges can be filleted with, found by bisection
+/// to within `tolerance` (build123d `max_fillet`; defaults 0.1 and 10).
+impl Mixin3D with max_fillet(self, edges, tolerance?, max_iterations?) {
+  let tolerance = tolerance.unwrap_or(0.1)
+  let max_iterations = max_iterations.unwrap_or(10)
+  if !ShapeLike::is_valid(self) {
+    raise value_error("Invalid Shape")
+  }
+  let mut low = 0.0
+  let mut high = 2.0 * ShapeLike::bounding_box(self).diagonal()
+  for iteration in 0..<max_iterations {
+    let middle = (low + high) / 2.0
+    if fillet_raw(self, edges, middle) is Some(_) {
+      if middle - low <= tolerance {
+        return middle
+      }
+      low = middle
+    } else {
+      high = middle
+    }
+    ignore(iteration)
+  }
+  raise OcctError(
+    "Failed to find the max value within \{tolerance} in \{max_iterations}",
   )
 }
 

@@ -15,10 +15,11 @@ shim. It runs on MoonBit's native target.
 |---|---|---|
 | `geometry.py` (Vector, Axis, Location, Plane, Matrix, BoundBox, Color, ...) | `src/geometry` | complete, checked against OCCT and build123d's tests |
 | `build_enums.py` | `src/enums` | the enums used so far |
-| `topology/` | `src/topology` | foundation: all shape types, ShapeList/GroupBy selectors, booleans, placement, measures, solid primitives, fillet, chamfer, STEP/STL export |
+| `topology/` | `src/topology` | all shape types, ShapeList/GroupBy selectors, booleans, placement, measures, solid primitives, fillet, `max_fillet`, chamfer, tessellation, STEP/STL export |
+| `topology/` constructors | `src/topology/make.mbt` | lines, circles, ellipses, arcs, splines, Béziers, helices; wires, polygons, rectangles; faces from wires (with holes); extrude, revolve, loft, sweep |
 
 Still to come: the rest of Edge/Wire/Face/Shell/Solid/Compound operations
-(extrude, revolve, loft, sweep, offset, ...), the builders (BuildPart, ...),
+(offset, trim, project, split, ...), the builders (BuildPart, ...),
 algebra-mode objects (Box, Cylinder, ...), joints, importers and drawing.
 
 ## Example
@@ -31,6 +32,17 @@ let part = plate.sub([hole]).to_solid().unwrap()
 let top_edges = part.edges().group_by(axis=@geometry.Axis::z())[-1]
 let rounded = part.fillet(1.5, top_edges.to_array())
 @topology.export_step(rounded, "part.step")
+```
+
+From a sketch:
+
+```moonbit
+let v = @geometry.Vector::new
+let outline = @topology.Wire::make_polygon([v(0, 0, 0), v(30, 0, 0), v(30, 10, 0), v(10, 10, 0), v(10, 30, 0), v(0, 30, 0)])
+let bracket = @topology.Solid::extrude(@topology.Face::new(outline), v(0, 0, 5))
+let ring = @topology.Face::new(@topology.Wire::make_circle(3.0), inner_wires=[@topology.Wire::make_circle(2.0)])
+let path = @topology.Wire::new([@topology.Edge::make_line(v(0, 0, 0), v(0, 0, 20))])
+let pipe = @topology.Solid::sweep(ring, path)
 ```
 
 `src/demo/main.mbt` is a longer example that checks its results and
@@ -108,6 +120,12 @@ some of build123d's API changes shape:
   `filter_by_axis`, `filter_by_plane`, `filter_by_geom_type`; likewise
   `sort_by(axis)` / `sort_by_key(f)` and `group_by(axis~)` / `group_by_key(f)`.
 - In-place `move` is `move_by` (`move` is reserved in MoonBit).
+- Arguments that build123d accepts as one of several types take one type:
+  `Solid.revolve` and `Solid.sweep` take a `Face` (make one with
+  `Face::new(wire, inner_wires=...)`), sweep paths are `Wire`s, and loft
+  sections are an `Array[&AnyShape]` of wires and vertices. `Edge.close`
+  always returns a `Wire`. `sweep` supports `frame`, `normal` and
+  `binormal`, not yet `support` or `guide`.
 - Errors are raised: `ValueError` as in build123d, `OcctError` for failures
   inside OpenCascade.
 

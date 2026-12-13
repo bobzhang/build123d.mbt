@@ -91,6 +91,41 @@ void *tp_fillet(const void *s, const void *const *edges, int edges_count, double
 void *tp_chamfer(const void *s, const void *const *edges, int edges_count, const void *const *faces, int faces_count, double d1, double d2);
 // first face of `edge` in s's edge->face map
 void *tp_edge_first_face(const void *s, const void *edge);
+// points[6]: start, end
+void *tp_make_line(double *points);
+// start == end: full circle
+void *tp_make_circle(double *ax2, double radius, double start, double end, int ccw);
+void *tp_make_ellipse(double *ax2, double x_radius, double y_radius, double start, double end, int ccw);
+// points[9]
+void *tp_make_three_point_arc(double *points);
+// points[9]: start, tangent, end
+void *tp_make_tangent_arc(double *points);
+void *tp_make_spline(double *points, int count, double *tangents, int tangent_count, int periodic, double *parameters, int parameter_count, int scale, double tol);
+void *tp_make_bezier(double *points, int count, double *weights, int weight_count);
+// axis[6]: centre, normal
+void *tp_make_helix(double pitch, double height, double radius, double *axis, double angle, int lefthand);
+// false unless a circle or ellipse
+int tp_edge_arc_center(const void *e, double *out);
+// BRep_Tool::IsClosed
+int tp_is_closed(const void *s);
+// build123d Wire._make_wire
+void *tp_make_wire(const void *const *edges, int edges_count);
+// BRepBuilderAPI_MakePolygon
+void *tp_make_polygon(double *points, int count);
+// Face(outer_wire, inner_wires), planar
+void *tp_make_face(const void *outer, const void *const *inners, int inners_count);
+// Face.make_rect
+void *tp_make_plane_face(double *ax2, double width, double height);
+// BRepTools::OuterWire
+void *tp_outer_wire(const void *face);
+// build123d _extrude_topods_shape
+void *tp_extrude(const void *s, double x, double y, double z);
+// BRepPrimAPI_MakeRevol; axis[6], angle in degrees
+void *tp_revolve(const void *s, double *axis, double angle);
+// BRepOffsetAPI_ThruSections of vertices and wires
+void *tp_loft(const void *const *sections, int sections_count, int filled, int ruled);
+// one wire of Solid.sweep
+void *tp_sweep(const void *profile, const void *path, int make_solid, int transition, int frame, double *direction, double tolerance);
 // Shape.tessellate; buffer: nv, nt, xyz * nv, ijk * nt; returns its length
 int tp_tessellate(const void *s, double tolerance, double angular_tolerance);
 // buffer: count, then per edge: n, xyz * n

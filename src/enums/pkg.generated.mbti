@@ -16,6 +16,13 @@ pub(all) enum Align {
 pub impl Show for Align
 
 #derive(Eq, Hash)
+pub(all) enum AngularDirection {
+  Clockwise
+  CounterClockwise
+}
+pub impl Show for AngularDirection
+
+#derive(Eq, Hash)
 pub(all) enum CenterOf {
   Geometry
   Mass
@@ -82,6 +89,22 @@ pub fn RotationOrder::from_index(Int32) -> Self
 pub fn RotationOrder::index(Self) -> Int32
 pub fn RotationOrder::is_intrinsic(Self) -> Bool
 pub impl Show for RotationOrder
+
+#derive(Eq, Hash)
+pub(all) enum SweepFrame {
+  Corrected
+  Fixed
+  Frenet
+}
+pub impl Show for SweepFrame
+
+#derive(Eq, Hash)
+pub(all) enum Transition {
+  Right
+  Round
+  Transformed
+}
+pub impl Show for Transition
 
 // Type aliases
 

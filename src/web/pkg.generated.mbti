@@ -4,6 +4,7 @@ package "bobzhang/build123d/web"
 // Values
 
 // Errors
+type PartError
 
 // Types and methods
 
