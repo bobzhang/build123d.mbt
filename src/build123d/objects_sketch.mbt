@@ -206,15 +206,27 @@ fn solve_triangle(
   if n_sides == 0 || n_sides + n_angles != 3 {
     raise @geometry.ValueError("One length and two other values must be provided")
   }
+  if sides.iter().any(x => x is Some(v) && !(v > 0.0)) {
+    raise @geometry.ValueError("Triangle sides must be positive")
+  }
+  if [a_deg, b_deg, c_deg]
+    .iter()
+    .any(x => x is Some(v) && !(v > 0.0 && v < 180.0)) {
+    raise @geometry.ValueError(
+      "Triangle angles must be between 0 and 180 degrees",
+    )
+  }
   let s = sides.map(x => x.unwrap_or(0.0))
   let t = angles.map(x => x.unwrap_or(0.0))
   let pi = @math.PI
-  // the angle opposite side i, from all three sides
+  // the angle opposite side i, from all three sides (the cosine kept in
+  // [-1, 1] against rounding on a thin triangle)
   let opposite = fn(i : Int) {
     let x = s[i]
     let y = s[(i + 1) % 3]
     let z = s[(i + 2) % 3]
-    @math.acos((y * y + z * z - x * x) / (2.0 * y * z))
+    let cosine = (y * y + z * z - x * x) / (2.0 * y * z)
+    @math.acos(@cmp.maximum(-1.0, @cmp.minimum(1.0, cosine)))
   }
   if n_sides == 3 {
     for i in 0..<3 {
