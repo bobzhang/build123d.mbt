@@ -90,39 +90,42 @@ pub extern "js" fn Element::clear_style(self : Element, name : String) -> Unit =
   #|(e, n) => e.style.removeProperty(n)
 
 ///|
-/// Follow a finger or mouse dragging the element up and down: `start` is
-/// called once a press begins to move, `follow` gets how far up it has
-/// gone since it was pressed, in pixels, and `end` the same and its speed
-/// when let go, in pixels per millisecond (up is positive). A press that
-/// hardly moves is left as a click.
-pub extern "js" fn Element::on_vertical_drag(
-  self : Element,
+/// Follow a finger or mouse dragging the element: `start` is called once
+/// a press begins to move, `follow` gets how far it has gone since it was
+/// pressed, in pixels, and `end` the same and its speed when let go, in
+/// pixels per millisecond. Distances count up the screen, or to the right
+/// when `horizontal`. A press that hardly moves is left as a click.
+extern "js" fn drag_events(
+  e : Element,
+  horizontal : Bool,
   start : () -> Unit,
   follow : (Double) -> Unit,
   end : (Double, Double) -> Unit,
 ) -> Unit =
-  #|(e, start, follow, end) => {
-  #|  let id = null, y0 = 0, moved = false, trail = [];
+  #|(e, horizontal, start, follow, end) => {
+  #|  const at = (ev) => horizontal ? -ev.clientX : ev.clientY;
+  #|  let id = null, p0 = 0, moved = false, trail = [];
   #|  e.addEventListener("pointerdown", (ev) => {
   #|    if (ev.button !== 0) return;
-  #|    id = ev.pointerId; y0 = ev.clientY; moved = false;
-  #|    trail = [[ev.timeStamp, ev.clientY]];
+  #|    ev.preventDefault(); // no text selection while dragging
+  #|    id = ev.pointerId; p0 = at(ev); moved = false;
+  #|    trail = [[ev.timeStamp, p0]];
   #|    e.setPointerCapture(id);
   #|  });
   #|  e.addEventListener("pointermove", (ev) => {
   #|    if (ev.pointerId !== id) return;
-  #|    if (!moved && Math.abs(ev.clientY - y0) > 5) { moved = true; start(); }
-  #|    trail.push([ev.timeStamp, ev.clientY]);
+  #|    if (!moved && Math.abs(at(ev) - p0) > 5) { moved = true; start(); }
+  #|    trail.push([ev.timeStamp, at(ev)]);
   #|    if (trail.length > 6) trail.shift();
-  #|    if (moved) follow(y0 - ev.clientY);
+  #|    if (moved) follow(p0 - at(ev));
   #|  });
   #|  const finish = (ev) => {
   #|    if (ev.pointerId !== id) return;
   #|    id = null;
   #|    if (!moved) return;
-  #|    const [t0, ya] = trail[0];
+  #|    const [t0, pa] = trail[0];
   #|    const dt = ev.timeStamp - t0;
-  #|    end(y0 - ev.clientY, dt > 0 ? (ya - ev.clientY) / dt : 0);
+  #|    end(p0 - at(ev), dt > 0 ? (pa - at(ev)) / dt : 0);
   #|    // the click that ends a drag is not a tap
   #|    const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
   #|    window.addEventListener("click", eat, { capture: true, once: true });
@@ -131,6 +134,35 @@ pub extern "js" fn Element::on_vertical_drag(
   #|  e.addEventListener("pointerup", finish);
   #|  e.addEventListener("pointercancel", finish);
   #|}
+
+///|
+/// Follow the element dragged up and down (see `drag_events`): distances
+/// and speeds count up the screen.
+pub fn Element::on_vertical_drag(
+  self : Element,
+  start : () -> Unit,
+  follow : (Double) -> Unit,
+  end : (Double, Double) -> Unit,
+) -> Unit {
+  drag_events(self, false, start, follow, end)
+}
+
+///|
+/// Follow the element dragged left and right (see `drag_events`):
+/// distances and speeds count to the right.
+pub fn Element::on_horizontal_drag(
+  self : Element,
+  start : () -> Unit,
+  follow : (Double) -> Unit,
+  end : (Double, Double) -> Unit,
+) -> Unit {
+  drag_events(self, true, start, follow, end)
+}
+
+///|
+/// The element's width on screen, border included.
+pub extern "js" fn Element::box_width(self : Element) -> Double =
+  #|(e) => e.getBoundingClientRect().width
 
 ///|
 /// Call `f` when a transition of the element's own `property` ends (not

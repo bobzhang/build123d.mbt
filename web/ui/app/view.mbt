@@ -45,27 +45,53 @@ fn yes(b : Bool) -> String {
 fn view(s : State, emit : @cmd.Emit[Msg]) -> Html {
   // on a phone the panel is a sheet over the view, as high as `data-sheet`
   // says (web/style.css)
-  main_(id="page", attrs=attrs().attribute("data-sheet", s.sheet.name()), [
-    aside(id="panel", [
-      sheet_handle(s, emit),
-      header([
-        h1([text("build123d"), span(".mbt")]),
-        p([
-          text("Parametric parts modelled with a MoonBit port of "),
-          a(href="https://github.com/gumyr/build123d", "build123d"),
-          text(
-            ", on OpenCascade compiled to WebAssembly. Every change rebuilds the solid in your browser: sweeps, lofts, booleans, fillets and meshing.",
-          ),
+  main_(
+    id="page",
+    attrs=attrs()
+      .attribute("data-sheet", s.sheet.name())
+      .style("--panel", "\{s.panel}px"),
+    [
+      aside(id="panel", [
+        sheet_handle(s, emit),
+        header([
+          h1([text("build123d"), span(".mbt")]),
+          p([
+            text("Parametric parts modelled with a MoonBit port of "),
+            a(href="https://github.com/gumyr/build123d", "build123d"),
+            text(
+              ", on OpenCascade compiled to WebAssembly. Every change rebuilds the solid in your browser: sweeps, lofts, booleans, fillets and meshing.",
+            ),
+          ]),
         ]),
+        model_picker(s, emit),
+        parameters(s, emit),
+        measures(s),
+        exports(s, emit),
+        source(s),
       ]),
-      model_picker(s, emit),
-      parameters(s, emit),
-      measures(s),
-      exports(s, emit),
-      source(s),
-    ]),
-    stage(s, emit),
-  ])
+      splitter(s),
+      stage(s, emit),
+    ],
+  )
+}
+
+///|
+/// The panel's edge on a wide screen: drag it to make the panel wider or
+/// narrower (main.mbt follows the drag and the keys). Hidden on a phone.
+fn splitter(s : State) -> Html {
+  div(
+    id="splitter",
+    title="Drag to resize the panel; double-click to reset",
+    attrs=attrs()
+      .role("separator")
+      .aria_label("Panel width")
+      .attribute("aria-orientation", "vertical")
+      .attribute("aria-valuenow", "\{s.panel}")
+      .attribute("aria-valuemin", "\{@logic.panel_min}")
+      .attribute("aria-valuemax", "\{@logic.panel_max}")
+      .attribute("tabindex", "0"),
+    ([] : Array[Html]),
+  )
 }
 
 ///|

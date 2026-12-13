@@ -245,6 +245,11 @@ fn step(s : State, msg : Msg) -> (State, @cmd.Cmd) {
     // the viewer frames the part again once the sheet (and the toolbar on
     // it) has moved
     SheetTo(sheet) => ({ ..s, sheet }, @rabbita.none)
+    PanelWidth(w) => {
+      let panel = @logic.panel_width(w)
+      ({ ..s, panel }, run(() => @browser.store_number(panel_key, panel)))
+    }
+    PanelBy(dx) => step(s, PanelWidth(s.panel + dx))
   }
 }
 

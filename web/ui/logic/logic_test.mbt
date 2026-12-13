@@ -233,3 +233,11 @@ test "the sheet comes to rest at the nearest height, a flick carries it on" {
   inspect(@logic.Sheet::Peek.next().next().next().name(), content="peek")
   inspect(@logic.Sheet::Full.name(), content="full")
 }
+
+///|
+test "the panel's width stays within its bounds, in whole pixels" {
+  assert_eq(@logic.panel_width(420.4), 420.0)
+  assert_eq(@logic.panel_width(100.0), @logic.panel_min)
+  assert_eq(@logic.panel_width(5000.0), @logic.panel_max)
+  assert_eq(@logic.panel_width(0.0 / 0.0), @logic.panel_default)
+}

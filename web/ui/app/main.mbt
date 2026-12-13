@@ -26,11 +26,37 @@ fn follow_sheet(send : (Msg) -> Unit) -> Unit {
 }
 
 ///|
+/// On a wide screen, drag the panel's edge to resize it: the page follows
+/// the pointer directly and sends the width once, when let go. The arrow
+/// keys move a focused edge, Home and End take it to its bounds, and Enter
+/// or a double-click puts it back.
+fn follow_splitter(send : (Msg) -> Unit) -> Unit {
+  let page = @browser.element_by_id("page")
+  let panel = @browser.element_by_id("panel")
+  let splitter = @browser.element_by_id("splitter")
+  let from : Ref[Double] = { val: 0.0 }
+  splitter.on_horizontal_drag(
+    () => from.val = panel.box_width(),
+    right => page.set_style("--panel", "\{@logic.panel_width(from.val + right)}px"),
+    (right, _) => send(PanelWidth(from.val + right)),
+  )
+  splitter.on("dblclick", () => send(PanelWidth(@logic.panel_default)))
+  splitter.on_key(key => match key {
+    "ArrowLeft" => send(PanelBy(-16.0))
+    "ArrowRight" => send(PanelBy(16.0))
+    "Home" => send(PanelWidth(@logic.panel_min))
+    "End" => send(PanelWidth(@logic.panel_max))
+    "Enter" => send(PanelWidth(@logic.panel_default))
+    _ => ()
+  })
+}
+
+///|
 /// The page's starting state, and what starts with it: the worker, the
 /// listeners for the hash and undo keys, the models' sources, and (once
 /// the page is drawn) the 3D view.
 fn start_page(emit : @cmd.Emit[Msg]) -> (State, @cmd.Cmd) {
-  let s = State::new(@browser.get_hash())
+  let s = State::new(@browser.get_hash(), panel=@browser.stored_number(panel_key))
   let hash = @logic.format_hash(s.edits.current.model, s.edits.current.values)
   let start = @cmd.custom_cmd(scheduler => {
     let send = (m : Msg) => scheduler.add(emit(m))
@@ -53,6 +79,7 @@ fn start_page(emit : @cmd.Emit[Msg]) -> (State, @cmd.Cmd) {
     scheduler => {
       let send = (m : Msg) => scheduler.add(emit(m))
       follow_sheet(send)
+      follow_splitter(send)
       @viewer.start(
         view="view",
         dims="dims",

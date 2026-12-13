@@ -61,3 +61,14 @@ pub extern "js" fn set_title(title : String) -> Unit =
 /// The window's height in pixels.
 pub extern "js" fn window_height() -> Double =
   #|() => window.innerHeight
+
+///|
+/// A number the page saved in this browser under `key` (see
+/// `store_number`), or NaN when there is none.
+pub extern "js" fn stored_number(key : String) -> Double =
+  #|(k) => { try { return parseFloat(localStorage.getItem(k) ?? ""); } catch { return NaN; } }
+
+///|
+/// Save a number in this browser, for the next visit.
+pub extern "js" fn store_number(key : String, x : Double) -> Unit =
+  #|(k, x) => { try { localStorage.setItem(k, String(x)); } catch {} }

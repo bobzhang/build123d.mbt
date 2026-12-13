@@ -14,6 +14,14 @@ pub fn highlight(String) -> Array[(Token, String)]
 
 pub let history_limit : Int32
 
+pub let panel_default : Double
+
+pub let panel_max : Double
+
+pub let panel_min : Double
+
+pub fn panel_width(Double) -> Double
+
 pub fn parse_hash(StringView) -> (Int32, Array[Double])
 
 pub fn parse_number(StringView) -> Double?

@@ -30,6 +30,10 @@ pub fn set_input_value(String, String) -> Unit
 
 pub fn set_title(String) -> Unit
 
+pub fn store_number(String, Double) -> Unit
+
+pub fn stored_number(String) -> Double
+
 pub fn window_height() -> Double
 
 // Errors
@@ -38,10 +42,12 @@ pub fn window_height() -> Double
 #external
 pub type Element
 pub fn Element::append(Self, Self) -> Unit
+pub fn Element::box_width(Self) -> Double
 pub fn Element::clear_style(Self, String) -> Unit
 pub fn Element::focus(Self) -> Unit
 pub fn Element::height(Self) -> Double
 pub fn Element::on(Self, String, () -> Unit) -> Unit
+pub fn Element::on_horizontal_drag(Self, () -> Unit, (Double) -> Unit, (Double, Double) -> Unit) -> Unit
 pub fn Element::on_key(Self, (String) -> Unit) -> Unit
 pub fn Element::on_resize(Self, (Double, Double) -> Unit) -> Unit
 pub fn Element::on_transition_end(Self, String, () -> Unit) -> Unit

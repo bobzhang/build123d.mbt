@@ -66,6 +66,8 @@ struct State {
   view_menu : Bool
   /// on a phone, how high the sheet of controls stands
   sheet : @logic.Sheet
+  /// on a wide screen, the panel's width in pixels (dragged by its edge)
+  panel : Double
 }
 
 ///|
@@ -108,6 +110,10 @@ enum Msg {
   SheetTap
   /// the sheet was dragged and let go: it rests here
   SheetTo(@logic.Sheet)
+  /// the panel's edge was dragged, or its width set by a key
+  PanelWidth(Double)
+  /// a key moved the panel's edge by this many pixels
+  PanelBy(Double)
 }
 
 ///|
@@ -122,7 +128,7 @@ fn State::values(self : State) -> Array[Double] {
 
 ///|
 /// The state for a page opened at `hash`.
-fn State::new(hash : String) -> State {
+fn State::new(hash : String, panel? : Double = @logic.panel_default) -> State {
   let (model, values) = @logic.parse_hash(hash)
   {
     edits: @logic.Edits::new({ model, values }),
@@ -144,6 +150,7 @@ fn State::new(hash : String) -> State {
     view: "Isometric",
     view_menu: false,
     sheet: Peek,
+    panel: @logic.panel_width(panel),
   }
 }
 
@@ -162,3 +169,7 @@ fn State::paint(self : State) -> String {
 fn State::busy(self : State) -> Bool {
   self.building is Some(_)
 }
+
+///|
+/// Where this browser remembers the panel's width.
+let panel_key : String = "build123d.gallery.panel"
