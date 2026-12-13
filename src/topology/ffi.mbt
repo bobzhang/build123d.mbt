@@ -462,6 +462,26 @@ extern "C" fn raw_convexity(e : RawShape, parent : RawShape) -> Int = "mbt_tp_co
 extern "C" fn raw_first_vertex(e : RawShape) -> RawShape = "mbt_tp_first_vertex"
 
 ///|
+/// BinTools::Write to a stream (with triangulation)
+#borrow(s)
+extern "C" fn raw_brep_to_bytes(s : RawShape) -> Int = "mbt_tp_brep_to_bytes"
+
+///|
+/// BinTools::Read from a stream
+#borrow(data)
+extern "C" fn raw_brep_from_bytes(data : Bytes, length : Int) -> RawShape = "mbt_tp_brep_from_bytes"
+
+///|
+/// 7 float32: TranslationPart xyz, GetRotation xyzw
+#borrow(trsf)
+extern "C" fn raw_location_to_bytes(trsf : FixedArray[Double]) -> Int = "mbt_tp_location_to_bytes"
+
+///|
+/// buffer: the 13 trsf parts of SetTransformation(q, v)
+#borrow(data)
+extern "C" fn raw_location_from_bytes(data : Bytes, length : Int) -> Int = "mbt_tp_location_from_bytes"
+
+///|
 /// topo_explore_connected_faces: compound of the parent's faces at the edge
 #borrow(edge, parent)
 extern "C" fn raw_sheet_connected_faces(edge : RawShape, parent : RawShape) -> RawShape = "mbt_tp_sheet_connected_faces"

@@ -1,4 +1,4 @@
-# build123d's text.py and Compound.make_text (shim/text_shim.cpp). Not in the web build.
+# build123d's text.py and Compound.make_text (shim/text_shim.cpp). Web build: no system fonts, "singleline" is compiled in.
 # Results go to the buffer read with tp_buffer: a string is its byte count then its bytes;
 # a font is single-stroke flag, name, then the paths of its 4 aspects (REGULAR, BOLD, ITALIC, BOLDITALIC).
 int tp_font_find(string name, int style)                    # FontManager.find_font; buffer: one font; 0 when none

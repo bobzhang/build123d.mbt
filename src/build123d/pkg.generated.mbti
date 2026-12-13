@@ -1687,6 +1687,7 @@ pub fn Curve::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Curve::face(Self) -> @topology.Face raise
 pub fn Curve::faces(Self) -> @topology.ShapeList[@topology.Face] raise
 pub fn Curve::fix(Self) -> Self raise
+pub fn Curve::from_bytes(Bytes) -> Self raise
 pub fn Curve::from_shape(@topology.Shape) -> Self raise
 pub fn[T : @topology.AnyShape] Curve::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Self raise
 pub fn Curve::geom_type(Self) -> @enums.GeomType raise
@@ -1727,6 +1728,7 @@ pub fn Curve::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Curve::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Curve::sub(Self, &@topology.AnyShape) -> Self raise
 pub fn Curve::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Curve::to_bytes(Self) -> Bytes raise
 pub fn Curve::topo_owner(Self) -> @topology.Shape?
 pub fn Curve::topo_parent(Self) -> @topology.Shape?
 pub fn Curve::translate(Self, @geometry.Vector) -> Self raise
@@ -3454,6 +3456,7 @@ pub fn Part::face(Self) -> @topology.Face raise
 pub fn Part::faces(Self) -> @topology.ShapeList[@topology.Face] raise
 pub fn Part::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
 pub fn Part::fix(Self) -> Self raise
+pub fn Part::from_bytes(Bytes) -> Self raise
 pub fn Part::from_shape(@topology.Shape) -> Self raise
 pub fn[T : @topology.AnyShape] Part::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Self raise
 pub fn Part::geom_type(Self) -> @enums.GeomType raise
@@ -3494,6 +3497,7 @@ pub fn Part::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Part::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Part::sub(Self, &@topology.AnyShape) -> Self raise
 pub fn Part::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Part::to_bytes(Self) -> Bytes raise
 pub fn Part::topo_owner(Self) -> @topology.Shape?
 pub fn Part::topo_parent(Self) -> @topology.Shape?
 pub fn Part::translate(Self, @geometry.Vector) -> Self raise
@@ -4400,6 +4404,7 @@ pub fn Sketch::face(Self) -> @topology.Face raise
 pub fn Sketch::faces(Self) -> @topology.ShapeList[@topology.Face] raise
 pub fn Sketch::fillet(Self, Double, Array[@topology.Vertex]) -> Self raise
 pub fn Sketch::fix(Self) -> Self raise
+pub fn Sketch::from_bytes(Bytes) -> Self raise
 pub fn Sketch::from_shape(@topology.Shape) -> Self raise
 pub fn[T : @topology.AnyShape] Sketch::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Self raise
 pub fn Sketch::geom_type(Self) -> @enums.GeomType raise
@@ -4441,6 +4446,7 @@ pub fn Sketch::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Sketch::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Sketch::sub(Self, &@topology.AnyShape) -> Self raise
 pub fn Sketch::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Sketch::to_bytes(Self) -> Bytes raise
 pub fn Sketch::topo_owner(Self) -> @topology.Shape?
 pub fn Sketch::topo_parent(Self) -> @topology.Shape?
 pub fn Sketch::translate(Self, @geometry.Vector) -> Self raise

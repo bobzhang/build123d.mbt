@@ -18,6 +18,8 @@ pub fn export_gltf(&@topology.AnyShape, String, unit? : @enums.MeasureUnit, bina
 
 pub fn export_gltf_assembly(@topology.Assembly, String, unit? : @enums.MeasureUnit, binary? : Bool, linear_deflection? : Double, angular_deflection? : Double) -> Bool raise
 
+pub fn export_html(&@topology.AnyShape, String, title? : String) -> Unit raise
+
 pub fn export_obj(&@topology.AnyShape, String, linear_deflection? : Double, angular_deflection? : Double) -> Bool raise
 
 pub fn export_step(&@topology.AnyShape, String, unit? : @enums.MeasureUnit, write_pcurves? : Bool, precision_mode? : @enums.PrecisionMode, timestamp? : String) -> Bool raise
@@ -27,6 +29,14 @@ pub fn export_step_assembly(@topology.Assembly, String, unit? : @enums.MeasureUn
 pub fn export_stl(&@topology.AnyShape, String, tolerance? : Double, angular_tolerance? : Double, ascii_format? : Bool) -> Bool raise
 
 pub fn iso_pattern(Array[Double]) -> Array[Double]
+
+pub fn shape_to_html(&@topology.AnyShape, div_id? : String) -> String raise
+
+pub fn to_html(&@topology.AnyShape, title? : String, div_id? : String) -> String raise
+
+pub fn to_vtk_poly_data(&@topology.AnyShape, tolerance? : Double, angular_tolerance? : Double, normals? : Bool) -> VtkPolyData raise
+
+pub fn to_vtkpoly_string(&@topology.AnyShape, tolerance? : Double, angular_tolerance? : Double) -> String raise
 
 pub fn unit_conversion_scale(@enums.MeasureUnit, @enums.MeasureUnit) -> Double raise
 
@@ -163,6 +173,14 @@ pub fn Mesher::triangle_counts(Self) -> Array[Int32]
 pub fn Mesher::vertex_counts(Self) -> Array[Int32]
 pub fn Mesher::warnings(Self) -> Array[String]
 pub fn Mesher::write(Self, String) -> Unit raise
+
+pub struct VtkPolyData {
+  points : Array[@geometry.Vector]
+  triangles : Array[(Int32, Int32, Int32)]
+  point_normals : Array[@geometry.Vector]
+  cell_normals : Array[@geometry.Vector]
+}
+pub fn VtkPolyData::to_xml(Self) -> String
 
 // Type aliases
 
