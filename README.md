@@ -16,6 +16,7 @@ shim. It runs on MoonBit's native target.
 | `geometry.py` (Vector, Axis, Location, Plane, Matrix, BoundBox, Color, ...) | `src/geometry` | complete, checked against OCCT and build123d's tests |
 | `build_enums.py` | `src/enums` | the enums used by the ported modules |
 | `topology/` (shape_core, zero_d, one_d, two_d, three_d, composite) | `src/topology` | all shape types and their methods: selectors, booleans, split, intersect, offsets, fillets and chamfers (2D and 3D), trimming, projection, surfaces, sweeps, lofts, drafts, tapers, hulls, tessellation |
+| `constrained_lines.py`, `silhouette.py` | `src/topology` | arcs and lines tangent to curves (OCCT's Geom2dGcc solvers); silhouettes, visible regions and shadows; `Hit.VISIBLE` projection |
 | algebra mode: `objects_part.py`, `objects_sketch.py`, `objects_curve.py`, Part/Sketch/Curve, `Pos`/`Rot`, location lists | `src/build123d` | the objects with build123d's names, arguments and defaults; operators `+ - &` |
 | `operations_part.py`, `operations_generic.py`, `operations_sketch.py` | `src/build123d` | extrude (amount, taper, until), revolve, loft, sweep, section, thicken, draft, mirror, offset, split, scale, project, bounding_box, make_face, make_hull, trace |
 | builder mode: `build_part.py`, `build_sketch.py`, `build_line.py` | `src/build123d/builders.mbt` | BuildPart, BuildSketch, BuildLine with modes, locations, workplanes, pending faces/edges and `Select.LAST`/`NEW` selectors |
@@ -24,9 +25,9 @@ shim. It runs on MoonBit's native target.
 | `importers.py`, `import_dxf.py` | `src/importers` | STEP (with assemblies, names, colours), BREP, STL, DXF |
 | `exporters.py`, `exporters3d.py`, `mesher.py` | `src/exporters` | STEP (with assemblies), BREP, STL, glTF, OBJ, 3MF; SVG and DXF drawings with hidden-line removal |
 
-Still to come: sheet metal, SVG import,
-mesh-to-B-rep conversion, silhouettes and UV wrapping, constrained arcs and
-lines, and the few objects that depend on them.
+Still to come: sheet metal, SVG import, mesh-to-B-rep conversion, and
+wrapping onto curved faces (`Face.wrap`, `uv_write.py`, non-planar
+`offset_2d`).
 
 ## Example
 

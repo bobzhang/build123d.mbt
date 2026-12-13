@@ -34,6 +34,14 @@ int tp_mesh_shape(const void *s, double *parts, double linear_deflection, double
 void *tp_shape_from_mesh(double *xyz, int vertex_count, double *ijk, int triangle_count);
 void *tp_io_make_bspline(double *poles, int count, double *knots, int knot_count, double *weights, int weight_count, int degree, int periodic);
 void *tp_affine_transform(const void *s, double *m);
+void *tp_constrained_arcs(const void *const *edges, int edges_count, double *args, int count);
+void *tp_constrained_lines(const void *const *edges, int edges_count, double *args, int count);
+void *tp_contour_edges(const void *face, int eye, double *view);
+int tp_normal_turns_through(const void *face, int eye, double *view);
+int tp_front_facing(const void *face, int eye, double *view);
+void *tp_split_by_edges(const void *s, const void *const *tools, int tools_count);
+void *tp_curve_shadow(const void *e, double *plane, double *dir);
+void *tp_obb_corners(const void *s);
 void *tp_make_line(double *points);
 void *tp_make_circle(double *ax2, double radius, double start, double end, int ccw);
 void *tp_make_ellipse(double *ax2, double x_radius, double y_radius, double start, double end, int ccw);
@@ -402,6 +410,52 @@ MOONBIT_FFI_EXPORT raw_shape *mbt_tp_io_make_bspline(double *poles, int32_t coun
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_affine_transform(raw_shape *s, double *m) {
   void *result = tp_affine_transform(s->shape, m);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_constrained_arcs(raw_shape **edges, double *args, int32_t count) {
+  const void **edges_c = unwrap_all(edges);
+  void *result = tp_constrained_arcs(edges_c, Moonbit_array_length(edges), args, count);
+  free((void *)edges_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_constrained_lines(raw_shape **edges, double *args, int32_t count) {
+  const void **edges_c = unwrap_all(edges);
+  void *result = tp_constrained_lines(edges_c, Moonbit_array_length(edges), args, count);
+  free((void *)edges_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_contour_edges(raw_shape *face, int32_t eye, double *view) {
+  void *result = tp_contour_edges(face->shape, eye, view);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_normal_turns_through(raw_shape *face, int32_t eye, double *view) {
+  int32_t result = tp_normal_turns_through(face->shape, eye, view);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_front_facing(raw_shape *face, int32_t eye, double *view) {
+  int32_t result = tp_front_facing(face->shape, eye, view);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_split_by_edges(raw_shape *s, raw_shape **tools) {
+  const void **tools_c = unwrap_all(tools);
+  void *result = tp_split_by_edges(s->shape, tools_c, Moonbit_array_length(tools));
+  free((void *)tools_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_curve_shadow(raw_shape *e, double *plane, double *dir) {
+  void *result = tp_curve_shadow(e->shape, plane, dir);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_obb_corners(raw_shape *s) {
+  void *result = tp_obb_corners(s->shape);
   return wrap(result);
 }
 

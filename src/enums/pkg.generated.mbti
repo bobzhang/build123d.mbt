@@ -245,6 +245,14 @@ pub fn RotationOrder::index(Self) -> Int32
 pub fn RotationOrder::is_intrinsic(Self) -> Bool
 pub impl Show for RotationOrder
 
+#derive(Eq, Hash)
+pub(all) enum Sagitta {
+  Short
+  Long
+  Both
+}
+pub impl Show for Sagitta
+
 #derive(Eq, Hash, Show)
 pub(all) enum Select {
   All
@@ -267,6 +275,16 @@ pub(all) enum SweepFrame {
   Frenet
 }
 pub impl Show for SweepFrame
+
+#derive(Eq, Hash)
+pub(all) enum Tangency {
+  Unqualified
+  Enclosing
+  Enclosed
+  Outside
+}
+pub fn Tangency::to_int(Self) -> Int32
+pub impl Show for Tangency
 
 #derive(Eq, Hash)
 pub(all) enum TextAlign {

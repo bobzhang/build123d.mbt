@@ -44,6 +44,22 @@ void *tp_shape_from_mesh(double *xyz, int vertex_count, double *ijk, int triangl
 void *tp_io_make_bspline(double *poles, int count, double *knots, int knot_count, double *weights, int weight_count, int degree, int periodic);
 // 3x4 affine map, non-uniform scale allowed
 void *tp_affine_transform(const void *s, double *m);
+// kind 0 2tan+radius, 1 2tan+center_on, 2 3tan, 3 tan+center, 4 tan+radius+center_on; a compound of edges
+void *tp_constrained_arcs(const void *const *edges, int edges_count, double *args, int count);
+// kind 0 2tan; 1 tan+angle: args[1..6] axis, args[7] angle (radians); inputs from args[8]
+void *tp_constrained_lines(const void *const *edges, int edges_count, double *args, int count);
+// Contap_Contour's contour as edges on the face (a compound)
+void *tp_contour_edges(const void *face, int eye, double *view);
+// 1 the normal turns through the view, 0 not, -1 error
+int tp_normal_turns_through(const void *face, int eye, double *view);
+// 1 the face looks toward the viewer, 0 not, -1 error
+int tp_front_facing(const void *face, int eye, double *view);
+// BRepAlgoAPI_Splitter of s by the tools
+void *tp_split_by_edges(const void *s, const void *const *tools, int tools_count);
+// GeomProjLib::ProjectOnPlane of the trimmed curve along dir (plane as gp_Ax2); null without error when it collapses
+void *tp_curve_shadow(const void *e, double *plane, double *dir);
+// OrientedBoundBox(s).corners as a compound of vertices, in build123d's order
+void *tp_obb_corners(const void *s);
 // points[6]: start, end
 void *tp_make_line(double *points);
 // start == end: full circle

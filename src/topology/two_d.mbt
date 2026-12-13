@@ -8,10 +8,10 @@
 // @geometry.ValueError.
 //
 // Not ported: make_gordon_surface (needs the ocp_gordon curve-network
-// interpolation), axes_of_symmetry (needs Shape.split and OrientedBoundBox),
-// wrap, wrap_faces, uv_frame, uv_face, silhouette_edges, convexity,
-// interior_point, unfold and the sheet-metal helpers, Hit.VISIBLE
-// projections, and offset_2d of non-planar faces.
+// interpolation), wrap, wrap_faces, uv_frame, uv_face, convexity,
+// interior_point, unfold and the sheet-metal helpers, and offset_2d of
+// non-planar faces. axes_of_symmetry is in uv.mbt, silhouette_edges and
+// Hit.VISIBLE projections in silhouette.mbt.
 
 ///|
 fn vec_at(out : FixedArray[Double], i : Int32) -> @geometry.Vector {
@@ -1579,8 +1579,8 @@ fn edge_on(face : Face, direction : @geometry.Vector) -> Bool raise {
 ///|
 /// Project the face along `direction` onto the target's surfaces: the
 /// regions met, each a Face or a Shell, nearest first (Hit.ALL), or just
-/// the nearest or farthest (build123d `project_to_shape`; Hit.VISIBLE and
-/// selector callables are not supported).
+/// the nearest or farthest, or the visible ones (Hit.VISIBLE, silhouette.mbt)
+/// (build123d `project_to_shape`; selector callables are not supported).
 pub fn Face::project_to_shape(
   self : Face,
   target_object : &AnyShape,
@@ -1592,7 +1592,9 @@ pub fn Face::project_to_shape(
     raise value_error("projection to a vertex is not supported")
   }
   if hit == Visible {
-    raise value_error("Hit.VISIBLE projections are not supported")
+    return ShapeList::new(
+      visible_regions(self, target_object, direction).to_array().map(f => Face(f)),
+    )
   }
   let target = Shape::cast_raw(any_raw(target_object))
   let both = Compound::new([self, target])
