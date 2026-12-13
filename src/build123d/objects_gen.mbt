@@ -67,6 +67,12 @@ pub fn Part::sub(self : Part, other : &@topology.AnyShape) -> Part raise {
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Part::intersect(self : Part, other : &@topology.AnyShape) -> Part raise {
+  Part::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] Part::fuse(
   self : Part,
@@ -163,6 +169,12 @@ pub fn Sketch::sub(self : Sketch, other : &@topology.AnyShape) -> Sketch raise {
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Sketch::intersect(self : Sketch, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] Sketch::fuse(
   self : Sketch,
@@ -179,6 +191,62 @@ pub fn[T : @topology.AnyShape] Sketch::fuse(
 pub fn[T : @topology.AnyShape] Sketch::cut(self : Sketch, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn Sketch::extrude(
+  self : Sketch,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn Sketch::revolve(
+  self : Sketch,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn Sketch::fillet(
+  self : Sketch,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn Sketch::chamfer(
+  self : Sketch,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn Sketch::offset(
+  self : Sketch,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -256,6 +324,12 @@ pub fn Curve::add(self : Curve, other : &@topology.AnyShape) -> Curve raise {
 /// Cut `other` away (build123d `-`).
 pub fn Curve::sub(self : Curve, other : &@topology.AnyShape) -> Curve raise {
   Curve::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Curve::intersect(self : Curve, other : &@topology.AnyShape) -> Curve raise {
+  Curve::from_shape(self.as_shape().common([other]))
 }
 
 ///|
@@ -358,6 +432,12 @@ pub fn Box::add(self : Box, other : &@topology.AnyShape) -> Part raise {
 /// Cut `other` away (build123d `-`).
 pub fn Box::sub(self : Box, other : &@topology.AnyShape) -> Part raise {
   Part::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Box::intersect(self : Box, other : &@topology.AnyShape) -> Part raise {
+  Part::from_shape(self.as_shape().common([other]))
 }
 
 ///|
@@ -469,6 +549,12 @@ pub fn Cone::sub(self : Cone, other : &@topology.AnyShape) -> Part raise {
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Cone::intersect(self : Cone, other : &@topology.AnyShape) -> Part raise {
+  Part::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] Cone::fuse(
   self : Cone,
@@ -574,6 +660,12 @@ pub fn Cylinder::add(self : Cylinder, other : &@topology.AnyShape) -> Part raise
 /// Cut `other` away (build123d `-`).
 pub fn Cylinder::sub(self : Cylinder, other : &@topology.AnyShape) -> Part raise {
   Part::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Cylinder::intersect(self : Cylinder, other : &@topology.AnyShape) -> Part raise {
+  Part::from_shape(self.as_shape().common([other]))
 }
 
 ///|
@@ -685,6 +777,12 @@ pub fn Sphere::sub(self : Sphere, other : &@topology.AnyShape) -> Part raise {
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Sphere::intersect(self : Sphere, other : &@topology.AnyShape) -> Part raise {
+  Part::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] Sphere::fuse(
   self : Sphere,
@@ -790,6 +888,12 @@ pub fn Torus::add(self : Torus, other : &@topology.AnyShape) -> Part raise {
 /// Cut `other` away (build123d `-`).
 pub fn Torus::sub(self : Torus, other : &@topology.AnyShape) -> Part raise {
   Part::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Torus::intersect(self : Torus, other : &@topology.AnyShape) -> Part raise {
+  Part::from_shape(self.as_shape().common([other]))
 }
 
 ///|
@@ -901,6 +1005,12 @@ pub fn Wedge::sub(self : Wedge, other : &@topology.AnyShape) -> Part raise {
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Wedge::intersect(self : Wedge, other : &@topology.AnyShape) -> Part raise {
+  Part::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] Wedge::fuse(
   self : Wedge,
@@ -1006,6 +1116,12 @@ pub fn Hole::add(self : Hole, other : &@topology.AnyShape) -> Part raise {
 /// Cut `other` away (build123d `-`).
 pub fn Hole::sub(self : Hole, other : &@topology.AnyShape) -> Part raise {
   Part::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Hole::intersect(self : Hole, other : &@topology.AnyShape) -> Part raise {
+  Part::from_shape(self.as_shape().common([other]))
 }
 
 ///|
@@ -1117,6 +1233,12 @@ pub fn CounterBoreHole::sub(self : CounterBoreHole, other : &@topology.AnyShape)
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn CounterBoreHole::intersect(self : CounterBoreHole, other : &@topology.AnyShape) -> Part raise {
+  Part::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] CounterBoreHole::fuse(
   self : CounterBoreHole,
@@ -1225,6 +1347,12 @@ pub fn CounterSinkHole::sub(self : CounterSinkHole, other : &@topology.AnyShape)
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn CounterSinkHole::intersect(self : CounterSinkHole, other : &@topology.AnyShape) -> Part raise {
+  Part::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] CounterSinkHole::fuse(
   self : CounterSinkHole,
@@ -1327,6 +1455,12 @@ pub fn Circle::sub(self : Circle, other : &@topology.AnyShape) -> Sketch raise {
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Circle::intersect(self : Circle, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] Circle::fuse(
   self : Circle,
@@ -1343,6 +1477,62 @@ pub fn[T : @topology.AnyShape] Circle::fuse(
 pub fn[T : @topology.AnyShape] Circle::cut(self : Circle, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn Circle::extrude(
+  self : Circle,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn Circle::revolve(
+  self : Circle,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn Circle::fillet(
+  self : Circle,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn Circle::chamfer(
+  self : Circle,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn Circle::offset(
+  self : Circle,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -1429,6 +1619,12 @@ pub fn Ellipse::sub(self : Ellipse, other : &@topology.AnyShape) -> Sketch raise
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Ellipse::intersect(self : Ellipse, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] Ellipse::fuse(
   self : Ellipse,
@@ -1445,6 +1641,62 @@ pub fn[T : @topology.AnyShape] Ellipse::fuse(
 pub fn[T : @topology.AnyShape] Ellipse::cut(self : Ellipse, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn Ellipse::extrude(
+  self : Ellipse,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn Ellipse::revolve(
+  self : Ellipse,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn Ellipse::fillet(
+  self : Ellipse,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn Ellipse::chamfer(
+  self : Ellipse,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn Ellipse::offset(
+  self : Ellipse,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -1531,6 +1783,12 @@ pub fn Polygon::sub(self : Polygon, other : &@topology.AnyShape) -> Sketch raise
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Polygon::intersect(self : Polygon, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] Polygon::fuse(
   self : Polygon,
@@ -1547,6 +1805,62 @@ pub fn[T : @topology.AnyShape] Polygon::fuse(
 pub fn[T : @topology.AnyShape] Polygon::cut(self : Polygon, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn Polygon::extrude(
+  self : Polygon,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn Polygon::revolve(
+  self : Polygon,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn Polygon::fillet(
+  self : Polygon,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn Polygon::chamfer(
+  self : Polygon,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn Polygon::offset(
+  self : Polygon,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -1633,6 +1947,12 @@ pub fn Rectangle::sub(self : Rectangle, other : &@topology.AnyShape) -> Sketch r
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Rectangle::intersect(self : Rectangle, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] Rectangle::fuse(
   self : Rectangle,
@@ -1649,6 +1969,62 @@ pub fn[T : @topology.AnyShape] Rectangle::fuse(
 pub fn[T : @topology.AnyShape] Rectangle::cut(self : Rectangle, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn Rectangle::extrude(
+  self : Rectangle,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn Rectangle::revolve(
+  self : Rectangle,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn Rectangle::fillet(
+  self : Rectangle,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn Rectangle::chamfer(
+  self : Rectangle,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn Rectangle::offset(
+  self : Rectangle,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -1735,6 +2111,12 @@ pub fn RectangleRounded::sub(self : RectangleRounded, other : &@topology.AnyShap
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn RectangleRounded::intersect(self : RectangleRounded, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] RectangleRounded::fuse(
   self : RectangleRounded,
@@ -1751,6 +2133,62 @@ pub fn[T : @topology.AnyShape] RectangleRounded::fuse(
 pub fn[T : @topology.AnyShape] RectangleRounded::cut(self : RectangleRounded, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn RectangleRounded::extrude(
+  self : RectangleRounded,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn RectangleRounded::revolve(
+  self : RectangleRounded,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn RectangleRounded::fillet(
+  self : RectangleRounded,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn RectangleRounded::chamfer(
+  self : RectangleRounded,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn RectangleRounded::offset(
+  self : RectangleRounded,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -1837,6 +2275,12 @@ pub fn RegularPolygon::sub(self : RegularPolygon, other : &@topology.AnyShape) -
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn RegularPolygon::intersect(self : RegularPolygon, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] RegularPolygon::fuse(
   self : RegularPolygon,
@@ -1853,6 +2297,62 @@ pub fn[T : @topology.AnyShape] RegularPolygon::fuse(
 pub fn[T : @topology.AnyShape] RegularPolygon::cut(self : RegularPolygon, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn RegularPolygon::extrude(
+  self : RegularPolygon,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn RegularPolygon::revolve(
+  self : RegularPolygon,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn RegularPolygon::fillet(
+  self : RegularPolygon,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn RegularPolygon::chamfer(
+  self : RegularPolygon,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn RegularPolygon::offset(
+  self : RegularPolygon,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -1939,6 +2439,12 @@ pub fn Trapezoid::sub(self : Trapezoid, other : &@topology.AnyShape) -> Sketch r
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Trapezoid::intersect(self : Trapezoid, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] Trapezoid::fuse(
   self : Trapezoid,
@@ -1955,6 +2461,62 @@ pub fn[T : @topology.AnyShape] Trapezoid::fuse(
 pub fn[T : @topology.AnyShape] Trapezoid::cut(self : Trapezoid, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn Trapezoid::extrude(
+  self : Trapezoid,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn Trapezoid::revolve(
+  self : Trapezoid,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn Trapezoid::fillet(
+  self : Trapezoid,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn Trapezoid::chamfer(
+  self : Trapezoid,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn Trapezoid::offset(
+  self : Trapezoid,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -2041,6 +2603,12 @@ pub fn Triangle::sub(self : Triangle, other : &@topology.AnyShape) -> Sketch rai
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Triangle::intersect(self : Triangle, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] Triangle::fuse(
   self : Triangle,
@@ -2057,6 +2625,62 @@ pub fn[T : @topology.AnyShape] Triangle::fuse(
 pub fn[T : @topology.AnyShape] Triangle::cut(self : Triangle, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn Triangle::extrude(
+  self : Triangle,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn Triangle::revolve(
+  self : Triangle,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn Triangle::fillet(
+  self : Triangle,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn Triangle::chamfer(
+  self : Triangle,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn Triangle::offset(
+  self : Triangle,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -2143,6 +2767,12 @@ pub fn SlotCenterToCenter::sub(self : SlotCenterToCenter, other : &@topology.Any
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn SlotCenterToCenter::intersect(self : SlotCenterToCenter, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] SlotCenterToCenter::fuse(
   self : SlotCenterToCenter,
@@ -2159,6 +2789,62 @@ pub fn[T : @topology.AnyShape] SlotCenterToCenter::fuse(
 pub fn[T : @topology.AnyShape] SlotCenterToCenter::cut(self : SlotCenterToCenter, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn SlotCenterToCenter::extrude(
+  self : SlotCenterToCenter,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn SlotCenterToCenter::revolve(
+  self : SlotCenterToCenter,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn SlotCenterToCenter::fillet(
+  self : SlotCenterToCenter,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn SlotCenterToCenter::chamfer(
+  self : SlotCenterToCenter,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn SlotCenterToCenter::offset(
+  self : SlotCenterToCenter,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -2245,6 +2931,12 @@ pub fn SlotOverall::sub(self : SlotOverall, other : &@topology.AnyShape) -> Sket
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn SlotOverall::intersect(self : SlotOverall, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] SlotOverall::fuse(
   self : SlotOverall,
@@ -2261,6 +2953,62 @@ pub fn[T : @topology.AnyShape] SlotOverall::fuse(
 pub fn[T : @topology.AnyShape] SlotOverall::cut(self : SlotOverall, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn SlotOverall::extrude(
+  self : SlotOverall,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn SlotOverall::revolve(
+  self : SlotOverall,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn SlotOverall::fillet(
+  self : SlotOverall,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn SlotOverall::chamfer(
+  self : SlotOverall,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn SlotOverall::offset(
+  self : SlotOverall,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -2347,6 +3095,12 @@ pub fn SlotCenterPoint::sub(self : SlotCenterPoint, other : &@topology.AnyShape)
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn SlotCenterPoint::intersect(self : SlotCenterPoint, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] SlotCenterPoint::fuse(
   self : SlotCenterPoint,
@@ -2363,6 +3117,62 @@ pub fn[T : @topology.AnyShape] SlotCenterPoint::fuse(
 pub fn[T : @topology.AnyShape] SlotCenterPoint::cut(self : SlotCenterPoint, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn SlotCenterPoint::extrude(
+  self : SlotCenterPoint,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn SlotCenterPoint::revolve(
+  self : SlotCenterPoint,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn SlotCenterPoint::fillet(
+  self : SlotCenterPoint,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn SlotCenterPoint::chamfer(
+  self : SlotCenterPoint,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn SlotCenterPoint::offset(
+  self : SlotCenterPoint,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -2449,6 +3259,12 @@ pub fn SlotCurve::sub(self : SlotCurve, other : &@topology.AnyShape) -> Sketch r
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn SlotCurve::intersect(self : SlotCurve, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] SlotCurve::fuse(
   self : SlotCurve,
@@ -2465,6 +3281,62 @@ pub fn[T : @topology.AnyShape] SlotCurve::fuse(
 pub fn[T : @topology.AnyShape] SlotCurve::cut(self : SlotCurve, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn SlotCurve::extrude(
+  self : SlotCurve,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn SlotCurve::revolve(
+  self : SlotCurve,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn SlotCurve::fillet(
+  self : SlotCurve,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn SlotCurve::chamfer(
+  self : SlotCurve,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn SlotCurve::offset(
+  self : SlotCurve,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -2551,6 +3423,12 @@ pub fn SlotArc::sub(self : SlotArc, other : &@topology.AnyShape) -> Sketch raise
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn SlotArc::intersect(self : SlotArc, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] SlotArc::fuse(
   self : SlotArc,
@@ -2567,6 +3445,62 @@ pub fn[T : @topology.AnyShape] SlotArc::fuse(
 pub fn[T : @topology.AnyShape] SlotArc::cut(self : SlotArc, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn SlotArc::extrude(
+  self : SlotArc,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn SlotArc::revolve(
+  self : SlotArc,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn SlotArc::fillet(
+  self : SlotArc,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn SlotArc::chamfer(
+  self : SlotArc,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn SlotArc::offset(
+  self : SlotArc,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|
@@ -2653,6 +3587,12 @@ pub fn Superellipse::sub(self : Superellipse, other : &@topology.AnyShape) -> Sk
 }
 
 ///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Superellipse::intersect(self : Superellipse, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] Superellipse::fuse(
   self : Superellipse,
@@ -2669,6 +3609,62 @@ pub fn[T : @topology.AnyShape] Superellipse::fuse(
 pub fn[T : @topology.AnyShape] Superellipse::cut(self : Superellipse, others : Array[T]) -> Sketch raise {
   let others = others.map(o => (o : &@topology.AnyShape))
   Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn Superellipse::extrude(
+  self : Superellipse,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn Superellipse::revolve(
+  self : Superellipse,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn Superellipse::fillet(
+  self : Superellipse,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn Superellipse::chamfer(
+  self : Superellipse,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn Superellipse::offset(
+  self : Superellipse,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
 }
 
 ///|

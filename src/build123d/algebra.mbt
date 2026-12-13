@@ -193,6 +193,17 @@ pub impl Sub for Sketch with sub(self, other) {
 }
 
 ///|
+/// `a & b`: the common part (aborts on a kernel failure; use `intersect`).
+pub impl BitAnd for Part with land(self, other) {
+  or_abort(() => self.intersect(other))
+}
+
+///|
+pub impl BitAnd for Sketch with land(self, other) {
+  or_abort(() => self.intersect(other))
+}
+
+///|
 pub impl Add for Curve with add(self, other) {
   or_abort(() => self.fuse([other]))
 }

@@ -121,6 +121,12 @@ pub fn {name}::sub(self : {name}, other : &@topology.AnyShape) -> {result} raise
 }}
 """)
         w(f"""///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn {name}::intersect(self : {name}, other : &@topology.AnyShape) -> {result} raise {{
+  {result}::from_shape(self.as_shape().common([other]))
+}}
+""")
+        w(f"""///|
 /// Fuse with all of `others` at once (build123d `fuse`).
 pub fn[T : @topology.AnyShape] {name}::fuse(
   self : {name},
@@ -137,6 +143,63 @@ pub fn[T : @topology.AnyShape] {name}::fuse(
 pub fn[T : @topology.AnyShape] {name}::cut(self : {name}, others : Array[T]) -> {result} raise {{
   let others = others.map(o => (o : &@topology.AnyShape))
   {result}::from_shape(@topology.ShapeLike::cut(self, others))
+}}
+""")
+        if result == "Sketch":
+            w(f"""///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn {name}::extrude(
+  self : {name},
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {{
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}}
+""")
+            w(f"""///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn {name}::revolve(
+  self : {name},
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {{
+  revolve(self, axis~, revolution_arc~)
+}}
+""")
+            w(f"""///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn {name}::fillet(
+  self : {name},
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {{
+  fillet_vertices(self, radius, vertices)
+}}
+""")
+            w(f"""///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn {name}::chamfer(
+  self : {name},
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {{
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}}
+""")
+            w(f"""///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn {name}::offset(
+  self : {name},
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {{
+  offset([self], amount, kind~).sketch()
 }}
 """)
         if name != result:

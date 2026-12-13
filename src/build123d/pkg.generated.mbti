@@ -8,6 +8,30 @@ import {
 }
 
 // Values
+pub fn bounding_box(Array[&@topology.AnyShape]) -> Compound3 raise
+
+pub fn chamfer_vertices(&@topology.AnyShape, Double, Array[@topology.Vertex], length2? : Double, angle? : Double, reference? : @topology.Edge) -> Sketch raise
+
+pub fn extrude(&@topology.AnyShape, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double, clean? : Bool) -> Part raise
+
+pub fn fillet_vertices(&@topology.AnyShape, Double, Array[@topology.Vertex]) -> Sketch raise
+
+pub fn loft(Array[&@topology.AnyShape], ruled? : Bool, clean? : Bool) -> Part raise
+
+pub fn mirror(Array[&@topology.AnyShape], about? : @geometry.Plane) -> Compound3 raise
+
+pub fn offset(Array[&@topology.AnyShape], Double, openings? : Array[@topology.Face], kind? : @enums.Kind) -> Compound3 raise
+
+pub fn revolve(&@topology.AnyShape, axis? : @geometry.Axis, revolution_arc? : Double, clean? : Bool) -> Part raise
+
+pub fn section(&@topology.AnyShape, section_by? : Array[@geometry.Plane], height? : Double, clean? : Bool) -> Sketch raise
+
+pub fn split(Array[&@topology.AnyShape], bisect_by? : @topology.SplitTool, keep? : @enums.Keep) -> Compound3 raise
+
+pub fn sweep(Array[&@topology.AnyShape], &@topology.AnyShape, multisection? : Bool, transition? : @enums.Transition, frame? : @enums.SweepFrame, normal? : @geometry.Vector, binormal? : @geometry.Vector, tolerance? : Double, clean? : Bool) -> Compound3 raise
+
+pub fn thicken(&@topology.AnyShape, Double, normal_override? : @geometry.Vector, both? : Bool, clean? : Bool) -> Part raise
+
 pub fn[A : Placement, B : Placement] times(A, B) -> @geometry.Location
 
 // Errors
@@ -138,6 +162,7 @@ pub fn[T : @topology.AnyShape] Box::fuse(Self, Array[T], glue? : Bool, tol? : Do
 pub fn Box::geom_type(Self) -> @enums.GeomType raise
 pub fn Box::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Box::hash_code(Self) -> Int64
+pub fn Box::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Box::is_empty(Self) -> Bool
 pub fn Box::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Box::is_same(Self, &@topology.AnyShape) -> Bool
@@ -285,6 +310,7 @@ pub fn Circle::at(Self, &Placement) -> Self raise
 pub fn[L : Places] Circle::at_each(Self, L) -> Array[Self] raise
 pub fn Circle::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Circle::center(Self) -> @geometry.Vector raise
+pub fn Circle::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn Circle::class_type(Self) -> @topology.ShapeType
 pub fn Circle::clean(Self) -> Self
 pub fn Circle::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -301,13 +327,16 @@ pub fn Circle::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Do
 pub fn Circle::edge(Self) -> @topology.Edge raise
 pub fn Circle::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Circle::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Circle::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Circle::face(Self) -> @topology.Face raise
 pub fn Circle::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Circle::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Circle::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Circle::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Circle::geom_type(Self) -> @enums.GeomType raise
 pub fn Circle::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Circle::hash_code(Self) -> Int64
+pub fn Circle::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Circle::is_empty(Self) -> Bool
 pub fn Circle::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Circle::is_same(Self, &@topology.AnyShape) -> Bool
@@ -320,11 +349,13 @@ pub fn Circle::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Circle::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Circle::move_by(Self, @geometry.Location) -> Self
 pub fn Circle::moved(Self, @geometry.Location) -> Self raise
+pub fn Circle::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn Circle::order(Self) -> Double
 pub fn Circle::orientation(Self) -> @geometry.Vector raise
 pub fn Circle::position(Self) -> @geometry.Vector raise
 pub fn Circle::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn Circle::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Circle::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn Circle::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Circle::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Circle::set_color(Self, @geometry.Color?) -> Unit
@@ -353,6 +384,15 @@ pub fn Circle::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Circle
 pub impl @topology.ShapeLike for Circle
 pub impl Show for Circle
+
+pub(all) enum Compound3 {
+  Part3(Part)
+  Sketch2(Sketch)
+  Curve1(Curve)
+}
+pub fn Compound3::curve(Self) -> Curve raise
+pub fn Compound3::part(Self) -> Part raise
+pub fn Compound3::sketch(Self) -> Sketch raise
 
 pub struct Cone {
   // private fields
@@ -391,6 +431,7 @@ pub fn[T : @topology.AnyShape] Cone::fuse(Self, Array[T], glue? : Bool, tol? : D
 pub fn Cone::geom_type(Self) -> @enums.GeomType raise
 pub fn Cone::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Cone::hash_code(Self) -> Int64
+pub fn Cone::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Cone::is_empty(Self) -> Bool
 pub fn Cone::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Cone::is_same(Self, &@topology.AnyShape) -> Bool
@@ -476,6 +517,7 @@ pub fn[T : @topology.AnyShape] CounterBoreHole::fuse(Self, Array[T], glue? : Boo
 pub fn CounterBoreHole::geom_type(Self) -> @enums.GeomType raise
 pub fn CounterBoreHole::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn CounterBoreHole::hash_code(Self) -> Int64
+pub fn CounterBoreHole::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn CounterBoreHole::is_empty(Self) -> Bool
 pub fn CounterBoreHole::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn CounterBoreHole::is_same(Self, &@topology.AnyShape) -> Bool
@@ -561,6 +603,7 @@ pub fn[T : @topology.AnyShape] CounterSinkHole::fuse(Self, Array[T], glue? : Boo
 pub fn CounterSinkHole::geom_type(Self) -> @enums.GeomType raise
 pub fn CounterSinkHole::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn CounterSinkHole::hash_code(Self) -> Int64
+pub fn CounterSinkHole::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn CounterSinkHole::is_empty(Self) -> Bool
 pub fn CounterSinkHole::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn CounterSinkHole::is_same(Self, &@topology.AnyShape) -> Bool
@@ -644,6 +687,7 @@ pub fn[T : @topology.AnyShape] Curve::fuse(Self, Array[T], glue? : Bool, tol? : 
 pub fn Curve::geom_type(Self) -> @enums.GeomType raise
 pub fn Curve::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Curve::hash_code(Self) -> Int64
+pub fn Curve::intersect(Self, &@topology.AnyShape) -> Self raise
 pub fn Curve::is_empty(Self) -> Bool
 pub fn Curve::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Curve::is_same(Self, &@topology.AnyShape) -> Bool
@@ -727,6 +771,7 @@ pub fn[T : @topology.AnyShape] Cylinder::fuse(Self, Array[T], glue? : Bool, tol?
 pub fn Cylinder::geom_type(Self) -> @enums.GeomType raise
 pub fn Cylinder::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Cylinder::hash_code(Self) -> Int64
+pub fn Cylinder::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Cylinder::is_empty(Self) -> Bool
 pub fn Cylinder::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Cylinder::is_same(Self, &@topology.AnyShape) -> Bool
@@ -786,6 +831,7 @@ pub fn Ellipse::at(Self, &Placement) -> Self raise
 pub fn[L : Places] Ellipse::at_each(Self, L) -> Array[Self] raise
 pub fn Ellipse::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Ellipse::center(Self) -> @geometry.Vector raise
+pub fn Ellipse::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn Ellipse::class_type(Self) -> @topology.ShapeType
 pub fn Ellipse::clean(Self) -> Self
 pub fn Ellipse::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -802,13 +848,16 @@ pub fn Ellipse::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (D
 pub fn Ellipse::edge(Self) -> @topology.Edge raise
 pub fn Ellipse::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Ellipse::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Ellipse::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Ellipse::face(Self) -> @topology.Face raise
 pub fn Ellipse::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Ellipse::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Ellipse::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Ellipse::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Ellipse::geom_type(Self) -> @enums.GeomType raise
 pub fn Ellipse::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Ellipse::hash_code(Self) -> Int64
+pub fn Ellipse::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Ellipse::is_empty(Self) -> Bool
 pub fn Ellipse::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Ellipse::is_same(Self, &@topology.AnyShape) -> Bool
@@ -821,11 +870,13 @@ pub fn Ellipse::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Ellipse::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Ellipse::move_by(Self, @geometry.Location) -> Self
 pub fn Ellipse::moved(Self, @geometry.Location) -> Self raise
+pub fn Ellipse::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn Ellipse::order(Self) -> Double
 pub fn Ellipse::orientation(Self) -> @geometry.Vector raise
 pub fn Ellipse::position(Self) -> @geometry.Vector raise
 pub fn Ellipse::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn Ellipse::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Ellipse::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn Ellipse::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Ellipse::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Ellipse::set_color(Self, @geometry.Color?) -> Unit
@@ -1087,6 +1138,7 @@ pub fn[T : @topology.AnyShape] Hole::fuse(Self, Array[T], glue? : Bool, tol? : D
 pub fn Hole::geom_type(Self) -> @enums.GeomType raise
 pub fn Hole::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Hole::hash_code(Self) -> Int64
+pub fn Hole::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Hole::is_empty(Self) -> Bool
 pub fn Hole::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Hole::is_same(Self, &@topology.AnyShape) -> Bool
@@ -1357,6 +1409,7 @@ pub fn[T : @topology.AnyShape] Part::fuse(Self, Array[T], glue? : Bool, tol? : D
 pub fn Part::geom_type(Self) -> @enums.GeomType raise
 pub fn Part::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Part::hash_code(Self) -> Int64
+pub fn Part::intersect(Self, &@topology.AnyShape) -> Self raise
 pub fn Part::is_empty(Self) -> Bool
 pub fn Part::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Part::is_same(Self, &@topology.AnyShape) -> Bool
@@ -1403,6 +1456,7 @@ pub impl @topology.AnyShape for Part
 pub impl @topology.Mixin3D for Part
 pub impl @topology.ShapeLike for Part
 pub impl Add for Part
+pub impl BitAnd for Part
 pub impl Show for Part
 pub impl Sub for Part
 
@@ -1512,6 +1566,7 @@ pub fn Polygon::at(Self, &Placement) -> Self raise
 pub fn[L : Places] Polygon::at_each(Self, L) -> Array[Self] raise
 pub fn Polygon::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Polygon::center(Self) -> @geometry.Vector raise
+pub fn Polygon::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn Polygon::class_type(Self) -> @topology.ShapeType
 pub fn Polygon::clean(Self) -> Self
 pub fn Polygon::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -1528,13 +1583,16 @@ pub fn Polygon::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (D
 pub fn Polygon::edge(Self) -> @topology.Edge raise
 pub fn Polygon::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Polygon::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Polygon::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Polygon::face(Self) -> @topology.Face raise
 pub fn Polygon::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Polygon::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Polygon::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Polygon::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Polygon::geom_type(Self) -> @enums.GeomType raise
 pub fn Polygon::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Polygon::hash_code(Self) -> Int64
+pub fn Polygon::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Polygon::is_empty(Self) -> Bool
 pub fn Polygon::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Polygon::is_same(Self, &@topology.AnyShape) -> Bool
@@ -1547,11 +1605,13 @@ pub fn Polygon::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Polygon::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Polygon::move_by(Self, @geometry.Location) -> Self
 pub fn Polygon::moved(Self, @geometry.Location) -> Self raise
+pub fn Polygon::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn Polygon::order(Self) -> Double
 pub fn Polygon::orientation(Self) -> @geometry.Vector raise
 pub fn Polygon::position(Self) -> @geometry.Vector raise
 pub fn Polygon::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn Polygon::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Polygon::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn Polygon::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Polygon::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Polygon::set_color(Self, @geometry.Color?) -> Unit
@@ -1778,6 +1838,7 @@ pub fn Rectangle::at(Self, &Placement) -> Self raise
 pub fn[L : Places] Rectangle::at_each(Self, L) -> Array[Self] raise
 pub fn Rectangle::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Rectangle::center(Self) -> @geometry.Vector raise
+pub fn Rectangle::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn Rectangle::class_type(Self) -> @topology.ShapeType
 pub fn Rectangle::clean(Self) -> Self
 pub fn Rectangle::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -1794,13 +1855,16 @@ pub fn Rectangle::distance_to_with_closest_points(Self, &@topology.AnyShape) -> 
 pub fn Rectangle::edge(Self) -> @topology.Edge raise
 pub fn Rectangle::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Rectangle::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Rectangle::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Rectangle::face(Self) -> @topology.Face raise
 pub fn Rectangle::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Rectangle::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Rectangle::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Rectangle::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Rectangle::geom_type(Self) -> @enums.GeomType raise
 pub fn Rectangle::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Rectangle::hash_code(Self) -> Int64
+pub fn Rectangle::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Rectangle::is_empty(Self) -> Bool
 pub fn Rectangle::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Rectangle::is_same(Self, &@topology.AnyShape) -> Bool
@@ -1813,11 +1877,13 @@ pub fn Rectangle::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Rectangle::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Rectangle::move_by(Self, @geometry.Location) -> Self
 pub fn Rectangle::moved(Self, @geometry.Location) -> Self raise
+pub fn Rectangle::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn Rectangle::order(Self) -> Double
 pub fn Rectangle::orientation(Self) -> @geometry.Vector raise
 pub fn Rectangle::position(Self) -> @geometry.Vector raise
 pub fn Rectangle::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn Rectangle::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Rectangle::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn Rectangle::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Rectangle::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Rectangle::set_color(Self, @geometry.Color?) -> Unit
@@ -1858,6 +1924,7 @@ pub fn RectangleRounded::at(Self, &Placement) -> Self raise
 pub fn[L : Places] RectangleRounded::at_each(Self, L) -> Array[Self] raise
 pub fn RectangleRounded::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn RectangleRounded::center(Self) -> @geometry.Vector raise
+pub fn RectangleRounded::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn RectangleRounded::class_type(Self) -> @topology.ShapeType
 pub fn RectangleRounded::clean(Self) -> Self
 pub fn RectangleRounded::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -1874,13 +1941,16 @@ pub fn RectangleRounded::distance_to_with_closest_points(Self, &@topology.AnySha
 pub fn RectangleRounded::edge(Self) -> @topology.Edge raise
 pub fn RectangleRounded::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn RectangleRounded::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn RectangleRounded::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn RectangleRounded::face(Self) -> @topology.Face raise
 pub fn RectangleRounded::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn RectangleRounded::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn RectangleRounded::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] RectangleRounded::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn RectangleRounded::geom_type(Self) -> @enums.GeomType raise
 pub fn RectangleRounded::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn RectangleRounded::hash_code(Self) -> Int64
+pub fn RectangleRounded::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn RectangleRounded::is_empty(Self) -> Bool
 pub fn RectangleRounded::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn RectangleRounded::is_same(Self, &@topology.AnyShape) -> Bool
@@ -1893,11 +1963,13 @@ pub fn RectangleRounded::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn RectangleRounded::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn RectangleRounded::move_by(Self, @geometry.Location) -> Self
 pub fn RectangleRounded::moved(Self, @geometry.Location) -> Self raise
+pub fn RectangleRounded::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn RectangleRounded::order(Self) -> Double
 pub fn RectangleRounded::orientation(Self) -> @geometry.Vector raise
 pub fn RectangleRounded::position(Self) -> @geometry.Vector raise
 pub fn RectangleRounded::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn RectangleRounded::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn RectangleRounded::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn RectangleRounded::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn RectangleRounded::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn RectangleRounded::set_color(Self, @geometry.Color?) -> Unit
@@ -1938,6 +2010,7 @@ pub fn RegularPolygon::at(Self, &Placement) -> Self raise
 pub fn[L : Places] RegularPolygon::at_each(Self, L) -> Array[Self] raise
 pub fn RegularPolygon::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn RegularPolygon::center(Self) -> @geometry.Vector raise
+pub fn RegularPolygon::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn RegularPolygon::class_type(Self) -> @topology.ShapeType
 pub fn RegularPolygon::clean(Self) -> Self
 pub fn RegularPolygon::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -1954,13 +2027,16 @@ pub fn RegularPolygon::distance_to_with_closest_points(Self, &@topology.AnyShape
 pub fn RegularPolygon::edge(Self) -> @topology.Edge raise
 pub fn RegularPolygon::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn RegularPolygon::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn RegularPolygon::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn RegularPolygon::face(Self) -> @topology.Face raise
 pub fn RegularPolygon::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn RegularPolygon::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn RegularPolygon::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] RegularPolygon::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn RegularPolygon::geom_type(Self) -> @enums.GeomType raise
 pub fn RegularPolygon::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn RegularPolygon::hash_code(Self) -> Int64
+pub fn RegularPolygon::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn RegularPolygon::is_empty(Self) -> Bool
 pub fn RegularPolygon::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn RegularPolygon::is_same(Self, &@topology.AnyShape) -> Bool
@@ -1973,11 +2049,13 @@ pub fn RegularPolygon::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn RegularPolygon::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn RegularPolygon::move_by(Self, @geometry.Location) -> Self
 pub fn RegularPolygon::moved(Self, @geometry.Location) -> Self raise
+pub fn RegularPolygon::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn RegularPolygon::order(Self) -> Double
 pub fn RegularPolygon::orientation(Self) -> @geometry.Vector raise
 pub fn RegularPolygon::position(Self) -> @geometry.Vector raise
 pub fn RegularPolygon::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn RegularPolygon::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn RegularPolygon::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn RegularPolygon::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn RegularPolygon::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn RegularPolygon::set_color(Self, @geometry.Color?) -> Unit
@@ -2115,6 +2193,7 @@ pub fn Sketch::at(Self, &Placement) -> Self raise
 pub fn[L : Places] Sketch::at_each(Self, L) -> Array[Self] raise
 pub fn Sketch::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Sketch::center(Self) -> @geometry.Vector raise
+pub fn Sketch::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Self raise
 pub fn Sketch::class_type(Self) -> @topology.ShapeType
 pub fn Sketch::clean(Self) -> Self
 pub fn Sketch::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -2131,14 +2210,17 @@ pub fn Sketch::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Do
 pub fn Sketch::edge(Self) -> @topology.Edge raise
 pub fn Sketch::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Sketch::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Sketch::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Sketch::face(Self) -> @topology.Face raise
 pub fn Sketch::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Sketch::fillet(Self, Double, Array[@topology.Vertex]) -> Self raise
 pub fn Sketch::fix(Self) -> Self raise
 pub fn Sketch::from_shape(@topology.Shape) -> Self raise
 pub fn[T : @topology.AnyShape] Sketch::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Self raise
 pub fn Sketch::geom_type(Self) -> @enums.GeomType raise
 pub fn Sketch::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Sketch::hash_code(Self) -> Int64
+pub fn Sketch::intersect(Self, &@topology.AnyShape) -> Self raise
 pub fn Sketch::is_empty(Self) -> Bool
 pub fn Sketch::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Sketch::is_same(Self, &@topology.AnyShape) -> Bool
@@ -2151,11 +2233,13 @@ pub fn Sketch::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Sketch::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Sketch::move_by(Self, @geometry.Location) -> Self
 pub fn Sketch::moved(Self, @geometry.Location) -> Self raise
+pub fn Sketch::offset(Self, Double, kind? : @enums.Kind) -> Self raise
 pub fn Sketch::order(Self) -> Double
 pub fn Sketch::orientation(Self) -> @geometry.Vector raise
 pub fn Sketch::position(Self) -> @geometry.Vector raise
 pub fn Sketch::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn Sketch::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Sketch::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn Sketch::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Sketch::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Sketch::set_color(Self, @geometry.Color?) -> Unit
@@ -2183,6 +2267,7 @@ pub fn Sketch::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Sketch
 pub impl @topology.ShapeLike for Sketch
 pub impl Add for Sketch
+pub impl BitAnd for Sketch
 pub impl Show for Sketch
 pub impl Sub for Sketch
 
@@ -2196,6 +2281,7 @@ pub fn SlotArc::at(Self, &Placement) -> Self raise
 pub fn[L : Places] SlotArc::at_each(Self, L) -> Array[Self] raise
 pub fn SlotArc::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn SlotArc::center(Self) -> @geometry.Vector raise
+pub fn SlotArc::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn SlotArc::class_type(Self) -> @topology.ShapeType
 pub fn SlotArc::clean(Self) -> Self
 pub fn SlotArc::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -2212,13 +2298,16 @@ pub fn SlotArc::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (D
 pub fn SlotArc::edge(Self) -> @topology.Edge raise
 pub fn SlotArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn SlotArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn SlotArc::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn SlotArc::face(Self) -> @topology.Face raise
 pub fn SlotArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn SlotArc::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn SlotArc::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] SlotArc::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn SlotArc::geom_type(Self) -> @enums.GeomType raise
 pub fn SlotArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn SlotArc::hash_code(Self) -> Int64
+pub fn SlotArc::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotArc::is_empty(Self) -> Bool
 pub fn SlotArc::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn SlotArc::is_same(Self, &@topology.AnyShape) -> Bool
@@ -2231,11 +2320,13 @@ pub fn SlotArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn SlotArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn SlotArc::move_by(Self, @geometry.Location) -> Self
 pub fn SlotArc::moved(Self, @geometry.Location) -> Self raise
+pub fn SlotArc::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn SlotArc::order(Self) -> Double
 pub fn SlotArc::orientation(Self) -> @geometry.Vector raise
 pub fn SlotArc::position(Self) -> @geometry.Vector raise
 pub fn SlotArc::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn SlotArc::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn SlotArc::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn SlotArc::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn SlotArc::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn SlotArc::set_color(Self, @geometry.Color?) -> Unit
@@ -2275,6 +2366,7 @@ pub fn SlotCenterPoint::at(Self, &Placement) -> Self raise
 pub fn[L : Places] SlotCenterPoint::at_each(Self, L) -> Array[Self] raise
 pub fn SlotCenterPoint::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn SlotCenterPoint::center(Self) -> @geometry.Vector raise
+pub fn SlotCenterPoint::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn SlotCenterPoint::class_type(Self) -> @topology.ShapeType
 pub fn SlotCenterPoint::clean(Self) -> Self
 pub fn SlotCenterPoint::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -2291,13 +2383,16 @@ pub fn SlotCenterPoint::distance_to_with_closest_points(Self, &@topology.AnyShap
 pub fn SlotCenterPoint::edge(Self) -> @topology.Edge raise
 pub fn SlotCenterPoint::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn SlotCenterPoint::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn SlotCenterPoint::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn SlotCenterPoint::face(Self) -> @topology.Face raise
 pub fn SlotCenterPoint::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn SlotCenterPoint::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn SlotCenterPoint::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] SlotCenterPoint::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn SlotCenterPoint::geom_type(Self) -> @enums.GeomType raise
 pub fn SlotCenterPoint::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn SlotCenterPoint::hash_code(Self) -> Int64
+pub fn SlotCenterPoint::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterPoint::is_empty(Self) -> Bool
 pub fn SlotCenterPoint::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn SlotCenterPoint::is_same(Self, &@topology.AnyShape) -> Bool
@@ -2310,11 +2405,13 @@ pub fn SlotCenterPoint::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn SlotCenterPoint::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn SlotCenterPoint::move_by(Self, @geometry.Location) -> Self
 pub fn SlotCenterPoint::moved(Self, @geometry.Location) -> Self raise
+pub fn SlotCenterPoint::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn SlotCenterPoint::order(Self) -> Double
 pub fn SlotCenterPoint::orientation(Self) -> @geometry.Vector raise
 pub fn SlotCenterPoint::position(Self) -> @geometry.Vector raise
 pub fn SlotCenterPoint::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn SlotCenterPoint::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn SlotCenterPoint::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn SlotCenterPoint::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn SlotCenterPoint::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn SlotCenterPoint::set_color(Self, @geometry.Color?) -> Unit
@@ -2354,6 +2451,7 @@ pub fn SlotCenterToCenter::at(Self, &Placement) -> Self raise
 pub fn[L : Places] SlotCenterToCenter::at_each(Self, L) -> Array[Self] raise
 pub fn SlotCenterToCenter::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn SlotCenterToCenter::center(Self) -> @geometry.Vector raise
+pub fn SlotCenterToCenter::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn SlotCenterToCenter::class_type(Self) -> @topology.ShapeType
 pub fn SlotCenterToCenter::clean(Self) -> Self
 pub fn SlotCenterToCenter::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -2370,13 +2468,16 @@ pub fn SlotCenterToCenter::distance_to_with_closest_points(Self, &@topology.AnyS
 pub fn SlotCenterToCenter::edge(Self) -> @topology.Edge raise
 pub fn SlotCenterToCenter::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn SlotCenterToCenter::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn SlotCenterToCenter::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn SlotCenterToCenter::face(Self) -> @topology.Face raise
 pub fn SlotCenterToCenter::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn SlotCenterToCenter::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn SlotCenterToCenter::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] SlotCenterToCenter::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn SlotCenterToCenter::geom_type(Self) -> @enums.GeomType raise
 pub fn SlotCenterToCenter::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn SlotCenterToCenter::hash_code(Self) -> Int64
+pub fn SlotCenterToCenter::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterToCenter::is_empty(Self) -> Bool
 pub fn SlotCenterToCenter::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn SlotCenterToCenter::is_same(Self, &@topology.AnyShape) -> Bool
@@ -2389,11 +2490,13 @@ pub fn SlotCenterToCenter::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn SlotCenterToCenter::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn SlotCenterToCenter::move_by(Self, @geometry.Location) -> Self
 pub fn SlotCenterToCenter::moved(Self, @geometry.Location) -> Self raise
+pub fn SlotCenterToCenter::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn SlotCenterToCenter::order(Self) -> Double
 pub fn SlotCenterToCenter::orientation(Self) -> @geometry.Vector raise
 pub fn SlotCenterToCenter::position(Self) -> @geometry.Vector raise
 pub fn SlotCenterToCenter::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn SlotCenterToCenter::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn SlotCenterToCenter::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn SlotCenterToCenter::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn SlotCenterToCenter::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn SlotCenterToCenter::set_color(Self, @geometry.Color?) -> Unit
@@ -2433,6 +2536,7 @@ pub fn SlotCurve::at(Self, &Placement) -> Self raise
 pub fn[L : Places] SlotCurve::at_each(Self, L) -> Array[Self] raise
 pub fn SlotCurve::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn SlotCurve::center(Self) -> @geometry.Vector raise
+pub fn SlotCurve::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn SlotCurve::class_type(Self) -> @topology.ShapeType
 pub fn SlotCurve::clean(Self) -> Self
 pub fn SlotCurve::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -2449,13 +2553,16 @@ pub fn SlotCurve::distance_to_with_closest_points(Self, &@topology.AnyShape) -> 
 pub fn SlotCurve::edge(Self) -> @topology.Edge raise
 pub fn SlotCurve::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn SlotCurve::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn SlotCurve::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn SlotCurve::face(Self) -> @topology.Face raise
 pub fn SlotCurve::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn SlotCurve::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn SlotCurve::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] SlotCurve::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn SlotCurve::geom_type(Self) -> @enums.GeomType raise
 pub fn SlotCurve::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn SlotCurve::hash_code(Self) -> Int64
+pub fn SlotCurve::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCurve::is_empty(Self) -> Bool
 pub fn SlotCurve::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn SlotCurve::is_same(Self, &@topology.AnyShape) -> Bool
@@ -2468,11 +2575,13 @@ pub fn SlotCurve::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn SlotCurve::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn SlotCurve::move_by(Self, @geometry.Location) -> Self
 pub fn SlotCurve::moved(Self, @geometry.Location) -> Self raise
+pub fn SlotCurve::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn SlotCurve::order(Self) -> Double
 pub fn SlotCurve::orientation(Self) -> @geometry.Vector raise
 pub fn SlotCurve::position(Self) -> @geometry.Vector raise
 pub fn SlotCurve::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn SlotCurve::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn SlotCurve::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn SlotCurve::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn SlotCurve::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn SlotCurve::set_color(Self, @geometry.Color?) -> Unit
@@ -2512,6 +2621,7 @@ pub fn SlotOverall::at(Self, &Placement) -> Self raise
 pub fn[L : Places] SlotOverall::at_each(Self, L) -> Array[Self] raise
 pub fn SlotOverall::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn SlotOverall::center(Self) -> @geometry.Vector raise
+pub fn SlotOverall::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn SlotOverall::class_type(Self) -> @topology.ShapeType
 pub fn SlotOverall::clean(Self) -> Self
 pub fn SlotOverall::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -2528,13 +2638,16 @@ pub fn SlotOverall::distance_to_with_closest_points(Self, &@topology.AnyShape) -
 pub fn SlotOverall::edge(Self) -> @topology.Edge raise
 pub fn SlotOverall::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn SlotOverall::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn SlotOverall::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn SlotOverall::face(Self) -> @topology.Face raise
 pub fn SlotOverall::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn SlotOverall::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn SlotOverall::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] SlotOverall::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn SlotOverall::geom_type(Self) -> @enums.GeomType raise
 pub fn SlotOverall::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn SlotOverall::hash_code(Self) -> Int64
+pub fn SlotOverall::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotOverall::is_empty(Self) -> Bool
 pub fn SlotOverall::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn SlotOverall::is_same(Self, &@topology.AnyShape) -> Bool
@@ -2547,11 +2660,13 @@ pub fn SlotOverall::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn SlotOverall::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn SlotOverall::move_by(Self, @geometry.Location) -> Self
 pub fn SlotOverall::moved(Self, @geometry.Location) -> Self raise
+pub fn SlotOverall::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn SlotOverall::order(Self) -> Double
 pub fn SlotOverall::orientation(Self) -> @geometry.Vector raise
 pub fn SlotOverall::position(Self) -> @geometry.Vector raise
 pub fn SlotOverall::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn SlotOverall::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn SlotOverall::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn SlotOverall::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn SlotOverall::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn SlotOverall::set_color(Self, @geometry.Color?) -> Unit
@@ -2618,6 +2733,7 @@ pub fn[T : @topology.AnyShape] Sphere::fuse(Self, Array[T], glue? : Bool, tol? :
 pub fn Sphere::geom_type(Self) -> @enums.GeomType raise
 pub fn Sphere::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Sphere::hash_code(Self) -> Int64
+pub fn Sphere::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Sphere::is_empty(Self) -> Bool
 pub fn Sphere::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Sphere::is_same(Self, &@topology.AnyShape) -> Bool
@@ -2765,6 +2881,7 @@ pub fn Superellipse::at(Self, &Placement) -> Self raise
 pub fn[L : Places] Superellipse::at_each(Self, L) -> Array[Self] raise
 pub fn Superellipse::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Superellipse::center(Self) -> @geometry.Vector raise
+pub fn Superellipse::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn Superellipse::class_type(Self) -> @topology.ShapeType
 pub fn Superellipse::clean(Self) -> Self
 pub fn Superellipse::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -2781,13 +2898,16 @@ pub fn Superellipse::distance_to_with_closest_points(Self, &@topology.AnyShape) 
 pub fn Superellipse::edge(Self) -> @topology.Edge raise
 pub fn Superellipse::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Superellipse::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Superellipse::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Superellipse::face(Self) -> @topology.Face raise
 pub fn Superellipse::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Superellipse::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Superellipse::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Superellipse::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Superellipse::geom_type(Self) -> @enums.GeomType raise
 pub fn Superellipse::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Superellipse::hash_code(Self) -> Int64
+pub fn Superellipse::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Superellipse::is_empty(Self) -> Bool
 pub fn Superellipse::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Superellipse::is_same(Self, &@topology.AnyShape) -> Bool
@@ -2800,11 +2920,13 @@ pub fn Superellipse::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Superellipse::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Superellipse::move_by(Self, @geometry.Location) -> Self
 pub fn Superellipse::moved(Self, @geometry.Location) -> Self raise
+pub fn Superellipse::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn Superellipse::order(Self) -> Double
 pub fn Superellipse::orientation(Self) -> @geometry.Vector raise
 pub fn Superellipse::position(Self) -> @geometry.Vector raise
 pub fn Superellipse::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn Superellipse::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Superellipse::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn Superellipse::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Superellipse::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Superellipse::set_color(Self, @geometry.Color?) -> Unit
@@ -3047,6 +3169,7 @@ pub fn[T : @topology.AnyShape] Torus::fuse(Self, Array[T], glue? : Bool, tol? : 
 pub fn Torus::geom_type(Self) -> @enums.GeomType raise
 pub fn Torus::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Torus::hash_code(Self) -> Int64
+pub fn Torus::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Torus::is_empty(Self) -> Bool
 pub fn Torus::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Torus::is_same(Self, &@topology.AnyShape) -> Bool
@@ -3106,6 +3229,7 @@ pub fn Trapezoid::at(Self, &Placement) -> Self raise
 pub fn[L : Places] Trapezoid::at_each(Self, L) -> Array[Self] raise
 pub fn Trapezoid::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Trapezoid::center(Self) -> @geometry.Vector raise
+pub fn Trapezoid::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn Trapezoid::class_type(Self) -> @topology.ShapeType
 pub fn Trapezoid::clean(Self) -> Self
 pub fn Trapezoid::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -3122,13 +3246,16 @@ pub fn Trapezoid::distance_to_with_closest_points(Self, &@topology.AnyShape) -> 
 pub fn Trapezoid::edge(Self) -> @topology.Edge raise
 pub fn Trapezoid::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Trapezoid::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Trapezoid::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Trapezoid::face(Self) -> @topology.Face raise
 pub fn Trapezoid::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Trapezoid::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Trapezoid::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Trapezoid::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Trapezoid::geom_type(Self) -> @enums.GeomType raise
 pub fn Trapezoid::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Trapezoid::hash_code(Self) -> Int64
+pub fn Trapezoid::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Trapezoid::is_empty(Self) -> Bool
 pub fn Trapezoid::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Trapezoid::is_same(Self, &@topology.AnyShape) -> Bool
@@ -3141,11 +3268,13 @@ pub fn Trapezoid::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Trapezoid::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Trapezoid::move_by(Self, @geometry.Location) -> Self
 pub fn Trapezoid::moved(Self, @geometry.Location) -> Self raise
+pub fn Trapezoid::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn Trapezoid::order(Self) -> Double
 pub fn Trapezoid::orientation(Self) -> @geometry.Vector raise
 pub fn Trapezoid::position(Self) -> @geometry.Vector raise
 pub fn Trapezoid::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn Trapezoid::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Trapezoid::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn Trapezoid::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Trapezoid::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Trapezoid::set_color(Self, @geometry.Color?) -> Unit
@@ -3186,6 +3315,7 @@ pub fn Triangle::at(Self, &Placement) -> Self raise
 pub fn[L : Places] Triangle::at_each(Self, L) -> Array[Self] raise
 pub fn Triangle::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Triangle::center(Self) -> @geometry.Vector raise
+pub fn Triangle::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
 pub fn Triangle::class_type(Self) -> @topology.ShapeType
 pub fn Triangle::clean(Self) -> Self
 pub fn Triangle::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
@@ -3202,13 +3332,16 @@ pub fn Triangle::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (
 pub fn Triangle::edge(Self) -> @topology.Edge raise
 pub fn Triangle::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Triangle::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Triangle::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Triangle::face(Self) -> @topology.Face raise
 pub fn Triangle::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Triangle::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Triangle::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Triangle::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Triangle::geom_type(Self) -> @enums.GeomType raise
 pub fn Triangle::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Triangle::hash_code(Self) -> Int64
+pub fn Triangle::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Triangle::is_empty(Self) -> Bool
 pub fn Triangle::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Triangle::is_same(Self, &@topology.AnyShape) -> Bool
@@ -3221,11 +3354,13 @@ pub fn Triangle::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Triangle::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Triangle::move_by(Self, @geometry.Location) -> Self
 pub fn Triangle::moved(Self, @geometry.Location) -> Self raise
+pub fn Triangle::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
 pub fn Triangle::order(Self) -> Double
 pub fn Triangle::orientation(Self) -> @geometry.Vector raise
 pub fn Triangle::position(Self) -> @geometry.Vector raise
 pub fn Triangle::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn Triangle::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Triangle::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
 pub fn Triangle::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Triangle::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Triangle::set_color(Self, @geometry.Color?) -> Unit
@@ -3292,6 +3427,7 @@ pub fn[T : @topology.AnyShape] Wedge::fuse(Self, Array[T], glue? : Bool, tol? : 
 pub fn Wedge::geom_type(Self) -> @enums.GeomType raise
 pub fn Wedge::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Wedge::hash_code(Self) -> Int64
+pub fn Wedge::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Wedge::is_empty(Self) -> Bool
 pub fn Wedge::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Wedge::is_same(Self, &@topology.AnyShape) -> Bool

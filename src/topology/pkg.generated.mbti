@@ -419,6 +419,7 @@ pub(all) enum Shape {
 }
 pub fn Shape::add(Self, Array[&AnyShape]) -> Self raise
 pub fn Shape::area(Self) -> Double
+pub fn Shape::as_any(Self) -> &AnyShape
 pub fn Shape::as_shape(Self) -> Self
 pub fn Shape::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
 pub fn Shape::center(Self) -> @geometry.Vector raise
@@ -465,6 +466,7 @@ pub fn Shape::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Shape::move_by(Self, @geometry.Location) -> Self
 pub fn Shape::moved(Self, @geometry.Location) -> Self raise
 pub fn Shape::ocp_section(Self, &AnyShape) -> (ShapeList[Vertex], ShapeList[Edge]) raise
+pub fn Shape::of_any(&AnyShape) -> Self
 pub fn Shape::order(Self) -> Double
 pub fn Shape::orientation(Self) -> @geometry.Vector raise
 pub fn Shape::position(Self) -> @geometry.Vector raise
