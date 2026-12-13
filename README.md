@@ -6,7 +6,8 @@ library, to [MoonBit](https://www.moonbitlang.com).
 **[Try it in the browser](https://bobzhang.github.io/build123d.mbt/)**: a
 gallery of parametric parts modelled in MoonBit (a filleted plate, a coil
 spring, involute spur/helical/herringbone gears, a twisted tower, a turned
-vase, torus knots and a flanged pipe elbow), with OpenCascade compiled to
+vase, torus knots, a flanged pipe elbow and a modern electric saloon
+assembled from 30-odd coloured parts), with OpenCascade compiled to
 WebAssembly.
 
 Like build123d it is built on [OpenCascade](https://dev.opencascade.org) (OCCT), reached through a small C++

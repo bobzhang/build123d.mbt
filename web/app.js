@@ -93,17 +93,17 @@ const MODELS = [
     ],
   },
   {
-    id: "car", name: "Car", color: "#c8102e",
-    blurb: "An assembly of 30-odd parts. The body is lofted through cross-sections whose underside lifts into an arch over each wheel; the cabin is a second loft, split by a plane into glass and roof. Lamps sit where rays from the front and back meet the body; the wheels are revolved tyres and drilled rims.",
+    id: "car", name: "Car", color: "#a3111c", lines: false,
+    blurb: "A modern electric saloon at about 1:10, in 30-odd parts. The body is lofted through cross-sections and four cylinders cut its wheel arches; the cabin is a second loft whose roof is one long arc. The slim lamps are thin lofts through quads placed where fans of rays leave the body, so they hug it round the corners.",
     params: [
-      ["length", "Length", 320, 520, 5, 420],
-      ["width", "Width", 150, 220, 1, 180],
-      ["height", "Height", 110, 170, 1, 125],
-      ["cabin", "Cabin length", 0.25, 0.5, 0.01, 0.36],
-      ["shift", "Cabin position", -0.12, 0.12, 0.01, 0],
-      ["wheel", "Wheel radius", 24, 40, 1, 34],
-      ["style", "Style", ["Coupé", "Saloon", "Hatchback"], 0],
-      ["spoiler", "Spoiler", ["Off", "On"], 1],
+      ["length", "Length", 380, 540, 5, 470],
+      ["width", "Width", 160, 210, 1, 185],
+      ["height", "Height", 125, 180, 1, 144],
+      ["cabin", "Roof length", 0.06, 0.3, 0.01, 0.16],
+      ["shift", "Cabin position", -0.08, 0.08, 0.01, 0],
+      ["wheel", "Wheel radius", 26, 40, 1, 34],
+      ["style", "Body", ["Saloon", "Fastback", "Crossover"], 0],
+      ["roof", "Roof", ["Glass", "Body colour"], 0],
     ],
   },
 ];
@@ -141,6 +141,9 @@ function select(index, given) {
   form.replaceChildren(...model.params.map((p, i) => row(p, i)));
   showSource();
   if (colour === "model") material.color.set(model.color);
+  // outlines suit the machined parts; the car reads better without them
+  $("lines").checked = model.lines ?? true;
+  if (edges) edges.visible = $("lines").checked;
   framed = false;
   schedule();
 }
@@ -298,8 +301,8 @@ grid.material.opacity = 0.6;
 scene.add(grid);
 
 const cutPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 1e9);
-const material = new THREE.MeshStandardMaterial({
-  color: MODELS[0].color, metalness: 0.35, roughness: 0.38,
+const material = new THREE.MeshPhysicalMaterial({
+  color: MODELS[0].color, metalness: 0.35, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.12,
   polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
   clippingPlanes: [cutPlane],
 });
@@ -316,6 +319,7 @@ const materials = [
   finish({ color: 0xfff6dc, emissive: 0xffe9a8, emissiveIntensity: 0.55, roughness: 0.1 }), // lamp
   finish({ color: 0xb3121f, emissive: 0x6a0710, emissiveIntensity: 0.6, roughness: 0.15 }), // tail lamp
   finish({ color: 0x24272c, metalness: 0.2, roughness: 0.55 }), // trim
+  finish({ color: 0x5d636b, metalness: 0.9, roughness: 0.3 }), // alloy
 ];
 // the inside of a section shows in a flat colour, like a cut face
 const inside = new THREE.MeshBasicMaterial({ color: 0xd94f3d, side: THREE.BackSide, clippingPlanes: [cutPlane] });

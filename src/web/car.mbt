@@ -11,10 +11,11 @@ enum Finish {
   Lamp
   TailLamp
   Trim
+  Alloy
 }
 
 ///|
-fn Finish::index(self : Finish) -> Int {
+fn Finish::index(self : Finish) -> Int32 {
   match self {
     Paint => 0
     Glass => 1
@@ -23,52 +24,53 @@ fn Finish::index(self : Finish) -> Int {
     Lamp => 4
     TailLamp => 5
     Trim => 6
+    Alloy => 7
   }
 }
 
 // model: car
+
 ///|
-/// A car body lofted through cross-sections along its length, cut by a
-/// plane into glass and paint. Boxes cut lamps, grille and bumpers out
-/// of the body and the same boxes intersected with it give the parts that
-/// fill those cuts. Cylinders cut the wheel arches; the wheels are
-/// revolved tyres, rims with a ring of holes, and hubs.
+/// A modern electric saloon, about 1:10. The body is lofted through
+/// cross-sections along its length and four cylinders cut its wheel
+/// arches; the cabin is a second loft whose roof is one long arc. The
+/// lamps and intake are thin strips lofted through quads placed where
+/// fans of rays leave the body, so they hug it round the corners; handles
+/// sit where rays meet it, and the wheels are revolved tyres on drilled
+/// alloy rims.
 fn car(p : Array[Double]) -> Array[(@topology.Shape, Finish)] raise {
   let (length, width, height) = (p[0], p[1], p[2])
   let (cabin, shift, wheel) = (p[3], p[4], p[5])
-  let style = p[6].to_int() // 0 coupe, 1 saloon, 2 hatchback
-  let spoiler = p[7] >= 0.5
-  let clearance = 0.32 * wheel
-  // the beltline (where the glass starts) clears the wheel tops
-  let belt_base = @cmp.maximum(2.0 * wheel + 0.11 * height, 0.55 * height)
-  let crown = 0.05 * (belt_base - clearance)
-  if height < belt_base + 0.22 * height {
+  let style = p[6].to_int() // 0 saloon, 1 fastback, 2 crossover
+  let glass_roof = p[7] < 0.5
+  let clearance = (if style == 2 { 0.62 } else { 0.42 }) * wheel
+  let arch_top = wheel + 1.14 * wheel // the top of the wheel arch
+  // the beltline (where the glass starts) clears the arches
+  let belt_base = @cmp.maximum(arch_top + 0.13 * height, 0.63 * height)
+  let crown = 0.04 * (belt_base - clearance)
+  if height < belt_base + 0.24 * height {
     raise PartError(
-      "the roof needs to sit higher above the wheels: raise the height to \{mm((belt_base + 0.22 * height) + 1.0)} or use smaller wheels",
-    )
-  }
-  // each arch spans this much of the length either side of its axle
-  let arch = 1.9 * wheel / length
-  if arch > 0.17 {
-    raise PartError(
-      "wheels of radius \{mm(wheel)} don't fit a car \{mm(length)} long; the largest that fit are about \{mm(0.17 / 1.9 * length)}",
+      "the roof needs to sit higher above the wheels: raise the height to \{mm(belt_base / 0.76 + 1.0)} or use smaller wheels",
     )
   }
   // t runs from the rear bumper (0) to the nose (1)
-  let roof_start = 0.47 + shift - cabin / 2.0 // where the roof begins, at the back
-  let roof_end = 0.47 + shift + cabin / 2.0
-  let screen = 0.16 // length of the windscreen's slope
-  let rear_glass = match style {
-    0 => 0.2 // a long fastback
-    1 => 0.11 // a notchback, with a boot behind
-    _ => 0.035 // a hatchback's near-vertical tailgate
+  let axle_t = [0.2, 0.8]
+  // the arches (a little wider than the wheels) stay clear of the bumpers
+  let arch = 1.14 * wheel / length
+  if arch > 0.14 {
+    raise PartError(
+      "wheels of radius \{mm(wheel)} don't fit a car \{mm(length)} long; the largest that fit are about \{mm(0.14 / 1.14 * length)}",
+    )
   }
-  let roof_start = if style == 2 {
-    @cmp.maximum(roof_start - 0.12, 0.09)
-  } else {
-    roof_start
+  let mid = 0.47 + shift
+  let screen = 0.2 // the windscreen's run along the car
+  let (rear_glass, roof_start) = match style {
+    0 => (0.24, mid - cabin / 2.0) // a saloon: a short boot behind the glass
+    1 => (0.31, mid - cabin / 2.0) // a fastback: glass almost to the tail
+    _ => (0.16, mid - cabin / 2.0 - 0.07) // a crossover: a longer roof
   }
-  if roof_start - rear_glass < 0.04 || roof_end + screen > 0.9 {
+  let roof_end = mid + cabin / 2.0
+  if roof_start - rear_glass < 0.06 || roof_end + screen > 0.8 {
     raise PartError(
       "the cabin doesn't fit between the bumpers: shorten it or move it back to the middle",
     )
@@ -77,32 +79,29 @@ fn car(p : Array[Double]) -> Array[(@topology.Shape, Finish)] raise {
     let s = @cmp.minimum(@cmp.maximum((t - a) / (b - a), 0.0), 1.0)
     s * s * (3.0 - 2.0 * s)
   }
-  let end_round = (t : Double) => {
-    let d = @cmp.maximum(1.0 - @cmp.minimum(t, 1.0 - t) / 0.08, 0.0)
+  // 1 at the bumpers, falling to 0 a short way in: rounds the ends
+  let end_round = (t : Double, span : Double) => {
+    let d = @cmp.maximum(1.0 - @cmp.minimum(t, 1.0 - t) / span, 0.0)
     d * d
   }
-  let half_width = (t : Double) => width / 2.0 *
-    (0.84 + 0.16 * @math.pow(@math.sin(@math.PI * t), 0.4))
-  let axle_t = [0.2, 0.8]
-  // the underside, lifted over each wheel in a round arch
-  let bottom = (t : Double) => {
-    let mut z = clearance + 0.5 * wheel * end_round(t)
-    for a in axle_t {
-      let u = (t - a) / arch
-      if u.abs() < 1.0 {
-        // a bell that leaves the sill smoothly and clears the tyre
-        let bell = 1.0 - u * u
-        z = @cmp.maximum(z, clearance + (2.13 * wheel - clearance) * bell * bell.sqrt())
-      }
-    }
-    z
+  let half_width = (t : Double) => {
+    width / 2.0 * (0.8 + 0.2 * @math.pow(@math.sin(@math.PI * t), 0.35))
   }
-  let belt = (t : Double) => belt_base *
-    (1.0 - 0.07 * t) *
-    (1.0 - 0.22 * end_round(t))
+  // the underside: flat, rising a little under the nose and tail
+  let bottom = (t : Double) => clearance + 0.45 * wheel * end_round(t, 0.07)
+  // the beltline: the bonnet falls to a low nose, the boot ends in a lip
+  let belt = (t : Double) => {
+    belt_base *
+    (1.0 - 0.13 * smooth(0.78, 1.0, t)) *
+    (1.0 + 0.025 * smooth(0.0, 0.05, t) * (1.0 - smooth(0.05, 0.14, t)))
+  }
+  // the ends, rounded in plan and in side view
+  let ends = (t : Double) => 1.0 - 0.3 * end_round(t, 0.05)
   // how far the cabin rises at t: 0 over the bonnet and boot, 1 under the roof
-  let rise = (t : Double) => smooth(roof_start - rear_glass, roof_start, t) *
+  let rise = (t : Double) => {
+    smooth(roof_start - rear_glass, roof_start, t) *
     (1.0 - smooth(roof_end, roof_end + screen, t))
+  }
   // a closed spline through the points of one side, mirrored to the other,
   // in the cross-section at x
   let loop_ = (x : Double, side : Array[(Double, Double)]) => {
@@ -120,52 +119,54 @@ fn car(p : Array[Double]) -> Array[(@topology.Shape, Finish)] raise {
       @topology.Edge::make_spline(points, periodic=true, parameters=params),
     ])
   }
-  // the body below the glass, with a crowned top
+  // the body below the glass: widest low down, a shoulder, a crowned top
   let body_section = (t : Double) => {
-    let (w, zb, zt) = (half_width(t), bottom(t), belt(t))
+    let f = ends(t)
+    let (zb, zt) = (bottom(t), belt(t))
+    let zm = zb + 0.45 * (zt - zb)
+    let g = 0.6 + 0.4 * f
+    let (w, zb, zt) = (
+      half_width(t) * f,
+      zm - (zm - zb) * g,
+      zm + (zt - zm) * g,
+    )
+    let crown = crown * f
     let side = zt - zb
     loop_((t - 0.5) * length, [
       (0.0, zb),
-      (0.75 * w, zb),
-      (w, zb + 0.3 * side),
-      (w, zb + 0.75 * side),
-      (0.9 * w, zt),
+      (0.78 * w, zb),
+      (w, zb + 0.32 * side),
+      (0.98 * w, zb + 0.76 * side),
+      (0.88 * w, zt),
       (0.0, zt + crown),
     ])
   }
   // the cabin: its foot sunk into the body; where it doesn't rise it
-  // stays under the body's surface
+  // stays under the body's surface. The roof is one long arc.
+  let span = (roof_end + screen - (roof_start - rear_glass)) / 2.0
+  let centre = (roof_end + screen + roof_start - rear_glass) / 2.0
   let cabin_section = (t : Double) => {
     let (w, zt, r) = (half_width(t), belt(t), rise(t))
-    let top = zt - 0.3 * crown + (height - zt + 0.3 * crown) * r
-    // the glass leans in towards the roof
-    let glass_w = w * (0.86 - 0.24 * r)
-    // the foot stays inside the body, clear of the wheel arches
-    let foot = @cmp.maximum(zt - 0.035 * height, 2.13 * wheel + 0.5)
+    let arc = 0.035 * height * ((t - centre) / span) * ((t - centre) / span)
+    let top = zt - 0.3 * crown + (height - zt + 0.3 * crown) * r - arc * r
+    let h = top - zt
+    let foot = @cmp.maximum(zt - 0.035 * height, arch_top + 0.5)
     loop_((t - 0.5) * length, [
       (0.0, foot),
-      (0.85 * w, foot),
-      (glass_w, zt + 0.5 * (top - zt)),
-      (0.62 * glass_w, top - 0.02 * height * r),
+      (0.87 * w, foot),
+      (0.84 * w, zt + 0.1 * h),
+      (0.75 * w, zt + 0.55 * h),
+      (0.56 * w, top - 0.04 * height * r),
+      (0.28 * w, top - 0.008 * height * r),
       (0.0, top),
     ])
   }
-  // stations close together over the arches, so the loft follows them
-  let body_stations = [0.0, 0.03]
-  for a in axle_t {
-    for u in [-1.0, -0.6, -0.3, 0.0, 0.3, 0.6, 1.0] {
-      body_stations.push(a + u * arch)
-    }
-    if a < 0.5 {
-      // the sill between the arches, held flat
-      let (s0, s1) = (a + arch, 0.8 - arch)
-      for k in [0.25, 0.5, 0.75] {
-        body_stations.push(s0 + (s1 - s0) * k)
-      }
-    }
-  }
-  body_stations.push(0.97)
-  body_stations.push(1.0)
+  // the body changes slowly but for its ends: sections at even steps,
+  // closer at the bumpers
+  let stations = [
+    0.0, 0.015, 0.035, 0.09, 0.2, 0.32, 0.44, 0.56, 0.68, 0.8, 0.91, 0.965, 0.985,
+    1.0,
+  ]
   let (g0, g1) = (roof_start - rear_glass - 0.01, roof_end + screen + 0.01)
   // the cabin's key stations, filled in to an even spacing: a loft through
   // unevenly spaced sections overshoots between the far-apart ones
@@ -187,30 +188,37 @@ fn car(p : Array[Double]) -> Array[(@topology.Shape, Finish)] raise {
   }
   cabin_stations.push(g1)
   let body = @topology.Solid::loft(
-    body_stations.map(t => body_section(t) as &@topology.AnyShape),
+    stations.map(t => body_section(t) as &@topology.AnyShape),
   )
-  let cabin = @topology.Shape::Solid(
-    @topology.Solid::loft(cabin_stations.map(t => cabin_section(t) as &@topology.AnyShape)),
+  let cabin : @topology.Shape = Solid(
+    @topology.Solid::loft(
+      cabin_stations.map(t => cabin_section(t) as &@topology.AnyShape),
+    ),
   )
   let parts : Array[(@topology.Shape, Finish)] = []
-  // a roof panel over the glass
-  let roof_z = height - 0.1 * (height - belt_base)
-  let (roof_parts, glass_parts) = cabin.split_both(
-    ByPlane(@geometry.Plane::new(origin=v(0, 0, roof_z))),
-  )
-  for g in glass_parts {
-    parts.push((g, Glass))
+  if glass_roof {
+    parts.push((cabin, Glass))
+  } else {
+    // a body-colour roof panel over the glass
+    let roof_z = height - 0.1 * (height - belt_base)
+    let (roof_parts, glass_parts) = cabin.split_both(
+      ByPlane(@geometry.Plane::new(origin=v(0, 0, roof_z))),
+    )
+    for g in glass_parts {
+      parts.push((g, Glass))
+    }
+    for r in roof_parts {
+      parts.push((r, Paint))
+    }
   }
-  for r in roof_parts {
-    parts.push((r, Paint))
-  }
-  let cut_z = belt(0.0) + crown
   let (front, rear) = (length / 2.0, -length / 2.0)
   // where a ray from `from` along `dir` first meets the body, and the
   // surface's outward normal there
-  let on_body = (from : @geometry.Vector, dir : @geometry.Vector) => {
+  let on_body = (from : @geometry.Vector, dir : @geometry.Vector, what : String) => {
     let hits = body.find_intersection_points(@geometry.Axis::new(from, dir))
-    guard hits.length() > 0 else { raise PartError("a lamp missed the body") }
+    guard hits.length() > 0 else {
+      raise PartError("\{what} would miss the body")
+    }
     let mut best = hits[0]
     for h in hits {
       if (h.0 - from).length() < (best.0 - from).length() {
@@ -220,196 +228,250 @@ fn car(p : Array[Double]) -> Array[(@topology.Shape, Finish)] raise {
     let n = best.1.normalized()
     (best.0, if n.dot(dir) > 0.0 { -n } else { n })
   }
-  // a part set into the body at a surface point: `depth` deep, `proud`
-  // of it, square to the normal
-  let set_in = (at : (@geometry.Vector, @geometry.Vector), depth : Double) => {
-    let (point, n) = at
-    @geometry.Plane::new(origin=point - n.multiply(depth), x_dir=v(0, 0, 1).cross(n), z_dir=n)
+  // where a ray from `from` inside the body, going along `dir`, leaves
+  // it, and the surface's outward normal there
+  let out_of_body = (
+    from : @geometry.Vector,
+    dir : @geometry.Vector,
+    what : String,
+  ) => {
+    // a ray can slip through the surface numerically: nudge it and retry
+    let mut ahead = []
+    for nudge in [0.0, 0.37, -0.53] {
+      if ahead.is_empty() {
+        let start = from + v(0, 0, nudge)
+        ahead = body
+          .find_intersection_points(@geometry.Axis::new(start, dir))
+          .filter(h => (h.0 - start).dot(dir) > 0.0)
+      }
+    }
+    guard ahead.length() > 0 else {
+      raise PartError("\{what} would miss the body")
+    }
+    let mut best = ahead[0]
+    for h in ahead {
+      if (h.0 - from).dot(dir) < (best.0 - from).dot(dir) {
+        best = h
+      }
+    }
+    let n = best.1.normalized()
+    (best.0, if n.dot(dir) < 0.0 { -n } else { n })
   }
-  let lamp_r = 0.07 * width
-  let tail_t = 0.03
+  // a strip hugging the body: rays from `centre`, turning through
+  // `angles` in the horizontal plane (`dir` gives each one's direction),
+  // leave the body at the height `level` gives; there a thin flat quad,
+  // `tall` high along the surface and from `depth` inside it to `proud`
+  // outside, is one section of a loft
+  let strip = (
+    centre : @geometry.Vector,
+    angles : Array[Double],
+    dir : (Double) -> @geometry.Vector,
+    level : (Double) -> (Double, Double),
+  ) => {
+    let (proud, depth) = (0.8, 2.5)
+    let sections : Array[&@topology.AnyShape] = []
+    for a in angles {
+      let (z, tall) = level(a)
+      let (point, n) = out_of_body(v(centre.x, centre.y, z), dir(a), "a lamp")
+      // up the surface: vertical, made square to the normal
+      let up = (v(0, 0, 1) - n.multiply(n.z)).normalized().multiply(tall / 2.0)
+      let (p0, p1) = (point - up, point + up)
+      sections.push(
+        @topology.Wire::make_polygon(
+          [
+            p0 + n.multiply(proud),
+            p1 + n.multiply(proud),
+            p1 - n.multiply(depth),
+            p0 - n.multiply(depth),
+          ],
+          close=true,
+        ),
+      )
+    }
+    @topology.Shape::Solid(@topology.Solid::loft(sections))
+  }
+  let fan = (from : Double, to : Double, n : Int32) => {
+    Array::makei(n, i => {
+      from + (to - from) * i.to_double() / (n - 1).to_double()
+    })
+  }
+  // slim headlamps wrapping round the front corners, rising as they go
+  let lamp_z = bottom(0.96) + 0.68 * (belt(0.96) - bottom(0.96))
+  // tail lamps wrapping round the rear corners, under the boot lip
+  let tail_z = belt(0.03) - 0.07 * height
   for s in [-1.0, 1.0] {
-    // round headlamps in a chrome ring
-    let z = bottom(0.97) + 0.62 * (belt(0.97) - bottom(0.97))
-    let at = on_body(v(front + 50.0, s * 0.3 * width, z), v(-1, 0, 0))
-    parts.push(
-      (Solid(@topology.Solid::make_cylinder(lamp_r, 6.0, plane=set_in(at, 4.0))), Lamp),
+    let head = strip(
+      v(front - 0.07 * length, s * 0.2 * width, 0),
+      fan(0.0, 72.0, 6),
+      a => v(@math.cos(rad(a)), s * @math.sin(rad(a)), 0),
+      a => {
+        (
+          lamp_z + 0.02 * height * a / 72.0,
+          0.02 * height + 0.022 * height * @math.sin(@math.PI * a / 80.0),
+        )
+      },
     )
-    parts.push(
-      (
-        Solid(@topology.Solid::make_cylinder(lamp_r + 2.5, 5.0, plane=set_in(at, 4.0))),
-        Chrome,
-      ),
+    parts.push((head, Lamp))
+    let tail = strip(
+      v(rear + 0.09 * length, s * 0.16 * width, 0),
+      fan(0.0, 78.0, 6),
+      a => v(-@math.cos(rad(a)), s * @math.sin(rad(a)), 0),
+      a => {
+        (
+          tail_z,
+          0.03 * height + 0.015 * height * @math.sin(@math.PI * a / 78.0),
+        )
+      },
     )
-    // tail lamps: wide lenses on the tail
-    let z = bottom(tail_t) + 0.6 * (belt(tail_t) - bottom(tail_t))
-    let (point, n) = on_body(v(rear - 50.0, s * 0.27 * width, z), v(1, 0, 0))
-    let across = v(0, 0, 1).cross(n).normalized()
-    let up = n.cross(across)
-    let (lw, lh) = (0.2 * width, 0.055 * height)
-    let corner = point - n.multiply(4.0) - across.multiply(lw / 2.0) - up.multiply(lh / 2.0)
-    parts.push(
-      (
-        Solid(
-          @topology.Solid::make_box(
-            lw,
-            lh,
-            6.0,
-            plane=@geometry.Plane::new(origin=corner, x_dir=across, z_dir=n),
-          ),
-        ),
-        TailLamp,
-      ),
-    )
+    parts.push((tail, TailLamp))
   }
-  // a grille between the headlamps
-  let z = bottom(0.985) + 0.3 * (belt(0.985) - bottom(0.985))
-  let (point, n) = on_body(v(front + 50.0, 0, z), v(-1, 0, 0))
-  let (gw, gh) = (0.3 * width, 0.07 * height)
-  parts.push(
-    (
-      Solid(
-        @topology.Solid::make_box(
-          gw,
-          gh,
-          8.0,
-          plane=@geometry.Plane::new(
-            origin=point - n.multiply(6.0) - v(0, gw / 2.0, gh / 2.0),
-            x_dir=v(0, 1, 0),
-            z_dir=n,
-          ),
-        ),
-      ),
-      Trim,
-    ),
+  // a dark intake low across the nose
+  let intake_z = bottom(0.99) + 0.25 * (belt(0.99) - bottom(0.99))
+  let intake = strip(
+    v(front - 0.04 * length, 0, 0),
+    fan(-14.0, 14.0, 4),
+    a => v(@math.cos(rad(a)), @math.sin(rad(a)), 0),
+    _ => (intake_z, 0.044 * height),
   )
-  // bumpers: bars with rounded ends across the nose and tail
-  let bar_r = 0.032 * height
-  for end in [(front, bottom(1.0)), (rear, bottom(0.0))] {
-    let (x, zb) = end
-    let half = 0.43 * width
-    let z = zb + 0.6 * bar_r
-    let bar = @topology.Solid::make_cylinder(
-      bar_r,
-      2.0 * half,
-      plane=@geometry.Plane::new(origin=v(x, -half, z), x_dir=v(1, 0, 0), z_dir=v(0, 1, 0)),
-    )
-    parts.push((Solid(bar), Trim))
-    for y in [-half, half] {
+  parts.push((intake, Trim))
+  // flush door handles, just proud of the doors
+  let handle_z = belt(0.45) - 0.1 * height
+  for t in [0.36, 0.56] {
+    for s in [-1.0, 1.0] {
+      let (point, n) = on_body(
+        v((t - 0.5) * length, s * width, handle_z),
+        v(0, -s, 0),
+        "a door handle",
+      )
+      let (hl, hh) = (0.04 * length, 0.012 * height)
       parts.push(
-        (Solid(@topology.Solid::make_sphere(bar_r, plane=@geometry.Plane::new(origin=v(x, y, z)))), Trim),
+        (
+          Solid(
+            @topology.Solid::make_box(
+              hl,
+              hh,
+              2.5,
+              plane=@geometry.Plane::new(
+                origin=point - n.multiply(1.8) - v(hl / 2.0, 0, hh / 2.0),
+                x_dir=v(1, 0, 0),
+                z_dir=n,
+              ),
+            ),
+          ),
+          Trim,
+        ),
       )
     }
   }
-  let axles = axle_t.map(a => (a - 0.5) * length)
-  let tyre_w = 0.16 * width
-  parts.push((Solid(body), Paint))
-  // one wheel, made at the origin facing +y, then placed four times
-  let rim_r = 0.66 * wheel
+  // mirrors at the foot of the windscreen, standing out past the doors
+  let mirror_t = roof_end + 0.75 * screen
+  for s in [-1.0, 1.0] {
+    let w = half_width(mirror_t)
+    let (ml, mh) = (0.045 * length, 0.05 * height)
+    let (inner, outer) = (0.8 * w, w + 0.07 * width)
+    let mirror = @topology.Solid::make_box(
+      ml,
+      outer - inner,
+      mh,
+      plane=@geometry.Plane::new(
+        origin=v(
+          (mirror_t - 0.5) * length - ml / 2.0,
+          if s > 0.0 {
+            inner
+          } else {
+            -outer
+          },
+          belt(mirror_t) + 0.015 * height,
+        ),
+      ),
+    )
+    let round = 0.45 * @cmp.minimum(ml, mh)
+    parts.push((Solid(mirror.fillet(round, mirror.edges().to_array())), Paint))
+  }
+  // the wheel arches: a cylinder into each side, leaving a wheel well
+  let tyre_w = 0.13 * width
+  let arches : Array[&@topology.AnyShape] = []
+  for a in axle_t {
+    let w = half_width(a)
+    for s in [-1.0, 1.0] {
+      let plane = @geometry.Plane::new(
+        origin=v((a - 0.5) * length, s * (w - tyre_w - 6.0), wheel),
+        x_dir=v(1, 0, 0),
+        z_dir=v(0, s, 0),
+      )
+      arches.push(
+        @topology.Solid::make_cylinder(1.14 * wheel, tyre_w + 20.0, plane~),
+      )
+      // a dark liner at the back of the well, seen through the rims
+      let liner = @topology.Solid::make_cylinder(wheel - 0.2, 1.0, plane~)
+      parts.push((Solid(liner), Trim))
+    }
+  }
+  parts.push((body.sub(arches), Paint))
+  // one wheel, made at the origin facing +z, then placed four times
+  let rim_r = 0.74 * wheel
   let profile = @topology.Face::new(
     @topology.Wire::make_polygon(
       [
-        v(rim_r, 0, 0),
-        v(wheel - 0.12 * wheel, 0, 0),
-        v(wheel, 0, 0.15 * tyre_w),
-        v(wheel, 0, 0.85 * tyre_w),
-        v(wheel - 0.12 * wheel, 0, tyre_w),
-        v(rim_r, 0, tyre_w),
+        v(rim_r, 0, 0.04 * tyre_w),
+        v(wheel - 0.1 * wheel, 0, 0),
+        v(wheel, 0, 0.12 * tyre_w),
+        v(wheel, 0, 0.88 * tyre_w),
+        v(wheel - 0.1 * wheel, 0, tyre_w),
+        v(rim_r, 0, 0.96 * tyre_w),
       ],
       close=true,
     ),
   )
   let tyre = @topology.Solid::revolve(profile, 360.0, @geometry.Axis::z())
-  let disc = @topology.Solid::make_cylinder(rim_r, 0.8 * tyre_w)
+  let disc = @topology.Solid::make_cylinder(rim_r, 0.9 * tyre_w)
   let holes : Array[&@topology.AnyShape] = []
   for i in 0..<5 {
     let a = 2.0 * @math.PI * i.to_double() / 5.0
-    let c = 0.55 * rim_r
+    let c = 0.6 * rim_r
     holes.push(
       @topology.Solid::make_cylinder(
-        0.2 * rim_r,
+        0.24 * rim_r,
         tyre_w,
-        plane=@geometry.Plane::new(origin=v(c * @math.cos(a), c * @math.sin(a), -1.0)),
+        plane=@geometry.Plane::new(
+          origin=v(c * @math.cos(a), c * @math.sin(a), -1.0),
+        ),
       ),
     )
   }
+  // the face is dished, set back inside the rim's lip
   holes.push(
     @topology.Solid::make_cylinder(
-      0.85 * rim_r,
+      0.9 * rim_r,
       0.3 * tyre_w,
-      plane=@geometry.Plane::new(origin=v(0, 0, 0.6 * tyre_w)),
+      plane=@geometry.Plane::new(origin=v(0, 0, 0.65 * tyre_w)),
     ),
   )
   let rim = disc.sub(holes)
-  let hub = @topology.Solid::make_cylinder(
-    0.22 * rim_r,
-    0.85 * tyre_w,
-    plane=@geometry.Plane::new(origin=v(0, 0, 0.0)),
-  )
+  let cap = @topology.Solid::make_cylinder(0.2 * rim_r, 0.88 * tyre_w)
   let wheel_parts : Array[(@topology.Shape, Finish)] = [
     (Solid(tyre), Rubber),
-    (rim, Chrome),
-    (Solid(hub), Chrome),
+    (rim, Alloy),
+    (Solid(cap), Trim),
   ]
-  for x in axles {
-    let w = half_width(if x < 0.0 { 0.2 } else { 0.8 })
+  for a in axle_t {
+    let w = half_width(a)
     for s in [-1.0, 1.0] {
       for wp in wheel_parts {
         // turn the wheel's axis from +z to face outwards, then place it
-        let turned = wp.0.rotate(@geometry.Axis::x(), if s > 0.0 { -90.0 } else { 90.0 })
-        let placed = turned.translate(v(x, s * (w - tyre_w - 2.0), wheel))
+        let turned = wp.0.rotate(
+          @geometry.Axis::x(),
+          if s > 0.0 {
+            -90.0
+          } else {
+            90.0
+          },
+        )
+        let placed = turned.translate(
+          v((a - 0.5) * length, s * (w - tyre_w - 1.0), wheel),
+        )
         parts.push((placed, wp.1))
       }
-    }
-  }
-  // mirrors at the foot of the windscreen
-  let mirror_t = roof_end + 0.6 * screen
-  let mirror_x = (mirror_t - 0.5) * length
-  for s in [-1.0, 1.0] {
-    let w = half_width(mirror_t)
-    let y0 = if s > 0.0 { w - 6.0 } else { -w - 0.1 * width + 6.0 }
-    let mirror = @topology.Solid::make_box(
-      0.04 * length,
-      0.1 * width,
-      0.05 * height,
-      plane=@geometry.Plane::new(origin=v(mirror_x, y0, cut_z)),
-    )
-    let round = 0.45 * @cmp.minimum(0.04 * length, 0.05 * height)
-    parts.push((Solid(mirror.fillet(round, mirror.edges().to_array())), Paint))
-  }
-  // twin exhausts
-  for y in [-0.25 * width, -0.15 * width] {
-    let pipe = @topology.Solid::make_cylinder(
-      0.035 * height,
-      0.08 * length,
-      plane=@geometry.Plane::new(
-        origin=v(rear + 0.05 * length, y, bottom(0.0) + 0.05 * height),
-        x_dir=v(0, 1, 0),
-        z_dir=v(-1, 0, 0),
-      ),
-    )
-    parts.push((Solid(pipe), Chrome))
-  }
-  if spoiler {
-    // a wing on two posts over the tail
-    let z = belt(0.03) + 0.12 * height
-    let wing : @topology.Shape = Solid(
-      @topology.Solid::make_box(
-        0.08 * length,
-        0.8 * width,
-        0.025 * height,
-        plane=@geometry.Plane::new(origin=v(rear + 0.01 * length, -0.4 * width, z)),
-      ),
-    )
-    parts.push((wing.rotate(@geometry.Axis::new(v(rear, 0, z), v(0, 1, 0)), -8.0), Trim))
-    for y in [-0.28 * width, 0.25 * width] {
-      let post = @topology.Solid::make_box(
-        0.03 * length,
-        0.03 * width,
-        z - belt(0.03) + 0.02 * height,
-        plane=@geometry.Plane::new(origin=v(rear + 0.03 * length, y, belt(0.03) - 0.02 * height)),
-      )
-      parts.push((Solid(post), Trim))
     }
   }
   parts
