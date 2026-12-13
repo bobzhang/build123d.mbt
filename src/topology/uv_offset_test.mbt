@@ -838,8 +838,9 @@ test "offset_2d faces of solids: a kernel offset that comes back in pieces" {
   let cone = uo_cone_side(uo_cone(7, 4, 12))
   let on_the_cone = uo_wrap(cone, uo_letter(), cone.location_at_uv(0.3, 0.5))
   let message = failure(() => on_the_cone.offset_2d(-1.0, kind=Intersection))
-  assert_true(
-    message.contains("2D offset failed") || message.contains("nothing is left"),
-  )
+  if !(message.contains("2D offset failed") ||
+    message.contains("nothing is left")) {
+    fail("unexpected outcome: \{message}")
+  }
 }
 

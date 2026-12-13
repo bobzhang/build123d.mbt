@@ -79,7 +79,9 @@ test "ExportSVG: sketch" {
   inspect(elements.length(), content="1")
   let d = elements[0].1[0].1
   inspect(count(d, "M "), content="3")
-  assert_true(d.contains(" 90.0 0,1 0.0,0.0 M "))
+  if !d.contains(" 90.0 0,1 0.0,0.0 M ") {
+    fail("the outline's closing arc is missing from:\n\{d}")
+  }
   assert_true(
     d.contains("A 2.0,2.0 0.0 0,0 9.0,4.0 A 2.0,2.0 0.0 0,0 13.0,4.0"),
   )
@@ -329,7 +331,10 @@ test "ExportDXF: sketch" {
   assert_true(
     text.contains("100\nAcDbCircle\n 10\n11.0\n 20\n4.0\n 30\n0.0\n 40\n2.0\n"),
   )
-  assert_true(text.contains("100\nAcDbArc\n 50\n90.0\n 51\n180.0\n"))
+  if !text.contains("100\nAcDbArc\n 50\n90.0\n 51\n180.0\n") {
+    let at = text.find("AcDbArc").unwrap_or(0)
+    fail("arc angles 90/180 not found near:\n\{text[at:if at + 200 < text.length() { at + 200 } else { text.length() }]}")
+  }
 }
 
 ///|
