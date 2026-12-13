@@ -185,6 +185,12 @@ int tp_sheet_is_positive_bend(const void *face);
 void *tp_sheet_unfold(const void *shell, int has_parameters, double thickness, double k_factor, int surface);
 // _wrap_strip: frame[9] near, across, normal
 void *tp_sheet_wrap_strip(const void *strip, double *frame, double angle, double radius, double allowance);
+// edges that can be made, in order, as one wire (closed: closing segment added); null if none
+void *tp_svg_wire(double *segs, int count, int closed);
+// faces_from_wire_soup: a compound of faces; error "InvalidWiresForFace: ..." if not coplanar
+void *tp_svg_faces(const void *const *wires, int wires_count);
+// translate by (x, y), then mirror about the X axis (orientation kept) if flip
+void *tp_svg_place(const void *s, double x, double y, int flip);
 // FontManager.find_font; buffer: one font; 0 when none
 int tp_font_find(const char *name, int style);
 // FontManager.check_font; buffer: one font; 0 when not a font

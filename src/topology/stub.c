@@ -109,6 +109,9 @@ double tp_sheet_precise_area(const void *s, double eps);
 int tp_sheet_is_positive_bend(const void *face);
 void *tp_sheet_unfold(const void *shell, int has_parameters, double thickness, double k_factor, int surface);
 void *tp_sheet_wrap_strip(const void *strip, double *frame, double angle, double radius, double allowance);
+void *tp_svg_wire(double *segs, int count, int closed);
+void *tp_svg_faces(const void *const *wires, int wires_count);
+void *tp_svg_place(const void *s, double x, double y, int flip);
 int tp_font_find(const char *name, int style);
 int tp_font_check(const char *path);
 int tp_font_register(const char *path, int override_, int single_stroke);
@@ -807,6 +810,23 @@ MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet_unfold(raw_shape *shell, int32_t has_
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet_wrap_strip(raw_shape *strip, double *frame, double angle, double radius, double allowance) {
   void *result = tp_sheet_wrap_strip(strip->shape, frame, angle, radius, allowance);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_svg_wire(double *segs, int32_t count, int32_t closed) {
+  void *result = tp_svg_wire(segs, count, closed);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_svg_faces(raw_shape **wires) {
+  const void **wires_c = unwrap_all(wires);
+  void *result = tp_svg_faces(wires_c, Moonbit_array_length(wires));
+  free((void *)wires_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_svg_place(raw_shape *s, double x, double y, int32_t flip) {
+  void *result = tp_svg_place(s->shape, x, y, flip);
   return wrap(result);
 }
 

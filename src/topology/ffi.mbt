@@ -482,6 +482,21 @@ extern "C" fn raw_sheet_unfold(shell : RawShape, has_parameters : Bool, thicknes
 extern "C" fn raw_sheet_wrap_strip(strip : RawShape, frame : FixedArray[Double], angle : Double, radius : Double, allowance : Double) -> RawShape = "mbt_tp_sheet_wrap_strip"
 
 ///|
+/// edges that can be made, in order, as one wire (closed: closing segment added); null if none
+#borrow(segs)
+extern "C" fn raw_svg_wire(segs : FixedArray[Double], count : Int, closed : Bool) -> RawShape = "mbt_tp_svg_wire"
+
+///|
+/// faces_from_wire_soup: a compound of faces; error "InvalidWiresForFace: ..." if not coplanar
+#borrow(wires)
+extern "C" fn raw_svg_faces(wires : FixedArray[RawShape]) -> RawShape = "mbt_tp_svg_faces"
+
+///|
+/// translate by (x, y), then mirror about the X axis (orientation kept) if flip
+#borrow(s)
+extern "C" fn raw_svg_place(s : RawShape, x : Double, y : Double, flip : Bool) -> RawShape = "mbt_tp_svg_place"
+
+///|
 /// FontManager.find_font; buffer: one font; 0 when none
 #borrow(name)
 extern "C" fn raw_font_find(name : Bytes, style : Int) -> Int = "mbt_tp_font_find"
