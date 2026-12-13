@@ -31,8 +31,8 @@ int tp_export_gltf_xde(const void *const *nodes, int nodes_count, double *meta, 
 // HLRBRep_Algo; compound of (visible, hidden) compounds
 void *tp_hlr(const void *s, double *params, int mode);
 int tp_edge_is_subset(const void *inner, const void *outer, double tolerance, int samples);
-// null unless collinear and touching
-void *tp_merge_lines(const void *a, const void *b, double tolerance);
+// null unless on one curve and touching
+void *tp_merge_edges(const void *a, const void *b, double tolerance);
 // buffer: curve data for SVG (mode 0) or DXF (mode 1)
 int tp_edge_export_data(const void *e, int mode);
 // 1 wires not in faces, 2 edges not in wires, 3 wire edges (WireExplorer)

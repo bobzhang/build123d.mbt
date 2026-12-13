@@ -399,10 +399,11 @@ pub fn Edge::is_subset_of(
 }
 
 ///|
-/// Two edges on the same line that touch or overlap, as one edge (build123d
-/// `Edge.merge` for lines); `None` otherwise.
-fn merge_lines(a : Edge, b : Edge, tolerance : Double) -> Edge? {
-  let raw = raw_merge_lines(raw_of(a), raw_of(b), tolerance)
+/// Two edges on the same curve that touch or overlap, as one edge running
+/// the way `a` does (build123d `Edge.merge`, without `to_analytic`); `None`
+/// otherwise.
+fn merge_two(a : Edge, b : Edge, tolerance : Double) -> Edge? {
+  let raw = raw_merge_edges(raw_of(a), raw_of(b), tolerance)
   if raw_is_null(raw) {
     None
   } else {
@@ -473,7 +474,7 @@ fn merge_edges(edges : Array[Edge], tolerance : Double) -> Array[Edge] raise {
     let mut j = i + 1
     while j < merged.length() {
       let both = if boxes[i].intersects(boxes[j], tolerance~) {
-        merge_lines(merged[i], merged[j], tolerance)
+        merge_two(merged[i], merged[j], tolerance)
       } else {
         None
       }

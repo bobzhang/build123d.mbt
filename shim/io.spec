@@ -18,7 +18,7 @@ bool tp_export_gltf_xde(shapes nodes, doubles meta, string names, string path, d
 # --- drawings
 shape tp_hlr(shape s, doubles params, int mode)             # HLRBRep_Algo; compound of (visible, hidden) compounds
 bool tp_edge_is_subset(shape inner, shape outer, double tolerance, int samples)
-shape tp_merge_lines(shape a, shape b, double tolerance)    # null unless collinear and touching
+shape tp_merge_edges(shape a, shape b, double tolerance)    # null unless on one curve and touching
 int tp_edge_export_data(shape e, int mode)                  # buffer: curve data for SVG (mode 0) or DXF (mode 1)
 shape tp_export_parts(shape s, int mode)                    # 1 wires not in faces, 2 edges not in wires, 3 wire edges (WireExplorer)
 # --- meshes

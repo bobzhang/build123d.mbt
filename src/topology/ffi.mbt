@@ -82,9 +82,9 @@ extern "C" fn raw_hlr(s : RawShape, params : FixedArray[Double], mode : Int) -> 
 extern "C" fn raw_edge_is_subset(inner : RawShape, outer : RawShape, tolerance : Double, samples : Int) -> Bool = "mbt_tp_edge_is_subset"
 
 ///|
-/// null unless collinear and touching
+/// null unless on one curve and touching
 #borrow(a, b)
-extern "C" fn raw_merge_lines(a : RawShape, b : RawShape, tolerance : Double) -> RawShape = "mbt_tp_merge_lines"
+extern "C" fn raw_merge_edges(a : RawShape, b : RawShape, tolerance : Double) -> RawShape = "mbt_tp_merge_edges"
 
 ///|
 /// buffer: curve data for SVG (mode 0) or DXF (mode 1)

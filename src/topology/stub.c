@@ -27,7 +27,7 @@ int tp_export_step_xde(const void *const *nodes, int nodes_count, double *meta, 
 int tp_export_gltf_xde(const void *const *nodes, int nodes_count, double *meta, const char *names, const char *path, double length_unit, int binary, double linear_deflection, double angular_deflection);
 void *tp_hlr(const void *s, double *params, int mode);
 int tp_edge_is_subset(const void *inner, const void *outer, double tolerance, int samples);
-void *tp_merge_lines(const void *a, const void *b, double tolerance);
+void *tp_merge_edges(const void *a, const void *b, double tolerance);
 int tp_edge_export_data(const void *e, int mode);
 void *tp_export_parts(const void *s, int mode);
 int tp_mesh_shape(const void *s, double *parts, double linear_deflection, double angular_deflection);
@@ -260,8 +260,8 @@ MOONBIT_FFI_EXPORT int32_t mbt_tp_edge_is_subset(raw_shape *inner, raw_shape *ou
   return result;
 }
 
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_merge_lines(raw_shape *a, raw_shape *b, double tolerance) {
-  void *result = tp_merge_lines(a->shape, b->shape, tolerance);
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_merge_edges(raw_shape *a, raw_shape *b, double tolerance) {
+  void *result = tp_merge_edges(a->shape, b->shape, tolerance);
   return wrap(result);
 }
 

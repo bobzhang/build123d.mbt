@@ -5,6 +5,7 @@
 #include "occt_util.hpp"
 #include "topo_api.h"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -15,6 +16,13 @@
 #include <unistd.h>
 
 #include <APIHeaderSection_MakeHeader.hxx>
+#include <BRep_Tool.hxx>
+#include <Geom_TrimmedCurve.hxx>
+#include <GCPnts_AbscissaPoint.hxx>
+#include <BRepAdaptor_Curve.hxx>
+#include <BRepBuilderAPI_MakeEdge.hxx>
+#include <BRepBuilderAPI_MakeVertex.hxx>
+#include <BRepExtrema_DistShapeShape.hxx>
 #include <BRepBuilderAPI_Copy.hxx>
 #include <BRepBuilderAPI_MakeSolid.hxx>
 #include <BRepBuilderAPI_Sewing.hxx>
@@ -628,37 +636,125 @@ int tp_edge_is_subset(const void *inner, const void *outer, double tolerance, in
   });
 }
 
-// Two lines on one carrier that touch or overlap, as one line; null if not.
-void *tp_merge_lines(const void *a, const void *b, double tolerance) {
+namespace {
+
+double py_mod(double a, double b) { return a - b * std::floor(a / b); }
+
+bool sampled_subset(const TopoDS_Edge &inner, const TopoDS_Shape &outer, double tolerance,
+                    int samples) {
+  if (inner.IsSame(outer)) return true;
+  BRepAdaptor_Curve c(inner);
+  double u0 = c.FirstParameter(), u1 = c.LastParameter();
+  for (int i = 0; i <= samples; ++i) {
+    int k = i == 0 ? 0 : i == 1 ? samples : i - 1;
+    gp_Pnt p = c.Value(u0 + (u1 - u0) * k / samples);
+    BRepExtrema_DistShapeShape d(BRepBuilderAPI_MakeVertex(p).Vertex(), outer);
+    if (!d.IsDone() || d.Value() > tolerance) return false;
+  }
+  return true;
+}
+
+// build123d _extended_to: `base` extended along its own curve to take in
+// `extra`, if `extra` lies on that curve and the two touch or overlap.
+bool extended_to(const TopoDS_Edge &base, const TopoDS_Edge &extra, double tolerance,
+                 TopoDS_Edge &result) {
+  double first, last;
+  Handle(Geom_Curve) curve = BRep_Tool::Curve(base, first, last);
+  if (curve.IsNull()) return false;
+  if (auto trimmed = Handle(Geom_TrimmedCurve)::DownCast(curve)) curve = trimmed->BasisCurve();
+  BRepAdaptor_Curve ce(extra);
+  double e0 = ce.FirstParameter(), e1 = ce.LastParameter();
+  // build123d's position_at(u, PARAMETER) runs the way the edge does
+  bool rev = extra.Orientation() == TopAbs_REVERSED;
+  double params[3];
+  const double us[3] = {0.0, 0.5, 1.0};
+  for (int i = 0; i < 3; ++i) {
+    double u = rev ? 1.0 - us[i] : us[i];
+    GeomAPI_ProjectPointOnCurve projector(ce.Value(e0 + u * (e1 - e0)), curve);
+    if (projector.NbPoints() == 0 || projector.LowerDistance() > tolerance) return false;
+    params[i] = projector.LowerDistanceParameter();
+  }
+  double length = GCPnts_AbscissaPoint::Length(BRepAdaptor_Curve(base));
+  double slack = tolerance * (last - first) / length;
+  double low, high;
+  if (curve->IsPeriodic()) {
+    double period = curve->Period();
+    double start, span = py_mod(params[2] - params[0], period);
+    if (py_mod(params[1] - params[0], period) > span) {
+      start = params[2];
+      span = period - span;
+    } else {
+      start = params[0];
+    }
+    double offset = py_mod(start - first, period);
+    if (offset <= last - first + slack) {
+      low = first;
+      high = first + std::max(last - first, offset + span);
+    } else if (offset + span >= period - slack) {
+      low = start;
+      high = start + std::max(span, period - offset + last - first);
+    } else {
+      return false;
+    }
+    high = std::min(high, low + period);
+  } else {
+    low = std::min(params[0], params[2]);
+    high = std::max(params[0], params[2]);
+    if (low > last + slack || high < first - slack) return false;
+    low = std::min(low, first);
+    high = std::max(high, last);
+  }
+  BRepBuilderAPI_MakeEdge builder(curve, low, high);
+  if (!builder.IsDone()) return false;
+  if (!sampled_subset(extra, builder.Edge(), tolerance, 16)) return false;
+  result = builder.Edge();
+  return true;
+}
+
+// The point at the middle of the edge's length, and the tangent there in the
+// direction the edge runs.
+void middle_of(const TopoDS_Edge &edge, gp_Pnt &point, gp_Vec &tangent) {
+  BRepAdaptor_Curve c(edge);
+  double u0 = c.FirstParameter(), u1 = c.LastParameter();
+  double length = GCPnts_AbscissaPoint::Length(c);
+  GCPnts_AbscissaPoint at(c, length / 2, u0);
+  double u = at.IsDone() ? at.Parameter() : (u0 + u1) / 2;
+  c.D1(u, point, tangent);
+  if (edge.Orientation() == TopAbs_REVERSED) tangent.Reverse();
+}
+
+}  // namespace
+
+// build123d Edge.merge: one edge in place of two that lie on the same curve
+// and touch or overlap, running the way `a` does; null if there is none.
+void *tp_merge_edges(const void *a, const void *b, double tolerance) {
   return guard("merge", (void *)nullptr, [&]() -> void * {
-    BRepAdaptor_Curve ca(TopoDS::Edge(S(a))), cb(TopoDS::Edge(S(b)));
-    if (ca.GetType() != GeomAbs_Line || cb.GetType() != GeomAbs_Line) {
-      g_error = "merge: not lines";
+    const TopoDS_Edge &ea = TopoDS::Edge(S(a));
+    const TopoDS_Edge &eb = TopoDS::Edge(S(b));
+    BRepExtrema_DistShapeShape dist(ea, eb);
+    if (!dist.IsDone() || dist.Value() > tolerance) return nullptr;
+    if (sampled_subset(eb, ea, tolerance, 16)) return wrap(ea);
+    TopoDS_Edge merged;
+    if (sampled_subset(ea, eb, tolerance, 16)) {
+      merged = eb;
+    } else if (!extended_to(ea, eb, tolerance, merged) &&
+               !extended_to(eb, ea, tolerance, merged)) {
       return nullptr;
     }
-    gp_Lin line = ca.Line();
-    gp_Pnt p[4] = {ca.Value(ca.FirstParameter()), ca.Value(ca.LastParameter()),
-                   cb.Value(cb.FirstParameter()), cb.Value(cb.LastParameter())};
-    for (int i = 2; i < 4; ++i)
-      if (line.Distance(p[i]) > tolerance) {
-        g_error = "merge: not on one line";
-        return nullptr;
-      }
-    gp_Vec d(line.Direction());
-    double t[4];
-    for (int i = 0; i < 4; ++i) t[i] = gp_Vec(line.Location(), p[i]).Dot(d);
-    double a0 = std::min(t[0], t[1]), a1 = std::max(t[0], t[1]);
-    double b0 = std::min(t[2], t[3]), b1 = std::max(t[2], t[3]);
-    if (b0 > a1 + tolerance || b1 < a0 - tolerance) {
-      g_error = "merge: apart";
-      return nullptr;
-    }
-    double lo = std::min(a0, b0), hi = std::max(a1, b1);
-    // keep the direction of a
-    bool forward = t[1] >= t[0];
-    gp_Pnt start = line.Location().Translated(d * (forward ? lo : hi));
-    gp_Pnt end = line.Location().Translated(d * (forward ? hi : lo));
-    return wrap(BRepBuilderAPI_MakeEdge(start, end).Edge());
+    gp_Pnt mid;
+    gp_Vec along_a;
+    middle_of(ea, mid, along_a);
+    BRepAdaptor_Curve cm(merged);
+    double mf, ml;
+    GeomAPI_ProjectPointOnCurve on(mid, BRep_Tool::Curve(merged, mf, ml));
+    gp_Pnt p;
+    gp_Vec along;
+    double u = on.NbPoints() > 0 ? on.LowerDistanceParameter()
+                                 : (cm.FirstParameter() + cm.LastParameter()) / 2;
+    cm.D1(u, p, along);
+    if (merged.Orientation() == TopAbs_REVERSED) along.Reverse();
+    if (along.Dot(along_a) < 0) merged.Reverse();
+    return wrap(merged);
   });
 }
 
