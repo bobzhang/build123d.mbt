@@ -12,6 +12,8 @@ pub fn bounding_box(Array[&@topology.AnyShape]) -> Compound3 raise
 
 pub fn chamfer_vertices(&@topology.AnyShape, Double, Array[@topology.Vertex], length2? : Double, angle? : Double, reference? : @topology.Edge) -> Sketch raise
 
+pub fn draft(&@topology.AnyShape, Array[@topology.Face], @geometry.Plane, Double) -> Part raise
+
 pub fn extrude(&@topology.AnyShape, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double, clean? : Bool) -> Part raise
 
 pub fn fillet_vertices(&@topology.AnyShape, Double, Array[@topology.Vertex]) -> Sketch raise
@@ -26,7 +28,15 @@ pub fn mirror(Array[&@topology.AnyShape], about? : @geometry.Plane) -> Compound3
 
 pub fn offset(Array[&@topology.AnyShape], Double, openings? : Array[@topology.Face], kind? : @enums.Kind, side? : @enums.Side, closed? : Bool) -> Compound3 raise
 
+pub fn project(Array[&@topology.AnyShape], @geometry.Plane, target? : &@topology.AnyShape) -> Compound3 raise
+
+pub fn[P : VectorLike] project_points(Array[P], @geometry.Plane) -> Array[@geometry.Vector]
+
+pub fn[P : VectorLike, Q : VectorLike, R : VectorLike] project_workplane(P, Q, R, Double) -> @geometry.Plane raise
+
 pub fn revolve(&@topology.AnyShape, axis? : @geometry.Axis, revolution_arc? : Double, clean? : Bool) -> Part raise
+
+pub fn scale(Array[&@topology.AnyShape], Double, about? : @geometry.Vector) -> Compound3 raise
 
 pub fn section(&@topology.AnyShape, section_by? : Array[@geometry.Plane], height? : Double, clean? : Bool) -> Sketch raise
 
