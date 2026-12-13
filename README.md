@@ -19,10 +19,12 @@ shim. It runs on MoonBit's native target.
 | algebra mode: `objects_part.py`, `objects_sketch.py`, `objects_curve.py`, Part/Sketch/Curve, `Pos`/`Rot`, location lists | `src/build123d` | the objects with build123d's names, arguments and defaults; operators `+ - &` |
 | `operations_part.py`, `operations_generic.py`, `operations_sketch.py` | `src/build123d` | extrude (amount, taper, until), revolve, loft, sweep, section, thicken, draft, mirror, offset, split, scale, project, bounding_box, make_face, make_hull, trace |
 | builder mode: `build_part.py`, `build_sketch.py`, `build_line.py` | `src/build123d/builders.mbt` | BuildPart, BuildSketch, BuildLine with modes, locations, workplanes, pending faces/edges and `Select.LAST`/`NEW` selectors |
+| `importers.py`, `import_dxf.py` | `src/importers` | STEP (with assemblies, names, colours), BREP, STL, DXF |
+| `exporters.py`, `exporters3d.py`, `mesher.py` | `src/exporters` | STEP (with assemblies), BREP, STL, glTF, OBJ, 3MF; SVG and DXF drawings with hidden-line removal |
 
-Still to come: joints, packing, drafting and text, sheet metal, importers
-and exporters beyond STEP/STL, silhouettes and UV wrapping, constrained
-arcs and lines, and the few objects that depend on them.
+Still to come: joints, packing, drafting and text, sheet metal, SVG import,
+mesh-to-B-rep conversion, silhouettes and UV wrapping, constrained arcs and
+lines, and the few objects that depend on them.
 
 ## Example
 
@@ -171,12 +173,14 @@ some of build123d's API changes shape:
 ## Layout
 
 - `src/geometry`, `src/enums`, `src/topology`: the library's lower layers;
-  `src/build123d`: the algebra objects, operations and builders.
+  `src/build123d`: the algebra objects, operations and builders;
+  `src/importers`, `src/exporters`: file formats.
   `tools/gen_objects.py` generates the trait plumbing each object shares.
-- `shim/`: the C++ side. `topo_shim.cpp` holds one function per OpenCascade
-  operation; `tools/gen_ffi.py` generates its C header, the MoonBit externs
-  (`src/topology/ffi.mbt`) and the C glue (`src/topology/stub.c`) from one
-  spec. `tools/gen_extends.py` generates `src/topology/extends.mbt`.
+- `shim/`: the C++ side, one `*_shim.cpp` per area (`make`, `one_d`,
+  `two_d`, `three_d`, `io`, ...) with one function per OpenCascade
+  operation; `tools/gen_ffi.py` generates the C header, the MoonBit externs
+  (`src/topology/ffi.mbt`) and the C glue (`src/topology/stub.c`) from the
+  `shim/*.spec` files. `tools/gen_extends.py` generates `src/topology/extends.mbt`.
 
 ## License
 
