@@ -39,6 +39,7 @@ jobs:
           moonx tools/gen_extends.mbtx
           moonx tools/gen_objects.mbtx
           git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)" || { git status --short; exit 1; }
 
       - name: Build the C++ shim
         run: moonx shim/build.mbtx
@@ -48,6 +49,8 @@ jobs:
           moon check --target native
           moon info --target native
           git diff --exit-code
+          # a new package's interface file must be committed too
+          test -z "$(git ls-files --others --exclude-standard)" || { git status --short; exit 1; }
 
       - name: Test
         run: moon test --target native

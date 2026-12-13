@@ -179,7 +179,7 @@ async fn configure_occt(occt : String, out : String) -> Unit {
 async fn patch_flags(occt : String) -> Unit {
   let flags = "\{occt}/src/adm/cmake/occt_defs_flags.cmake"
   if !@fs.exists(flags) {
-    return
+    fail("wasm/build: \{flags} is missing; is \{occt}/src an OpenCascade source tree?")
   }
   let text = @fs.read_file(flags).text()
   if text.contains("NOT EMSCRIPTEN") {
@@ -191,6 +191,10 @@ async fn patch_flags(occt : String) -> Unit {
     let patched = text.exact_view(end=i).to_owned() + new +
       text.exact_view(start=i + old.length()).to_owned()
     @fs.write_file(flags, patched)
+  } else {
+    // a silent miss would build OpenCascade with signal conversion, whose
+    // setjmp/longjmp breaks under WebAssembly at run time
+    fail("wasm/build: the add_definitions(-DOCC_CONVERT_SIGNALS) block of \{flags} has changed; update patch_flags")
   }
 }
 
