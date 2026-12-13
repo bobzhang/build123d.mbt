@@ -20,10 +20,11 @@ shim. It runs on MoonBit's native target.
 | `operations_part.py`, `operations_generic.py`, `operations_sketch.py` | `src/build123d` | extrude (amount, taper, until), revolve, loft, sweep, section, thicken, draft, mirror, offset, split, scale, project, bounding_box, make_face, make_hull, trace |
 | builder mode: `build_part.py`, `build_sketch.py`, `build_line.py` | `src/build123d/builders.mbt` | BuildPart, BuildSketch, BuildLine with modes, locations, workplanes, pending faces/edges and `Select.LAST`/`NEW` selectors |
 | `joints.py`, `pack.py` | `src/build123d` | Rigid, Revolute, Linear, Cylindrical and Ball joints (kept in a `JointDict` beside the part); `pack` |
+| `drafting.py`, `objects_sketch.py` Text, text in `composite.py` | `src/build123d`, `src/topology/text.mbt` | Text (system fonts and build123d's single-line font), Drafting, Arrow, DimensionLine, ExtensionLine, TechnicalDrawing; native only, the web build has no fonts |
 | `importers.py`, `import_dxf.py` | `src/importers` | STEP (with assemblies, names, colours), BREP, STL, DXF |
 | `exporters.py`, `exporters3d.py`, `mesher.py` | `src/exporters` | STEP (with assemblies), BREP, STL, glTF, OBJ, 3MF; SVG and DXF drawings with hidden-line removal |
 
-Still to come: drafting and text, sheet metal, SVG import,
+Still to come: sheet metal, SVG import,
 mesh-to-B-rep conversion, silhouettes and UV wrapping, constrained arcs and
 lines, and the few objects that depend on them.
 

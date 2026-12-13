@@ -5649,3 +5649,1000 @@ pub fn[L : Places] FilletPolyline::at_each(self : FilletPolyline, places : L) ->
 pub impl Show for FilletPolyline with output(self, logger) {
   logger.write_string(describe("FilletPolyline", self))
 }
+
+// --- Text
+
+///|
+pub struct Text {
+  priv base : Sketch
+  txt : String
+  font_size : Double
+  font : String
+  font_path : String
+  font_style : @enums.FontStyle
+  text_align : (@enums.TextAlign, @enums.TextAlign)
+  position_on_path : Double
+  single_line_width : Double
+  rotation : Double
+}
+
+///|
+pub impl @topology.AnyShape for Text with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for Text with class_type(_) {
+  Compound
+}
+
+///|
+pub impl @topology.ShapeLike for Text with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data), txt: "", font_size: 0.0, font: "", font_path: "", font_style: Regular, text_align: (Center, Center), position_on_path: 0.0, single_line_width: 0.0, rotation: 0.0 }
+}
+
+///|
+pub impl @topology.ShapeLike for Text with dim(_) {
+  Some(2)
+}
+
+///|
+pub impl @topology.ShapeLike for Text with order(_) {
+  4.0
+}
+
+///|
+pub impl @topology.ShapeLike for Text with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for Text with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub extend Text with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend Text with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, tessellate, edge_polylines}
+
+///|
+/// Fuse with `other` (build123d `+`).
+pub fn Text::add(self : Text, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::add(self, [other]))
+}
+
+///|
+/// Cut `other` away (build123d `-`).
+pub fn Text::sub(self : Text, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Text::intersect(self : Text, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
+/// Fuse with all of `others` at once (build123d `fuse`).
+pub fn[T : @topology.AnyShape] Text::fuse(
+  self : Text,
+  others : Array[T],
+  glue? : Bool = false,
+  tol? : Double,
+) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::fuse(self, others, glue~, tol?=tol))
+}
+
+///|
+/// Cut all of `others` away at once (build123d `cut`).
+pub fn[T : @topology.AnyShape] Text::cut(self : Text, others : Array[T]) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn Text::extrude(
+  self : Text,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn Text::revolve(
+  self : Text,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn Text::fillet(
+  self : Text,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn Text::chamfer(
+  self : Text,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn Text::offset(
+  self : Text,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
+}
+
+///|
+/// The object as a plain Sketch.
+pub fn Text::sketch(self : Text) -> Sketch {
+  (@topology.ShapeLike::from_data(self.shape_data()) : Sketch)
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn Text::at(self : Text, place : &Placement) -> Text raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] Text::at_each(self : Text, places : L) -> Array[Text] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for Text with output(self, logger) {
+  logger.write_string(describe("Text", self))
+}
+
+// --- ArrowHead
+
+///|
+pub struct ArrowHead {
+  priv base : Sketch
+}
+
+///|
+pub impl @topology.AnyShape for ArrowHead with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for ArrowHead with class_type(_) {
+  Compound
+}
+
+///|
+pub impl @topology.ShapeLike for ArrowHead with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data) }
+}
+
+///|
+pub impl @topology.ShapeLike for ArrowHead with dim(_) {
+  Some(2)
+}
+
+///|
+pub impl @topology.ShapeLike for ArrowHead with order(_) {
+  4.0
+}
+
+///|
+pub impl @topology.ShapeLike for ArrowHead with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for ArrowHead with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub extend ArrowHead with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend ArrowHead with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, tessellate, edge_polylines}
+
+///|
+/// Fuse with `other` (build123d `+`).
+pub fn ArrowHead::add(self : ArrowHead, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::add(self, [other]))
+}
+
+///|
+/// Cut `other` away (build123d `-`).
+pub fn ArrowHead::sub(self : ArrowHead, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn ArrowHead::intersect(self : ArrowHead, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
+/// Fuse with all of `others` at once (build123d `fuse`).
+pub fn[T : @topology.AnyShape] ArrowHead::fuse(
+  self : ArrowHead,
+  others : Array[T],
+  glue? : Bool = false,
+  tol? : Double,
+) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::fuse(self, others, glue~, tol?=tol))
+}
+
+///|
+/// Cut all of `others` away at once (build123d `cut`).
+pub fn[T : @topology.AnyShape] ArrowHead::cut(self : ArrowHead, others : Array[T]) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn ArrowHead::extrude(
+  self : ArrowHead,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn ArrowHead::revolve(
+  self : ArrowHead,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn ArrowHead::fillet(
+  self : ArrowHead,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn ArrowHead::chamfer(
+  self : ArrowHead,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn ArrowHead::offset(
+  self : ArrowHead,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
+}
+
+///|
+/// The object as a plain Sketch.
+pub fn ArrowHead::sketch(self : ArrowHead) -> Sketch {
+  (@topology.ShapeLike::from_data(self.shape_data()) : Sketch)
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn ArrowHead::at(self : ArrowHead, place : &Placement) -> ArrowHead raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] ArrowHead::at_each(self : ArrowHead, places : L) -> Array[ArrowHead] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for ArrowHead with output(self, logger) {
+  logger.write_string(describe("ArrowHead", self))
+}
+
+// --- Arrow
+
+///|
+pub struct Arrow {
+  priv base : Sketch
+}
+
+///|
+pub impl @topology.AnyShape for Arrow with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for Arrow with class_type(_) {
+  Compound
+}
+
+///|
+pub impl @topology.ShapeLike for Arrow with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data) }
+}
+
+///|
+pub impl @topology.ShapeLike for Arrow with dim(_) {
+  Some(2)
+}
+
+///|
+pub impl @topology.ShapeLike for Arrow with order(_) {
+  4.0
+}
+
+///|
+pub impl @topology.ShapeLike for Arrow with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for Arrow with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub extend Arrow with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend Arrow with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, tessellate, edge_polylines}
+
+///|
+/// Fuse with `other` (build123d `+`).
+pub fn Arrow::add(self : Arrow, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::add(self, [other]))
+}
+
+///|
+/// Cut `other` away (build123d `-`).
+pub fn Arrow::sub(self : Arrow, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn Arrow::intersect(self : Arrow, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
+/// Fuse with all of `others` at once (build123d `fuse`).
+pub fn[T : @topology.AnyShape] Arrow::fuse(
+  self : Arrow,
+  others : Array[T],
+  glue? : Bool = false,
+  tol? : Double,
+) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::fuse(self, others, glue~, tol?=tol))
+}
+
+///|
+/// Cut all of `others` away at once (build123d `cut`).
+pub fn[T : @topology.AnyShape] Arrow::cut(self : Arrow, others : Array[T]) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn Arrow::extrude(
+  self : Arrow,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn Arrow::revolve(
+  self : Arrow,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn Arrow::fillet(
+  self : Arrow,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn Arrow::chamfer(
+  self : Arrow,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn Arrow::offset(
+  self : Arrow,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
+}
+
+///|
+/// The object as a plain Sketch.
+pub fn Arrow::sketch(self : Arrow) -> Sketch {
+  (@topology.ShapeLike::from_data(self.shape_data()) : Sketch)
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn Arrow::at(self : Arrow, place : &Placement) -> Arrow raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] Arrow::at_each(self : Arrow, places : L) -> Array[Arrow] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for Arrow with output(self, logger) {
+  logger.write_string(describe("Arrow", self))
+}
+
+// --- DimensionLine
+
+///|
+pub struct DimensionLine {
+  priv base : Sketch
+  dimension : Double
+  label_str : String
+}
+
+///|
+pub impl @topology.AnyShape for DimensionLine with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for DimensionLine with class_type(_) {
+  Compound
+}
+
+///|
+pub impl @topology.ShapeLike for DimensionLine with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data), dimension: 0.0, label_str: "" }
+}
+
+///|
+pub impl @topology.ShapeLike for DimensionLine with dim(_) {
+  Some(2)
+}
+
+///|
+pub impl @topology.ShapeLike for DimensionLine with order(_) {
+  4.0
+}
+
+///|
+pub impl @topology.ShapeLike for DimensionLine with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for DimensionLine with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub extend DimensionLine with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend DimensionLine with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, tessellate, edge_polylines}
+
+///|
+/// Fuse with `other` (build123d `+`).
+pub fn DimensionLine::add(self : DimensionLine, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::add(self, [other]))
+}
+
+///|
+/// Cut `other` away (build123d `-`).
+pub fn DimensionLine::sub(self : DimensionLine, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn DimensionLine::intersect(self : DimensionLine, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
+/// Fuse with all of `others` at once (build123d `fuse`).
+pub fn[T : @topology.AnyShape] DimensionLine::fuse(
+  self : DimensionLine,
+  others : Array[T],
+  glue? : Bool = false,
+  tol? : Double,
+) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::fuse(self, others, glue~, tol?=tol))
+}
+
+///|
+/// Cut all of `others` away at once (build123d `cut`).
+pub fn[T : @topology.AnyShape] DimensionLine::cut(self : DimensionLine, others : Array[T]) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn DimensionLine::extrude(
+  self : DimensionLine,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn DimensionLine::revolve(
+  self : DimensionLine,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn DimensionLine::fillet(
+  self : DimensionLine,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn DimensionLine::chamfer(
+  self : DimensionLine,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn DimensionLine::offset(
+  self : DimensionLine,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
+}
+
+///|
+/// The object as a plain Sketch.
+pub fn DimensionLine::sketch(self : DimensionLine) -> Sketch {
+  (@topology.ShapeLike::from_data(self.shape_data()) : Sketch)
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn DimensionLine::at(self : DimensionLine, place : &Placement) -> DimensionLine raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] DimensionLine::at_each(self : DimensionLine, places : L) -> Array[DimensionLine] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for DimensionLine with output(self, logger) {
+  logger.write_string(describe("DimensionLine", self))
+}
+
+// --- ExtensionLine
+
+///|
+pub struct ExtensionLine {
+  priv base : Sketch
+  dimension : Double
+  label_str : String
+}
+
+///|
+pub impl @topology.AnyShape for ExtensionLine with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for ExtensionLine with class_type(_) {
+  Compound
+}
+
+///|
+pub impl @topology.ShapeLike for ExtensionLine with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data), dimension: 0.0, label_str: "" }
+}
+
+///|
+pub impl @topology.ShapeLike for ExtensionLine with dim(_) {
+  Some(2)
+}
+
+///|
+pub impl @topology.ShapeLike for ExtensionLine with order(_) {
+  4.0
+}
+
+///|
+pub impl @topology.ShapeLike for ExtensionLine with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for ExtensionLine with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub extend ExtensionLine with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend ExtensionLine with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, tessellate, edge_polylines}
+
+///|
+/// Fuse with `other` (build123d `+`).
+pub fn ExtensionLine::add(self : ExtensionLine, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::add(self, [other]))
+}
+
+///|
+/// Cut `other` away (build123d `-`).
+pub fn ExtensionLine::sub(self : ExtensionLine, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn ExtensionLine::intersect(self : ExtensionLine, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
+/// Fuse with all of `others` at once (build123d `fuse`).
+pub fn[T : @topology.AnyShape] ExtensionLine::fuse(
+  self : ExtensionLine,
+  others : Array[T],
+  glue? : Bool = false,
+  tol? : Double,
+) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::fuse(self, others, glue~, tol?=tol))
+}
+
+///|
+/// Cut all of `others` away at once (build123d `cut`).
+pub fn[T : @topology.AnyShape] ExtensionLine::cut(self : ExtensionLine, others : Array[T]) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn ExtensionLine::extrude(
+  self : ExtensionLine,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn ExtensionLine::revolve(
+  self : ExtensionLine,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn ExtensionLine::fillet(
+  self : ExtensionLine,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn ExtensionLine::chamfer(
+  self : ExtensionLine,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn ExtensionLine::offset(
+  self : ExtensionLine,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
+}
+
+///|
+/// The object as a plain Sketch.
+pub fn ExtensionLine::sketch(self : ExtensionLine) -> Sketch {
+  (@topology.ShapeLike::from_data(self.shape_data()) : Sketch)
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn ExtensionLine::at(self : ExtensionLine, place : &Placement) -> ExtensionLine raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] ExtensionLine::at_each(self : ExtensionLine, places : L) -> Array[ExtensionLine] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for ExtensionLine with output(self, logger) {
+  logger.write_string(describe("ExtensionLine", self))
+}
+
+// --- TechnicalDrawing
+
+///|
+pub struct TechnicalDrawing {
+  priv base : Sketch
+}
+
+///|
+pub impl @topology.AnyShape for TechnicalDrawing with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for TechnicalDrawing with class_type(_) {
+  Compound
+}
+
+///|
+pub impl @topology.ShapeLike for TechnicalDrawing with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data) }
+}
+
+///|
+pub impl @topology.ShapeLike for TechnicalDrawing with dim(_) {
+  Some(2)
+}
+
+///|
+pub impl @topology.ShapeLike for TechnicalDrawing with order(_) {
+  4.0
+}
+
+///|
+pub impl @topology.ShapeLike for TechnicalDrawing with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for TechnicalDrawing with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub extend TechnicalDrawing with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend TechnicalDrawing with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, tessellate, edge_polylines}
+
+///|
+/// Fuse with `other` (build123d `+`).
+pub fn TechnicalDrawing::add(self : TechnicalDrawing, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::add(self, [other]))
+}
+
+///|
+/// Cut `other` away (build123d `-`).
+pub fn TechnicalDrawing::sub(self : TechnicalDrawing, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Keep what is common with `other` (build123d `&`).
+pub fn TechnicalDrawing::intersect(self : TechnicalDrawing, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(self.as_shape().common([other]))
+}
+
+///|
+/// Fuse with all of `others` at once (build123d `fuse`).
+pub fn[T : @topology.AnyShape] TechnicalDrawing::fuse(
+  self : TechnicalDrawing,
+  others : Array[T],
+  glue? : Bool = false,
+  tol? : Double,
+) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::fuse(self, others, glue~, tol?=tol))
+}
+
+///|
+/// Cut all of `others` away at once (build123d `cut`).
+pub fn[T : @topology.AnyShape] TechnicalDrawing::cut(self : TechnicalDrawing, others : Array[T]) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+pub fn TechnicalDrawing::extrude(
+  self : TechnicalDrawing,
+  amount? : Double,
+  dir? : @geometry.Vector,
+  until? : @enums.Until,
+  target? : &@topology.AnyShape,
+  both? : Bool = false,
+  taper? : Double = 0.0,
+) -> Part raise {
+  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+}
+
+///|
+/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+pub fn TechnicalDrawing::revolve(
+  self : TechnicalDrawing,
+  axis? : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc? : Double = 360.0,
+) -> Part raise {
+  revolve(self, axis~, revolution_arc~)
+}
+
+///|
+/// Round the given corners (build123d's 2D `fillet`).
+pub fn TechnicalDrawing::fillet(
+  self : TechnicalDrawing,
+  radius : Double,
+  vertices : Array[@topology.Vertex],
+) -> Sketch raise {
+  fillet_vertices(self, radius, vertices)
+}
+
+///|
+/// Chamfer the given corners (build123d's 2D `chamfer`).
+pub fn TechnicalDrawing::chamfer(
+  self : TechnicalDrawing,
+  length : Double,
+  vertices : Array[@topology.Vertex],
+  length2? : Double,
+  angle? : Double,
+) -> Sketch raise {
+  chamfer_vertices(self, length, vertices, length2?, angle?)
+}
+
+///|
+/// Offset in its plane (build123d `offset(sketch, amount)`).
+pub fn TechnicalDrawing::offset(
+  self : TechnicalDrawing,
+  amount : Double,
+  kind? : @enums.Kind = Arc,
+) -> Sketch raise {
+  offset([self], amount, kind~).sketch()
+}
+
+///|
+/// The object as a plain Sketch.
+pub fn TechnicalDrawing::sketch(self : TechnicalDrawing) -> Sketch {
+  (@topology.ShapeLike::from_data(self.shape_data()) : Sketch)
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn TechnicalDrawing::at(self : TechnicalDrawing, place : &Placement) -> TechnicalDrawing raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] TechnicalDrawing::at_each(self : TechnicalDrawing, places : L) -> Array[TechnicalDrawing] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for TechnicalDrawing with output(self, logger) {
+  logger.write_string(describe("TechnicalDrawing", self))
+}

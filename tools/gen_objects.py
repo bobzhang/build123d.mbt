@@ -41,6 +41,24 @@ OBJECTS = {
     "BSpline": "Edge", "ParabolicCenterArc": "Edge", "HyperbolicCenterArc": "Edge",
     # objects_curve.py: wires
     "Polyline": "Wire", "FilletPolyline": "Wire",
+    # objects_sketch.py: text; drafting.py
+    "Text": "Sketch", "ArrowHead": "Sketch", "Arrow": "Sketch",
+    "DimensionLine": "Sketch", "ExtensionLine": "Sketch", "TechnicalDrawing": "Sketch",
+}
+
+# Read-only attributes some objects keep (build123d's `self.x = ...` in
+# __init__): name -> [(field, type, default)]. The constructor sets them;
+# a copy made from shape data alone (moved, located, ...) gets the default.
+EXTRA = {
+    "Text": [
+        ("txt", "String", '""'), ("font_size", "Double", "0.0"), ("font", "String", '""'),
+        ("font_path", "String", '""'), ("font_style", "@enums.FontStyle", "Regular"),
+        ("text_align", "(@enums.TextAlign, @enums.TextAlign)", "(Center, Center)"),
+        ("position_on_path", "Double", "0.0"), ("single_line_width", "Double", "0.0"),
+        ("rotation", "Double", "0.0"),
+    ],
+    "DimensionLine": [("dimension", "Double", "0.0"), ("label_str", "String", '""')],
+    "ExtensionLine": [("dimension", "Double", "0.0"), ("label_str", "String", '""')],
 }
 
 # What each base contributes.
@@ -85,10 +103,13 @@ def gen(name, base):
     out = []
     w = out.append
     w(f"// --- {name}\n")
-    w(f"///|\npub struct {name} {{\n  priv base : {b['inner']}\n}}\n")
+    extra = EXTRA.get(name, [])
+    fields = "".join(f"  {f} : {t}\n" for f, t, _ in extra)
+    defaults = "".join(f", {f}: {d}" for f, _, d in extra)
+    w(f"///|\npub struct {name} {{\n  priv base : {b['inner']}\n{fields}}}\n")
     w(f"///|\npub impl @topology.AnyShape for {name} with shape_data(self) {{\n  self.base.shape_data()\n}}\n")
     w(f"///|\npub impl @topology.AnyShape for {name} with class_type(_) {{\n  {b['cls']}\n}}\n")
-    w(f"///|\npub impl @topology.ShapeLike for {name} with from_data(data) {{\n  {{ base: @topology.ShapeLike::from_data(data) }}\n}}\n")
+    w(f"///|\npub impl @topology.ShapeLike for {name} with from_data(data) {{\n  {{ base: @topology.ShapeLike::from_data(data){defaults} }}\n}}\n")
     w(f"///|\npub impl @topology.ShapeLike for {name} with dim(_) {{\n  {b['dim']}\n}}\n")
     w(f"///|\npub impl @topology.ShapeLike for {name} with order(_) {{\n  {b['order']}\n}}\n")
     w(f"///|\npub impl @topology.ShapeLike for {name} with center(self) {{\n  self.base.center()\n}}\n")
