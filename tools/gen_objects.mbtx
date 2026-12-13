@@ -272,32 +272,39 @@ fn is_name(c : UInt16) -> Bool {
 }
 
 ///|
-/// The text between `pub(open) trait <name>[: supertraits] {` and the first
-/// following line that is just `}`.
+/// The text between `pub(open) trait <name>[ : supertraits] {` (a
+/// declaration starting at column 0, all on one line) and the first following
+/// line that is just `}`.
 fn trait_body(src : String, name : String) -> String {
   let head = "pub(open) trait \{name}"
+  let n = src.length()
   let mut from = 0
   while src.exact_view(start=from).find(head) is Some(k) {
-    let i = from + k + head.length()
-    from = from + k + 1
-    // optional `: supertraits` (no `{`), then ` {`
-    let mut j = i
-    if j < src.length() && src.code_unit_at(j) == ':' {
-      while j < src.length() && src.code_unit_at(j) != '{' {
+    let at = from + k
+    from = at + 1
+    if at > 0 && src.code_unit_at(at - 1) != '\n' {
+      continue
+    }
+    let eol = match src.exact_view(start=at).find("\n") {
+      Some(len) => at + len
+      None => n
+    }
+    // optional spaces, optional `: supertraits`, then `{` on the same line
+    let mut j = at + head.length()
+    while j < eol && src.code_unit_at(j) == ' ' {
+      j += 1
+    }
+    if j < eol && src.code_unit_at(j) == ':' {
+      while j < eol && src.code_unit_at(j) != '{' {
         j += 1
       }
-      if j >= src.length() || src.code_unit_at(j - 1) != ' ' {
-        continue
-      }
-      j -= 1
     }
-    if j + 1 < src.length() &&
-      src.code_unit_at(j) == ' ' &&
-      src.code_unit_at(j + 1) == '{' {
-      let start = j + 2
-      guard src.exact_view(start~).find("\n}") is Some(len) else { continue }
-      return src.exact_view(start~, end=start + len).to_owned()
+    if j >= eol || src.code_unit_at(j) != '{' {
+      continue
     }
+    let start = j + 1
+    guard src.exact_view(start~).find("\n}") is Some(len) else { continue }
+    return src.exact_view(start~, end=start + len).to_owned()
   }
   abort("trait \{name} not found")
 }
@@ -684,5 +691,31 @@ fn main {
   write_text("src/build123d/objects_gen.mbt", parts.join("\n"))
   println(
     "objects_gen.mbt: \{algebra.length() + objects.length()} types",
+  )
+}
+
+///|
+test "trait_body finds the declaration at column 0 on one line" {
+  let src =
+    #|// see `pub(open) trait A: B {` below
+    #|  pub(open) trait A {
+    #|  x(Self) -> Int
+    #|}
+    #|pub(open) trait A: B
+    #|{
+    #|  y(Self) -> Int
+    #|}
+    #|pub(open) trait AB {
+    #|  z(Self) -> Int
+    #|}
+    #|pub(open) trait A : B + C {
+    #|  w(Self) -> Int
+    #|  v(Self) -> Int
+    #|}
+  assert_eq(methods(src, "A"), ["w", "v"])
+  assert_eq(methods(src, "AB"), ["z"])
+  assert_eq(
+    methods("pub(open) trait T: S {\n  a(Self) -> Unit\n}\n", "T"),
+    ["a"],
   )
 }
