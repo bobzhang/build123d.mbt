@@ -52,11 +52,50 @@ pub(all) enum GeomType {
 pub impl Show for GeomType
 
 #derive(Eq, Hash)
+pub(all) enum MeasureUnit {
+  MC
+  MM
+  CM
+  M
+  IN
+  FT
+  G
+  KG
+  LB
+}
+pub fn MeasureUnit::all() -> Array[Self]
+pub fn MeasureUnit::in_mm(Self) -> Double?
+pub fn MeasureUnit::name(Self) -> String
+pub fn MeasureUnit::units_per_meter(Self) -> Double?
+pub fn MeasureUnit::value(Self) -> String
+pub impl Show for MeasureUnit
+
+#derive(Eq, Hash)
+pub(all) enum MeshType {
+  Other
+  Model
+  Support
+  SolidSupport
+}
+pub fn MeshType::name(Self) -> String
+pub impl Show for MeshType
+
+#derive(Eq, Hash)
 pub(all) enum PositionMode {
   Length
   Parameter
 }
 pub impl Show for PositionMode
+
+#derive(Eq, Hash)
+pub(all) enum PrecisionMode {
+  Least
+  Average
+  Greatest
+  Session
+}
+pub fn PrecisionMode::value(Self) -> Int32
+pub impl Show for PrecisionMode
 
 #derive(Eq, Hash)
 pub(all) enum RotationOrder {

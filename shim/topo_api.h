@@ -5,6 +5,43 @@
 extern "C" {
 #endif
 
+// buffer: the bytes; returns the length, -1 if unreadable
+int tp_read_file(const char *path);
+// write length bytes of data
+int tp_write_file(const char *path, const char *data, int length);
+// mkdtemp; buffer: the path's bytes
+int tp_temp_dir(void);
+// 0 missing, 1 file, 2 directory
+int tp_path_kind(const char *path);
+// BRepTools::Read / BinTools::Read
+void *tp_import_brep(const char *path, int binary);
+// version 0: current
+int tp_export_brep(const void *s, const char *path, int binary, int version, int triangulation);
+// RWStl::ReadFile as one triangulated face
+void *tp_import_stl(const char *path, double scale);
+// STEPCAFControl_Reader; returns the node count (pre-order)
+int tp_step_read(const char *path);
+void *tp_step_node_shape(int index);
+// buffer: parent, has colour, sRGBA, identity, 13 location parts, name length, name bytes
+int tp_step_node_info(int index);
+void tp_step_clear(void);
+// meta[7 per node]; names '\x1f'-terminated
+int tp_export_step_xde(const void *const *nodes, int nodes_count, double *meta, const char *names, const char *path, double length_unit, int write_pcurves, int precision_mode, const char *header_name, const char *timestamp);
+int tp_export_gltf_xde(const void *const *nodes, int nodes_count, double *meta, const char *names, const char *path, double length_unit, int binary, double linear_deflection, double angular_deflection);
+// HLRBRep_Algo; compound of (visible, hidden) compounds
+void *tp_hlr(const void *s, double *params, int mode);
+int tp_edge_is_subset(const void *inner, const void *outer, double tolerance, int samples);
+// null unless collinear and touching
+void *tp_merge_lines(const void *a, const void *b, double tolerance);
+// buffer: curve data for SVG (mode 0) or DXF (mode 1)
+int tp_edge_export_data(const void *e, int mode);
+// 1 wires not in faces, 2 edges not in wires, 3 wire edges (WireExplorer)
+void *tp_export_parts(const void *s, int mode);
+// buffer: nv, nt, skipped, xyz, ijk
+int tp_mesh_shape(const void *s, double *parts, double linear_deflection, double angular_deflection);
+// Mesher._get_shape
+void *tp_shape_from_mesh(double *xyz, int vertex_count, double *ijk, int triangle_count);
+void *tp_make_bspline(double *poles, int count, double *knots, int knot_count, double *weights, int weight_count, int degree, int periodic);
 // points[6]: start, end
 void *tp_make_line(double *points);
 // start == end: full circle

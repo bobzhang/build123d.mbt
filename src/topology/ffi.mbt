@@ -15,6 +15,102 @@ extern "C" fn raw_last_error() -> Bytes = "mbt_tp_last_error"
 extern "C" fn raw_live_shapes() -> Int64 = "mbt_tp_live_shapes"
 
 ///|
+/// buffer: the bytes; returns the length, -1 if unreadable
+#borrow(path)
+extern "C" fn raw_read_file(path : Bytes) -> Int = "mbt_tp_read_file"
+
+///|
+/// write length bytes of data
+#borrow(path, data)
+extern "C" fn raw_write_file(path : Bytes, data : Bytes, length : Int) -> Bool = "mbt_tp_write_file"
+
+///|
+/// mkdtemp; buffer: the path's bytes
+extern "C" fn raw_temp_dir() -> Int = "mbt_tp_temp_dir"
+
+///|
+/// 0 missing, 1 file, 2 directory
+#borrow(path)
+extern "C" fn raw_path_kind(path : Bytes) -> Int = "mbt_tp_path_kind"
+
+///|
+/// BRepTools::Read / BinTools::Read
+#borrow(path)
+extern "C" fn raw_import_brep(path : Bytes, binary : Bool) -> RawShape = "mbt_tp_import_brep"
+
+///|
+/// version 0: current
+#borrow(s, path)
+extern "C" fn raw_export_brep(s : RawShape, path : Bytes, binary : Bool, version : Int, triangulation : Bool) -> Bool = "mbt_tp_export_brep"
+
+///|
+/// RWStl::ReadFile as one triangulated face
+#borrow(path)
+extern "C" fn raw_import_stl(path : Bytes, scale : Double) -> RawShape = "mbt_tp_import_stl"
+
+///|
+/// STEPCAFControl_Reader; returns the node count (pre-order)
+#borrow(path)
+extern "C" fn raw_step_read(path : Bytes) -> Int = "mbt_tp_step_read"
+
+///|
+extern "C" fn raw_step_node_shape(index : Int) -> RawShape = "mbt_tp_step_node_shape"
+
+///|
+/// buffer: parent, has colour, sRGBA, identity, 13 location parts, name length, name bytes
+extern "C" fn raw_step_node_info(index : Int) -> Int = "mbt_tp_step_node_info"
+
+///|
+extern "C" fn raw_step_clear() -> Unit = "mbt_tp_step_clear"
+
+///|
+/// meta[7 per node]; names '\x1f'-terminated
+#borrow(nodes, meta, names, path, header_name, timestamp)
+extern "C" fn raw_export_step_xde(nodes : FixedArray[RawShape], meta : FixedArray[Double], names : Bytes, path : Bytes, length_unit : Double, write_pcurves : Int, precision_mode : Int, header_name : Bytes, timestamp : Bytes) -> Bool = "mbt_tp_export_step_xde"
+
+///|
+#borrow(nodes, meta, names, path)
+extern "C" fn raw_export_gltf_xde(nodes : FixedArray[RawShape], meta : FixedArray[Double], names : Bytes, path : Bytes, length_unit : Double, binary : Bool, linear_deflection : Double, angular_deflection : Double) -> Bool = "mbt_tp_export_gltf_xde"
+
+///|
+/// HLRBRep_Algo; compound of (visible, hidden) compounds
+#borrow(s, params)
+extern "C" fn raw_hlr(s : RawShape, params : FixedArray[Double], mode : Int) -> RawShape = "mbt_tp_hlr"
+
+///|
+#borrow(inner, outer)
+extern "C" fn raw_edge_is_subset(inner : RawShape, outer : RawShape, tolerance : Double, samples : Int) -> Bool = "mbt_tp_edge_is_subset"
+
+///|
+/// null unless collinear and touching
+#borrow(a, b)
+extern "C" fn raw_merge_lines(a : RawShape, b : RawShape, tolerance : Double) -> RawShape = "mbt_tp_merge_lines"
+
+///|
+/// buffer: curve data for SVG (mode 0) or DXF (mode 1)
+#borrow(e)
+extern "C" fn raw_edge_export_data(e : RawShape, mode : Int) -> Int = "mbt_tp_edge_export_data"
+
+///|
+/// 1 wires not in faces, 2 edges not in wires, 3 wire edges (WireExplorer)
+#borrow(s)
+extern "C" fn raw_export_parts(s : RawShape, mode : Int) -> RawShape = "mbt_tp_export_parts"
+
+///|
+/// buffer: nv, nt, skipped, xyz, ijk
+#borrow(s, parts)
+extern "C" fn raw_mesh_shape(s : RawShape, parts : FixedArray[Double], linear_deflection : Double, angular_deflection : Double) -> Int = "mbt_tp_mesh_shape"
+
+///|
+/// Mesher._get_shape
+#borrow(xyz, ijk)
+extern "C" fn raw_shape_from_mesh(xyz : FixedArray[Double], vertex_count : Int, ijk : FixedArray[Double], triangle_count : Int) -> RawShape = "mbt_tp_shape_from_mesh"
+
+///|
+#borrow(poles, knots, weights)
+extern "C" fn raw_make_bspline(poles : FixedArray[Double], count : Int, knots : FixedArray[Double], knot_count : Int, weights : FixedArray[Double], weight_count : Int, degree : Int, periodic : Bool) -> RawShape = "mbt_tp_make_bspline"
+
+///|
 /// points[6]: start, end
 #borrow(points)
 extern "C" fn raw_make_line(points : FixedArray[Double]) -> RawShape = "mbt_tp_make_line"

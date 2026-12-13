@@ -1,0 +1,21 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/math",
+  "bobzhang/build123d/geometry",
+  "bobzhang/build123d/enums",
+  "bobzhang/build123d/topology",
+}
+
+import {
+  "moonbitlang/core/json",
+} for "test"
+
+supported_targets = "-all+native"
+
+options(
+  link: {
+    "native": {
+      "cc-link-flags": "-L./lib -locc_shim -Wl,-rpath,./lib",
+    },
+  },
+)
