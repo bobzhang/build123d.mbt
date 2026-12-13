@@ -80,14 +80,18 @@ occt_lib="$(dirname "$(find_occt_lib)")"
 
 # --- MoonBit -> C ------------------------------------------------------------
 cd "$here"
-gen="_build/native/release/build/$name/$name.c"
-rm -f "$gen"
+# In the moon.work workspace the output sits under the module's full name.
+module="$(sed -n 's/^name = "\(.*\)"/\1/p' moon.mod)"
+gens=("_build/native/release/build/$module/$name/$name.c" "_build/native/release/build/$name/$name.c")
+rm -f "${gens[@]}"
 # Only the generated C is needed here. Where the native shim is not built
 # (as in CI) the native link fails after the C is written; carry on then.
-if ! moon build --target native --release "$pkg"; then
-  [ -f "$gen" ] || { echo "moon build failed before generating $gen" >&2; exit 1; }
-  echo "(native link failed; using the generated C)"
-fi
+built=true
+moon build --target native --release "$pkg" || built=false
+gen=""
+for g in "${gens[@]}"; do [ -f "$g" ] && gen="$g" && break; done
+[ -n "$gen" ] || { echo "moon build failed before generating ${gens[0]}" >&2; exit 1; }
+$built || echo "(native link failed; using the generated C)"
 
 moon_home="${MOON_HOME:-$HOME/.moon}"
 rt="$moon_home/lib/runtime"
