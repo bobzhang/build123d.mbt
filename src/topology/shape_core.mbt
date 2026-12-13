@@ -139,18 +139,25 @@ pub struct ShapeData {
   priv mut label : String
   priv mut color : @geometry.Color?
   priv mut topo_path : Array[Shape]
+  priv mut material : @bd_materials.FinishedMaterial?
 }
 
 ///|
 fn ShapeData::new(raw : RawShape) -> ShapeData {
-  { raw, label: "", color: None, topo_path: [] }
+  { raw, label: "", color: None, topo_path: [], material: None }
 }
 
 ///|
 /// A copy of the attributes around another OpenCascade shape (build123d's
 /// `_placed`/`_copied` for a shape without children).
 fn ShapeData::with_raw(self : ShapeData, raw : RawShape) -> ShapeData {
-  { raw, label: self.label, color: self.color, topo_path: self.topo_path }
+  {
+    raw,
+    label: self.label,
+    color: self.color,
+    topo_path: self.topo_path,
+    material: self.material,
+  }
 }
 
 ///|
@@ -267,6 +274,10 @@ pub(open) trait ShapeLike: AnyShape {
   set_label(Self, String) -> Unit = _
   color(Self) -> @geometry.Color? = _
   set_color(Self, @geometry.Color?) -> Unit = _
+  material(Self) -> @bd_materials.FinishedMaterial? = _
+  set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise = _
+  set_material_name(Self, String) -> Unit raise = _
+  mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise = _
   topo_parent(Self) -> Shape? = _
   topo_owner(Self) -> Shape? = _
   is_valid(Self) -> Bool = _
@@ -1109,6 +1120,9 @@ fn copy_attributes(source : ShapeData, target : ShapeData) -> Unit {
   }
   if target.color is None {
     target.color = source.color
+  }
+  if target.material is None {
+    target.material = source.material
   }
 }
 

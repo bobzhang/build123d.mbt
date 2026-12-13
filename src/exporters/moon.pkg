@@ -7,11 +7,9 @@ import {
   "bobzhang/build123d/geometry",
   "bobzhang/build123d/enums",
   "bobzhang/build123d/topology",
-}
-
-import {
+  "bobzhang/bd_materials/bd_materials",
   "moonbitlang/core/json",
-} for "test"
+}
 
 supported_targets = "-all+native"
 

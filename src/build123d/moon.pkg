@@ -6,6 +6,7 @@ import {
   "moonbitlang/core/cmp",
   "moonbitlang/core/double",
   "moonbitlang/core/env",
+  "bobzhang/bd_materials/bd_materials",
 }
 
 import {

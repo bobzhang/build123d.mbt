@@ -2,6 +2,7 @@
 package "bobzhang/build123d/build123d"
 
 import {
+  "bobzhang/bd_materials/bd_materials",
   "bobzhang/build123d/enums",
   "bobzhang/build123d/geometry",
   "bobzhang/build123d/topology",
@@ -170,6 +171,8 @@ pub fn Airfoil::located(Self, @geometry.Location) -> Self raise
 pub fn Airfoil::location(Self) -> @geometry.Location raise
 pub fn Airfoil::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn Airfoil::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn Airfoil::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Airfoil::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Airfoil::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Airfoil::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Airfoil::move_by(Self, @geometry.Location) -> Self
@@ -194,6 +197,8 @@ pub fn Airfoil::section(String, n_points? : Int32, finite_te? : Bool) -> Airfoil
 pub fn Airfoil::set_color(Self, @geometry.Color?) -> Unit
 pub fn Airfoil::set_label(Self, String) -> Unit
 pub fn Airfoil::set_location(Self, @geometry.Location) -> Unit
+pub fn Airfoil::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Airfoil::set_material_name(Self, String) -> Unit raise
 pub fn Airfoil::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Airfoil::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Airfoil::shape_data(Self) -> @topology.ShapeData
@@ -280,6 +285,8 @@ pub fn Arrow::label(Self) -> String
 pub fn Arrow::locate(Self, @geometry.Location) -> Self
 pub fn Arrow::located(Self, @geometry.Location) -> Self raise
 pub fn Arrow::location(Self) -> @geometry.Location raise
+pub fn Arrow::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Arrow::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Arrow::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Arrow::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Arrow::move_by(Self, @geometry.Location) -> Self
@@ -296,6 +303,8 @@ pub fn Arrow::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Arrow::set_color(Self, @geometry.Color?) -> Unit
 pub fn Arrow::set_label(Self, String) -> Unit
 pub fn Arrow::set_location(Self, @geometry.Location) -> Unit
+pub fn Arrow::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Arrow::set_material_name(Self, String) -> Unit raise
 pub fn Arrow::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Arrow::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Arrow::shape_data(Self) -> @topology.ShapeData
@@ -366,6 +375,8 @@ pub fn ArrowHead::label(Self) -> String
 pub fn ArrowHead::locate(Self, @geometry.Location) -> Self
 pub fn ArrowHead::located(Self, @geometry.Location) -> Self raise
 pub fn ArrowHead::location(Self) -> @geometry.Location raise
+pub fn ArrowHead::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn ArrowHead::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn ArrowHead::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn ArrowHead::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn ArrowHead::move_by(Self, @geometry.Location) -> Self
@@ -382,6 +393,8 @@ pub fn ArrowHead::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn ArrowHead::set_color(Self, @geometry.Color?) -> Unit
 pub fn ArrowHead::set_label(Self, String) -> Unit
 pub fn ArrowHead::set_location(Self, @geometry.Location) -> Unit
+pub fn ArrowHead::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn ArrowHead::set_material_name(Self, String) -> Unit raise
 pub fn ArrowHead::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn ArrowHead::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ArrowHead::shape_data(Self) -> @topology.ShapeData
@@ -464,6 +477,8 @@ pub fn BSpline::located(Self, @geometry.Location) -> Self raise
 pub fn BSpline::location(Self) -> @geometry.Location raise
 pub fn BSpline::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn BSpline::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn BSpline::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn BSpline::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn BSpline::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn BSpline::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn BSpline::move_by(Self, @geometry.Location) -> Self
@@ -486,6 +501,8 @@ pub fn BSpline::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn BSpline::set_color(Self, @geometry.Color?) -> Unit
 pub fn BSpline::set_label(Self, String) -> Unit
 pub fn BSpline::set_location(Self, @geometry.Location) -> Unit
+pub fn BSpline::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn BSpline::set_material_name(Self, String) -> Unit raise
 pub fn BSpline::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn BSpline::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn BSpline::shape_data(Self) -> @topology.ShapeData
@@ -591,6 +608,8 @@ pub fn Bezier::located(Self, @geometry.Location) -> Self raise
 pub fn Bezier::location(Self) -> @geometry.Location raise
 pub fn Bezier::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn Bezier::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn Bezier::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Bezier::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Bezier::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Bezier::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Bezier::move_by(Self, @geometry.Location) -> Self
@@ -613,6 +632,8 @@ pub fn Bezier::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Bezier::set_color(Self, @geometry.Color?) -> Unit
 pub fn Bezier::set_label(Self, String) -> Unit
 pub fn Bezier::set_location(Self, @geometry.Location) -> Unit
+pub fn Bezier::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Bezier::set_material_name(Self, String) -> Unit raise
 pub fn Bezier::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Bezier::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Bezier::shape_data(Self) -> @topology.ShapeData
@@ -700,6 +721,8 @@ pub fn BlendCurve::located(Self, @geometry.Location) -> Self raise
 pub fn BlendCurve::location(Self) -> @geometry.Location raise
 pub fn BlendCurve::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn BlendCurve::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn BlendCurve::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn BlendCurve::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn BlendCurve::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn BlendCurve::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn BlendCurve::move_by(Self, @geometry.Location) -> Self
@@ -722,6 +745,8 @@ pub fn BlendCurve::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn BlendCurve::set_color(Self, @geometry.Color?) -> Unit
 pub fn BlendCurve::set_label(Self, String) -> Unit
 pub fn BlendCurve::set_location(Self, @geometry.Location) -> Unit
+pub fn BlendCurve::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn BlendCurve::set_material_name(Self, String) -> Unit raise
 pub fn BlendCurve::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn BlendCurve::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn BlendCurve::shape_data(Self) -> @topology.ShapeData
@@ -797,6 +822,8 @@ pub fn Box::label(Self) -> String
 pub fn Box::locate(Self, @geometry.Location) -> Self
 pub fn Box::located(Self, @geometry.Location) -> Self raise
 pub fn Box::location(Self) -> @geometry.Location raise
+pub fn Box::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Box::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Box::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Box::max_fillet(Self, Array[@topology.Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn Box::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -813,6 +840,8 @@ pub fn Box::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Box::set_color(Self, @geometry.Color?) -> Unit
 pub fn Box::set_label(Self, String) -> Unit
 pub fn Box::set_location(Self, @geometry.Location) -> Unit
+pub fn Box::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Box::set_material_name(Self, String) -> Unit raise
 pub fn Box::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Box::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Box::shape_data(Self) -> @topology.ShapeData
@@ -845,7 +874,10 @@ pub fn BuildLine::add(Self, &@topology.AnyShape, mode? : @enums.Mode) -> Unit ra
 pub fn BuildLine::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn BuildLine::line(Self) -> Curve
 pub fn[L : Places] BuildLine::locate(Self, L, () -> Unit raise) -> Unit raise
+pub fn BuildLine::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn BuildLine::mirror(Self, objects? : Array[&@topology.AnyShape], about? : @geometry.Plane) -> Curve raise
+pub fn BuildLine::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit
+pub fn BuildLine::set_material_name(Self, String) -> Unit raise
 pub fn BuildLine::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn BuildLine::workplane(Self) -> @geometry.Plane
 
@@ -864,6 +896,7 @@ pub fn BuildPart::intersect(Self, &@topology.AnyShape) -> Unit raise
 pub fn BuildPart::line(Self, (BuildLine) -> Unit raise, mode? : @enums.Mode) -> Curve raise
 pub fn[L : Places] BuildPart::locate(Self, L, () -> Unit raise) -> Unit raise
 pub fn BuildPart::loft(Self, sections? : Array[&@topology.AnyShape], ruled? : Bool, mode? : @enums.Mode) -> Part raise
+pub fn BuildPart::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn BuildPart::mirror(Self, objects? : Array[&@topology.AnyShape], about? : @geometry.Plane, mode? : @enums.Mode) -> Part raise
 pub fn BuildPart::offset(Self, Double, objects? : Array[&@topology.AnyShape], openings? : Array[@topology.Face], kind? : @enums.Kind, mode? : @enums.Mode) -> Part raise
 pub fn BuildPart::part(Self) -> Part
@@ -873,6 +906,8 @@ pub fn BuildPart::pending_sheets(Self) -> Array[(@topology.Shell, SheetMetalPara
 pub fn BuildPart::revolve(Self, profiles? : &@topology.AnyShape, axis? : @geometry.Axis, revolution_arc? : Double, mode? : @enums.Mode) -> Part raise
 pub fn BuildPart::scale(Self, Double, about? : @geometry.Vector) -> Part raise
 pub fn BuildPart::section(Self, section_by? : Array[@geometry.Plane], height? : Double) -> Sketch raise
+pub fn BuildPart::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit
+pub fn BuildPart::set_material_name(Self, String) -> Unit raise
 pub fn BuildPart::sheet(Self, (BuildSheet) -> Unit raise, workplanes? : Array[@geometry.Plane], thickness~ : Double, bend_radius? : Double, k_factor? : Double, sheet_surface? : @enums.SheetSurface) -> BuildSheet raise
 pub fn BuildPart::sketch(Self, (BuildSketch) -> Unit raise, on? : Array[@geometry.Plane], mode? : @enums.Mode) -> Sketch raise
 pub fn BuildPart::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
@@ -937,10 +972,13 @@ pub fn BuildSketch::intersect(Self, &@topology.AnyShape) -> Unit raise
 pub fn BuildSketch::line(Self, (BuildLine) -> Unit raise) -> Curve raise
 pub fn[L : Places] BuildSketch::locate(Self, L, () -> Unit raise) -> Unit raise
 pub fn BuildSketch::make_face(Self, edges? : Array[@topology.Edge], mode? : @enums.Mode) -> Sketch raise
+pub fn BuildSketch::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn BuildSketch::mirror(Self, objects? : Array[&@topology.AnyShape], about? : @geometry.Plane, mode? : @enums.Mode) -> Sketch raise
 pub fn BuildSketch::offset(Self, Double, kind? : @enums.Kind, mode? : @enums.Mode) -> Sketch raise
 pub fn BuildSketch::pending_edges(Self) -> Array[@topology.Edge]
 pub fn BuildSketch::scale(Self, Double, about? : @geometry.Vector) -> Sketch raise
+pub fn BuildSketch::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit
+pub fn BuildSketch::set_material_name(Self, String) -> Unit raise
 pub fn BuildSketch::sketch(Self) -> Sketch raise
 pub fn BuildSketch::sketch_local(Self) -> Sketch
 pub fn BuildSketch::sub(Self, &@topology.AnyShape) -> Unit raise
@@ -1005,6 +1043,8 @@ pub fn CenterArc::located(Self, @geometry.Location) -> Self raise
 pub fn CenterArc::location(Self) -> @geometry.Location raise
 pub fn CenterArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn CenterArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn CenterArc::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn CenterArc::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn CenterArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn CenterArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn CenterArc::move_by(Self, @geometry.Location) -> Self
@@ -1027,6 +1067,8 @@ pub fn CenterArc::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn CenterArc::set_color(Self, @geometry.Color?) -> Unit
 pub fn CenterArc::set_label(Self, String) -> Unit
 pub fn CenterArc::set_location(Self, @geometry.Location) -> Unit
+pub fn CenterArc::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn CenterArc::set_material_name(Self, String) -> Unit raise
 pub fn CenterArc::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn CenterArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn CenterArc::shape_data(Self) -> @topology.ShapeData
@@ -1102,6 +1144,8 @@ pub fn Circle::label(Self) -> String
 pub fn Circle::locate(Self, @geometry.Location) -> Self
 pub fn Circle::located(Self, @geometry.Location) -> Self raise
 pub fn Circle::location(Self) -> @geometry.Location raise
+pub fn Circle::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Circle::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Circle::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Circle::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Circle::move_by(Self, @geometry.Location) -> Self
@@ -1118,6 +1162,8 @@ pub fn Circle::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Circle::set_color(Self, @geometry.Color?) -> Unit
 pub fn Circle::set_label(Self, String) -> Unit
 pub fn Circle::set_location(Self, @geometry.Location) -> Unit
+pub fn Circle::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Circle::set_material_name(Self, String) -> Unit raise
 pub fn Circle::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Circle::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Circle::shape_data(Self) -> @topology.ShapeData
@@ -1197,6 +1243,8 @@ pub fn Cone::label(Self) -> String
 pub fn Cone::locate(Self, @geometry.Location) -> Self
 pub fn Cone::located(Self, @geometry.Location) -> Self raise
 pub fn Cone::location(Self) -> @geometry.Location raise
+pub fn Cone::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Cone::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Cone::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Cone::max_fillet(Self, Array[@topology.Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn Cone::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -1213,6 +1261,8 @@ pub fn Cone::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Cone::set_color(Self, @geometry.Color?) -> Unit
 pub fn Cone::set_label(Self, String) -> Unit
 pub fn Cone::set_location(Self, @geometry.Location) -> Unit
+pub fn Cone::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Cone::set_material_name(Self, String) -> Unit raise
 pub fn Cone::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Cone::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Cone::shape_data(Self) -> @topology.ShapeData
@@ -1281,6 +1331,8 @@ pub fn ConstrainedArcs::label(Self) -> String
 pub fn ConstrainedArcs::locate(Self, @geometry.Location) -> Self
 pub fn ConstrainedArcs::located(Self, @geometry.Location) -> Self raise
 pub fn ConstrainedArcs::location(Self) -> @geometry.Location raise
+pub fn ConstrainedArcs::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn ConstrainedArcs::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn ConstrainedArcs::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn ConstrainedArcs::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn ConstrainedArcs::move_by(Self, @geometry.Location) -> Self
@@ -1295,6 +1347,8 @@ pub fn ConstrainedArcs::scale(Self, Double, about? : @geometry.Vector) -> Self r
 pub fn ConstrainedArcs::set_color(Self, @geometry.Color?) -> Unit
 pub fn ConstrainedArcs::set_label(Self, String) -> Unit
 pub fn ConstrainedArcs::set_location(Self, @geometry.Location) -> Unit
+pub fn ConstrainedArcs::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn ConstrainedArcs::set_material_name(Self, String) -> Unit raise
 pub fn ConstrainedArcs::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn ConstrainedArcs::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ConstrainedArcs::shape_data(Self) -> @topology.ShapeData
@@ -1362,6 +1416,8 @@ pub fn ConstrainedLines::label(Self) -> String
 pub fn ConstrainedLines::locate(Self, @geometry.Location) -> Self
 pub fn ConstrainedLines::located(Self, @geometry.Location) -> Self raise
 pub fn ConstrainedLines::location(Self) -> @geometry.Location raise
+pub fn ConstrainedLines::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn ConstrainedLines::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn ConstrainedLines::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn ConstrainedLines::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn ConstrainedLines::move_by(Self, @geometry.Location) -> Self
@@ -1376,6 +1432,8 @@ pub fn ConstrainedLines::scale(Self, Double, about? : @geometry.Vector) -> Self 
 pub fn ConstrainedLines::set_color(Self, @geometry.Color?) -> Unit
 pub fn ConstrainedLines::set_label(Self, String) -> Unit
 pub fn ConstrainedLines::set_location(Self, @geometry.Location) -> Unit
+pub fn ConstrainedLines::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn ConstrainedLines::set_material_name(Self, String) -> Unit raise
 pub fn ConstrainedLines::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn ConstrainedLines::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ConstrainedLines::shape_data(Self) -> @topology.ShapeData
@@ -1445,6 +1503,8 @@ pub fn ConvexPolyhedron::label(Self) -> String
 pub fn ConvexPolyhedron::locate(Self, @geometry.Location) -> Self
 pub fn ConvexPolyhedron::located(Self, @geometry.Location) -> Self raise
 pub fn ConvexPolyhedron::location(Self) -> @geometry.Location raise
+pub fn ConvexPolyhedron::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn ConvexPolyhedron::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn ConvexPolyhedron::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn ConvexPolyhedron::max_fillet(Self, Array[@topology.Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn ConvexPolyhedron::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -1461,6 +1521,8 @@ pub fn ConvexPolyhedron::scale(Self, Double, about? : @geometry.Vector) -> Self 
 pub fn ConvexPolyhedron::set_color(Self, @geometry.Color?) -> Unit
 pub fn ConvexPolyhedron::set_label(Self, String) -> Unit
 pub fn ConvexPolyhedron::set_location(Self, @geometry.Location) -> Unit
+pub fn ConvexPolyhedron::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn ConvexPolyhedron::set_material_name(Self, String) -> Unit raise
 pub fn ConvexPolyhedron::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn ConvexPolyhedron::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ConvexPolyhedron::shape_data(Self) -> @topology.ShapeData
@@ -1531,6 +1593,8 @@ pub fn CounterBoreHole::label(Self) -> String
 pub fn CounterBoreHole::locate(Self, @geometry.Location) -> Self
 pub fn CounterBoreHole::located(Self, @geometry.Location) -> Self raise
 pub fn CounterBoreHole::location(Self) -> @geometry.Location raise
+pub fn CounterBoreHole::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn CounterBoreHole::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn CounterBoreHole::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn CounterBoreHole::max_fillet(Self, Array[@topology.Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn CounterBoreHole::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -1547,6 +1611,8 @@ pub fn CounterBoreHole::scale(Self, Double, about? : @geometry.Vector) -> Self r
 pub fn CounterBoreHole::set_color(Self, @geometry.Color?) -> Unit
 pub fn CounterBoreHole::set_label(Self, String) -> Unit
 pub fn CounterBoreHole::set_location(Self, @geometry.Location) -> Unit
+pub fn CounterBoreHole::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn CounterBoreHole::set_material_name(Self, String) -> Unit raise
 pub fn CounterBoreHole::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn CounterBoreHole::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn CounterBoreHole::shape_data(Self) -> @topology.ShapeData
@@ -1617,6 +1683,8 @@ pub fn CounterSinkHole::label(Self) -> String
 pub fn CounterSinkHole::locate(Self, @geometry.Location) -> Self
 pub fn CounterSinkHole::located(Self, @geometry.Location) -> Self raise
 pub fn CounterSinkHole::location(Self) -> @geometry.Location raise
+pub fn CounterSinkHole::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn CounterSinkHole::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn CounterSinkHole::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn CounterSinkHole::max_fillet(Self, Array[@topology.Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn CounterSinkHole::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -1633,6 +1701,8 @@ pub fn CounterSinkHole::scale(Self, Double, about? : @geometry.Vector) -> Self r
 pub fn CounterSinkHole::set_color(Self, @geometry.Color?) -> Unit
 pub fn CounterSinkHole::set_label(Self, String) -> Unit
 pub fn CounterSinkHole::set_location(Self, @geometry.Location) -> Unit
+pub fn CounterSinkHole::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn CounterSinkHole::set_material_name(Self, String) -> Unit raise
 pub fn CounterSinkHole::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn CounterSinkHole::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn CounterSinkHole::shape_data(Self) -> @topology.ShapeData
@@ -1702,6 +1772,8 @@ pub fn Curve::length(Self) -> Double raise
 pub fn Curve::locate(Self, @geometry.Location) -> Self
 pub fn Curve::located(Self, @geometry.Location) -> Self raise
 pub fn Curve::location(Self) -> @geometry.Location raise
+pub fn Curve::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Curve::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Curve::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Curve::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Curve::move_by(Self, @geometry.Location) -> Self
@@ -1716,6 +1788,8 @@ pub fn Curve::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Curve::set_color(Self, @geometry.Color?) -> Unit
 pub fn Curve::set_label(Self, String) -> Unit
 pub fn Curve::set_location(Self, @geometry.Location) -> Unit
+pub fn Curve::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Curve::set_material_name(Self, String) -> Unit raise
 pub fn Curve::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Curve::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Curve::shape_data(Self) -> @topology.ShapeData
@@ -1786,6 +1860,8 @@ pub fn Cylinder::label(Self) -> String
 pub fn Cylinder::locate(Self, @geometry.Location) -> Self
 pub fn Cylinder::located(Self, @geometry.Location) -> Self raise
 pub fn Cylinder::location(Self) -> @geometry.Location raise
+pub fn Cylinder::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Cylinder::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Cylinder::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Cylinder::max_fillet(Self, Array[@topology.Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn Cylinder::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -1802,6 +1878,8 @@ pub fn Cylinder::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Cylinder::set_color(Self, @geometry.Color?) -> Unit
 pub fn Cylinder::set_label(Self, String) -> Unit
 pub fn Cylinder::set_location(Self, @geometry.Location) -> Unit
+pub fn Cylinder::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Cylinder::set_material_name(Self, String) -> Unit raise
 pub fn Cylinder::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Cylinder::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Cylinder::shape_data(Self) -> @topology.ShapeData
@@ -1896,6 +1974,8 @@ pub fn DimensionLine::label(Self) -> String
 pub fn DimensionLine::locate(Self, @geometry.Location) -> Self
 pub fn DimensionLine::located(Self, @geometry.Location) -> Self raise
 pub fn DimensionLine::location(Self) -> @geometry.Location raise
+pub fn DimensionLine::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn DimensionLine::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn DimensionLine::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn DimensionLine::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn DimensionLine::move_by(Self, @geometry.Location) -> Self
@@ -1912,6 +1992,8 @@ pub fn DimensionLine::scale(Self, Double, about? : @geometry.Vector) -> Self rai
 pub fn DimensionLine::set_color(Self, @geometry.Color?) -> Unit
 pub fn DimensionLine::set_label(Self, String) -> Unit
 pub fn DimensionLine::set_location(Self, @geometry.Location) -> Unit
+pub fn DimensionLine::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn DimensionLine::set_material_name(Self, String) -> Unit raise
 pub fn DimensionLine::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn DimensionLine::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn DimensionLine::shape_data(Self) -> @topology.ShapeData
@@ -2006,6 +2088,8 @@ pub fn DoubleTangentArc::located(Self, @geometry.Location) -> Self raise
 pub fn DoubleTangentArc::location(Self) -> @geometry.Location raise
 pub fn DoubleTangentArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn DoubleTangentArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn DoubleTangentArc::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn DoubleTangentArc::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn DoubleTangentArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn DoubleTangentArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn DoubleTangentArc::move_by(Self, @geometry.Location) -> Self
@@ -2028,6 +2112,8 @@ pub fn DoubleTangentArc::scale(Self, Double, about? : @geometry.Vector) -> Self 
 pub fn DoubleTangentArc::set_color(Self, @geometry.Color?) -> Unit
 pub fn DoubleTangentArc::set_label(Self, String) -> Unit
 pub fn DoubleTangentArc::set_location(Self, @geometry.Location) -> Unit
+pub fn DoubleTangentArc::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn DoubleTangentArc::set_material_name(Self, String) -> Unit raise
 pub fn DoubleTangentArc::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn DoubleTangentArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn DoubleTangentArc::shape_data(Self) -> @topology.ShapeData
@@ -2123,6 +2209,8 @@ pub fn Ellipse::label(Self) -> String
 pub fn Ellipse::locate(Self, @geometry.Location) -> Self
 pub fn Ellipse::located(Self, @geometry.Location) -> Self raise
 pub fn Ellipse::location(Self) -> @geometry.Location raise
+pub fn Ellipse::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Ellipse::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Ellipse::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Ellipse::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Ellipse::move_by(Self, @geometry.Location) -> Self
@@ -2139,6 +2227,8 @@ pub fn Ellipse::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Ellipse::set_color(Self, @geometry.Color?) -> Unit
 pub fn Ellipse::set_label(Self, String) -> Unit
 pub fn Ellipse::set_location(Self, @geometry.Location) -> Unit
+pub fn Ellipse::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Ellipse::set_material_name(Self, String) -> Unit raise
 pub fn Ellipse::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Ellipse::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Ellipse::shape_data(Self) -> @topology.ShapeData
@@ -2221,6 +2311,8 @@ pub fn EllipticalCenterArc::located(Self, @geometry.Location) -> Self raise
 pub fn EllipticalCenterArc::location(Self) -> @geometry.Location raise
 pub fn EllipticalCenterArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn EllipticalCenterArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn EllipticalCenterArc::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn EllipticalCenterArc::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn EllipticalCenterArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn EllipticalCenterArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn EllipticalCenterArc::move_by(Self, @geometry.Location) -> Self
@@ -2243,6 +2335,8 @@ pub fn EllipticalCenterArc::scale(Self, Double, about? : @geometry.Vector) -> Se
 pub fn EllipticalCenterArc::set_color(Self, @geometry.Color?) -> Unit
 pub fn EllipticalCenterArc::set_label(Self, String) -> Unit
 pub fn EllipticalCenterArc::set_location(Self, @geometry.Location) -> Unit
+pub fn EllipticalCenterArc::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn EllipticalCenterArc::set_material_name(Self, String) -> Unit raise
 pub fn EllipticalCenterArc::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn EllipticalCenterArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn EllipticalCenterArc::shape_data(Self) -> @topology.ShapeData
@@ -2330,6 +2424,8 @@ pub fn EllipticalStartArc::located(Self, @geometry.Location) -> Self raise
 pub fn EllipticalStartArc::location(Self) -> @geometry.Location raise
 pub fn EllipticalStartArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn EllipticalStartArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn EllipticalStartArc::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn EllipticalStartArc::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn EllipticalStartArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn EllipticalStartArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn EllipticalStartArc::move_by(Self, @geometry.Location) -> Self
@@ -2352,6 +2448,8 @@ pub fn EllipticalStartArc::scale(Self, Double, about? : @geometry.Vector) -> Sel
 pub fn EllipticalStartArc::set_color(Self, @geometry.Color?) -> Unit
 pub fn EllipticalStartArc::set_label(Self, String) -> Unit
 pub fn EllipticalStartArc::set_location(Self, @geometry.Location) -> Unit
+pub fn EllipticalStartArc::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn EllipticalStartArc::set_material_name(Self, String) -> Unit raise
 pub fn EllipticalStartArc::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn EllipticalStartArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn EllipticalStartArc::shape_data(Self) -> @topology.ShapeData
@@ -2429,6 +2527,8 @@ pub fn ExtensionLine::label(Self) -> String
 pub fn ExtensionLine::locate(Self, @geometry.Location) -> Self
 pub fn ExtensionLine::located(Self, @geometry.Location) -> Self raise
 pub fn ExtensionLine::location(Self) -> @geometry.Location raise
+pub fn ExtensionLine::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn ExtensionLine::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn ExtensionLine::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn ExtensionLine::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn ExtensionLine::move_by(Self, @geometry.Location) -> Self
@@ -2445,6 +2545,8 @@ pub fn ExtensionLine::scale(Self, Double, about? : @geometry.Vector) -> Self rai
 pub fn ExtensionLine::set_color(Self, @geometry.Color?) -> Unit
 pub fn ExtensionLine::set_label(Self, String) -> Unit
 pub fn ExtensionLine::set_location(Self, @geometry.Location) -> Unit
+pub fn ExtensionLine::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn ExtensionLine::set_material_name(Self, String) -> Unit raise
 pub fn ExtensionLine::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn ExtensionLine::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ExtensionLine::shape_data(Self) -> @topology.ShapeData
@@ -2539,6 +2641,8 @@ pub fn FilletPolyline::located(Self, @geometry.Location) -> Self raise
 pub fn FilletPolyline::location(Self) -> @geometry.Location raise
 pub fn FilletPolyline::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn FilletPolyline::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn FilletPolyline::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn FilletPolyline::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn FilletPolyline::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn FilletPolyline::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn FilletPolyline::move_by(Self, @geometry.Location) -> Self
@@ -2561,6 +2665,8 @@ pub fn FilletPolyline::scale(Self, Double, about? : @geometry.Vector) -> Self ra
 pub fn FilletPolyline::set_color(Self, @geometry.Color?) -> Unit
 pub fn FilletPolyline::set_label(Self, String) -> Unit
 pub fn FilletPolyline::set_location(Self, @geometry.Location) -> Unit
+pub fn FilletPolyline::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn FilletPolyline::set_material_name(Self, String) -> Unit raise
 pub fn FilletPolyline::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn FilletPolyline::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn FilletPolyline::shape_data(Self) -> @topology.ShapeData
@@ -2658,6 +2764,8 @@ pub fn Helix::located(Self, @geometry.Location) -> Self raise
 pub fn Helix::location(Self) -> @geometry.Location raise
 pub fn Helix::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn Helix::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn Helix::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Helix::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Helix::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Helix::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Helix::move_by(Self, @geometry.Location) -> Self
@@ -2680,6 +2788,8 @@ pub fn Helix::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Helix::set_color(Self, @geometry.Color?) -> Unit
 pub fn Helix::set_label(Self, String) -> Unit
 pub fn Helix::set_location(Self, @geometry.Location) -> Unit
+pub fn Helix::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Helix::set_material_name(Self, String) -> Unit raise
 pub fn Helix::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Helix::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Helix::shape_data(Self) -> @topology.ShapeData
@@ -2764,6 +2874,8 @@ pub fn Hole::label(Self) -> String
 pub fn Hole::locate(Self, @geometry.Location) -> Self
 pub fn Hole::located(Self, @geometry.Location) -> Self raise
 pub fn Hole::location(Self) -> @geometry.Location raise
+pub fn Hole::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Hole::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Hole::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Hole::max_fillet(Self, Array[@topology.Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn Hole::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -2780,6 +2892,8 @@ pub fn Hole::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Hole::set_color(Self, @geometry.Color?) -> Unit
 pub fn Hole::set_label(Self, String) -> Unit
 pub fn Hole::set_location(Self, @geometry.Location) -> Unit
+pub fn Hole::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Hole::set_material_name(Self, String) -> Unit raise
 pub fn Hole::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Hole::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Hole::shape_data(Self) -> @topology.ShapeData
@@ -2862,6 +2976,8 @@ pub fn HyperbolicCenterArc::located(Self, @geometry.Location) -> Self raise
 pub fn HyperbolicCenterArc::location(Self) -> @geometry.Location raise
 pub fn HyperbolicCenterArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn HyperbolicCenterArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn HyperbolicCenterArc::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn HyperbolicCenterArc::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn HyperbolicCenterArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn HyperbolicCenterArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn HyperbolicCenterArc::move_by(Self, @geometry.Location) -> Self
@@ -2884,6 +3000,8 @@ pub fn HyperbolicCenterArc::scale(Self, Double, about? : @geometry.Vector) -> Se
 pub fn HyperbolicCenterArc::set_color(Self, @geometry.Color?) -> Unit
 pub fn HyperbolicCenterArc::set_label(Self, String) -> Unit
 pub fn HyperbolicCenterArc::set_location(Self, @geometry.Location) -> Unit
+pub fn HyperbolicCenterArc::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn HyperbolicCenterArc::set_material_name(Self, String) -> Unit raise
 pub fn HyperbolicCenterArc::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn HyperbolicCenterArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn HyperbolicCenterArc::shape_data(Self) -> @topology.ShapeData
@@ -2971,6 +3089,8 @@ pub fn IntersectingLine::located(Self, @geometry.Location) -> Self raise
 pub fn IntersectingLine::location(Self) -> @geometry.Location raise
 pub fn IntersectingLine::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn IntersectingLine::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn IntersectingLine::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn IntersectingLine::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn IntersectingLine::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn IntersectingLine::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn IntersectingLine::move_by(Self, @geometry.Location) -> Self
@@ -2993,6 +3113,8 @@ pub fn IntersectingLine::scale(Self, Double, about? : @geometry.Vector) -> Self 
 pub fn IntersectingLine::set_color(Self, @geometry.Color?) -> Unit
 pub fn IntersectingLine::set_label(Self, String) -> Unit
 pub fn IntersectingLine::set_location(Self, @geometry.Location) -> Unit
+pub fn IntersectingLine::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn IntersectingLine::set_material_name(Self, String) -> Unit raise
 pub fn IntersectingLine::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn IntersectingLine::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn IntersectingLine::shape_data(Self) -> @topology.ShapeData
@@ -3080,6 +3202,8 @@ pub fn JernArc::located(Self, @geometry.Location) -> Self raise
 pub fn JernArc::location(Self) -> @geometry.Location raise
 pub fn JernArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn JernArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn JernArc::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn JernArc::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn JernArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn JernArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn JernArc::move_by(Self, @geometry.Location) -> Self
@@ -3102,6 +3226,8 @@ pub fn JernArc::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn JernArc::set_color(Self, @geometry.Color?) -> Unit
 pub fn JernArc::set_label(Self, String) -> Unit
 pub fn JernArc::set_location(Self, @geometry.Location) -> Unit
+pub fn JernArc::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn JernArc::set_material_name(Self, String) -> Unit raise
 pub fn JernArc::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn JernArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn JernArc::shape_data(Self) -> @topology.ShapeData
@@ -3233,6 +3359,8 @@ pub fn Line::located(Self, @geometry.Location) -> Self raise
 pub fn Line::location(Self) -> @geometry.Location raise
 pub fn Line::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn Line::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn Line::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Line::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Line::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Line::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Line::move_by(Self, @geometry.Location) -> Self
@@ -3255,6 +3383,8 @@ pub fn Line::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Line::set_color(Self, @geometry.Color?) -> Unit
 pub fn Line::set_label(Self, String) -> Unit
 pub fn Line::set_location(Self, @geometry.Location) -> Unit
+pub fn Line::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Line::set_material_name(Self, String) -> Unit raise
 pub fn Line::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Line::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Line::shape_data(Self) -> @topology.ShapeData
@@ -3370,6 +3500,8 @@ pub fn ParabolicCenterArc::located(Self, @geometry.Location) -> Self raise
 pub fn ParabolicCenterArc::location(Self) -> @geometry.Location raise
 pub fn ParabolicCenterArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn ParabolicCenterArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn ParabolicCenterArc::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn ParabolicCenterArc::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn ParabolicCenterArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn ParabolicCenterArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn ParabolicCenterArc::move_by(Self, @geometry.Location) -> Self
@@ -3392,6 +3524,8 @@ pub fn ParabolicCenterArc::scale(Self, Double, about? : @geometry.Vector) -> Sel
 pub fn ParabolicCenterArc::set_color(Self, @geometry.Color?) -> Unit
 pub fn ParabolicCenterArc::set_label(Self, String) -> Unit
 pub fn ParabolicCenterArc::set_location(Self, @geometry.Location) -> Unit
+pub fn ParabolicCenterArc::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn ParabolicCenterArc::set_material_name(Self, String) -> Unit raise
 pub fn ParabolicCenterArc::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn ParabolicCenterArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ParabolicCenterArc::shape_data(Self) -> @topology.ShapeData
@@ -3468,6 +3602,8 @@ pub fn Part::label(Self) -> String
 pub fn Part::locate(Self, @geometry.Location) -> Self
 pub fn Part::located(Self, @geometry.Location) -> Self raise
 pub fn Part::location(Self) -> @geometry.Location raise
+pub fn Part::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Part::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Part::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Part::max_fillet(Self, Array[@topology.Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn Part::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -3483,6 +3619,8 @@ pub fn Part::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Part::set_color(Self, @geometry.Color?) -> Unit
 pub fn Part::set_label(Self, String) -> Unit
 pub fn Part::set_location(Self, @geometry.Location) -> Unit
+pub fn Part::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Part::set_material_name(Self, String) -> Unit raise
 pub fn Part::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Part::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Part::shape_data(Self) -> @topology.ShapeData
@@ -3573,6 +3711,8 @@ pub fn PolarLine::located(Self, @geometry.Location) -> Self raise
 pub fn PolarLine::location(Self) -> @geometry.Location raise
 pub fn PolarLine::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn PolarLine::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn PolarLine::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn PolarLine::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn PolarLine::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn PolarLine::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn PolarLine::move_by(Self, @geometry.Location) -> Self
@@ -3595,6 +3735,8 @@ pub fn PolarLine::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn PolarLine::set_color(Self, @geometry.Color?) -> Unit
 pub fn PolarLine::set_label(Self, String) -> Unit
 pub fn PolarLine::set_location(Self, @geometry.Location) -> Unit
+pub fn PolarLine::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn PolarLine::set_material_name(Self, String) -> Unit raise
 pub fn PolarLine::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn PolarLine::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn PolarLine::shape_data(Self) -> @topology.ShapeData
@@ -3677,6 +3819,8 @@ pub fn Polygon::label(Self) -> String
 pub fn Polygon::locate(Self, @geometry.Location) -> Self
 pub fn Polygon::located(Self, @geometry.Location) -> Self raise
 pub fn Polygon::location(Self) -> @geometry.Location raise
+pub fn Polygon::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Polygon::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Polygon::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Polygon::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Polygon::move_by(Self, @geometry.Location) -> Self
@@ -3693,6 +3837,8 @@ pub fn Polygon::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Polygon::set_color(Self, @geometry.Color?) -> Unit
 pub fn Polygon::set_label(Self, String) -> Unit
 pub fn Polygon::set_location(Self, @geometry.Location) -> Unit
+pub fn Polygon::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Polygon::set_material_name(Self, String) -> Unit raise
 pub fn Polygon::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Polygon::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Polygon::shape_data(Self) -> @topology.ShapeData
@@ -3775,6 +3921,8 @@ pub fn Polyline::located(Self, @geometry.Location) -> Self raise
 pub fn Polyline::location(Self) -> @geometry.Location raise
 pub fn Polyline::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn Polyline::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn Polyline::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Polyline::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Polyline::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Polyline::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Polyline::move_by(Self, @geometry.Location) -> Self
@@ -3797,6 +3945,8 @@ pub fn Polyline::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Polyline::set_color(Self, @geometry.Color?) -> Unit
 pub fn Polyline::set_label(Self, String) -> Unit
 pub fn Polyline::set_location(Self, @geometry.Location) -> Unit
+pub fn Polyline::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Polyline::set_material_name(Self, String) -> Unit raise
 pub fn Polyline::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Polyline::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Polyline::shape_data(Self) -> @topology.ShapeData
@@ -3894,6 +4044,8 @@ pub fn RadiusArc::located(Self, @geometry.Location) -> Self raise
 pub fn RadiusArc::location(Self) -> @geometry.Location raise
 pub fn RadiusArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn RadiusArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn RadiusArc::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn RadiusArc::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn RadiusArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn RadiusArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn RadiusArc::move_by(Self, @geometry.Location) -> Self
@@ -3916,6 +4068,8 @@ pub fn RadiusArc::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn RadiusArc::set_color(Self, @geometry.Color?) -> Unit
 pub fn RadiusArc::set_label(Self, String) -> Unit
 pub fn RadiusArc::set_location(Self, @geometry.Location) -> Unit
+pub fn RadiusArc::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn RadiusArc::set_material_name(Self, String) -> Unit raise
 pub fn RadiusArc::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn RadiusArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn RadiusArc::shape_data(Self) -> @topology.ShapeData
@@ -3991,6 +4145,8 @@ pub fn Rectangle::label(Self) -> String
 pub fn Rectangle::locate(Self, @geometry.Location) -> Self
 pub fn Rectangle::located(Self, @geometry.Location) -> Self raise
 pub fn Rectangle::location(Self) -> @geometry.Location raise
+pub fn Rectangle::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Rectangle::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Rectangle::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Rectangle::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Rectangle::move_by(Self, @geometry.Location) -> Self
@@ -4007,6 +4163,8 @@ pub fn Rectangle::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Rectangle::set_color(Self, @geometry.Color?) -> Unit
 pub fn Rectangle::set_label(Self, String) -> Unit
 pub fn Rectangle::set_location(Self, @geometry.Location) -> Unit
+pub fn Rectangle::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Rectangle::set_material_name(Self, String) -> Unit raise
 pub fn Rectangle::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Rectangle::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Rectangle::shape_data(Self) -> @topology.ShapeData
@@ -4077,6 +4235,8 @@ pub fn RectangleRounded::label(Self) -> String
 pub fn RectangleRounded::locate(Self, @geometry.Location) -> Self
 pub fn RectangleRounded::located(Self, @geometry.Location) -> Self raise
 pub fn RectangleRounded::location(Self) -> @geometry.Location raise
+pub fn RectangleRounded::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn RectangleRounded::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn RectangleRounded::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn RectangleRounded::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn RectangleRounded::move_by(Self, @geometry.Location) -> Self
@@ -4093,6 +4253,8 @@ pub fn RectangleRounded::scale(Self, Double, about? : @geometry.Vector) -> Self 
 pub fn RectangleRounded::set_color(Self, @geometry.Color?) -> Unit
 pub fn RectangleRounded::set_label(Self, String) -> Unit
 pub fn RectangleRounded::set_location(Self, @geometry.Location) -> Unit
+pub fn RectangleRounded::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn RectangleRounded::set_material_name(Self, String) -> Unit raise
 pub fn RectangleRounded::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn RectangleRounded::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn RectangleRounded::shape_data(Self) -> @topology.ShapeData
@@ -4163,6 +4325,8 @@ pub fn RegularPolygon::label(Self) -> String
 pub fn RegularPolygon::locate(Self, @geometry.Location) -> Self
 pub fn RegularPolygon::located(Self, @geometry.Location) -> Self raise
 pub fn RegularPolygon::location(Self) -> @geometry.Location raise
+pub fn RegularPolygon::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn RegularPolygon::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn RegularPolygon::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn RegularPolygon::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn RegularPolygon::move_by(Self, @geometry.Location) -> Self
@@ -4179,6 +4343,8 @@ pub fn RegularPolygon::scale(Self, Double, about? : @geometry.Vector) -> Self ra
 pub fn RegularPolygon::set_color(Self, @geometry.Color?) -> Unit
 pub fn RegularPolygon::set_label(Self, String) -> Unit
 pub fn RegularPolygon::set_location(Self, @geometry.Location) -> Unit
+pub fn RegularPolygon::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn RegularPolygon::set_material_name(Self, String) -> Unit raise
 pub fn RegularPolygon::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn RegularPolygon::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn RegularPolygon::shape_data(Self) -> @topology.ShapeData
@@ -4306,6 +4472,8 @@ pub fn SagittaArc::located(Self, @geometry.Location) -> Self raise
 pub fn SagittaArc::location(Self) -> @geometry.Location raise
 pub fn SagittaArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn SagittaArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn SagittaArc::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn SagittaArc::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn SagittaArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn SagittaArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn SagittaArc::move_by(Self, @geometry.Location) -> Self
@@ -4328,6 +4496,8 @@ pub fn SagittaArc::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn SagittaArc::set_color(Self, @geometry.Color?) -> Unit
 pub fn SagittaArc::set_label(Self, String) -> Unit
 pub fn SagittaArc::set_location(Self, @geometry.Location) -> Unit
+pub fn SagittaArc::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn SagittaArc::set_material_name(Self, String) -> Unit raise
 pub fn SagittaArc::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn SagittaArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn SagittaArc::shape_data(Self) -> @topology.ShapeData
@@ -4414,6 +4584,8 @@ pub fn Sketch::label(Self) -> String
 pub fn Sketch::locate(Self, @geometry.Location) -> Self
 pub fn Sketch::located(Self, @geometry.Location) -> Self raise
 pub fn Sketch::location(Self) -> @geometry.Location raise
+pub fn Sketch::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Sketch::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Sketch::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Sketch::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Sketch::move_by(Self, @geometry.Location) -> Self
@@ -4430,6 +4602,8 @@ pub fn Sketch::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Sketch::set_color(Self, @geometry.Color?) -> Unit
 pub fn Sketch::set_label(Self, String) -> Unit
 pub fn Sketch::set_location(Self, @geometry.Location) -> Unit
+pub fn Sketch::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Sketch::set_material_name(Self, String) -> Unit raise
 pub fn Sketch::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Sketch::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Sketch::shape_data(Self) -> @topology.ShapeData
@@ -4502,6 +4676,8 @@ pub fn SlotArc::label(Self) -> String
 pub fn SlotArc::locate(Self, @geometry.Location) -> Self
 pub fn SlotArc::located(Self, @geometry.Location) -> Self raise
 pub fn SlotArc::location(Self) -> @geometry.Location raise
+pub fn SlotArc::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn SlotArc::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn SlotArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn SlotArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn SlotArc::move_by(Self, @geometry.Location) -> Self
@@ -4518,6 +4694,8 @@ pub fn SlotArc::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn SlotArc::set_color(Self, @geometry.Color?) -> Unit
 pub fn SlotArc::set_label(Self, String) -> Unit
 pub fn SlotArc::set_location(Self, @geometry.Location) -> Unit
+pub fn SlotArc::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn SlotArc::set_material_name(Self, String) -> Unit raise
 pub fn SlotArc::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn SlotArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn SlotArc::shape_data(Self) -> @topology.ShapeData
@@ -4588,6 +4766,8 @@ pub fn SlotCenterPoint::label(Self) -> String
 pub fn SlotCenterPoint::locate(Self, @geometry.Location) -> Self
 pub fn SlotCenterPoint::located(Self, @geometry.Location) -> Self raise
 pub fn SlotCenterPoint::location(Self) -> @geometry.Location raise
+pub fn SlotCenterPoint::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn SlotCenterPoint::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn SlotCenterPoint::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn SlotCenterPoint::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn SlotCenterPoint::move_by(Self, @geometry.Location) -> Self
@@ -4604,6 +4784,8 @@ pub fn SlotCenterPoint::scale(Self, Double, about? : @geometry.Vector) -> Self r
 pub fn SlotCenterPoint::set_color(Self, @geometry.Color?) -> Unit
 pub fn SlotCenterPoint::set_label(Self, String) -> Unit
 pub fn SlotCenterPoint::set_location(Self, @geometry.Location) -> Unit
+pub fn SlotCenterPoint::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn SlotCenterPoint::set_material_name(Self, String) -> Unit raise
 pub fn SlotCenterPoint::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn SlotCenterPoint::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn SlotCenterPoint::shape_data(Self) -> @topology.ShapeData
@@ -4674,6 +4856,8 @@ pub fn SlotCenterToCenter::label(Self) -> String
 pub fn SlotCenterToCenter::locate(Self, @geometry.Location) -> Self
 pub fn SlotCenterToCenter::located(Self, @geometry.Location) -> Self raise
 pub fn SlotCenterToCenter::location(Self) -> @geometry.Location raise
+pub fn SlotCenterToCenter::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn SlotCenterToCenter::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn SlotCenterToCenter::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn SlotCenterToCenter::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn SlotCenterToCenter::move_by(Self, @geometry.Location) -> Self
@@ -4690,6 +4874,8 @@ pub fn SlotCenterToCenter::scale(Self, Double, about? : @geometry.Vector) -> Sel
 pub fn SlotCenterToCenter::set_color(Self, @geometry.Color?) -> Unit
 pub fn SlotCenterToCenter::set_label(Self, String) -> Unit
 pub fn SlotCenterToCenter::set_location(Self, @geometry.Location) -> Unit
+pub fn SlotCenterToCenter::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn SlotCenterToCenter::set_material_name(Self, String) -> Unit raise
 pub fn SlotCenterToCenter::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn SlotCenterToCenter::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn SlotCenterToCenter::shape_data(Self) -> @topology.ShapeData
@@ -4760,6 +4946,8 @@ pub fn SlotCurve::label(Self) -> String
 pub fn SlotCurve::locate(Self, @geometry.Location) -> Self
 pub fn SlotCurve::located(Self, @geometry.Location) -> Self raise
 pub fn SlotCurve::location(Self) -> @geometry.Location raise
+pub fn SlotCurve::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn SlotCurve::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn SlotCurve::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn SlotCurve::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn SlotCurve::move_by(Self, @geometry.Location) -> Self
@@ -4776,6 +4964,8 @@ pub fn SlotCurve::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn SlotCurve::set_color(Self, @geometry.Color?) -> Unit
 pub fn SlotCurve::set_label(Self, String) -> Unit
 pub fn SlotCurve::set_location(Self, @geometry.Location) -> Unit
+pub fn SlotCurve::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn SlotCurve::set_material_name(Self, String) -> Unit raise
 pub fn SlotCurve::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn SlotCurve::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn SlotCurve::shape_data(Self) -> @topology.ShapeData
@@ -4846,6 +5036,8 @@ pub fn SlotOverall::label(Self) -> String
 pub fn SlotOverall::locate(Self, @geometry.Location) -> Self
 pub fn SlotOverall::located(Self, @geometry.Location) -> Self raise
 pub fn SlotOverall::location(Self) -> @geometry.Location raise
+pub fn SlotOverall::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn SlotOverall::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn SlotOverall::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn SlotOverall::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn SlotOverall::move_by(Self, @geometry.Location) -> Self
@@ -4862,6 +5054,8 @@ pub fn SlotOverall::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn SlotOverall::set_color(Self, @geometry.Color?) -> Unit
 pub fn SlotOverall::set_label(Self, String) -> Unit
 pub fn SlotOverall::set_location(Self, @geometry.Location) -> Unit
+pub fn SlotOverall::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn SlotOverall::set_material_name(Self, String) -> Unit raise
 pub fn SlotOverall::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn SlotOverall::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn SlotOverall::shape_data(Self) -> @topology.ShapeData
@@ -4932,6 +5126,8 @@ pub fn Sphere::label(Self) -> String
 pub fn Sphere::locate(Self, @geometry.Location) -> Self
 pub fn Sphere::located(Self, @geometry.Location) -> Self raise
 pub fn Sphere::location(Self) -> @geometry.Location raise
+pub fn Sphere::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Sphere::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Sphere::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Sphere::max_fillet(Self, Array[@topology.Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn Sphere::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -4948,6 +5144,8 @@ pub fn Sphere::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Sphere::set_color(Self, @geometry.Color?) -> Unit
 pub fn Sphere::set_label(Self, String) -> Unit
 pub fn Sphere::set_location(Self, @geometry.Location) -> Unit
+pub fn Sphere::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Sphere::set_material_name(Self, String) -> Unit raise
 pub fn Sphere::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Sphere::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Sphere::shape_data(Self) -> @topology.ShapeData
@@ -5030,6 +5228,8 @@ pub fn Spline::located(Self, @geometry.Location) -> Self raise
 pub fn Spline::location(Self) -> @geometry.Location raise
 pub fn Spline::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn Spline::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn Spline::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Spline::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Spline::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Spline::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Spline::move_by(Self, @geometry.Location) -> Self
@@ -5052,6 +5252,8 @@ pub fn Spline::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Spline::set_color(Self, @geometry.Color?) -> Unit
 pub fn Spline::set_label(Self, String) -> Unit
 pub fn Spline::set_location(Self, @geometry.Location) -> Unit
+pub fn Spline::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Spline::set_material_name(Self, String) -> Unit raise
 pub fn Spline::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Spline::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Spline::shape_data(Self) -> @topology.ShapeData
@@ -5127,6 +5329,8 @@ pub fn Superellipse::label(Self) -> String
 pub fn Superellipse::locate(Self, @geometry.Location) -> Self
 pub fn Superellipse::located(Self, @geometry.Location) -> Self raise
 pub fn Superellipse::location(Self) -> @geometry.Location raise
+pub fn Superellipse::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Superellipse::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Superellipse::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Superellipse::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Superellipse::move_by(Self, @geometry.Location) -> Self
@@ -5143,6 +5347,8 @@ pub fn Superellipse::scale(Self, Double, about? : @geometry.Vector) -> Self rais
 pub fn Superellipse::set_color(Self, @geometry.Color?) -> Unit
 pub fn Superellipse::set_label(Self, String) -> Unit
 pub fn Superellipse::set_location(Self, @geometry.Location) -> Unit
+pub fn Superellipse::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Superellipse::set_material_name(Self, String) -> Unit raise
 pub fn Superellipse::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Superellipse::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Superellipse::shape_data(Self) -> @topology.ShapeData
@@ -5225,6 +5431,8 @@ pub fn TangentArc::located(Self, @geometry.Location) -> Self raise
 pub fn TangentArc::location(Self) -> @geometry.Location raise
 pub fn TangentArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn TangentArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn TangentArc::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn TangentArc::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn TangentArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn TangentArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn TangentArc::move_by(Self, @geometry.Location) -> Self
@@ -5247,6 +5455,8 @@ pub fn TangentArc::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn TangentArc::set_color(Self, @geometry.Color?) -> Unit
 pub fn TangentArc::set_label(Self, String) -> Unit
 pub fn TangentArc::set_location(Self, @geometry.Location) -> Unit
+pub fn TangentArc::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn TangentArc::set_material_name(Self, String) -> Unit raise
 pub fn TangentArc::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn TangentArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn TangentArc::shape_data(Self) -> @topology.ShapeData
@@ -5322,6 +5532,8 @@ pub fn TechnicalDrawing::label(Self) -> String
 pub fn TechnicalDrawing::locate(Self, @geometry.Location) -> Self
 pub fn TechnicalDrawing::located(Self, @geometry.Location) -> Self raise
 pub fn TechnicalDrawing::location(Self) -> @geometry.Location raise
+pub fn TechnicalDrawing::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn TechnicalDrawing::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn TechnicalDrawing::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn TechnicalDrawing::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn TechnicalDrawing::move_by(Self, @geometry.Location) -> Self
@@ -5338,6 +5550,8 @@ pub fn TechnicalDrawing::scale(Self, Double, about? : @geometry.Vector) -> Self 
 pub fn TechnicalDrawing::set_color(Self, @geometry.Color?) -> Unit
 pub fn TechnicalDrawing::set_label(Self, String) -> Unit
 pub fn TechnicalDrawing::set_location(Self, @geometry.Location) -> Unit
+pub fn TechnicalDrawing::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn TechnicalDrawing::set_material_name(Self, String) -> Unit raise
 pub fn TechnicalDrawing::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn TechnicalDrawing::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn TechnicalDrawing::shape_data(Self) -> @topology.ShapeData
@@ -5417,6 +5631,8 @@ pub fn Text::label(Self) -> String
 pub fn Text::locate(Self, @geometry.Location) -> Self
 pub fn Text::located(Self, @geometry.Location) -> Self raise
 pub fn Text::location(Self) -> @geometry.Location raise
+pub fn Text::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Text::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Text::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Text::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Text::move_by(Self, @geometry.Location) -> Self
@@ -5433,6 +5649,8 @@ pub fn Text::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Text::set_color(Self, @geometry.Color?) -> Unit
 pub fn Text::set_label(Self, String) -> Unit
 pub fn Text::set_location(Self, @geometry.Location) -> Unit
+pub fn Text::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Text::set_material_name(Self, String) -> Unit raise
 pub fn Text::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Text::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Text::shape_data(Self) -> @topology.ShapeData
@@ -5515,6 +5733,8 @@ pub fn ThreePointArc::located(Self, @geometry.Location) -> Self raise
 pub fn ThreePointArc::location(Self) -> @geometry.Location raise
 pub fn ThreePointArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn ThreePointArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn ThreePointArc::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn ThreePointArc::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn ThreePointArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn ThreePointArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn ThreePointArc::move_by(Self, @geometry.Location) -> Self
@@ -5537,6 +5757,8 @@ pub fn ThreePointArc::scale(Self, Double, about? : @geometry.Vector) -> Self rai
 pub fn ThreePointArc::set_color(Self, @geometry.Color?) -> Unit
 pub fn ThreePointArc::set_label(Self, String) -> Unit
 pub fn ThreePointArc::set_location(Self, @geometry.Location) -> Unit
+pub fn ThreePointArc::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn ThreePointArc::set_material_name(Self, String) -> Unit raise
 pub fn ThreePointArc::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn ThreePointArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ThreePointArc::shape_data(Self) -> @topology.ShapeData
@@ -5612,6 +5834,8 @@ pub fn Torus::label(Self) -> String
 pub fn Torus::locate(Self, @geometry.Location) -> Self
 pub fn Torus::located(Self, @geometry.Location) -> Self raise
 pub fn Torus::location(Self) -> @geometry.Location raise
+pub fn Torus::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Torus::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Torus::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Torus::max_fillet(Self, Array[@topology.Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn Torus::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -5628,6 +5852,8 @@ pub fn Torus::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Torus::set_color(Self, @geometry.Color?) -> Unit
 pub fn Torus::set_label(Self, String) -> Unit
 pub fn Torus::set_location(Self, @geometry.Location) -> Unit
+pub fn Torus::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Torus::set_material_name(Self, String) -> Unit raise
 pub fn Torus::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Torus::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Torus::shape_data(Self) -> @topology.ShapeData
@@ -5698,6 +5924,8 @@ pub fn Trapezoid::label(Self) -> String
 pub fn Trapezoid::locate(Self, @geometry.Location) -> Self
 pub fn Trapezoid::located(Self, @geometry.Location) -> Self raise
 pub fn Trapezoid::location(Self) -> @geometry.Location raise
+pub fn Trapezoid::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Trapezoid::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Trapezoid::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Trapezoid::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Trapezoid::move_by(Self, @geometry.Location) -> Self
@@ -5714,6 +5942,8 @@ pub fn Trapezoid::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Trapezoid::set_color(Self, @geometry.Color?) -> Unit
 pub fn Trapezoid::set_label(Self, String) -> Unit
 pub fn Trapezoid::set_location(Self, @geometry.Location) -> Unit
+pub fn Trapezoid::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Trapezoid::set_material_name(Self, String) -> Unit raise
 pub fn Trapezoid::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Trapezoid::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Trapezoid::shape_data(Self) -> @topology.ShapeData
@@ -5784,6 +6014,8 @@ pub fn Triangle::label(Self) -> String
 pub fn Triangle::locate(Self, @geometry.Location) -> Self
 pub fn Triangle::located(Self, @geometry.Location) -> Self raise
 pub fn Triangle::location(Self) -> @geometry.Location raise
+pub fn Triangle::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Triangle::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Triangle::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Triangle::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Triangle::move_by(Self, @geometry.Location) -> Self
@@ -5800,6 +6032,8 @@ pub fn Triangle::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Triangle::set_color(Self, @geometry.Color?) -> Unit
 pub fn Triangle::set_label(Self, String) -> Unit
 pub fn Triangle::set_location(Self, @geometry.Location) -> Unit
+pub fn Triangle::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Triangle::set_material_name(Self, String) -> Unit raise
 pub fn Triangle::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Triangle::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Triangle::shape_data(Self) -> @topology.ShapeData
@@ -5875,6 +6109,8 @@ pub fn Wedge::label(Self) -> String
 pub fn Wedge::locate(Self, @geometry.Location) -> Self
 pub fn Wedge::located(Self, @geometry.Location) -> Self raise
 pub fn Wedge::location(Self) -> @geometry.Location raise
+pub fn Wedge::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Wedge::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Wedge::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Wedge::max_fillet(Self, Array[@topology.Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn Wedge::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -5891,6 +6127,8 @@ pub fn Wedge::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Wedge::set_color(Self, @geometry.Color?) -> Unit
 pub fn Wedge::set_label(Self, String) -> Unit
 pub fn Wedge::set_location(Self, @geometry.Location) -> Unit
+pub fn Wedge::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Wedge::set_material_name(Self, String) -> Unit raise
 pub fn Wedge::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Wedge::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Wedge::shape_data(Self) -> @topology.ShapeData
