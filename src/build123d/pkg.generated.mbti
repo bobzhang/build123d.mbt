@@ -30,6 +30,10 @@ pub fn mirror(Array[&@topology.AnyShape], about? : @geometry.Plane) -> Compound3
 
 pub fn offset(Array[&@topology.AnyShape], Double, openings? : Array[@topology.Face], kind? : @enums.Kind, side? : @enums.Side, closed? : Bool) -> Compound3 raise
 
+pub fn[S : @topology.ShapeLike] pack(Array[S], Double, align_z? : Bool) -> Array[S] raise
+
+pub fn[T] pack2d(Array[T], (T) -> Double, (T) -> Double) -> Array[(Double, Double)] raise
+
 pub fn project(Array[&@topology.AnyShape], @geometry.Plane, target? : &@topology.AnyShape) -> Compound3 raise
 
 pub fn[P : VectorLike] project_points(Array[P], @geometry.Plane) -> Array[@geometry.Vector]
@@ -53,6 +57,10 @@ pub fn[A : Placement, B : Placement] times(A, B) -> @geometry.Location
 pub fn trace(Array[&@topology.AnyShape], line_width? : Double) -> Sketch raise
 
 // Errors
+pub suberror TypeError {
+  TypeError(String)
+}
+pub impl Show for TypeError
 
 // Types and methods
 pub struct BSpline {
@@ -163,6 +171,24 @@ pub impl @topology.AnyShape for BSpline
 pub impl @topology.Mixin1D for BSpline
 pub impl @topology.ShapeLike for BSpline
 pub impl Show for BSpline
+
+pub struct BallJoint {
+  mut label : String
+  mut parent : @topology.Shape?
+  mut connected_to : Joint?
+  mut relative_location : @geometry.Location
+  angular_range : ((Double, Double), (Double, Double), (Double, Double))
+  angle_reference : @geometry.Plane
+}
+pub fn BallJoint::BallJoint(label? : String, to_part? : &@topology.AnyShape, joint_location? : &Placement, angular_range? : ((Double, Double), (Double, Double), (Double, Double)), angle_reference? : @geometry.Plane) -> Self raise
+pub fn BallJoint::as_joint(Self) -> Joint
+pub fn BallJoint::attach(Self, RigidJoint, angles? : (Double, Double, Double), rotation? : @geometry.Location) -> Unit raise
+#deprecated
+pub fn BallJoint::connect_to(Self, RigidJoint, angles? : (Double, Double, Double), rotation? : @geometry.Location) -> Unit raise
+pub fn BallJoint::location(Self) -> @geometry.Location
+pub fn BallJoint::relative_to(Self, RigidJoint, angles? : (Double, Double, Double), rotation? : @geometry.Location) -> @geometry.Location raise
+pub fn BallJoint::symbol(Self) -> @topology.Compound raise
+pub impl IsJoint for BallJoint
 
 pub struct Bezier {
   // private fields
@@ -1143,6 +1169,28 @@ pub impl @topology.Mixin3D for Cylinder
 pub impl @topology.ShapeLike for Cylinder
 pub impl Show for Cylinder
 
+pub struct CylindricalJoint {
+  mut label : String
+  mut parent : @topology.Shape?
+  mut connected_to : Joint?
+  axis : @geometry.Axis
+  mut relative_axis : @geometry.Axis
+  mut angle_reference : @geometry.Vector
+  angular_range : (Double, Double)
+  linear_range : (Double, Double)
+  mut position : Double?
+  mut angle : Double?
+}
+pub fn CylindricalJoint::CylindricalJoint(label? : String, to_part? : &@topology.AnyShape, axis? : @geometry.Axis, angle_reference? : @geometry.Vector, linear_range? : (Double, Double), angular_range? : (Double, Double)) -> Self raise
+pub fn CylindricalJoint::as_joint(Self) -> Joint
+pub fn CylindricalJoint::attach(Self, RigidJoint, position? : Double, angle? : Double) -> Unit raise
+#deprecated
+pub fn CylindricalJoint::connect_to(Self, RigidJoint, position? : Double, angle? : Double) -> Unit raise
+pub fn CylindricalJoint::location(Self) -> @geometry.Location
+pub fn CylindricalJoint::relative_to(Self, RigidJoint, position? : Double, angle? : Double) -> @geometry.Location raise
+pub fn CylindricalJoint::symbol(Self) -> @topology.Compound raise
+pub impl IsJoint for CylindricalJoint
+
 pub struct Ellipse {
   // private fields
 }
@@ -1879,6 +1927,50 @@ pub impl @topology.Mixin1D for JernArc
 pub impl @topology.ShapeLike for JernArc
 pub impl Show for JernArc
 
+pub(all) enum Joint {
+  Rigid(RigidJoint)
+  Revolute(RevoluteJoint)
+  Linear(LinearJoint)
+  Cylindrical(CylindricalJoint)
+  Ball(BallJoint)
+}
+pub fn[L : Places] Joint::at_each(Self, L) -> Array[Self] raise
+pub fn[J : IsJoint] Joint::attach(Self, J, angle? : Double, position? : Double, angles? : (Double, Double, Double), rotation? : @geometry.Location) -> Unit raise
+#deprecated
+pub fn[J : IsJoint] Joint::connect_to(Self, J, angle? : Double, position? : Double, angles? : (Double, Double, Double), rotation? : @geometry.Location) -> Unit raise
+pub fn Joint::connected_to(Self) -> Self?
+pub fn Joint::label(Self) -> String
+pub fn Joint::location(Self) -> @geometry.Location
+pub fn[P : Placement] Joint::moved(Self, P) -> Self raise
+pub fn Joint::parent(Self) -> @topology.Shape?
+pub fn[J : IsJoint] Joint::relative_to(Self, J, angle? : Double, position? : Double, angles? : (Double, Double, Double), rotation? : @geometry.Location) -> @geometry.Location raise
+pub fn Joint::symbol(Self) -> @topology.Compound raise
+pub impl IsJoint for Joint
+pub impl Eq for Joint
+pub impl Show for Joint
+
+pub struct JointDict {
+  owner : @topology.Shape
+  // private fields
+}
+#alias("_[_]")
+pub fn JointDict::at(Self, String) -> Joint
+pub fn JointDict::clear(Self) -> Unit
+pub fn JointDict::contains(Self, String) -> Bool
+pub fn JointDict::copy_to(Self, &@topology.AnyShape) -> Self
+pub fn JointDict::get(Self, String) -> Joint?
+pub fn JointDict::joints(Self) -> Array[Joint]
+pub fn JointDict::labels(Self) -> Array[String]
+pub fn JointDict::length(Self) -> Int32
+pub fn JointDict::new(&@topology.AnyShape) -> Self
+pub fn[J : IsJoint] JointDict::of(&@topology.AnyShape, Array[J]) -> Self raise
+pub fn JointDict::rebind_to(Self, &@topology.AnyShape) -> Self
+pub fn JointDict::remove(Self, String) -> Joint?
+pub fn[J : IsJoint] JointDict::set(Self, String, J) -> Unit
+#alias("_[_]=_")
+pub fn JointDict::set_joint(Self, String, Joint) -> Unit
+pub fn[J : IsJoint] JointDict::update(Self, Array[J]) -> Unit raise
+
 pub struct Line {
   // private fields
 }
@@ -1987,6 +2079,26 @@ pub impl @topology.AnyShape for Line
 pub impl @topology.Mixin1D for Line
 pub impl @topology.ShapeLike for Line
 pub impl Show for Line
+
+pub struct LinearJoint {
+  mut label : String
+  mut parent : @topology.Shape?
+  mut connected_to : Joint?
+  axis : @geometry.Axis
+  mut relative_axis : @geometry.Axis
+  linear_range : (Double, Double)
+  mut position : Double?
+  mut angle : Double?
+}
+pub fn LinearJoint::LinearJoint(label? : String, to_part? : &@topology.AnyShape, axis? : @geometry.Axis, linear_range? : (Double, Double)) -> Self raise
+pub fn LinearJoint::as_joint(Self) -> Joint
+pub fn[J : IsJoint] LinearJoint::attach(Self, J, position? : Double, angle? : Double) -> Unit raise
+#deprecated
+pub fn[J : IsJoint] LinearJoint::connect_to(Self, J, position? : Double, angle? : Double) -> Unit raise
+pub fn LinearJoint::location(Self) -> @geometry.Location
+pub fn[J : IsJoint] LinearJoint::relative_to(Self, J, position? : Double, angle? : Double) -> @geometry.Location raise
+pub fn LinearJoint::symbol(Self) -> @topology.Compound raise
+pub impl IsJoint for LinearJoint
 
 pub struct Locations {
   locs : Array[@geometry.Location]
@@ -2881,6 +2993,42 @@ pub fn RegularPolygon::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for RegularPolygon
 pub impl @topology.ShapeLike for RegularPolygon
 pub impl Show for RegularPolygon
+
+pub struct RevoluteJoint {
+  mut label : String
+  mut parent : @topology.Shape?
+  mut connected_to : Joint?
+  mut relative_axis : @geometry.Axis
+  mut angle_reference : @geometry.Vector
+  angular_range : (Double, Double)
+  mut angle : Double?
+  // private fields
+}
+pub fn RevoluteJoint::RevoluteJoint(label? : String, to_part? : &@topology.AnyShape, axis? : @geometry.Axis, angle_reference? : @geometry.Vector, angular_range? : (Double, Double)) -> Self raise
+pub fn RevoluteJoint::as_joint(Self) -> Joint
+pub fn RevoluteJoint::attach(Self, RigidJoint, angle? : Double) -> Unit raise
+#deprecated
+pub fn RevoluteJoint::connect_to(Self, RigidJoint, angle? : Double) -> Unit raise
+pub fn RevoluteJoint::location(Self) -> @geometry.Location
+pub fn RevoluteJoint::relative_to(Self, RigidJoint, angle? : Double) -> @geometry.Location raise
+pub fn RevoluteJoint::symbol(Self) -> @topology.Compound raise
+pub impl IsJoint for RevoluteJoint
+
+pub struct RigidJoint {
+  mut label : String
+  mut parent : @topology.Shape?
+  mut connected_to : Joint?
+  mut relative_location : @geometry.Location
+}
+pub fn RigidJoint::RigidJoint(label? : String, to_part? : &@topology.AnyShape, joint_location? : &Placement) -> Self raise
+pub fn RigidJoint::as_joint(Self) -> Joint
+pub fn[J : IsJoint] RigidJoint::attach(Self, J, angle? : Double, position? : Double, angles? : (Double, Double, Double), rotation? : @geometry.Location) -> Unit raise
+#deprecated
+pub fn[J : IsJoint] RigidJoint::connect_to(Self, J, angle? : Double, position? : Double, angles? : (Double, Double, Double), rotation? : @geometry.Location) -> Unit raise
+pub fn RigidJoint::location(Self) -> @geometry.Location
+pub fn[J : IsJoint] RigidJoint::relative_to(Self, J, angle? : Double, position? : Double, angles? : (Double, Double, Double), rotation? : @geometry.Location) -> @geometry.Location raise
+pub fn RigidJoint::symbol(Self) -> @topology.Compound raise
+pub impl IsJoint for RigidJoint
 
 pub struct Rot {
   // private fields
@@ -4365,6 +4513,10 @@ pub impl Show for Wedge
 // Type aliases
 
 // Traits
+pub(open) trait IsJoint {
+  fn as_joint(Self) -> Joint
+}
+
 pub(open) trait Placement {
   fn location(Self) -> @geometry.Location
 }
