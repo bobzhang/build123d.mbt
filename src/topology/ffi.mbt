@@ -1034,3 +1034,88 @@ extern "C" fn raw_sweep_profiles(profiles : FixedArray[RawShape], path : RawShap
 /// BRepPrimAPI_MakeRevol of a wire of s's edges
 #borrow(s, axis)
 extern "C" fn raw_revolve_wire(s : RawShape, axis : FixedArray[Double], angle : Double) -> RawShape = "mbt_tp_revolve_wire"
+
+///|
+/// out[6]: (along_u, start, period) per periodic direction, u first; the count
+#borrow(face, out)
+extern "C" fn raw_uv_periods(face : RawShape, out : FixedArray[Double]) -> Int = "mbt_tp_uv_periods"
+
+///|
+/// out[4]: the surface's u1 u2 v1 v2
+#borrow(face, out)
+extern "C" fn raw_uv_surface_bounds(face : RawShape, out : FixedArray[Double]) -> Unit = "mbt_tp_uv_surface_bounds"
+
+///|
+/// _affine_image: map[6] u = m0 x + m1 y + m2, v = m3 x + m4 y + m5
+#borrow(edge, map)
+extern "C" fn raw_uv_lift_affine(edge : RawShape, map : FixedArray[Double]) -> RawShape = "mbt_tp_uv_lift_affine"
+
+///|
+/// out[2]: the parameter range of the edge's curve
+#borrow(edge, out)
+extern "C" fn raw_uv_edge_range(edge : RawShape, out : FixedArray[Double]) -> Unit = "mbt_tp_uv_edge_range"
+
+///|
+/// out[3 count]: points of the edge's curve
+#borrow(edge, params, out)
+extern "C" fn raw_uv_edge_values(edge : RawShape, params : FixedArray[Double], count : Int, out : FixedArray[Double]) -> Unit = "mbt_tp_uv_edge_values"
+
+///|
+/// out[3 count]: surface points (unplaced)
+#borrow(face, uvs, out)
+extern "C" fn raw_uv_surface_values(face : RawShape, uvs : FixedArray[Double], count : Int, out : FixedArray[Double]) -> Unit = "mbt_tp_uv_surface_values"
+
+///|
+/// out[15]: S_u S_v S_uu S_vv S_uv (unplaced)
+#borrow(face, out)
+extern "C" fn raw_uv_surface_d2(face : RawShape, u : Double, v : Double, out : FixedArray[Double]) -> Unit = "mbt_tp_uv_surface_d2"
+
+///|
+/// UVFrame._write_edge, placed
+#borrow(face, lifted)
+extern "C" fn raw_uv_write_edge(face : RawShape, lifted : RawShape, tolerance : Double) -> RawShape = "mbt_tp_uv_write_edge"
+
+///|
+/// UVFrame._write_face; trim[4] u1 u2 v1 v2 (NaN: untrimmed)
+#borrow(face, lifted, trim)
+extern "C" fn raw_uv_write_face(face : RawShape, lifted : RawShape, trim : FixedArray[Double], tolerance : Double) -> RawShape = "mbt_tp_uv_write_face"
+
+///|
+/// end of UVFrame._write_around; inner_line NaN: none
+#borrow(face, parts)
+extern "C" fn raw_uv_write_around(face : RawShape, parts : FixedArray[RawShape], inner_line : Double, along_u : Bool, start : Double, period : Double, tolerance : Double) -> RawShape = "mbt_tp_uv_write_around"
+
+///|
+/// UVFrame.punch: compound of the punched face and the islands
+#borrow(face, lifted)
+extern "C" fn raw_uv_punch(face : RawShape, lifted : RawShape, tolerance : Double) -> RawShape = "mbt_tp_uv_punch"
+
+///|
+/// Face.uv_face
+#borrow(face)
+extern "C" fn raw_uv_face(face : RawShape) -> RawShape = "mbt_tp_uv_face"
+
+///|
+/// _geodesic_end: state[4] u v u' v'; out[2]
+#borrow(face, state, out)
+extern "C" fn raw_uv_geodesic(face : RawShape, state : FixedArray[Double], length : Double, tolerance : Double, out : FixedArray[Double]) -> Unit = "mbt_tp_uv_geodesic"
+
+///|
+/// 1 cone: semi angle, ref radius, apex; 2 sphere: radius, centre, x y z dirs; 0 other
+#borrow(face, out)
+extern "C" fn raw_uv_surface_info(face : RawShape, out : FixedArray[Double]) -> Int = "mbt_tp_uv_surface_info"
+
+///|
+/// uv_offset._carrier: the whole surface, placed and oriented as the face
+#borrow(face)
+extern "C" fn raw_uv_carrier(face : RawShape) -> RawShape = "mbt_tp_uv_carrier"
+
+///|
+/// uv_offset._boundary: compound of the edges; out[0] 1 when at a pole
+#borrow(face, out)
+extern "C" fn raw_uv_boundary(face : RawShape, out : FixedArray[Double]) -> RawShape = "mbt_tp_uv_boundary"
+
+///|
+/// out[2 + 4 count]: range, then u v du dv per param
+#borrow(edge, face, params, out)
+extern "C" fn raw_uv_pcurve(edge : RawShape, face : RawShape, params : FixedArray[Double], count : Int, out : FixedArray[Double]) -> Unit = "mbt_tp_uv_pcurve"

@@ -526,6 +526,8 @@ pub fn Face::transform_geometry(Self, @geometry.Matrix) -> Self raise
 pub fn Face::transform_shape(Self, @geometry.Matrix) -> Self raise
 pub fn Face::transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise
 pub fn Face::translate(Self, @geometry.Vector) -> Self raise
+pub fn Face::uv_face(Self) -> Self raise
+pub fn Face::uv_frame(Self, @geometry.Location, tolerance? : Double) -> UVFrame raise
 pub fn Face::vertex(Self) -> Vertex raise
 pub fn Face::vertices(Self) -> ShapeList[Vertex] raise
 pub fn Face::volume(Self) -> Double
@@ -533,6 +535,10 @@ pub fn Face::width(Self) -> Double? raise
 pub fn Face::wire(Self) -> Wire raise
 pub fn Face::wires(Self) -> ShapeList[Wire] raise
 pub fn Face::without_holes(Self) -> Self raise
+pub fn Face::wrap(Self, &AnyShape, @geometry.Location, tolerance? : Double) -> Shape raise
+pub fn Face::wrap_edge(Self, Edge, @geometry.Location, tolerance? : Double) -> Edge raise
+pub fn[P : Mixin1D] Face::wrap_faces(Self, Array[Self], P, start? : Double, tolerance? : Double) -> ShapeList[Self] raise
+pub fn Face::wrap_wire(Self, Wire, @geometry.Location, tolerance? : Double) -> Wire raise
 pub impl AnyShape for Face
 pub impl ShapeLike for Face
 pub impl ShapeOps for Face
@@ -1002,6 +1008,26 @@ pub(all) enum Tangent {
 pub fn Tangent::at(Double, Double, z? : Double) -> Self
 pub fn Tangent::of(&AnyShape, tangency? : @enums.Tangency) -> Self raise
 
+pub struct UVFrame {
+  face : Face
+  mapping : UVMap
+  tolerance : Double
+  // private fields
+}
+pub fn UVFrame::at(Face, @geometry.Location, tolerance? : Double) -> Self raise
+pub fn UVFrame::lift(Self, Face) -> Face raise
+pub fn UVFrame::new(Face, UVMap, tolerance? : Double) -> Self raise
+pub fn UVFrame::punch(Self, Face) -> ShapeList[Face] raise
+pub fn UVFrame::to_uv(Self, Double, Double) -> @geometry.Vector raise
+pub fn UVFrame::write_edge(Self, Edge) -> Edge raise
+pub fn UVFrame::write_face(Self, Face) -> ShapeList[Face] raise
+pub fn UVFrame::write_wire(Self, Wire) -> Wire raise
+
+pub enum UVMap {
+  Affine(@geometry.Matrix)
+  Mapping((Double, Double) -> (Double, Double) raise)
+}
+
 pub struct Vertex {
   // private fields
 }
@@ -1258,6 +1284,7 @@ pub struct XdeNode {
 pub fn XdeNode::new(&AnyShape, Int32, String, @geometry.Color?, Int32) -> Self
 
 // Type aliases
+pub type PointMap = (Double, Double) -> (Double, Double) raise
 
 // Traits
 pub(open) trait AnyShape {
