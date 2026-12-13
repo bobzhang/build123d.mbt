@@ -1,0 +1,58 @@
+///|
+/// The location's hash, with its #.
+pub extern "js" fn get_hash() -> String =
+  #|() => decodeURIComponent(location.hash)
+
+///|
+/// Change the hash without adding to the browser's history.
+pub extern "js" fn replace_hash(hash : String) -> Unit =
+  #|(hash) => { if (location.hash !== hash) history.replaceState(null, "", hash); }
+
+///|
+/// Call `f` when the user changes the hash (by hand, or back and forward).
+pub extern "js" fn on_hash_change(f : () -> Unit) -> Unit =
+  #|(f) => window.addEventListener("hashchange", () => f())
+
+///|
+/// Call `undo` on ⌘Z / Ctrl+Z and `redo` on ⇧⌘Z / Ctrl+Y / Ctrl+Shift+Z,
+/// except while typing in a text or number box, which has its own undo.
+pub extern "js" fn on_undo_keys(undo : () -> Unit, redo : () -> Unit) -> Unit =
+  #|(undo, redo) => document.addEventListener("keydown", (e) => {
+  #|  const t = e.target;
+  #|  if (t && (t.isContentEditable || (t.tagName === "INPUT" && t.type !== "range" && t.type !== "checkbox") || t.tagName === "TEXTAREA")) return;
+  #|  if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+  #|  const k = e.key.toLowerCase();
+  #|  if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+  #|  else if ((k === "z" && e.shiftKey) || k === "y") { e.preventDefault(); redo(); }
+  #|})
+
+///|
+/// Fetch `url` as text: `ok` gets it; nothing happens when it fails.
+pub extern "js" fn fetch_text(url : String, ok : (String) -> Unit) -> Unit =
+  #|(url, ok) => { fetch(url).then((r) => r.ok ? r.text() : Promise.reject()).then(ok, () => {}); }
+
+///|
+/// `x` as the reader's locale writes it, with at most `digits` decimals.
+pub extern "js" fn locale_number(x : Double, digits : Int) -> String =
+  #|(x, d) => x.toLocaleString(undefined, { maximumFractionDigits: d })
+
+///|
+/// Run `f` after the next render.
+pub extern "js" fn next_frame(f : () -> Unit) -> Unit =
+  #|(f) => requestAnimationFrame(() => f())
+
+///|
+/// Set a text or number box's shown value (a controlled input the user
+/// typed into keeps its text otherwise).
+pub extern "js" fn set_input_value(id : String, value : String) -> Unit =
+  #|(id, value) => { const e = document.getElementById(id); if (e && e.value !== value) e.value = value; }
+
+///|
+/// Focus a box and select its text.
+pub extern "js" fn focus_select(id : String) -> Unit =
+  #|(id) => { const e = document.getElementById(id); if (e) { e.focus(); e.select?.(); } }
+
+///|
+/// Set the document's title.
+pub extern "js" fn set_title(title : String) -> Unit =
+  #|(t) => { document.title = t; }

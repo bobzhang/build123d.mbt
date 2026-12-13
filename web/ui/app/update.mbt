@@ -1,0 +1,271 @@
+///|
+/// The worker, the viewer and the newest mesh live outside the state:
+/// they are handles to the browser, not values to compare.
+let worker : Ref[@browser.Worker?] = { val: None }
+
+///|
+let the_viewer : Ref[@viewer.Viewer?] = { val: None }
+
+///|
+/// The newest mesh on screen (or waiting for the viewer), to show again
+/// once the viewer has loaded.
+let latest : Ref[(@browser.Mesh, @logic.Snapshot)?] = { val: None }
+
+///|
+/// A command that runs `f`.
+fn run(f : () -> Unit) -> @cmd.Cmd {
+  @cmd.custom_cmd(_ => f())
+}
+
+///|
+fn with_viewer(f : (@viewer.Viewer) -> Unit) -> @cmd.Cmd {
+  run(() => if the_viewer.val is Some(v) { f(v) })
+}
+
+///|
+/// Start the next build, if the worker is free and parameters wait. One
+/// build at a time; while one runs only the newest parameters wait.
+fn pump(s : State) -> (State, @cmd.Cmd) {
+  guard s.ready && s.building is None && s.queued else { return (s, @rabbita.none) }
+  let id = s.next_id
+  let job = s.edits.current
+  (
+    { ..s, queued: false, building: Some((id, job)), next_id: id + 1 },
+    run(() => if worker.val is Some(w) { w.build(id, job.model, job.values) }),
+  )
+}
+
+///|
+/// The parameters changed: update the link and build them.
+fn schedule(s : State) -> (State, @cmd.Cmd) {
+  let hash = @logic.format_hash(s.edits.current.model, s.edits.current.values)
+  let (s, build) = pump({ ..s, queued: true })
+  (s, @rabbita.batch([run(() => @browser.replace_hash(hash)), build]))
+}
+
+///|
+/// New edits are on show: a new model frames afresh and takes its own
+/// edge setting.
+fn moved_to(s : State, edits : @logic.Edits) -> State {
+  if edits.current.model == s.edits.current.model {
+    { ..s, edits }
+  } else {
+    let m = @spec.models[edits.current.model]
+    { ..s, edits, framed: false, edges: m.edges, view_menu: false }
+  }
+}
+
+///|
+/// The box of parameter `i` shows `x` (a number typed out of range is
+/// snapped, and the box must say so).
+fn show_number(i : Int, x : Double) -> @cmd.Cmd {
+  let text = @logic.fmt_value(x)
+  run(() => @browser.next_frame(() => @browser.set_input_value("n-\{i}", text)))
+}
+
+///|
+fn update(s : State, msg : Msg, emit : @cmd.Emit[Msg]) -> (State, @cmd.Cmd) {
+  ignore(emit)
+  let (next, cmd) = step(s, msg)
+  (next, @rabbita.batch([cmd, sync_viewer(s, next)]))
+}
+
+///|
+fn step(s : State, msg : Msg) -> (State, @cmd.Cmd) {
+  match msg {
+    Select(index) => {
+      if index == s.edits.current.model {
+        return (s, @rabbita.none)
+      }
+      let m = @spec.models[index]
+      schedule(moved_to(s, s.edits.commit({ model: index, values: m.defaults() })))
+    }
+    Drag(i, raw) => {
+      guard @logic.parse_number(raw) is Some(x) else { return (s, @rabbita.none) }
+      let values = s.values().copy()
+      values[i] = s.model().params[i].snap(x)
+      if values == s.values() {
+        return (s, @rabbita.none)
+      }
+      schedule({ ..s, edits: s.edits.preview({ ..s.edits.current, values }) })
+    }
+    Release => ({ ..s, edits: s.edits.settle() }, @rabbita.none)
+    Set(i, x) => {
+      let x = s.model().params[i].snap(x)
+      let values = s.values().copy()
+      values[i] = x
+      let s = { ..s, edits: s.edits.commit({ ..s.edits.current, values }) }
+      let (s, cmd) = schedule(s)
+      (s, @rabbita.batch([cmd, show_number(i, x)]))
+    }
+    EditDimension(id, i, x) =>
+      if id == s.model().id {
+        step(s, Set(i, x))
+      } else {
+        (s, @rabbita.none)
+      }
+    Typed(i, raw) =>
+      match @logic.parse_number(raw) {
+        Some(x) => step(s, Set(i, x))
+        None => (s, show_number(i, s.values()[i]))
+      }
+    Undo =>
+      if s.edits.can_undo() {
+        schedule(moved_to(s, s.edits.undo()))
+      } else {
+        (s, @rabbita.none)
+      }
+    Redo =>
+      if s.edits.can_redo() {
+        schedule(moved_to(s, s.edits.redo()))
+      } else {
+        (s, @rabbita.none)
+      }
+    Reset => {
+      let current = s.edits.current
+      let defaults = s.model().defaults()
+      if current.values == defaults {
+        return (s, @rabbita.none)
+      }
+      schedule({ ..s, edits: s.edits.commit({ ..current, values: defaults }) })
+    }
+    HashChanged => {
+      let (model, values) = @logic.parse_hash(@browser.get_hash())
+      let asked : @logic.Snapshot = { model, values }
+      if asked == s.edits.current {
+        return (s, @rabbita.none)
+      }
+      schedule(moved_to(s, s.edits.commit(asked)))
+    }
+    WorkerReady => pump({ ..s, ready: true })
+    Built(id, ms, mesh) => {
+      guard s.building is Some((running, job)) && running == id else {
+        return (s, @rabbita.none)
+      }
+      let s = { ..s, building: None }
+      // a result for the model on show is drawn even if newer parameters
+      // wait, so dragging a slider animates the part
+      if job.model != s.edits.current.model {
+        return pump(s)
+      }
+      let refit = !s.framed
+      latest.val = Some((mesh, job))
+      let shown = (job, mesh.stats())
+      let (s, next) = pump({ ..s, shown: Some(shown), framed: true, status: Built(ms) })
+      let draw = with_viewer(v => v.show(mesh, @spec.models[job.model], job.values, refit~))
+      (s, @rabbita.batch([draw, next]))
+    }
+    BuildFailed(id, _, message) => {
+      guard s.building is Some((running, job)) && running == id else {
+        return (s, @rabbita.none)
+      }
+      let s = { ..s, building: None }
+      if job.model != s.edits.current.model {
+        return pump(s)
+      }
+      pump({ ..s, status: Failed(message) })
+    }
+    Export(kind) => (s, run(() => if worker.val is Some(w) { w.export_file(kind) }))
+    Exported(name, bytes) => {
+      // named after what is on screen: the last part that built
+      let id = match s.shown {
+        Some((job, _)) => @spec.models[job.model].id
+        None => "part"
+      }
+      let ext = match name.rev_find(".") {
+        Some(i) => name.exact_view(start=i).to_owned()
+        None => ""
+      }
+      (s, run(() => @browser.download(id + ext, bytes)))
+    }
+    ExportFailed(message) => ({ ..s, status: ExportFailed(message) }, @rabbita.none)
+    WorkerBroken(message) =>
+      ({ ..s, status: Broken("The model worker failed to start: \{message}") }, @rabbita.none)
+    ViewerBroken(message) =>
+      ({ ..s, status: Broken("The 3D view failed to load: \{message}") }, @rabbita.none)
+    Sources(text) => {
+      let sources : Map[String, String] = {}
+      let parsed = try Some(@json.parse(text)) catch { _ => None }
+      if parsed is Some(Object(items)) {
+        for k, v in items {
+          if v is @json.Json::String(code) {
+            sources[k] = code
+          }
+        }
+      }
+      ({ ..s, sources, }, @rabbita.none)
+    }
+    ViewerReady(v) => {
+      the_viewer.val = Some(v)
+      let s = { ..s, framed: s.shown is Some(_) }
+      let draw = run(() => {
+        apply_all(v, s)
+        if latest.val is Some((mesh, job)) {
+          v.show(mesh, @spec.models[job.model], job.values, refit=true)
+        }
+      })
+      (s, draw)
+    }
+    ViewChanged(name) => ({ ..s, view: name }, @rabbita.none)
+    Flip(t) =>
+      match t {
+        Spin => ({ ..s, spin: !s.spin }, @rabbita.none)
+        Edges => ({ ..s, edges: !s.edges }, @rabbita.none)
+        Xray => ({ ..s, xray: !s.xray }, @rabbita.none)
+        Dimensions => ({ ..s, dimensions: !s.dimensions }, @rabbita.none)
+      }
+    Section(raw) =>
+      match @logic.parse_number(raw) {
+        Some(x) => ({ ..s, section: x.round().to_int().clamp(min=0, max=100) }, @rabbita.none)
+        None => (s, @rabbita.none)
+      }
+    Colour(i) => ({ ..s, colour: i }, @rabbita.none)
+    Look(name) => ({ ..s, view_menu: false }, with_viewer(v => v.look(name)))
+    Fit => ({ ..s, view_menu: false }, with_viewer(v => v.fit()))
+    ViewMenu(open) => ({ ..s, view_menu: open }, @rabbita.none)
+  }
+}
+
+///|
+/// Every view option of `s`, applied to the viewer.
+fn apply_all(v : @viewer.Viewer, s : State) -> Unit {
+  v.set_spin(s.spin)
+  v.set_edges(s.edges)
+  v.set_xray(s.xray)
+  v.set_dimensions(s.dimensions)
+  v.set_section(s.section.to_double() / 100.0)
+  v.set_paint(s.paint())
+}
+
+///|
+/// The view options that changed from `a` to `b`, applied to the viewer.
+fn sync_viewer(a : State, b : State) -> @cmd.Cmd {
+  if a.spin == b.spin &&
+    a.edges == b.edges &&
+    a.xray == b.xray &&
+    a.dimensions == b.dimensions &&
+    a.section == b.section &&
+    a.paint() == b.paint() {
+    return @rabbita.none
+  }
+  with_viewer(v => {
+    if a.spin != b.spin {
+      v.set_spin(b.spin)
+    }
+    if a.edges != b.edges {
+      v.set_edges(b.edges)
+    }
+    if a.xray != b.xray {
+      v.set_xray(b.xray)
+    }
+    if a.dimensions != b.dimensions {
+      v.set_dimensions(b.dimensions)
+    }
+    if a.section != b.section {
+      v.set_section(b.section.to_double() / 100.0)
+    }
+    if a.paint() != b.paint() {
+      v.set_paint(b.paint())
+    }
+  })
+}

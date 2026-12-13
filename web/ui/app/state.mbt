@@ -1,0 +1,152 @@
+///|
+/// What the status line says.
+#derive(Eq, Debug)
+enum Status {
+  Loading
+  Built(Double) // in this many ms
+  Failed(String) // why the parameters on show can't be built
+  ExportFailed(String)
+  Broken(String) // the worker or the viewer failed to start
+}
+
+///|
+/// The view options of the toolbar.
+#derive(Eq, Debug)
+enum Toggle {
+  Spin
+  Edges
+  Xray
+  Dimensions
+}
+
+///|
+/// The colours offered for the part; the first is each model's own.
+let swatches : Array[String] = [
+  "model", "#c0c4cc", "#d4af37", "#b87333", "#2f5fd0", "#e8e4dc", "#222831",
+]
+
+///|
+/// The export formats: the worker's kind, a label and the file's extension.
+let formats : Array[(String, String)] = [("STEP", ".step"), ("STL", ".stl"), ("glTF", ".glb")]
+
+///|
+/// The page's state.
+#derive(Eq, Debug)
+struct State {
+  /// the model and parameters on show, with the undo history
+  edits : @logic.Edits
+  /// the worker has loaded
+  ready : Bool
+  /// the build running in the worker: its id and what it builds
+  building : (Int, @logic.Snapshot)?
+  /// newer parameters wait for it
+  queued : Bool
+  next_id : Int
+  status : Status
+  /// the part on screen: what it was built from, and its measures
+  shown : (@logic.Snapshot, Array[Double])?
+  /// the model on show has been framed once (a new model frames afresh)
+  framed : Bool
+  /// each model's MoonBit source, by id (models.json)
+  sources : Map[String, String]
+  spin : Bool
+  edges : Bool
+  xray : Bool
+  dimensions : Bool
+  /// how much of the part's length the section keeps, 0..100
+  section : Int
+  /// which swatch colours the part
+  colour : Int
+  /// the standard view the camera shows, or "Custom"
+  view : String
+  view_menu : Bool
+}
+
+///|
+/// What can happen.
+enum Msg {
+  /// the user picked a model
+  Select(Int)
+  /// a slider moves (not yet a step of undo)
+  Drag(Int, String)
+  /// the slider was let go: the drag becomes one step
+  Release
+  /// a parameter is set: a choice, a number box
+  Set(Int, Double)
+  /// a dimension label of the model with this id was edited
+  EditDimension(String, Int, Double)
+  /// a number box was typed in
+  Typed(Int, String)
+  Undo
+  Redo
+  Reset
+  HashChanged
+  WorkerReady
+  Built(Int, Double, @browser.Mesh)
+  BuildFailed(Int, Double, String)
+  Exported(String, @browser.FileBytes)
+  ExportFailed(String)
+  WorkerBroken(String)
+  Export(Int)
+  Sources(String)
+  ViewerReady(@viewer.Viewer)
+  ViewerBroken(String)
+  ViewChanged(String)
+  Flip(Toggle)
+  Section(String)
+  Colour(Int)
+  Look(String)
+  Fit
+  ViewMenu(Bool)
+}
+
+///|
+fn State::model(self : State) -> @spec.Model {
+  @spec.models[self.edits.current.model]
+}
+
+///|
+fn State::values(self : State) -> Array[Double] {
+  self.edits.current.values
+}
+
+///|
+/// The state for a page opened at `hash`.
+fn State::new(hash : String) -> State {
+  let (model, values) = @logic.parse_hash(hash)
+  {
+    edits: @logic.Edits::new({ model, values }),
+    ready: false,
+    building: None,
+    queued: true,
+    next_id: 1,
+    status: Loading,
+    shown: None,
+    framed: false,
+    sources: {},
+    spin: false,
+    edges: @spec.models[model].edges,
+    xray: false,
+    dimensions: true,
+    section: 100,
+    colour: 0,
+    view: "Isometric",
+    view_menu: false,
+  }
+}
+
+///|
+/// The paint colour: the model's own or a swatch.
+fn State::paint(self : State) -> String {
+  if self.colour == 0 {
+    self.model().color
+  } else {
+    swatches[self.colour]
+  }
+}
+
+///|
+/// The part on screen is busy being replaced.
+fn State::busy(self : State) -> Bool {
+  self.building is Some(_)
+}

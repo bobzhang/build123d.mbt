@@ -10,8 +10,12 @@ import {
 
 // Build the browser gallery into _build/site: src/web compiled to
 // WebAssembly by wasm/build.mbtx (run in a Web Worker by web/worker.js), the
-// page in web/, and models.json, the MoonBit source of each model for the
+// page (web/ui, MoonBit on the JS backend, as ui.js, with web/index.html and
+// web/style.css), and models.json, the MoonBit source of each model for the
 // page's code panel. Serve that folder with any static file server.
+//
+// UI_ONLY=1 rebuilds only the page, keeping the WebAssembly part of an
+// earlier build.
 //
 // Usage: moonx web/build.mbtx
 
@@ -52,13 +56,9 @@ fn script_dir(fallback : String) -> String {
 }
 
 ///|
-async fn main {
-  let here = @fs.realpath(script_dir("web") + "/..")
-  let site = "\{here}/_build/site"
-  if @fs.exists(site) {
-    @fs.rmdir(site, recursive=true)
-  }
-  @fs.mkdir(site, recursive=true)
+/// src/web, the models, with OpenCascade as WebAssembly: part.mjs and
+/// part.wasm.
+async fn build_part(here : String, site : String) -> Unit {
   run("moonx", ["\{here}/wasm/build.mbtx", "src/web"], extra_env={
     "OUT": "\{site}/part.mjs",
     "EXTRA_LDFLAGS": [
@@ -67,7 +67,30 @@ async fn main {
       "-sEXPORTED_RUNTIME_METHODS=FS,HEAPF64,UTF8ToString",
     ].join(" "),
   })
-  for file in ["index.html", "style.css", "app.js", "worker.js"] {
+}
+
+///|
+async fn main {
+  let here = @fs.realpath(script_dir("web") + "/..")
+  let site = "\{here}/_build/site"
+  let ui_only = @env.get_env_var("UI_ONLY") is Some("1")
+  if ui_only && !@fs.exists("\{site}/part.wasm") {
+    fail("UI_ONLY=1 needs an earlier full build in \{site}")
+  }
+  if !ui_only {
+    if @fs.exists(site) {
+      @fs.rmdir(site, recursive=true)
+    }
+    @fs.mkdir(site, recursive=true)
+    build_part(here, site)
+  }
+
+  // the page: MoonBit on the JS backend, an ES module that imports nothing
+  // (it loads three.js through the import map in index.html)
+  run("moon", ["build", "--target", "js", "--release"], cwd="\{here}/web/ui")
+  let ui = "\{here}/_build/js/release/build/bobzhang/gallery/app/app.js"
+  @fs.write_file("\{site}/ui.js", @fs.read_file(ui))
+  for file in ["index.html", "style.css", "worker.js"] {
     @fs.write_file("\{site}/\{file}", @fs.read_file("\{here}/web/\{file}"))
   }
 

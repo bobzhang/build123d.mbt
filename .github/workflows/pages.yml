@@ -59,6 +59,11 @@ jobs:
           moon version
           moonx web/build.mbtx
 
+      - name: Test the page
+        # web/ui's logic (links, undo, framing, dimension placement) under
+        # Node, and the shared model definitions
+        run: moon test --target js -p bobzhang/gallery/logic -p bobzhang/build123d/web/spec
+
       - name: Run the demo as WebAssembly
         # src/demo's checks (booleans, fillets, exports, text, no leaked
         # shapes) under Node, on the real file system; it prints [FAIL]

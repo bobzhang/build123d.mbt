@@ -1,0 +1,8 @@
+// The page's logic that needs no browser: links, edit history, number
+// formats, source highlighting, and the geometry of framing the part and
+// placing dimension labels. Tested under Node (moon test --target js).
+import {
+  "bobzhang/build123d/web/spec",
+  "moonbitlang/core/string",
+  "moonbitlang/core/math",
+}
