@@ -30,6 +30,14 @@ pub(all) enum CenterOf {
 }
 pub impl Show for CenterOf
 
+#derive(Eq, Hash)
+pub(all) enum ContinuityLevel {
+  C0
+  C1
+  C2
+}
+pub impl Show for ContinuityLevel
+
 #derive(Compare, Eq, Hash)
 pub(all) enum GeomType {
   Plane
@@ -50,6 +58,34 @@ pub(all) enum GeomType {
   Other
 }
 pub impl Show for GeomType
+
+#derive(Eq, Hash)
+pub(all) enum Hit {
+  All
+  Nearest
+  Farthest
+  Visible
+}
+pub impl Show for Hit
+
+#derive(Eq, Hash)
+pub(all) enum Keep {
+  All
+  Bottom
+  Both
+  Inside
+  Outside
+  Top
+}
+pub impl Show for Keep
+
+#derive(Eq, Hash)
+pub(all) enum Kind {
+  Arc
+  Intersection
+  Tangent
+}
+pub impl Show for Kind
 
 #derive(Eq, Hash)
 pub(all) enum PositionMode {
