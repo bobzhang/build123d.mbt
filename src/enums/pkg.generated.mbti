@@ -163,6 +163,7 @@ pub(all) enum LengthMode {
   Vertical
 }
 
+#alias(Units)
 #derive(Eq, Hash)
 pub(all) enum MeasureUnit {
   MC
@@ -178,6 +179,7 @@ pub(all) enum MeasureUnit {
 pub fn MeasureUnit::all() -> Array[Self]
 pub fn MeasureUnit::in_mm(Self) -> Double?
 pub fn MeasureUnit::name(Self) -> String
+pub fn MeasureUnit::to_str(Self) -> String
 pub fn MeasureUnit::units_per_meter(Self) -> Double?
 pub fn MeasureUnit::value(Self) -> String
 pub impl Show for MeasureUnit
@@ -358,22 +360,6 @@ pub(all) enum Transition {
   Transformed
 }
 pub impl Show for Transition
-
-#derive(Eq, Hash)
-pub(all) enum Units {
-  MC
-  MM
-  CM
-  M
-  IN
-  FT
-  G
-  KG
-  LB
-}
-pub fn Units::to_str(Self) -> String
-pub fn Units::value(Self) -> String
-pub impl Show for Units
 
 #derive(Eq, Hash)
 pub(all) enum Until {

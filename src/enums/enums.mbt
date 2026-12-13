@@ -77,6 +77,8 @@ pub fn RotationOrder::index(self : RotationOrder) -> Int {
 }
 
 ///|
+/// The order at position `i` (0..=23) of declaration order, the inverse of
+/// `index`; aborts for any other `i`.
 pub fn RotationOrder::from_index(i : Int) -> RotationOrder {
   rotation_orders[i]
 }
