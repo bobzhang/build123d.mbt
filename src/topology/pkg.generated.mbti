@@ -2,6 +2,7 @@
 package "bobzhang/build123d/topology"
 
 import {
+  "bobzhang/bd_materials/bd_materials",
   "bobzhang/build123d/enums",
   "bobzhang/build123d/geometry",
 }
@@ -140,10 +141,16 @@ pub fn Assembly::label(Self) -> String
 pub fn Assembly::leaf(&AnyShape) -> Self
 pub fn Assembly::loads(Bytes) -> Self raise OcctError
 pub fn Assembly::location(Self) -> @geometry.Location
+pub fn Assembly::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Assembly::material(Self) -> @bd_materials.FinishedMaterial?
+pub fn Assembly::material_of(Self, &AnyShape) -> @bd_materials.FinishedMaterial?
 pub fn Assembly::new(Array[Self], label? : String, color? : @geometry.Color, location? : @geometry.Location) -> Self raise OcctError
+pub fn Assembly::node_materials(Self) -> Array[@bd_materials.FinishedMaterial?]
 pub fn Assembly::pre_order(Self) -> Array[(Self, Int32)]
 pub fn Assembly::set_color(Self, @geometry.Color?) -> Unit
 pub fn Assembly::set_label(Self, String) -> Unit
+pub fn Assembly::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Assembly::set_material_name(Self, String) -> Unit raise
 
 pub struct Compound {
   // private fields
@@ -206,6 +213,8 @@ pub fn Compound::located(Self, @geometry.Location) -> Self raise
 pub fn Compound::location(Self) -> @geometry.Location raise
 pub fn Compound::make_text(String, Double, font? : String, font_path? : String, font_style? : @enums.FontStyle, text_align? : (@enums.TextAlign, @enums.TextAlign), align? : (@enums.Align, @enums.Align), position_on_path? : Double, text_path? : &AnyShape, single_line_width? : Double) -> Self raise
 pub fn Compound::make_triad(Double) -> Self raise
+pub fn Compound::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Compound::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Compound::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Compound::max_fillet(Self, Array[Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn Compound::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -227,6 +236,8 @@ pub fn Compound::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Compound::set_color(Self, @geometry.Color?) -> Unit
 pub fn Compound::set_label(Self, String) -> Unit
 pub fn Compound::set_location(Self, @geometry.Location) -> Unit
+pub fn Compound::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Compound::set_material_name(Self, String) -> Unit raise
 pub fn Compound::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Compound::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Compound::shape_data(Self) -> ShapeData
@@ -356,6 +367,8 @@ pub fn Edge::make_spline(Array[@geometry.Vector], tangents? : Array[@geometry.Ve
 pub fn Edge::make_spline_approx(Array[@geometry.Vector], tol? : Double, smoothing? : (Double, Double, Double), min_deg? : Int32, max_deg? : Int32) -> Self raise
 pub fn Edge::make_tangent_arc(@geometry.Vector, @geometry.Vector, @geometry.Vector) -> Self raise
 pub fn Edge::make_three_point_arc(@geometry.Vector, @geometry.Vector, @geometry.Vector) -> Self raise
+pub fn Edge::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Edge::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Edge::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Edge::merge(Self, Self, tolerance? : Double, deflection? : Double) -> Self? raise
 pub fn Edge::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -382,6 +395,8 @@ pub fn Edge::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Edge::set_color(Self, @geometry.Color?) -> Unit
 pub fn Edge::set_label(Self, String) -> Unit
 pub fn Edge::set_location(Self, @geometry.Location) -> Unit
+pub fn Edge::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Edge::set_material_name(Self, String) -> Unit raise
 pub fn Edge::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Edge::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Edge::shape_data(Self) -> ShapeData
@@ -510,6 +525,8 @@ pub fn Face::make_surface_from_array_of_points(Array[Array[@geometry.Vector]], t
 pub fn Face::make_surface_from_curves(Edge, Edge) -> Self raise
 pub fn Face::make_surface_from_wires(Wire, Wire) -> Shell raise
 pub fn Face::make_surface_patch(edge_face_constraints? : Array[(Edge, Self, @enums.ContinuityLevel)], edge_constraints? : Array[Edge], point_constraints? : Array[@geometry.Vector], interior_edges? : Array[Edge]) -> Self raise
+pub fn Face::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Face::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Face::material_side(Self, Edge) -> @geometry.Vector raise
 pub fn Face::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Face::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -544,6 +561,8 @@ pub fn Face::semi_angle(Self) -> Double? raise
 pub fn Face::set_color(Self, @geometry.Color?) -> Unit
 pub fn Face::set_label(Self, String) -> Unit
 pub fn Face::set_location(Self, @geometry.Location) -> Unit
+pub fn Face::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Face::set_material_name(Self, String) -> Unit raise
 pub fn Face::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Face::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Face::sew_faces(Array[Self]) -> Array[ShapeList[Self]] raise
@@ -677,6 +696,8 @@ pub fn Shape::label(Self) -> String
 pub fn Shape::locate(Self, @geometry.Location) -> Self
 pub fn Shape::located(Self, @geometry.Location) -> Self raise
 pub fn Shape::location(Self) -> @geometry.Location raise
+pub fn Shape::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Shape::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Shape::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Shape::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Shape::move_by(Self, @geometry.Location) -> Self
@@ -694,6 +715,8 @@ pub fn Shape::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Shape::set_color(Self, @geometry.Color?) -> Unit
 pub fn Shape::set_label(Self, String) -> Unit
 pub fn Shape::set_location(Self, @geometry.Location) -> Unit
+pub fn Shape::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Shape::set_material_name(Self, String) -> Unit raise
 pub fn Shape::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Shape::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Shape::shape_data(Self) -> ShapeData
@@ -848,6 +871,8 @@ pub fn Shell::location(Self) -> @geometry.Location raise
 pub fn Shell::location_at(Self, @geometry.Vector, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn Shell::loft(Array[&AnyShape], ruled? : Bool) -> Self raise
 pub fn Shell::make_sheet(Array[Face], merge_coplanar? : Bool, merge? : Array[Face]) -> Self raise
+pub fn Shell::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Shell::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Shell::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Shell::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Shell::move_by(Self, @geometry.Location) -> Self
@@ -869,6 +894,8 @@ pub fn Shell::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Shell::set_color(Self, @geometry.Color?) -> Unit
 pub fn Shell::set_label(Self, String) -> Unit
 pub fn Shell::set_location(Self, @geometry.Location) -> Unit
+pub fn Shell::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Shell::set_material_name(Self, String) -> Unit raise
 pub fn Shell::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Shell::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Shell::shape_data(Self) -> ShapeData
@@ -974,6 +1001,8 @@ pub fn Solid::make_cylinder(Double, Double, plane? : @geometry.Plane, angle? : D
 pub fn Solid::make_sphere(Double, plane? : @geometry.Plane, angle1? : Double, angle2? : Double, angle3? : Double) -> Self raise OcctError
 pub fn Solid::make_torus(Double, Double, plane? : @geometry.Plane, start_angle? : Double, end_angle? : Double, major_angle? : Double) -> Self raise OcctError
 pub fn Solid::make_wedge(Double, Double, Double, Double, Double, Double, Double, plane? : @geometry.Plane) -> Self raise OcctError
+pub fn Solid::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Solid::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Solid::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Solid::max_fillet(Self, Array[Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn Solid::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -994,6 +1023,8 @@ pub fn Solid::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Solid::set_color(Self, @geometry.Color?) -> Unit
 pub fn Solid::set_label(Self, String) -> Unit
 pub fn Solid::set_location(Self, @geometry.Location) -> Unit
+pub fn Solid::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Solid::set_material_name(Self, String) -> Unit raise
 pub fn Solid::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Solid::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Solid::shape_data(Self) -> ShapeData
@@ -1141,6 +1172,8 @@ pub fn Vertex::label(Self) -> String
 pub fn Vertex::locate(Self, @geometry.Location) -> Self
 pub fn Vertex::located(Self, @geometry.Location) -> Self raise
 pub fn Vertex::location(Self) -> @geometry.Location raise
+pub fn Vertex::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Vertex::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Vertex::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Vertex::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Vertex::move_by(Self, @geometry.Location) -> Self
@@ -1157,6 +1190,8 @@ pub fn Vertex::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Vertex::set_color(Self, @geometry.Color?) -> Unit
 pub fn Vertex::set_label(Self, String) -> Unit
 pub fn Vertex::set_location(Self, @geometry.Location) -> Unit
+pub fn Vertex::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Vertex::set_material_name(Self, String) -> Unit raise
 pub fn Vertex::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Vertex::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Vertex::shape_data(Self) -> ShapeData
@@ -1275,6 +1310,8 @@ pub fn Wire::make_convex_hull(Array[&AnyShape], tolerance? : Double) -> Self rai
 pub fn Wire::make_ellipse(Double, Double, plane? : @geometry.Plane, start_angle? : Double, end_angle? : Double, angular_direction? : @enums.AngularDirection, closed? : Bool) -> Self raise
 pub fn Wire::make_polygon(Array[@geometry.Vector], close? : Bool) -> Self raise
 pub fn Wire::make_rect(Double, Double, plane? : @geometry.Plane) -> Self raise
+pub fn Wire::mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise
+pub fn Wire::material(Self) -> @bd_materials.FinishedMaterial?
 pub fn Wire::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Wire::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Wire::move_by(Self, @geometry.Location) -> Self
@@ -1301,6 +1338,8 @@ pub fn Wire::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Wire::set_color(Self, @geometry.Color?) -> Unit
 pub fn Wire::set_label(Self, String) -> Unit
 pub fn Wire::set_location(Self, @geometry.Location) -> Unit
+pub fn Wire::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
+pub fn Wire::set_material_name(Self, String) -> Unit raise
 pub fn Wire::set_orientation(Self, @geometry.Vector) -> Unit raise
 pub fn Wire::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Wire::shape_data(Self) -> ShapeData
@@ -1409,6 +1448,10 @@ pub(open) trait ShapeLike : AnyShape {
   fn set_label(Self, String) -> Unit = _
   fn color(Self) -> @geometry.Color? = _
   fn set_color(Self, @geometry.Color?) -> Unit = _
+  fn material(Self) -> @bd_materials.FinishedMaterial? = _
+  fn set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise = _
+  fn set_material_name(Self, String) -> Unit raise = _
+  fn mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise = _
   fn topo_parent(Self) -> Shape? = _
   fn topo_owner(Self) -> Shape? = _
   fn is_valid(Self) -> Bool = _

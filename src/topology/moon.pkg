@@ -4,6 +4,7 @@ import {
   "moonbitlang/core/buffer",
   "bobzhang/build123d/geometry",
   "bobzhang/build123d/enums",
+  "bobzhang/bd_materials/bd_materials",
 }
 
 import {
