@@ -187,6 +187,12 @@ int tp_sheet_is_positive_bend(const void *face);
 void *tp_sheet_unfold(const void *shell, int has_parameters, double thickness, double k_factor, int surface);
 // _wrap_strip: frame[9] near, across, normal
 void *tp_sheet_wrap_strip(const void *strip, double *frame, double angle, double radius, double allowance);
+// Face.uv_face: the boundary pcurves as a face on Plane.XY (x = u, y = v)
+void *tp_sheet2_uv_face(const void *face);
+// UVFrame.lift: map[6] (a, b, u0, c, d, v0): u = a x + b y + u0, v = c x + d y + v0
+void *tp_sheet2_lift(const void *planar, double *map);
+// UVFrame(target, map).write_face: one face on the target's surface
+void *tp_sheet2_write_face(const void *target, const void *planar, double *map);
 // edges that can be made, in order, as one wire (closed: closing segment added); null if none
 void *tp_svg_wire(double *segs, int count, int closed);
 // faces_from_wire_soup: a compound of faces; error "InvalidWiresForFace: ..." if not coplanar
