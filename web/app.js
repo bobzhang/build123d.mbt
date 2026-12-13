@@ -34,7 +34,7 @@ const MODELS = [
   },
   {
     id: "gear", name: "Gear", color: "#b87333",
-    blurb: "An involute gear: each flank is a spline through the involute of the base circle. Helical and herringbone gears are lofted through turned copies of the profile.",
+    blurb: "An involute gear: each flank is a spline through the involute of the base circle. Helical gears are extruded while turning; herringbone gears are lofted through turned copies of the profile.",
     params: [
       ["teeth", "Teeth", 8, 60, 1, 24],
       ["module", "Module", 0.5, 5, 0.25, 2],
