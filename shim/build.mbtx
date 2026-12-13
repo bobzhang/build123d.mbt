@@ -10,8 +10,12 @@ import {
 
 // Build the shim library (lib/libocc_shim.dylib on macOS, lib/libocc_shim.so
 // on Linux) against an OpenCascade install: <prefix>/include/opencascade and
-// <prefix>/lib.
+// <prefix>/lib. The library goes into lib/ under the current directory, where
+// the link flags (-L./lib -locc_shim -Wl,-rpath,./lib) look for it, so run
+// this from the root of the project that uses build123d.
 // Usage: moonx shim/build.mbtx [occt-prefix]
+//   (in a project that depends on build123d:
+//    moonx .mooncakes/bobzhang/build123d/shim/build.mbtx)
 //   (default: $OCCT_PREFIX; else on macOS $(brew --prefix opencascade), on
 //   Linux $CONDA_PREFIX, e.g. conda-forge's occt package)
 
@@ -103,7 +107,14 @@ async fn main {
   let ext = if macos { ".dylib" } else { ".so" }
   let inc = "\{prefix}/include/opencascade"
   let lib = "\{prefix}/lib"
-  let out = "\{here}/../lib"
+  let cwd = match @env.current_dir() {
+    Some(d) => d
+    None => {
+      fail("can't tell the current directory")
+      ""
+    }
+  }
+  let out = "\{cwd}/lib"
   @fs.mkdir(out, recursive=true, allow_exist=true)
 
   // Link every OpenCascade toolkit; the linker drops what is unused.
@@ -141,4 +152,20 @@ async fn main {
     "-std=c++17", "-O2", "-fPIC", "-shared", "-I\{inc}", ..sources, ..link, "-o", target,
   ])
   println("built \{target} against \{prefix}")
+  // In a project that uses build123d (not this repository), moon doesn't
+  // carry link flags over from dependencies: the main package needs them.
+  if @fs.realpath("\{here}/..") != @fs.realpath(cwd) {
+    println(
+      (
+        $|
+        $|Link it from your main package's moon.pkg (moon doesn't pass a
+        $|dependency's link flags on), and run moon from this directory:
+        $|
+        $|options(
+        $|  "is-main": true,
+        $|  link: { "native": { "cc-link-flags": "-L./lib -locc_shim -Wl,-rpath,./lib" } },
+        $|)
+      ),
+    )
+  }
 }

@@ -56,6 +56,11 @@ jobs:
       - name: Test
         run: moon test --target native
 
+      - name: Install in a fresh project
+        # package the module as moon publish would, and follow the README's
+        # steps in a new project that depends on it
+        run: moonx tools/check_install.mbtx
+
   linux:
     runs-on: ubuntu-latest
     defaults:
@@ -92,3 +97,8 @@ jobs:
 
       - name: Test
         run: moon test --target native
+
+      - name: Install in a fresh project
+        # package the module as moon publish would, and follow the README's
+        # steps in a new project that depends on it
+        run: moonx tools/check_install.mbtx
