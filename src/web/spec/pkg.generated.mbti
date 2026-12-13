@@ -1,0 +1,61 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/build123d/web/spec"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn find(StringView) -> (Int32, Model)?
+
+pub let max_params : Int32
+
+pub let models : Array[Model]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Dimension {
+  axis : Int32
+  param : Int32
+  span : Span
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Kind {
+  Range(min~ : Double, max~ : Double, step~ : Double)
+  Choice(Array[String])
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Model {
+  id : String
+  name : String
+  color : String
+  blurb : String
+  edges : Bool
+  params : Array[Param]
+  dimensions : Array[Dimension]
+}
+pub fn Model::accept(Self, ArrayView[Double]) -> Array[Double]?
+pub fn Model::defaults(Self) -> Array[Double]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Param {
+  name : String
+  label : String
+  kind : Kind
+  default : Double
+}
+pub fn Param::snap(Self, Double) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Span {
+  Whole
+  FromMin
+}
+
+// Type aliases
+
+// Traits

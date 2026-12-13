@@ -1,14 +1,9 @@
 ///|
-/// Each model's default parameters, as web/app.js gives them.
-let defaults : Array[Array[Double]] = [
-  [60, 40, 10, 5, 1.5, 8, 10],
-  [8, 6, 15, 1.6],
-  [24, 2, 12, 20, 6, 1],
-  [6, 25, 120, 90, 0.35, 0.2, 2],
-  [120, 30, 45, 16, 22, 2],
-  [3, 7, 30, 12, 4],
-  [12, 2, 40, 90, 30, 6],
-]
+/// Each solid model's default parameters (spec/spec.mbt; the car, an
+/// assembly, has its own tests).
+let defaults : Array[Array[Double]] = @spec.models
+  .filter(m => m.id != "car")
+  .map(m => m.defaults())
 
 ///|
 fn check_model(index : Int, p : Array[Double]) -> Unit raise {
@@ -59,4 +54,56 @@ test "model variants" {
   check_model(6, [12, 2, 40, 180, 30, 8])
   check_model(1, [3, 10, 10, 2])
   check_model(2, [24, 2, 12, 20, 0, 1]) // no bore
+}
+
+///|
+/// The part's bounding box, for every model (the car's parts together).
+fn model_box(index : Int32, p : Array[Double]) -> @geometry.BoundBox raise {
+  let parts = model_parts(index, p)
+  let whole : @topology.Shape = if parts.length() == 1 {
+    parts[0].0
+  } else {
+    Compound(
+      @topology.Compound::new(parts.map(q => q.0 as &@topology.AnyShape)),
+    )
+  }
+  whole.bounding_box(optimal=true)
+}
+
+///|
+test "dimension labels measure what they say" {
+  // the page draws each dimension along the part's bounding box and shows
+  // its parameter there, so at the defaults the two must agree
+  for i, m in @spec.models {
+    let p = m.defaults()
+    let box = model_box(i, p)
+    let size = [box.size.x, box.size.y, box.size.z]
+    for d in m.dimensions {
+      let value = p[d.param]
+      match d.span {
+        Whole =>
+          if (size[d.axis] - value).abs() > 1.0e-3 * value + 0.05 {
+            fail(
+              "\{m.id}: \{m.params[d.param].name} is \{value}, the box \{size[d.axis]}",
+            )
+          }
+        FromMin =>
+          if value > size[d.axis] + 0.05 {
+            fail("\{m.id}: \{m.params[d.param].name} is longer than the box")
+          }
+      }
+    }
+  }
+}
+
+///|
+test "the worker snaps parameters to the spec's ranges" {
+  // a boss taller than the slider allows is snapped down to 40, and a
+  // hole radius between steps to the nearest step
+  guard @spec.models[0].accept([60, 40, 10, 5.2, 1.5, 8, 99]) is Some(p) else {
+    fail("not accepted")
+  }
+  assert_eq(p[6], 40.0)
+  assert_eq(p[3], 5.0)
+  assert_true(build_model(0, p).is_valid())
 }

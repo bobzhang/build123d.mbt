@@ -160,7 +160,7 @@ fn show(parts : Array[(@topology.Shape, Int)], angle : Double) -> Unit raise {
 /// Model `index`'s parts with their finishes: the car has many, every
 /// other model one.
 fn model_parts(index : Int, params : Array[Double]) -> Array[(@topology.Shape, Int)] raise {
-  if index == 7 {
+  if @spec.models[index].id == "car" {
     car(params).map(q => (q.0, q.1.index()))
   } else {
     [(build_model(index, params), 0)]
@@ -168,12 +168,23 @@ fn model_parts(index : Int, params : Array[Double]) -> Array[(@topology.Shape, I
 }
 
 ///|
-/// Build model `index` from the page's parameters and send it back.
+/// Build model `index` from the page's parameters and send it back. The
+/// parameters are snapped to the ranges of spec/spec.mbt, as the page's
+/// sliders are, so a hand-written link can't ask for more.
 fn rebuild(index : Int, params : Array[Double]) -> Unit {
   try {
+    guard index >= 0 && index < @spec.models.length() else {
+      raise PartError("no model \{index}")
+    }
+    let model = @spec.models[index]
+    guard model.accept(params[:model.params.length()]) is Some(params) else {
+      raise PartError("\{model.name} takes \{model.params.length()} parameters")
+    }
     let parts = model_parts(index, params)
-    // thin tubes (spring, knot) mesh finely enough with coarser angles
-    show(parts, if index == 1 || index == 5 || index == 7 { 0.35 } else { 0.2 })
+    // thin tubes (spring, knot) and the car mesh finely enough with
+    // coarser angles
+    let coarse = ["spring", "knot", "car"].contains(model.id)
+    show(parts, if coarse { 0.35 } else { 0.2 })
     current.val = Some(
       if parts.length() == 1 {
         parts[0].0
@@ -188,15 +199,35 @@ fn rebuild(index : Int, params : Array[Double]) -> Unit {
 
 ///|
 /// Write the current part to the page's in-memory file system:
-/// 0 = STEP, 1 = STL.
+/// 0 = STEP, 1 = STL, 2 = glTF (binary, .glb).
 fn export_part(kind : Int) -> Unit {
-  guard current.val is Some(part) else { return }
-  let path = if kind == 0 { "/part.step" } else { "/part.stl" }
+  guard current.val is Some(part) else {
+    emit_error(@utf8.encode("nothing has been built yet"))
+    return
+  }
+  let path = match kind {
+    0 => "/part.step"
+    1 => "/part.stl"
+    _ => "/part.glb"
+  }
   try {
-    if kind == 0 {
-      @topology.export_step(part, path)
-    } else {
-      @topology.export_stl(part, path, tolerance=1.0e-2)
+    match kind {
+      0 => @topology.export_step(part, path)
+      1 => @topology.export_stl(part, path, tolerance=1.0e-2)
+      _ => {
+        // as fine as the page's own mesh
+        let size = part.bounding_box().diagonal()
+        let written = @exporters.export_gltf(
+          part,
+          path,
+          binary=true,
+          linear_deflection=@cmp.maximum(size * 1.0e-3, 1.0e-3),
+          angular_deflection=0.2,
+        )
+        if !written {
+          raise PartError("the glTF writer failed")
+        }
+      }
     }
     emit_export(@utf8.encode(path))
   } catch {

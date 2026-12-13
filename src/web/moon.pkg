@@ -1,6 +1,8 @@
 import {
   "bobzhang/build123d/topology",
   "bobzhang/build123d/geometry",
+  "bobzhang/build123d/exporters",
+  "bobzhang/build123d/web/spec",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/cmp",
   "moonbitlang/core/math",
