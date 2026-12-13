@@ -67,6 +67,14 @@ EOF
     -DCMAKE_C_FLAGS="-fwasm-exceptions" -DCMAKE_CXX_FLAGS="-fwasm-exceptions"
   ninja -C "$occt/build" $toolkits
 fi
+# a toolkit added to the list since OCCT was built: build just that
+missing=""
+for tk in $toolkits; do
+  [ -n "$(find "$occt/build" -name "lib$tk.a" 2>/dev/null | head -1)" ] || missing="$missing $tk"
+done
+if [ -n "$missing" ]; then
+  ninja -C "$occt/build" $missing
+fi
 occt_inc="$occt/build/include/opencascade"
 occt_lib="$(dirname "$(find_occt_lib)")"
 
