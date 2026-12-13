@@ -52,7 +52,7 @@ pub(all) enum ContinuityLevel {
 }
 pub impl Show for ContinuityLevel
 
-#derive(Eq, Hash)
+#derive(Eq, Hash, @debug.Debug)
 pub(all) enum Convexity {
   Convex
   Concave

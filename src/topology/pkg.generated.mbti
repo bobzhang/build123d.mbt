@@ -11,6 +11,8 @@ pub fn available_fonts() -> Array[FontInfo] raise OcctError
 
 pub fn contour_edges(Face, Viewer) -> ShapeList[Edge] raise
 
+pub fn convexity_of(&AnyShape) -> @enums.Convexity raise
+
 pub fn curve_shadow(Edge, @geometry.Plane, @geometry.Vector) -> Array[Edge] raise
 
 pub fn edges_to_wires(Array[Edge], tol? : Double) -> ShapeList[Wire] raise
@@ -429,6 +431,7 @@ pub fn Face::common(Self, Array[&AnyShape]) -> Shape raise
 pub fn Face::compound(Self) -> Compound raise
 pub fn Face::compounds(Self) -> ShapeList[Compound] raise
 pub fn Face::compute_volume(Self) -> Double raise
+pub fn Face::convexity(Self) -> @enums.Convexity raise
 pub fn Face::copy(Self) -> Self raise
 pub fn Face::cut(Self, Array[&AnyShape]) -> Shape raise
 pub fn Face::deep_copy(Self) -> Self raise
@@ -459,8 +462,11 @@ pub fn Face::get_top_level_shapes(Self) -> ShapeList[Shape] raise
 pub fn Face::has_surface(Self) -> Bool
 pub fn Face::hash_code(Self) -> Int64
 pub fn Face::inner_wires(Self) -> ShapeList[Wire] raise
+pub fn Face::interior_point(Self) -> @geometry.Vector raise
 pub fn Face::intersect(Self, Array[&AnyShape], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
 pub fn Face::intersect_geometry(Self, Array[@geometry.GeomObj], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
+pub fn Face::is_circular_concave(Self) -> Bool raise
+pub fn Face::is_circular_convex(Self) -> Bool raise
 pub fn Face::is_coplanar(Self, @geometry.Plane) -> Bool raise
 pub fn Face::is_empty(Self) -> Bool
 pub fn Face::is_equal(Self, &AnyShape) -> Bool
@@ -728,6 +734,7 @@ pub fn[T : ShapeLike] ShapeList::edges(Self[T]) -> Self[Edge] raise
 pub fn[T : ShapeLike] ShapeList::faces(Self[T]) -> Self[Face] raise
 pub fn[T] ShapeList::filter_by(Self[T], (T) -> Bool raise?, reverse? : Bool) -> Self[T] raise?
 pub fn[T : ShapeLike] ShapeList::filter_by_axis(Self[T], @geometry.Axis, reverse? : Bool, tolerance? : Double) -> Self[T] raise
+pub fn[T : ShapeLike] ShapeList::filter_by_convexity(Self[T], @enums.Convexity, reverse? : Bool) -> Self[T] raise
 pub fn[T : ShapeLike] ShapeList::filter_by_geom_type(Self[T], @enums.GeomType, reverse? : Bool) -> Self[T] raise
 pub fn[T : ShapeLike] ShapeList::filter_by_plane(Self[T], @geometry.Plane, reverse? : Bool, tolerance? : Double) -> Self[T] raise
 pub fn[T : ShapeLike] ShapeList::filter_by_position(Self[T], @geometry.Axis, Double, Double, inclusive? : (Bool, Bool)) -> Self[T] raise
@@ -1087,6 +1094,7 @@ pub fn Vertex::common(Self, Array[&AnyShape]) -> Shape raise
 pub fn Vertex::compound(Self) -> Compound raise
 pub fn Vertex::compounds(Self) -> ShapeList[Compound] raise
 pub fn Vertex::compute_volume(Self) -> Double raise
+pub fn Vertex::convexity(Self) -> @enums.Convexity raise
 pub fn Vertex::copy(Self) -> Self raise
 pub fn Vertex::cut(Self, Array[&AnyShape]) -> Shape raise
 pub fn Vertex::deep_copy(Self) -> Self raise

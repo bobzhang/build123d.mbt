@@ -10,16 +10,16 @@ vase, torus knots and a flanged pipe elbow), with OpenCascade compiled to
 WebAssembly.
 
 Like build123d it is built on [OpenCascade](https://dev.opencascade.org) (OCCT), reached through a small C++
-shim. It runs on MoonBit's native target.
+shim. It runs natively and, through OpenCascade compiled to WebAssembly, in the browser.
 
-**Status:** most of build123d is ported; the rest is in progress.
+**Status:** build123d is ported apart from the few pieces listed below the table.
 
 | build123d | here | state |
 |---|---|---|
 | `geometry.py` (Vector, Axis, Location, Plane, Matrix, BoundBox, Color, ...) | `src/geometry` | complete, checked against OCCT and build123d's tests |
 | `build_enums.py` | `src/enums` | the enums used by the ported modules |
 | `topology/` (shape_core, zero_d, one_d, two_d, three_d, composite) | `src/topology` | all shape types and their methods: selectors, booleans, split, intersect, offsets, fillets and chamfers (2D and 3D), trimming, projection, surfaces, sweeps, lofts, drafts, tapers, hulls, tessellation |
-| `constrained_lines.py`, `silhouette.py` | `src/topology` | arcs and lines tangent to curves (OCCT's Geom2dGcc solvers); silhouettes, visible regions and shadows; `Hit.VISIBLE` projection |
+| `constrained_lines.py`, `silhouette.py`, `uv_write.py`, `uv_offset.py` | `src/topology` | arcs and lines tangent to curves (OCCT's Geom2dGcc solvers); silhouettes, visible regions and shadows; `Hit.VISIBLE` projection; wrapping shapes onto curved faces and offsetting on them; convexity of vertices, edges and faces |
 | algebra mode: `objects_part.py`, `objects_sketch.py`, `objects_curve.py`, Part/Sketch/Curve, `Pos`/`Rot`, location lists | `src/build123d` | the objects with build123d's names, arguments and defaults; operators `+ - &` |
 | `operations_part.py`, `operations_generic.py`, `operations_sketch.py` | `src/build123d` | extrude (amount, taper, until), revolve, loft, sweep, section, thicken, draft, mirror, offset, split, scale, project, bounding_box, make_face, make_hull, trace |
 | builder mode: `build_part.py`, `build_sketch.py`, `build_line.py` | `src/build123d/builders.mbt` | BuildPart, BuildSketch, BuildLine with modes, locations, workplanes, pending faces/edges and `Select.LAST`/`NEW` selectors |
@@ -29,8 +29,10 @@ shim. It runs on MoonBit's native target.
 | `importers.py`, `import_dxf.py` | `src/importers` | STEP (with assemblies, names, colours), BREP, STL, DXF, SVG; `detect_primitives` (`brep_from_stl.py`) rebuilds planes, cylinders and spheres from a mesh |
 | `exporters.py`, `exporters3d.py`, `mesher.py` | `src/exporters` | STEP (with assemblies), BREP, STL, glTF, OBJ, 3MF; SVG and DXF drawings with hidden-line removal |
 
-Still to come: wrapping onto curved faces (`Face.wrap`, `uv_write.py`, non-planar
-`offset_2d`).
+Not ported: `Face.make_gordon_surface` (it needs the separate ocp_gordon
+curve-network library), `ShapeHistory` (builders find `Select.LAST`/`NEW`
+from the geometry instead), materials (the separate bd_materials
+package), and the Python-only pieces: pickling, Jupyter and VTK display.
 
 ## Example
 

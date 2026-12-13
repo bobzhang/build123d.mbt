@@ -15,6 +15,16 @@ extern "C" fn raw_last_error() -> Bytes = "mbt_tp_last_error"
 extern "C" fn raw_live_shapes() -> Int64 = "mbt_tp_live_shapes"
 
 ///|
+/// 0 convex, 1 concave, 2 smooth, 3 saddle; -1 error
+#borrow(f)
+extern "C" fn raw_face_convexity(f : RawShape) -> Int = "mbt_tp_face_convexity"
+
+///|
+/// the corner of face f at v; same codes
+#borrow(v, f)
+extern "C" fn raw_vertex_corner_convexity(v : RawShape, f : RawShape) -> Int = "mbt_tp_vertex_corner_convexity"
+
+///|
 /// buffer: the bytes; returns the length, -1 if unreadable
 #borrow(path)
 extern "C" fn raw_read_file(path : Bytes) -> Int = "mbt_tp_read_file"

@@ -397,7 +397,7 @@ pub impl Show for Until with output(self, logger) {
 ///|
 /// How the shape an element was selected from sits around it (build123d
 /// `Convexity`).
-#derive(Eq, Hash)
+#derive(Eq, Hash, Debug)
 pub(all) enum Convexity {
   Convex
   Concave

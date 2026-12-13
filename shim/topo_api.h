@@ -5,6 +5,10 @@
 extern "C" {
 #endif
 
+// 0 convex, 1 concave, 2 smooth, 3 saddle; -1 error
+int tp_face_convexity(const void *f);
+// the corner of face f at v; same codes
+int tp_vertex_corner_convexity(const void *v, const void *f);
 // buffer: the bytes; returns the length, -1 if unreadable
 int tp_read_file(const char *path);
 // write length bytes of data
