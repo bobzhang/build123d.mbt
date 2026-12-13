@@ -35,13 +35,13 @@ jobs:
       - name: Generated files are up to date
         run: |
           moon version
-          moon run tools/gen_ffi.mbtx
-          moon run tools/gen_extends.mbtx
-          moon run tools/gen_objects.mbtx
+          moonx tools/gen_ffi.mbtx
+          moonx tools/gen_extends.mbtx
+          moonx tools/gen_objects.mbtx
           git diff --exit-code
 
       - name: Build the C++ shim
-        run: moon run --target native shim/build.mbtx
+        run: moonx shim/build.mbtx
 
       - name: Check
         run: |
