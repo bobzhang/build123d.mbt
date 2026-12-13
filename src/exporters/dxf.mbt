@@ -186,7 +186,7 @@ pub fn ExportDXF::layer_color(
   name : String,
 ) -> (Int32?, Double?) raise {
   for l in self.layers {
-    if l.name == name {
+    if l.name.to_lower() == name.to_lower() {
       let t = match l.transparency {
         Some(raw) => Some(1.0 - (raw & 0xFF).to_double() / 255.0)
         None => None
@@ -205,7 +205,7 @@ pub fn ExportDXF::layer_color_index(
   name : String,
 ) -> Int32 raise {
   for l in self.layers {
-    if l.name == name {
+    if l.name.to_lower() == name.to_lower() {
       return l.color
     }
   }
@@ -413,6 +413,10 @@ fn ExportDXF::convert_edge(
       if periodic {
         for i in 0..<pad {
           poles.push(poles[i])
+          // one weight per pole (build123d pads only the poles)
+          if rational {
+            weights.push(weights[i])
+          }
         }
       }
       self.entities.push(Spline(layer, degree, poles, knots, weights))
@@ -560,7 +564,8 @@ fn ExportDXF::document(self : ExportDXF) -> Array[(Int32, DxfValue)] {
   out.tag(9, "$INSUNITS")
   out.int(70, dxf_units(self.unit).unwrap_or(0))
   out.tag(9, "$MEASUREMENT")
-  out.int(70, if is_metric(self.unit) { 1 } else { 0 })
+  // ezdxf's new(): 0 for the imperial units (inches and feet here), else 1
+  out.int(70, if self.unit is (IN | FT) { 0 } else { 1 })
   out.tag(9, "$HANDSEED")
   let handseed_at = out.tags.length()
   out.tag(5, "FFFFFFFF")
@@ -573,8 +578,11 @@ fn ExportDXF::document(self : ExportDXF) -> Array[(Int32, DxfValue)] {
   out.tag(2, "TABLES")
   let t = out.table("VPORT", 1)
   let _ = out.record("VPORT", t, "AcDbViewportTableRecord", "*Active")
-  out.point(10, 0, 0, z=0)
-  out.point(11, 1, 1, z=0)
+  // 2D points (ezdxf's VPORT lower_left and upper_right)
+  out.num(10, 0.0)
+  out.num(20, 0.0)
+  out.num(11, 1.0)
+  out.num(21, 1.0)
   let width = (max.0 - min.0).max(1.0e-6)
   let height = (max.1 - min.1).max(1.0e-6)
   out.num(12, (min.0 + max.0) / 2.0)

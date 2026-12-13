@@ -183,10 +183,13 @@ pub fn export_step_assembly(
   timestamp? : String,
 ) -> Bool raise {
   nothing_to_export(to_export.shape)
+  // outside the catch, so a unit that is not a length stays a ValueError
+  let unit_m = length_unit_m(unit)
+  let nodes = xde_nodes(to_export, true)
   let ok = @topology.io_export_step_xde(
-    xde_nodes(to_export, true),
+    nodes,
     file_path,
-    length_unit_m(unit),
+    unit_m,
     write_pcurves,
     precision_mode.value(),
     to_export.label(),
