@@ -92,19 +92,38 @@ The demo gives the same results in Node as natively. The wasm file is 15 MB,
 about 4.8 MB gzipped. It uses no threads, so a plain static host such as
 GitHub Pages can serve it.
 
-The browser demo is `src/web` (the model, in MoonBit) and `web/` (the page,
-with a three.js viewer). Build it into `_build/site` and serve that folder:
+## Browser workbench
+
+For frontend changes, preview the app without installing the CAD toolchain:
 
 ```bash
-web/build.sh
+web/build.sh --ui-only
+python3 -m http.server 8742 --bind 127.0.0.1 --directory _build/site
 ```
 
-```bash
-python3 -m http.server --directory _build/site
-```
+Open [the local workbench](http://127.0.0.1:8742/). The UI build reuses
+`part.mjs` and `part.wasm` in `_build/site`, fetching them from the published
+demo if missing. Run `web/build.sh --ui-only` again and refresh after changing
+`web/`. Three.js loads from jsDelivr.
 
-`.github/workflows/pages.yml` builds and publishes it on every push to
-`main`.
+For changes to the MoonBit model in `src/web`, the shim or the library,
+run `web/build.sh` without flags to compile a fresh model and stage the site.
+The Pages workflow uses this full build on every push to `main`. With a
+staged site, run `node --test tools/test_web.mjs` to check parameter editing,
+the model presets and both export formats.
+
+Choose a preset from the model name. Drag a slider or enter a value in
+millimeters. Clicking a dimension selects its input. **Inspect** shows the
+last successful build. If a rebuild fails, **Restore** brings back its
+parameters. Export is available once the current model is valid.
+
+| Action | Control |
+|---|---|
+| Orbit, pan, zoom | Drag, Shift + drag, scroll |
+| Fit the part, zoom in or out | F, + or − |
+| Toggle wireframe, grid or dimensions | W, G or D |
+| Undo or redo an edit | Ctrl/⌘ + Z or Ctrl/⌘ + Shift + Z |
+| Leave the expanded viewport | Esc |
 
 ## How it differs from build123d
 

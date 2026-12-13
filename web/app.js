@@ -1,165 +1,342 @@
-// The demo page: parameters in, MoonBit model (part.mjs) rebuilds the solid
-// with OpenCascade, the mesh comes back here and three.js draws it.
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import createPart from "./part.mjs";
+import { parameters, presets, normalize, History } from "./model.mjs";
 
-// name, label, min, max, step, value (millimetres); order matches web_rebuild
-const PARAMS = [
-  ["length", "Length", 20, 120, 1, 60],
-  ["width", "Width", 20, 80, 1, 40],
-  ["thickness", "Thickness", 2, 30, 0.5, 10],
-  ["hole", "Hole radius", 0, 15, 0.5, 5],
-  ["fillet", "Top fillet radius", 0, 6, 0.25, 1.5],
-  ["boss", "Boss radius", 0, 20, 0.5, 8],
-  ["bossHeight", "Boss height", 0, 40, 0.5, 10],
-];
+const $ = selector => document.querySelector(selector);
+const byId = id => document.getElementById(id);
+const history = new History();
+const pressed = (element, on) => element.setAttribute("aria-pressed", on);
+const icon = name => `<svg aria-hidden="true"><use href="icons.svg#${name}"/></svg>`;
+let viewer;
 
-const form = document.getElementById("params");
-const status = document.getElementById("status");
-const stats = document.getElementById("stats");
-const inputs = PARAMS.map(([name, label, min, max, step, value]) => {
+// Dropdowns use ordinary buttons so Tab, Enter and Space work throughout.
+let openMenu;
+function closeMenu() {
+  if (!openMenu) return;
+  openMenu.setAttribute("aria-expanded", false);
+  openMenu.nextElementSibling.hidden = true;
+  openMenu = null;
+}
+
+document.addEventListener("click", event => {
+  const toggle = event.target.closest(".dropdown > button");
+  const wasOpen = toggle === openMenu;
+  closeMenu();
+  if (toggle && !wasOpen) {
+    openMenu = toggle;
+    toggle.setAttribute("aria-expanded", true);
+    toggle.nextElementSibling.hidden = false;
+  }
+});
+document.addEventListener("focusin", event => {
+  if (!openMenu?.parentElement.contains(event.target)) closeMenu();
+});
+
+function showPanel(edit) {
+  pressed($("#edit"), edit);
+  pressed($("#inspect"), !edit);
+  $("#parameters").hidden = !edit;
+  $("#measures").hidden = edit;
+}
+$("#edit").onclick = () => showPanel(true);
+$("#inspect").onclick = () => showPanel(false);
+
+function editDimension(key) {
+  showPanel(true);
+  expand(false);
+  const input = byId(key);
+  input.closest("details").open = true;
+  input.focus();
+  input.select();
+}
+
+let group;
+const fields = parameters.map((param, i) => {
+  const { key, label, min, max, step } = param;
+  if (param.group) {
+    group = document.createElement("details");
+    group.open = true;
+    group.innerHTML = `<summary>${icon(param.icon)}${param.group}${icon("down")}</summary>`;
+    $("#params").append(group);
+  }
   const row = document.createElement("div");
   row.className = "param";
-  row.innerHTML = `<label for="p-${name}">${label}</label>
-    <output id="o-${name}" for="p-${name}">${value}</output>
-    <input id="p-${name}" type="range" min="${min}" max="${max}" step="${step}" value="${value}">`;
-  form.append(row);
-  const input = row.querySelector("input");
-  const output = row.querySelector("output");
-  input.addEventListener("input", () => {
-    output.value = input.value;
-    schedule();
-  });
-  return input;
-});
-
-// --- viewer -----------------------------------------------------------------
-const view = document.getElementById("view");
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(window.devicePixelRatio);
-renderer.setClearColor(0xf6f6f4);
-view.append(renderer.domElement);
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 10000);
-camera.up.set(0, 0, 1);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a90, 1.6));
-const sun = new THREE.DirectionalLight(0xffffff, 1.4);
-scene.add(sun);
-const grid = new THREE.GridHelper(400, 40, 0xd0d0cc, 0xe4e4e0);
-grid.rotation.x = Math.PI / 2;
-scene.add(grid);
-
-const material = new THREE.MeshStandardMaterial({
-  color: 0x8fa9d9, metalness: 0.1, roughness: 0.55,
-  polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
-});
-const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x1d2433 });
-let mesh = null;
-let edges = null;
-let framed = false;
-
-function resize() {
-  const { clientWidth: w, clientHeight: h } = view;
-  renderer.setSize(w, h);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-}
-new ResizeObserver(resize).observe(view);
-resize();
-
-renderer.setAnimationLoop(() => {
-  controls.update();
-  sun.position.copy(camera.position).add(new THREE.Vector3(20, 10, 40));
-  renderer.render(scene, camera);
-});
-
-function frame(box) {
-  const size = box.getSize(new THREE.Vector3()).length();
-  const center = box.getCenter(new THREE.Vector3());
-  controls.target.copy(center);
-  camera.position.copy(center).add(new THREE.Vector3(0.9, -1.3, 0.85).multiplyScalar(size));
-  camera.near = size / 100;
-  camera.far = size * 100;
-  camera.updateProjectionMatrix();
-  grid.position.z = box.min.z - 0.01;
-}
-
-function showMesh(vertices, triangles, lines, s) {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(vertices), 3));
-  geometry.setIndex(new THREE.BufferAttribute(Uint32Array.from(triangles), 1));
-  geometry.computeVertexNormals();
-  geometry.computeBoundingBox();
-  const outline = new THREE.BufferGeometry();
-  outline.setAttribute("position", new THREE.BufferAttribute(new Float32Array(lines), 3));
-  if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
-  if (edges) { scene.remove(edges); edges.geometry.dispose(); }
-  mesh = new THREE.Mesh(geometry, material);
-  edges = new THREE.LineSegments(outline, edgeMaterial);
-  scene.add(mesh, edges);
-  if (!framed) { frame(geometry.boundingBox); framed = true; }
-  else grid.position.z = geometry.boundingBox.min.z - 0.01;
-
-  const [volume, area, faces, nEdges, vertexCount, sx, sy, sz, tris, valid] = s;
-  const fmt = (x, d = 1) => x.toLocaleString(undefined, { maximumFractionDigits: d });
-  stats.innerHTML = [
-    ["Volume", `${fmt(volume)} mm³`],
-    ["Surface area", `${fmt(area)} mm²`],
-    ["Bounding box", `${fmt(sx)} × ${fmt(sy)} × ${fmt(sz)}`],
-    ["Faces / edges / vertices", `${faces} / ${nEdges} / ${vertexCount}`],
-    ["Triangles", fmt(tris, 0)],
-    ["Valid solid", valid ? "yes" : "no"],
-  ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
-}
-
-// --- model ------------------------------------------------------------------
-let lastError = null;
-const part = await createPart({
-  onMesh: (v, t, l, s) => { lastError = null; showMesh(v, t, l, s); },
-  onError: (message) => { lastError = message; },
-  onExport: (path) => download(path),
-  print: (text) => console.log(text),
-  printErr: (text) => console.warn(text),
-});
-
-let pending = false;
-function schedule() {
-  if (pending) return;
-  pending = true;
-  // let the slider repaint first; rebuilds run on this thread
-  requestAnimationFrame(() => setTimeout(rebuild, 0));
-}
-
-function rebuild() {
-  pending = false;
-  const t0 = performance.now();
-  part._web_rebuild(...inputs.map((i) => Number(i.value)));
-  const ms = performance.now() - t0;
-  if (lastError) {
-    status.textContent = `Can't build this part: ${lastError}. Showing the last one that worked.`;
-    status.className = "error";
-  } else {
-    status.textContent = `Rebuilt in ${Math.round(ms)} ms with OpenCascade (WebAssembly).`;
-    status.className = "";
+  row.innerHTML = `<label for="${key}">${label}</label>
+    <div class="value"><input id="${key}" type="number" inputmode="decimal"
+      min="${min}" max="${max}" step="${step}" title="${min}–${max} mm, step ${step}"><span>mm</span></div>
+    <input type="range" aria-label="${label} in millimeters" min="${min}" max="${max}" step="${step}">`;
+  group.append(row);
+  const input = byId(key);
+  const slider = row.querySelector('[type="range"]');
+  function sync(value) {
+    input.value = slider.value = value;
+    slider.style.setProperty("--progress", (value - min) / (max - min) * 100 + "%");
   }
+  function change(value) {
+    const next = { ...history.current, values: history.current.values.with(i, value) };
+    apply(next);
+  }
+  row.querySelector(".value span").onclick = () => input.focus();
+  input.onfocus = () => input.select();
+  input.onkeydown = event => {
+    if (event.key === "Escape") input.value = history.current.values[i];
+    if (["Escape", "Enter"].includes(event.key)) input.blur();
+  };
+  input.onchange = () => {
+    const n = input.valueAsNumber;
+    change(Number.isFinite(n) ? normalize(n, param) : history.current.values[i]);
+  };
+  slider.oninput = () => {
+    sync(slider.valueAsNumber);
+    requestBuild({ ...history.current, values: history.current.values.with(i, slider.valueAsNumber) });
+  };
+  slider.onchange = () => change(slider.valueAsNumber);
+  return sync;
+});
+
+for (const preset of presets) {
+  const option = document.createElement("button");
+  const [x, y, z, , , , h] = preset.values;
+  option.innerHTML = `<span>${preset.name}<small>${x} × ${y} × ${z + h} mm</small></span>${icon("check")}`;
+  option.onclick = () => {
+    apply(preset);
+    viewer?.orient("Isometric");
+  };
+  $("#preset-list").append(option);
 }
 
-function download(path) {
-  const bytes = part.FS.readFile(path);
-  const blob = new Blob([bytes], { type: "application/octet-stream" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = path.slice(1);
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+function apply(next) {
+  if (next) history.commit(next);
+  const model = history.current;
+  fields.forEach((sync, i) => sync(model.values[i]));
+  $("#model-name").textContent = model.name;
+  document.title = model.name + " · build123d.mbt";
+  document.querySelectorAll("#preset-list button").forEach((button, i) => {
+    pressed(button, model.name === presets[i].name);
+  });
+  $("#undo").disabled = !history.undoStack.length;
+  $("#redo").disabled = !history.redoStack.length;
+  requestBuild(model);
 }
+$("#undo").onclick = () => { history.undo(); apply(); };
+$("#redo").onclick = () => { history.redo(); apply(); };
+$("#reset").onclick = () => apply(presets.find(p => p.name === history.current.name));
+
+function measures([volume, area, faces, edges, verts, x, y, z, tris, valid]) {
+  const fmt = n => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const rows = pairs => pairs.map(([key, value]) => `<dt>${key}</dt><dd>${value}</dd>`).join("");
+  $("#properties").innerHTML = rows([
+    ["Volume", fmt(volume) + " mm³"], ["Surface area", fmt(area) + " mm²"],
+    ["Bounds", [x, y, z].map(fmt).join(" × ") + " mm"], ["Valid solid", valid ? "Yes" : "No"],
+  ]);
+  $("#topology").innerHTML = rows([
+    ["Faces", faces], ["Edges", edges], ["Vertices", verts], ["Triangles", fmt(tris)],
+  ]);
+}
+
+function status(message, state = "busy") {
+  $("#status span").textContent = message;
+  $("#status").className = state;
+  $("#export").disabled = state !== "valid";
+  if (state !== "valid" && openMenu === $("#export")) closeMenu();
+}
+
+function notice(message, action, callback) {
+  $("#notice").hidden = false;
+  $("#notice span").textContent = message;
+  $("#notice button").textContent = action;
+  $("#notice button").onclick = callback;
+}
+
+// Allow at most one in-flight build. Dragging only queues the newest values.
+let ready = false;
+let active = null;
+let pending = null;
+let requested;
+let lastGood;
+let failed = false;
+const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+function pump() {
+  if (!ready || !viewer || active || !pending) return;
+  active = pending;
+  pending = null;
+  worker.postMessage(active);
+}
+
+function requestBuild(model) {
+  if (failed) return;
+  if (requested?.name === model.name && requested.values.every((v, i) => model.values[i] === v)) return;
+  requested = model;
+  pending = { type: "build", ...model };
+  $("#notice").hidden = true;
+  $("#download").hidden = true;
+  if (ready) status("Rebuilding…");
+  pump();
+}
+
+let toastTimer;
+function download({ path, bytes }) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+  link.download = path.split("/").pop();
+  link.click();
+  const toast = $("#download");
+  toast.textContent = link.download + " ready";
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 2800);
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+
+worker.onmessage = ({ data }) => {
+  const job = active;
+  active = null;
+  if (data.type === "ready") {
+    ready = true;
+    return pump();
+  }
+  if (data.type === "file") download(data);
+  if (pending) return pump();
+  $("#loading").hidden = true;
+  if (data.type === "error" && job.type === "export") {
+    status("Valid solid", "valid");
+    notice("Export failed. " + data.message, "Dismiss", () => { $("#notice").hidden = true; });
+    return;
+  }
+  if (data.type === "error" || (data.type === "mesh" && !data.stats[9])) {
+    status("Build failed", "error");
+    const reason = data.message || "These dimensions produced an invalid solid";
+    const detail = reason.charAt(0).toUpperCase() + reason.slice(1).replace(/\.$/, "");
+    notice(detail + (lastGood ? ". Showing the last valid model." : "."),
+      "Restore", () => apply(lastGood || presets[0]));
+    return;
+  }
+  if (data.type === "mesh") {
+    viewer.show(data, job.values);
+    measures(data.stats);
+    $("#time span").textContent = Math.round(data.ms) + " ms";
+    lastGood = { name: job.name, values: job.values };
+  }
+  status("Valid solid", "valid");
+};
 
 for (const [id, kind] of [["step", 0], ["stl", 1]]) {
-  const button = document.getElementById(id);
-  button.disabled = false;
-  button.addEventListener("click", () => part._web_export(kind));
+  byId(id).onclick = () => {
+    if ($("#export").disabled) return;
+    $("#notice").hidden = true;
+    status("Exporting " + id.toUpperCase() + "…");
+    active = { type: "export", kind };
+    worker.postMessage(active);
+  };
 }
-rebuild();
+
+function fatal(message) {
+  failed = true;
+  worker.terminate();
+  $("#loading").hidden = true;
+  status("Unavailable", "error");
+  notice(message, "Reload", () => location.reload());
+}
+worker.onerror = () => fatal("OpenCascade could not run. Check the WebAssembly files and reload.");
+
+function expand(on) {
+  document.body.classList.toggle("expanded", on);
+  const button = $("#focus");
+  button.innerHTML = icon(on ? "collapse" : "expand");
+  button.ariaLabel = button.title = on ? "Show parameters" : "Expand viewport";
+}
+
+function setupViewer() {
+  for (const name of viewer.views) {
+    const button = document.createElement("button");
+    button.innerHTML = name + icon("check");
+    button.onclick = () => viewer.orient(name);
+    $("#angles").append(button);
+  }
+  document.querySelectorAll("#axis button").forEach(button => {
+    button.onclick = () => viewer.orient(button.dataset.view);
+  });
+  for (const [label, color] of Object.entries(viewer.colors)) {
+    const button = document.createElement("button");
+    button.style.setProperty("--color", color);
+    button.ariaLabel = button.title = label;
+    button.onclick = () => {
+      viewer.color(color);
+      for (const other of $("#colors").children) pressed(other, other === button);
+    };
+    $("#colors").append(button);
+  }
+  $("#colors button").onclick();
+  for (const id of ["grid", "ruler", "solid", "wire"]) {
+    byId(id).onclick = () => {
+      if (id === "solid" || id === "wire") {
+        pressed($("#solid"), id === "solid");
+        pressed($("#wire"), id === "wire");
+        viewer.wireframe(id === "wire");
+      } else {
+        const on = byId(id).getAttribute("aria-pressed") !== "true";
+        pressed(byId(id), on);
+        viewer[id](on);
+      }
+    };
+  }
+  $("#fit").onclick = () => viewer.fit();
+  $("#plus").onclick = () => viewer.zoom(1.2);
+  $("#minus").onclick = () => viewer.zoom(1 / 1.2);
+  $("#focus").onclick = () => expand(!document.body.classList.contains("expanded"));
+}
+
+document.addEventListener("keydown", event => {
+  if ($("#source").open || event.target.matches("input[type=number]")) return;
+  const key = event.key.toLowerCase();
+  if (key === "Escape") {
+    if (openMenu) { openMenu.focus(); closeMenu(); }
+    else expand(false);
+    return;
+  }
+  if (event.metaKey || event.ctrlKey) {
+    if (key === "z") {
+      event.preventDefault();
+      byId(event.shiftKey ? "redo" : "undo").click();
+    }
+    return;
+  }
+  if (event.altKey) return;
+  const id = { f: "fit", g: "grid", d: "ruler", "+": "plus", "=": "plus", "-": "minus", w: "wire" }[key];
+  if (id) byId(id === "wire" && $("#wire").ariaPressed === "true" ? "solid" : id).click();
+});
+
+const dialog = $("#source");
+$(".dialog-head button").onclick = () => dialog.close();
+$("#code").onclick = async () => {
+  const args = history.current.values.map(v => Number.isInteger(v) ? v + ".0" : String(v));
+  const call = `// Current parameters (mm)\nlet part = build_part(\n  ${args.join(", ")},\n)`;
+  const code = $("pre code");
+  code.textContent = call;
+  $("#copy span").textContent = "Copy code";
+  dialog.showModal();
+  try {
+    const response = await fetch("./main.mbt");
+    if (!response.ok) return;
+    const source = await response.text();
+    const definition = source.match(/fn build_part\([\s\S]*?\n\}/);
+    if (definition) code.textContent = call + "\n\n" + definition[0];
+  } catch { /* The invocation and link to the complete source remain available. */ }
+};
+$("#copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("pre code").textContent);
+    $("#copy span").textContent = "Copied";
+  } catch {
+    window.getSelection().selectAllChildren($("pre code"));
+    $("#copy span").textContent = "Press ⌘/Ctrl C";
+  }
+};
+
+apply();
+import("./viewer.js").then(({ createViewer }) => {
+  viewer = createViewer(editDimension);
+  setupViewer();
+  pump();
+}).catch(error => {
+  console.error(error);
+  fatal("Cannot start the 3D viewer. Check the connection and WebGL support.");
+});

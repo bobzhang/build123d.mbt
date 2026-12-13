@@ -1,57 +1,126 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>build123d.mbt — CAD in MoonBit, in the browser</title>
-<link rel="stylesheet" href="style.css">
-<script type="importmap">
-{ "imports": {
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mounting plate · build123d.mbt</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  { "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-} }
-</script>
+  } }
+  </script>
 </head>
 <body>
+<header class="topbar">
+  <h1><img src="logo.svg" width="33" height="33" alt="">build123d<span>.mbt</span></h1>
+  <div class="divider"></div>
+  <div class="dropdown" id="presets">
+    <button class="plain" aria-expanded="false" aria-controls="preset-list" title="Model presets">
+      <span id="model-name">Mounting plate</span><svg class="chevron"><use href="icons.svg#down"/></svg>
+    </button>
+    <div class="menu" id="preset-list" hidden><h3>Model presets</h3></div>
+  </div>
+  <div class="history">
+    <button class="icon" id="undo" disabled title="Undo (⌘/Ctrl Z)" aria-label="Undo"><svg><use href="icons.svg#undo"/></svg></button>
+    <button class="icon" id="redo" disabled title="Redo (⌘/Ctrl Shift Z)" aria-label="Redo"><svg><use href="icons.svg#redo"/></svg></button>
+  </div>
+  <div class="divider"></div>
+  <button id="code" class="secondary" aria-label="View code" title="View MoonBit code"><svg><use href="icons.svg#code"/></svg><span>Code</span></button>
+  <div class="dropdown">
+    <button id="export" class="primary" disabled aria-expanded="false" aria-controls="formats">
+      <svg><use href="icons.svg#download"/></svg>Export<svg class="chevron"><use href="icons.svg#down"/></svg>
+    </button>
+    <div class="menu right" id="formats" hidden>
+      <h3>Export model</h3>
+      <button id="step"><svg><use href="icons.svg#box"/></svg><span>STEP<small>Solid model for CAD</small></span></button>
+      <button id="stl"><svg><use href="icons.svg#mesh"/></svg><span>STL<small>Mesh for 3D printing</small></span></button>
+    </div>
+  </div>
+</header>
+
 <main>
   <aside>
-    <header>
-      <h1>build123d.mbt</h1>
-      <p>A plate modelled with a MoonBit port of
-        <a href="https://github.com/gumyr/build123d">build123d</a>, running on
-        OpenCascade compiled to WebAssembly. Every change rebuilds the solid:
-        booleans, fillets and meshing all happen in your browser.</p>
-    </header>
-
-    <section aria-labelledby="params-title">
-      <h2 id="params-title">Parameters <span class="unit">mm</span></h2>
-      <form id="params"></form>
+    <nav aria-label="Model panels">
+      <button id="edit" aria-pressed="true" aria-controls="parameters"><svg><use href="icons.svg#tune"/></svg>Parameters</button>
+      <button id="inspect" aria-pressed="false" aria-controls="measures"><svg><use href="icons.svg#inspect"/></svg>Inspect</button>
+    </nav>
+    <section id="parameters" aria-labelledby="edit">
+      <div id="params"></div>
+      <div class="finish">
+        <h2>Appearance</h2>
+        <div id="colors" role="group" aria-label="Model color"></div>
+      </div>
     </section>
-
-    <section aria-labelledby="measures-title">
-      <h2 id="measures-title">Measures</h2>
-      <dl id="stats"></dl>
-      <p id="status" role="status">Loading OpenCascade (about 5 MB)…</p>
+    <section id="measures" aria-labelledby="inspect" hidden>
+      <h2>Solid properties</h2>
+      <dl id="properties"></dl>
+      <h2>Topology</h2>
+      <dl id="topology"></dl>
+      <p>Measurements come from the last successful OpenCascade build. All lengths are in millimeters.</p>
+      <a href="https://github.com/bobzhang/build123d.mbt" target="_blank" rel="noopener">Project on GitHub <svg><use href="icons.svg#link"/></svg></a>
     </section>
-
-    <section class="actions">
-      <button id="step" type="button" disabled>Download STEP</button>
-      <button id="stl" type="button" disabled>Download STL</button>
-    </section>
-
-    <details>
-      <summary>The model</summary>
-<pre><code>let block = Solid::make_box(length, width, thickness)
-plate = block.sub([hole(x = length / 4), hole(x = -length / 4)])
-let top = plate.edges().group_by(axis=Axis::z())[-1]
-plate = plate.fillet(fillet, top.to_array())
-part = plate.add([boss])</code></pre>
-      <p><a href="https://github.com/bobzhang/build123d.mbt/blob/main/src/web/main.mbt">Full source</a>
-        · <a href="https://github.com/bobzhang/build123d.mbt">Repository</a></p>
-    </details>
+    <div class="reset"><button class="secondary" id="reset"><svg><use href="icons.svg#reset"/></svg>Reset parameters</button></div>
   </aside>
-  <div id="view" aria-label="3D view of the part; drag to rotate, scroll to zoom"></div>
+
+  <section id="viewport" aria-label="3D viewport">
+    <div id="view"></div>
+    <div id="dimensions" hidden></div>
+    <div class="dropdown" id="camera">
+      <button class="floating" aria-expanded="false" aria-controls="angles">
+        <svg><use href="icons.svg#box"/></svg><span>Isometric</span><svg class="chevron"><use href="icons.svg#down"/></svg>
+      </button>
+      <div class="menu" id="angles" hidden></div>
+    </div>
+    <div id="axis" role="group" aria-label="View along axis">
+      <svg viewBox="0 0 96 96" aria-hidden="true"></svg>
+      <button aria-label="View along X" title="Right view" data-view="Right">X</button>
+      <button aria-label="View along Y" title="Back view" data-view="Back">Y</button>
+      <button aria-label="View along Z" title="Top view" data-view="Top">Z</button>
+    </div>
+    <div class="floating tools" role="group" aria-label="Viewer controls">
+      <button class="icon" id="solid" title="Solid" aria-label="Solid" aria-pressed="true"><svg><use href="icons.svg#solid"/></svg></button>
+      <button class="icon" id="wire" title="Wireframe (W)" aria-label="Wireframe" aria-pressed="false"><svg><use href="icons.svg#wire"/></svg></button>
+      <div class="divider"></div>
+      <button class="icon" id="grid" title="Toggle grid (G)" aria-label="Grid" aria-pressed="true"><svg><use href="icons.svg#grid"/></svg></button>
+      <button class="icon" id="ruler" title="Toggle dimensions (D)" aria-label="Dimensions" aria-pressed="true"><svg><use href="icons.svg#ruler"/></svg></button>
+      <div class="divider"></div>
+      <button class="icon" id="minus" title="Zoom out (−)" aria-label="Zoom out"><svg><use href="icons.svg#minus"/></svg></button>
+      <button class="icon" id="plus" title="Zoom in (+)" aria-label="Zoom in"><svg><use href="icons.svg#plus"/></svg></button>
+      <button class="icon" id="fit" title="Fit to view (F)" aria-label="Fit to view"><svg><use href="icons.svg#fit"/></svg></button>
+      <div class="divider"></div>
+      <button class="icon" id="focus" aria-label="Expand viewport" title="Expand viewport"><svg><use href="icons.svg#expand"/></svg></button>
+    </div>
+    <div id="download" role="status" class="floating" hidden></div>
+    <div id="notice" role="alert" hidden><span></span><button></button></div>
+    <div id="loading" role="status">Loading OpenCascade…</div>
+  </section>
 </main>
+<footer>
+  <div role="status" id="status"><i></i><span>Loading model</span></div>
+  <div id="time"><svg><use href="icons.svg#clock"/></svg><span>— ms</span></div>
+  <div class="tips">
+    <span><svg><use href="icons.svg#orbit"/></svg>Drag to orbit</span>
+    <span><svg><use href="icons.svg#hand"/></svg>Shift + drag to pan</span>
+    <span><svg><use href="icons.svg#mouse"/></svg>Scroll to zoom</span>
+  </div>
+  <span class="touch-tips">Drag to orbit · Pinch to zoom</span>
+</footer>
+
+<dialog id="source" aria-labelledby="source-title">
+  <div class="dialog-head">
+    <h2 id="source-title">MoonBit model</h2>
+    <button class="icon" aria-label="Close" autofocus><svg><use href="icons.svg#close"/></svg></button>
+  </div>
+  <p>This <a href="https://github.com/bobzhang/build123d.mbt" target="_blank" rel="noopener">build123d.mbt</a> model runs locally in your browser with OpenCascade and WebAssembly.</p>
+  <pre tabindex="0"><code></code></pre>
+  <div class="dialog-end">
+    <a href="https://github.com/bobzhang/build123d.mbt/blob/main/src/web/main.mbt" target="_blank" rel="noopener">Full source <svg><use href="icons.svg#link"/></svg></a>
+    <button class="secondary" id="copy"><svg><use href="icons.svg#copy"/></svg><span>Copy code</span></button>
+  </div>
+</dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>
