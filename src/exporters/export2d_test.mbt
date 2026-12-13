@@ -305,7 +305,7 @@ test "ExportDXF: sketch" {
   dxf.write(file)
   let text = text_of(file)
   assert_true(
-    text.has_prefix("  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1018\n"),
+    text.has_prefix("  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1027\n"),
   )
   assert_true(
     text.contains("  9\n$INSUNITS\n 70\n4\n  9\n$MEASUREMENT\n 70\n1\n"),

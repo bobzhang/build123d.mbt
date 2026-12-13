@@ -80,6 +80,8 @@ pub fn occt_error(String) -> OcctError
 
 pub fn[S : ShapeLike] oriented_box_corners(S) -> Array[@geometry.Vector] raise
 
+pub fn[T] pack2d(Array[T], (T) -> Double, (T) -> Double) -> Array[(Double, Double)] raise
+
 pub fn path_exists(String) -> Bool
 
 pub fn precise_area(&AnyShape, eps? : Double) -> Double
@@ -252,6 +254,7 @@ pub fn Compound::split_both(Self, SplitTool) -> (ShapeList[Shape], ShapeList[Sha
 pub fn Compound::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Compound::sub(Self, Array[&AnyShape]) -> Shape raise
 pub fn Compound::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Compound::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Compound::topo_owner(Self) -> Shape?
 pub fn Compound::topo_parent(Self) -> Shape?
 pub fn Compound::touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise
@@ -415,6 +418,7 @@ pub fn Edge::tangent_angle_at(Self, location_param? : Double, position_mode? : @
 pub fn Edge::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn Edge::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn Edge::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Edge::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Edge::to_analytic(Self, tolerance? : Double) -> Self raise
 pub fn Edge::topo_owner(Self) -> Shape?
 pub fn Edge::topo_parent(Self) -> Shape?
@@ -584,6 +588,7 @@ pub fn Face::sub(Self, Array[&AnyShape]) -> Shape raise
 pub fn Face::sweep(&AnyShape, &AnyShape, transition? : @enums.Transition, frame? : @enums.SweepFrame, normal? : @geometry.Vector, binormal? : @geometry.Vector, support? : &AnyShape, guide? : &AnyShape, tolerance? : Double) -> Self raise
 pub fn Face::sweep_multi(Array[&AnyShape], &AnyShape, frame? : @enums.SweepFrame, normal? : @geometry.Vector, binormal? : @geometry.Vector, support? : &AnyShape, guide? : &AnyShape, tolerance? : Double) -> Self raise
 pub fn Face::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Face::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Face::to_plane(Self, x_dir? : @geometry.Vector) -> @geometry.Plane raise
 pub fn Face::topo_owner(Self) -> Shape?
 pub fn Face::topo_parent(Self) -> Shape?
@@ -594,6 +599,7 @@ pub fn Face::transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.V
 pub fn Face::translate(Self, @geometry.Vector) -> Self raise
 pub fn Face::uv_extent(Self) -> (Double, Double, Double, Double) raise
 pub fn Face::uv_face(Self) -> Self raise
+pub fn Face::uv_face_with_map(Self) -> (Self, Map[Int64, (Edge, Edge)]) raise
 pub fn Face::uv_frame(Self, @geometry.Location, tolerance? : Double) -> UVFrame raise
 pub fn Face::vertex(Self) -> Vertex raise
 pub fn Face::vertices(Self) -> ShapeList[Vertex] raise
@@ -732,6 +738,7 @@ pub fn Shape::split_both(Self, SplitTool) -> (ShapeList[Self], ShapeList[Self]) 
 pub fn Shape::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Shape::sub(Self, Array[&AnyShape]) -> Self raise
 pub fn Shape::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Shape::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Shape::to_compound(Self) -> Compound?
 pub fn Shape::to_edge(Self) -> Edge?
 pub fn Shape::to_face(Self) -> Face?
@@ -915,6 +922,7 @@ pub fn Shell::sub(Self, Array[&AnyShape]) -> Shape raise
 pub fn Shell::sweep(&AnyShape, &AnyShape, transition? : @enums.Transition, frame? : @enums.SweepFrame, normal? : @geometry.Vector, binormal? : @geometry.Vector, support? : &AnyShape, guide? : &AnyShape, tolerance? : Double) -> Self raise
 pub fn Shell::sweep_multi(Array[&AnyShape], &AnyShape, frame? : @enums.SweepFrame, normal? : @geometry.Vector, binormal? : @geometry.Vector, support? : &AnyShape, guide? : &AnyShape, tolerance? : Double) -> Self raise
 pub fn Shell::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Shell::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Shell::topo_owner(Self) -> Shape?
 pub fn Shell::topo_parent(Self) -> Shape?
 pub fn Shell::touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Vertex] raise
@@ -1042,6 +1050,7 @@ pub fn Solid::sub(Self, Array[&AnyShape]) -> Shape raise
 pub fn Solid::sweep(Face, Wire, transition? : @enums.Transition, frame? : @enums.SweepFrame, normal? : @geometry.Vector, binormal? : @geometry.Vector, tolerance? : Double) -> Self raise
 pub fn Solid::sweep_multi(Array[&AnyShape], Wire, make_solid? : Bool, frame? : @enums.SweepFrame, normal? : @geometry.Vector, binormal? : @geometry.Vector, guide? : Wire, tolerance? : Double) -> Self raise
 pub fn Solid::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Solid::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Solid::thicken(&AnyShape, Double, normal_override? : @geometry.Vector) -> Self raise
 pub fn Solid::topo_owner(Self) -> Shape?
 pub fn Solid::topo_parent(Self) -> Shape?
@@ -1207,6 +1216,7 @@ pub fn Vertex::split_both(Self, SplitTool) -> (ShapeList[Shape], ShapeList[Shape
 pub fn Vertex::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Vertex::sub(Self, @geometry.Vector) -> Self raise OcctError
 pub fn Vertex::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Vertex::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Vertex::to_tuple(Self) -> (Double, Double, Double)
 pub fn Vertex::to_vector(Self) -> @geometry.Vector
 pub fn Vertex::topo_owner(Self) -> Shape?
@@ -1360,6 +1370,7 @@ pub fn Wire::tangent_angle_at(Self, location_param? : Double, position_mode? : @
 pub fn Wire::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn Wire::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn Wire::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Wire::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Wire::to_bspline(Self) -> Edge raise
 pub fn Wire::topo_owner(Self) -> Shape?
 pub fn Wire::topo_parent(Self) -> Shape?
@@ -1509,6 +1520,7 @@ pub(open) trait ShapeLike : AnyShape {
   fn sub(Self, Array[&AnyShape]) -> Shape raise = _
   fn tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise = _
   fn edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise = _
+  fn tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise = _
 }
 
 pub(open) trait ShapeOps : ShapeLike {

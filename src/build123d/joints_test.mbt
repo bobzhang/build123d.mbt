@@ -1011,3 +1011,308 @@ test "any joint dispatches relative_to" {
   assert_true(c == b.inverse())
   inspect(hinge.as_joint(), content="RevoluteJoint('h')")
 }
+
+// ---------------------------------------------------------------------------
+// TestJointTransforms, TestJointPropagation and TestJointOperations: here
+// the joints are carried to the result explicitly (copy_to, rebind_to,
+// transform_to / mirror_to / scale_to) where build123d carries them itself.
+
+///|
+/// TestJointTransforms.jointed_part: the part and its joints.
+fn jointed_part() -> (@build123d.Box, @build123d.JointDict) raise {
+  let part = @build123d.Box(10, 10, 2).moved(loc(20, 0, 0))
+  let joints = @build123d.JointDict::new(part)
+  joints.update([
+    @build123d.RigidJoint(label="top", to_part=part, joint_location=loc(22, 3, 1, ry=30)).as_joint(),
+    @build123d.RevoluteJoint(
+      label="hinge",
+      to_part=part,
+      axis=ax(25, 0, 1, 1, 0, 0),
+      angle_reference=jv(0, 1, 0),
+    ).as_joint(),
+    @build123d.BallJoint(
+      label="ball",
+      to_part=part,
+      joint_location=loc(18, 0, 1),
+      angle_reference=@geometry.Plane::xz(),
+    ).as_joint(),
+    @build123d.CylindricalJoint(
+      label="screw",
+      to_part=part,
+      axis=ax(20, -3, 1, 0, 0, 1),
+      angle_reference=jv(1, 0, 0),
+    ).as_joint(),
+  ])
+  (part, joints)
+}
+
+///|
+fn angle_reference(j : @build123d.Joint) -> @geometry.Vector {
+  match j {
+    Revolute(r) => r.angle_reference
+    Cylindrical(c) => c.angle_reference
+    _ => abort("no angle reference vector")
+  }
+}
+
+///|
+fn relative_axis(j : @build123d.Joint) -> @geometry.Axis {
+  match j {
+    Revolute(r) => r.relative_axis
+    Cylindrical(c) => c.relative_axis
+    Linear(l) => l.relative_axis
+    _ => abort("no axis")
+  }
+}
+
+///|
+test "mirror method" {
+  let (part, joints) = jointed_part()
+  let mirrored = part.mirror(mirror_plane=@geometry.Plane::yz())
+  let mj = joints.mirror_to(mirrored, mirror_plane=@geometry.Plane::yz())
+  assert_true((mirrored.center().x - -20.0).abs() < 1.0e-5)
+  let top = mj["top"]
+  assert_true(top.parent().unwrap().is_same(@topology.Shape::of_any(mirrored)))
+  assert_true(
+    top.location() == joints["top"].location().mirror(@geometry.Plane::yz()),
+  )
+  let hinge = mj["hinge"]
+  vec_almost(hinge.location().position(), -25, 0, 1)
+  let d = relative_axis(hinge).direction
+  vec_almost(d, -1, 0, 0)
+  vec_almost(angle_reference(hinge), 0, 1, 0)
+  match mj["ball"] {
+    Ball(b) => assert_true(b.angle_reference == @geometry.Plane::xz())
+    _ => fail("not a ball joint")
+  }
+  let screw = mj["screw"]
+  vec_almost(screw.location().position(), -20, -3, 1)
+  vec_almost(angle_reference(screw), -1, 0, 0)
+  // the original is untouched
+  vec_almost(joints["top"].location().position(), 22, 3, 1)
+}
+
+///|
+test "mirror across each principal plane" {
+  let (part, joints) = jointed_part()
+  for plane in [
+    @geometry.Plane::xy(),
+    @geometry.Plane::xz(),
+    @geometry.Plane::yz(),
+  ] {
+    let mirrored = part.mirror(mirror_plane=plane)
+    let mj = joints.mirror_to(mirrored, mirror_plane=plane)
+    assert_true(mj["top"].location() == joints["top"].location().mirror(plane))
+    let hinge = mj["hinge"]
+    let n = plane.z_dir
+    let mirror_point = (p : @geometry.Vector) => p -
+      n.multiply(2.0 * (p - plane.origin).dot(n))
+    let mirror_dir = (d : @geometry.Vector) => d - n.multiply(2.0 * d.dot(n))
+    let expected = mirror_point(jv(25, 0, 1))
+    vec_almost(hinge.location().position(), expected.x, expected.y, expected.z)
+    let z = @geometry.Plane::from_location(hinge.location()).z_dir
+    let ez = mirror_dir(jv(1, 0, 0))
+    vec_almost(z, ez.x, ez.y, ez.z)
+    assert_true(
+      angle_reference(hinge).dot(relative_axis(hinge).direction).abs() < 1.0e-5,
+    )
+  }
+}
+
+///|
+test "mirrored hinge motion" {
+  // a reflection reverses the sense of rotation: the mirrored hinge at an
+  // angle points its axis and reference where the mirror of the original at
+  // the negated angle does
+  let connected_frame = fn(base : @build123d.JointDict, angle : Double) raise {
+    let peg = @build123d.Box(1, 1, 6)
+    let p = @build123d.RigidJoint(label="p", to_part=peg, joint_location=loc(0, 0, -3))
+    base["h"].attach(p, angle~)
+    @geometry.Plane::from_location(p.location())
+  }
+  let mirror_x = (v : @geometry.Vector) => jv(-v.x, v.y, v.z)
+  for case in [
+    (ax(0, 0, 1, 1, 0, 0), jv(0, 0, 1)), // normal to Plane.YZ
+    (ax(0, 0, 1, 0, 0, 1), jv(1, 0, 0)), // lies in Plane.YZ
+  ] {
+    let base = @build123d.Box(10, 10, 2)
+    let joints = @build123d.JointDict::of(base, [
+      @build123d.RevoluteJoint(
+        label="h",
+        to_part=base,
+        axis=case.0,
+        angle_reference=case.1,
+        angular_range=(-180, 180),
+      ),
+    ])
+    let mirrored = base.mirror(mirror_plane=@geometry.Plane::yz())
+    let mj = joints.mirror_to(mirrored, mirror_plane=@geometry.Plane::yz())
+    let original = connected_frame(joints, -30)
+    let reflected = connected_frame(mj, 30)
+    let o = mirror_x(original.origin)
+    vec_almost(reflected.origin, o.x, o.y, o.z)
+    let z = mirror_x(original.z_dir)
+    vec_almost(reflected.z_dir, z.x, z.y, z.z)
+    let x = mirror_x(original.x_dir)
+    vec_almost(reflected.x_dir, x.x, x.y, x.z)
+  }
+}
+
+///|
+test "mirrored linear joint motion" {
+  let base = @build123d.Box(10, 10, 2)
+  let joints = @build123d.JointDict::of(base, [
+    @build123d.LinearJoint(
+      label="slide",
+      to_part=base,
+      axis=ax(0, 0, 1, 1, 0, 0),
+      linear_range=(0, 10),
+    ),
+  ])
+  let mirrored = base.mirror(mirror_plane=@geometry.Plane::yz())
+  let mj = joints.mirror_to(mirrored, mirror_plane=@geometry.Plane::yz())
+  for case in [(joints, 4.0), (mj, -4.0)] {
+    let peg = @build123d.Box(1, 1, 1)
+    let p = @build123d.RigidJoint(label="p", to_part=peg, joint_location=loc(0, 0, 0))
+    case.0["slide"].attach(p, position=4)
+    vec_almost(peg.center(), case.1, 0, 1)
+  }
+}
+
+///|
+test "frames after locate, rotate and copy" {
+  let (part, joints) = jointed_part()
+  let located = part.located(loc(0, 0, 10))
+  vec_almost(joints.copy_to(located)["top"].location().position(), 2, 3, 11)
+  let rotated = part.rotate(@geometry.Axis::z(), 90)
+  vec_almost(joints.copy_to(rotated)["top"].location().position(), -3, 22, 1)
+  let copied = part.moved(@geometry.Location::identity())
+  let cj = joints.copy_to(copied)
+  assert_true(cj["top"].parent().unwrap().is_same(@topology.Shape::of_any(copied)))
+  assert_true(cj["top"].location() == joints["top"].location())
+}
+
+///|
+test "scale and transformed rotation" {
+  // scale is about the part's location, (20, 0, 0)
+  let (part, joints) = jointed_part()
+  let scaled = part.scale(2)
+  let sj = joints.scale_to(scaled, 2)
+  vec_almost(sj["top"].location().position(), 24, 6, 2)
+  vec_almost(sj["top"].location().orientation(), 0, 30, 0)
+  vec_almost(sj["hinge"].location().position(), 30, 0, 2)
+  // regenerating the geometry gives the same joints as moving it
+  let moved = joints.copy_to(part.rotate(@geometry.Axis::z(), 90))
+  let turn = @geometry.Matrix::identity()
+  turn.rotate(@geometry.Axis::z(), 90)
+  let regenerated_part = part.rotate(@geometry.Axis::z(), 90, transform=true)
+  let regenerated = joints.transform_to(regenerated_part, turn)
+  for label in ["top", "ball"] {
+    let a = moved[label].location()
+    let b = regenerated[label].location()
+    vec_almost(b.position(), a.position().x, a.position().y, a.position().z)
+    vec_almost(
+      b.orientation(),
+      a.orientation().x,
+      a.orientation().y,
+      a.orientation().z,
+    )
+  }
+  let a = moved["hinge"].location().position()
+  vec_almost(regenerated["hinge"].location().position(), a.x, a.y, a.z)
+  let az = @geometry.Plane::from_location(moved["hinge"].location()).z_dir
+  vec_almost(
+    @geometry.Plane::from_location(regenerated["hinge"].location()).z_dir,
+    az.x,
+    az.y,
+    az.z,
+  )
+}
+
+///|
+test "joints through booleans: algebra mode" {
+  // test_algebra_mode
+  let b = @build123d.Box(2, 2, 2)
+  let top = b.faces().sort_by(@geometry.Axis::z())
+  let joints = @build123d.JointDict::of(b, [
+    @build123d.RigidJoint(
+      label="top",
+      to_part=b,
+      joint_location=top[top.length() - 1].location_at_uv(0.5, 0.5),
+    ),
+  ])
+  let c = b.sub(@build123d.Cylinder(0.5, 2))
+  vec_almost(joints.rebind_to(c)["top"].location().position(), 0, 0, 1)
+  // test_algebra_fuse_keeps_joints: overlapping, touching or apart
+  let b = @build123d.Box(2, 2, 2)
+  let joints = @build123d.JointDict::of(b, [
+    @build123d.RigidJoint(label="top", to_part=b, joint_location=loc(0, 0, 1)),
+  ])
+  for other in [
+    @build123d.Box(1, 1, 3),
+    @build123d.Box(1, 1, 1).moved(loc(0, 0, 1.5)),
+    @build123d.Box(1, 1, 1).moved(loc(50, 0, 0)),
+  ] {
+    let fused = b.add(other)
+    let fj = joints.rebind_to(fused)
+    vec_almost(fj["top"].location().position(), 0, 0, 1)
+    assert_true(fj["top"].parent().unwrap().is_same(@topology.Shape::of_any(fused)))
+  }
+}
+
+///|
+test "joints survive an empty result and cutters' joints stay off" {
+  // test_joints_survive_an_empty_result
+  let part = @build123d.Box(10, 10, 2).moved(loc(20, 0, 0))
+  let joints = @build123d.JointDict::of(part, [
+    @build123d.RigidJoint(label="top", to_part=part, joint_location=loc(22, 3, 1)),
+  ])
+  let nothing = part.intersect(@build123d.Box(1, 1, 1))
+  assert_true(nothing.is_empty())
+  let kept = joints.rebind_to(nothing)
+  assert_true(kept.contains("top"))
+  vec_almost(kept["top"].location().position(), 22, 3, 1)
+  // test_cutter_joints_stay_off_the_result
+  let part = @build123d.Box(10, 10, 2)
+  let joints = @build123d.JointDict::of(part, [
+    @build123d.RigidJoint(label="top", to_part=part, joint_location=loc(0, 0, 1)),
+  ])
+  let cutter = @build123d.Cylinder(1, 5)
+  let _tool = @build123d.JointDict::of(cutter, [
+    @build123d.RigidJoint(label="tool", to_part=cutter),
+  ])
+  let result = part.sub(cutter)
+  assert_eq(joints.rebind_to(result).labels(), ["top"])
+}
+
+///|
+test "joints through operations rebuilding a solid" {
+  // TestJointOperations.test_methods, the joints carried by rebind_to
+  let jointed = fn() raise {
+    let part = solid_box(10, 10, 4).moved(loc(20, 0, 0))
+    let joints = @build123d.JointDict::of(part, [
+      @build123d.RigidJoint(
+        label="top",
+        to_part=part,
+        joint_location=loc(22, 3, 4, ry=30),
+      ),
+    ])
+    (part, joints)
+  }
+  let check = fn(result : &@topology.AnyShape, joints : @build123d.JointDict) raise {
+    let kept = joints.rebind_to(result)
+    assert_true(
+      kept["top"].parent().unwrap().is_same(@topology.Shape::of_any(result)),
+    )
+    vec_almost(kept["top"].location().position(), 22, 3, 4)
+    vec_almost(kept["top"].location().orientation(), 0, 30, 0)
+  }
+  let (p, j) = jointed()
+  check(p.fillet(1, p.edges().filter_by_axis(@geometry.Axis::z()).to_array()), j)
+  let (p, j) = jointed()
+  check(p.chamfer(1, p.edges().filter_by_axis(@geometry.Axis::z()).to_array()), j)
+  let (p, j) = jointed()
+  check(p.split(ByPlane(@geometry.Plane::xy()))[0], j)
+  let (p, j) = jointed()
+  check(p.intersect([@build123d.Box(8, 8, 8).moved(loc(20, 0, 0))])[0], j)
+}

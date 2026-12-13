@@ -14,6 +14,8 @@ void tp_shape_free(void *s);
 
 int tp_face_convexity(const void *f);
 int tp_vertex_corner_convexity(const void *v, const void *f);
+int tp_gaps_tessellate_uvs(const void *s, double tolerance, double angular_tolerance);
+void *tp_gaps_roll_cylinder(double *frame, double radius);
 int tp_edge_gordon_bspline(const void *edge);
 void *tp_make_bspline_face(double *data);
 int tp_read_file(const char *path);
@@ -118,6 +120,7 @@ double tp_sheet_precise_area(const void *s, double eps);
 int tp_sheet_is_positive_bend(const void *face);
 void *tp_sheet_unfold(const void *shell, int has_parameters, double thickness, double k_factor, int surface);
 void *tp_sheet_wrap_strip(const void *strip, double *frame, double angle, double radius, double allowance);
+void *tp_sheet_uv_face_with_map(const void *face);
 void *tp_svg_wire(double *segs, int count, int closed);
 void *tp_svg_faces(const void *const *wires, int wires_count);
 void *tp_svg_place(const void *s, double x, double y, int flip);
@@ -317,6 +320,16 @@ MOONBIT_FFI_EXPORT int32_t mbt_tp_face_convexity(raw_shape *f) {
 MOONBIT_FFI_EXPORT int32_t mbt_tp_vertex_corner_convexity(raw_shape *v, raw_shape *f) {
   int32_t result = tp_vertex_corner_convexity(v->shape, f->shape);
   return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_gaps_tessellate_uvs(raw_shape *s, double tolerance, double angular_tolerance) {
+  int32_t result = tp_gaps_tessellate_uvs(s->shape, tolerance, angular_tolerance);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_gaps_roll_cylinder(double *frame, double radius) {
+  void *result = tp_gaps_roll_cylinder(frame, radius);
+  return wrap(result);
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_tp_edge_gordon_bspline(raw_shape *edge) {
@@ -886,6 +899,11 @@ MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet_unfold(raw_shape *shell, int32_t has_
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet_wrap_strip(raw_shape *strip, double *frame, double angle, double radius, double allowance) {
   void *result = tp_sheet_wrap_strip(strip->shape, frame, angle, radius, allowance);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet_uv_face_with_map(raw_shape *face) {
+  void *result = tp_sheet_uv_face_with_map(face->shape);
   return wrap(result);
 }
 

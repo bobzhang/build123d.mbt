@@ -273,9 +273,15 @@ test "export_stl: written, and a missing directory" {
 }
 
 ///|
-test "export_obj: a box without texture coordinates" {
+test "export_obj: a box without texture coordinates (include_uvs=false)" {
   let file = tmp("box.obj")
-  assert_true(@exporters.export_obj(@topology.Solid::make_box(1, 1, 1), file))
+  assert_true(
+    @exporters.export_obj(
+      @topology.Solid::make_box(1, 1, 1),
+      file,
+      include_uvs=false,
+    ),
+  )
   let lines = text_of(file).split("\n").map(l => l.to_string()).to_array()
   assert_eq(lines[0], "# Wavefront OBJ exported by build123d")
   let vs = lines.filter(l => l.has_prefix("v "))

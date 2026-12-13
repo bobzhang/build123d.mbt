@@ -56,6 +56,8 @@ pub let min_bend_radius : Double
 
 pub fn mirror(Array[&@topology.AnyShape], about? : @geometry.Plane) -> Compound3 raise
 
+pub fn mirror_matrix(@geometry.Plane) -> @geometry.Matrix raise
+
 pub fn miter(Array[@topology.Vertex], angle? : Double, through_bend? : Bool, sheet_parameters? : SheetMetalParameters) -> @topology.Shell raise
 
 pub fn neutral_radius(Double, SheetMetalParameters, Bool) -> Double raise
@@ -214,6 +216,7 @@ pub fn Airfoil::tangent_angle_at(Self, location_param? : Double, position_mode? 
 pub fn Airfoil::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn Airfoil::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn Airfoil::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Airfoil::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Airfoil::topo_owner(Self) -> @topology.Shape?
 pub fn Airfoil::topo_parent(Self) -> @topology.Shape?
 pub fn Airfoil::translate(Self, @geometry.Vector) -> Self raise
@@ -317,6 +320,7 @@ pub fn Arrow::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Arrow::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Arrow::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Arrow::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Arrow::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Arrow::topo_owner(Self) -> @topology.Shape?
 pub fn Arrow::topo_parent(Self) -> @topology.Shape?
 pub fn Arrow::translate(Self, @geometry.Vector) -> Self raise
@@ -407,6 +411,7 @@ pub fn ArrowHead::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn ArrowHead::static_moments(Self) -> (Double, Double, Double) raise
 pub fn ArrowHead::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn ArrowHead::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn ArrowHead::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn ArrowHead::topo_owner(Self) -> @topology.Shape?
 pub fn ArrowHead::topo_parent(Self) -> @topology.Shape?
 pub fn ArrowHead::translate(Self, @geometry.Vector) -> Self raise
@@ -518,6 +523,7 @@ pub fn BSpline::tangent_angle_at(Self, location_param? : Double, position_mode? 
 pub fn BSpline::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn BSpline::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn BSpline::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn BSpline::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn BSpline::topo_owner(Self) -> @topology.Shape?
 pub fn BSpline::topo_parent(Self) -> @topology.Shape?
 pub fn BSpline::translate(Self, @geometry.Vector) -> Self raise
@@ -649,6 +655,7 @@ pub fn Bezier::tangent_angle_at(Self, location_param? : Double, position_mode? :
 pub fn Bezier::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn Bezier::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn Bezier::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Bezier::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Bezier::topo_owner(Self) -> @topology.Shape?
 pub fn Bezier::topo_parent(Self) -> @topology.Shape?
 pub fn Bezier::translate(Self, @geometry.Vector) -> Self raise
@@ -762,6 +769,7 @@ pub fn BlendCurve::tangent_angle_at(Self, location_param? : Double, position_mod
 pub fn BlendCurve::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn BlendCurve::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn BlendCurve::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn BlendCurve::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn BlendCurve::topo_owner(Self) -> @topology.Shape?
 pub fn BlendCurve::topo_parent(Self) -> @topology.Shape?
 pub fn BlendCurve::translate(Self, @geometry.Vector) -> Self raise
@@ -853,6 +861,7 @@ pub fn Box::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Box::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Box::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Box::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Box::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Box::topo_owner(Self) -> @topology.Shape?
 pub fn Box::topo_parent(Self) -> @topology.Shape?
 pub fn Box::translate(Self, @geometry.Vector) -> Self raise
@@ -1084,6 +1093,7 @@ pub fn CenterArc::tangent_angle_at(Self, location_param? : Double, position_mode
 pub fn CenterArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn CenterArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn CenterArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn CenterArc::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn CenterArc::topo_owner(Self) -> @topology.Shape?
 pub fn CenterArc::topo_parent(Self) -> @topology.Shape?
 pub fn CenterArc::translate(Self, @geometry.Vector) -> Self raise
@@ -1176,6 +1186,7 @@ pub fn Circle::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Circle::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Circle::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Circle::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Circle::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Circle::topo_owner(Self) -> @topology.Shape?
 pub fn Circle::topo_parent(Self) -> @topology.Shape?
 pub fn Circle::translate(Self, @geometry.Vector) -> Self raise
@@ -1274,6 +1285,7 @@ pub fn Cone::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Cone::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Cone::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Cone::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Cone::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Cone::topo_owner(Self) -> @topology.Shape?
 pub fn Cone::topo_parent(Self) -> @topology.Shape?
 pub fn Cone::translate(Self, @geometry.Vector) -> Self raise
@@ -1360,6 +1372,7 @@ pub fn ConstrainedArcs::solids(Self) -> @topology.ShapeList[@topology.Solid] rai
 pub fn ConstrainedArcs::static_moments(Self) -> (Double, Double, Double) raise
 pub fn ConstrainedArcs::sub(Self, &@topology.AnyShape) -> Curve raise
 pub fn ConstrainedArcs::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn ConstrainedArcs::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn ConstrainedArcs::topo_owner(Self) -> @topology.Shape?
 pub fn ConstrainedArcs::topo_parent(Self) -> @topology.Shape?
 pub fn ConstrainedArcs::translate(Self, @geometry.Vector) -> Self raise
@@ -1445,6 +1458,7 @@ pub fn ConstrainedLines::solids(Self) -> @topology.ShapeList[@topology.Solid] ra
 pub fn ConstrainedLines::static_moments(Self) -> (Double, Double, Double) raise
 pub fn ConstrainedLines::sub(Self, &@topology.AnyShape) -> Curve raise
 pub fn ConstrainedLines::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn ConstrainedLines::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn ConstrainedLines::topo_owner(Self) -> @topology.Shape?
 pub fn ConstrainedLines::topo_parent(Self) -> @topology.Shape?
 pub fn ConstrainedLines::translate(Self, @geometry.Vector) -> Self raise
@@ -1534,6 +1548,7 @@ pub fn ConvexPolyhedron::solids(Self) -> @topology.ShapeList[@topology.Solid] ra
 pub fn ConvexPolyhedron::static_moments(Self) -> (Double, Double, Double) raise
 pub fn ConvexPolyhedron::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn ConvexPolyhedron::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn ConvexPolyhedron::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn ConvexPolyhedron::topo_owner(Self) -> @topology.Shape?
 pub fn ConvexPolyhedron::topo_parent(Self) -> @topology.Shape?
 pub fn ConvexPolyhedron::translate(Self, @geometry.Vector) -> Self raise
@@ -1624,6 +1639,7 @@ pub fn CounterBoreHole::solids(Self) -> @topology.ShapeList[@topology.Solid] rai
 pub fn CounterBoreHole::static_moments(Self) -> (Double, Double, Double) raise
 pub fn CounterBoreHole::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn CounterBoreHole::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn CounterBoreHole::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn CounterBoreHole::topo_owner(Self) -> @topology.Shape?
 pub fn CounterBoreHole::topo_parent(Self) -> @topology.Shape?
 pub fn CounterBoreHole::translate(Self, @geometry.Vector) -> Self raise
@@ -1714,6 +1730,7 @@ pub fn CounterSinkHole::solids(Self) -> @topology.ShapeList[@topology.Solid] rai
 pub fn CounterSinkHole::static_moments(Self) -> (Double, Double, Double) raise
 pub fn CounterSinkHole::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn CounterSinkHole::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn CounterSinkHole::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn CounterSinkHole::topo_owner(Self) -> @topology.Shape?
 pub fn CounterSinkHole::topo_parent(Self) -> @topology.Shape?
 pub fn CounterSinkHole::translate(Self, @geometry.Vector) -> Self raise
@@ -1802,6 +1819,7 @@ pub fn Curve::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Curve::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Curve::sub(Self, &@topology.AnyShape) -> Self raise
 pub fn Curve::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Curve::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Curve::to_bytes(Self) -> Bytes raise
 pub fn Curve::topo_owner(Self) -> @topology.Shape?
 pub fn Curve::topo_parent(Self) -> @topology.Shape?
@@ -1893,6 +1911,7 @@ pub fn Cylinder::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Cylinder::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Cylinder::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Cylinder::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Cylinder::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Cylinder::topo_owner(Self) -> @topology.Shape?
 pub fn Cylinder::topo_parent(Self) -> @topology.Shape?
 pub fn Cylinder::translate(Self, @geometry.Vector) -> Self raise
@@ -2008,6 +2027,7 @@ pub fn DimensionLine::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn DimensionLine::static_moments(Self) -> (Double, Double, Double) raise
 pub fn DimensionLine::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn DimensionLine::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn DimensionLine::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn DimensionLine::topo_owner(Self) -> @topology.Shape?
 pub fn DimensionLine::topo_parent(Self) -> @topology.Shape?
 pub fn DimensionLine::translate(Self, @geometry.Vector) -> Self raise
@@ -2131,6 +2151,7 @@ pub fn DoubleTangentArc::tangent_angle_at(Self, location_param? : Double, positi
 pub fn DoubleTangentArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn DoubleTangentArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn DoubleTangentArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn DoubleTangentArc::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn DoubleTangentArc::topo_owner(Self) -> @topology.Shape?
 pub fn DoubleTangentArc::topo_parent(Self) -> @topology.Shape?
 pub fn DoubleTangentArc::translate(Self, @geometry.Vector) -> Self raise
@@ -2243,6 +2264,7 @@ pub fn Ellipse::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Ellipse::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Ellipse::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Ellipse::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Ellipse::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Ellipse::topo_owner(Self) -> @topology.Shape?
 pub fn Ellipse::topo_parent(Self) -> @topology.Shape?
 pub fn Ellipse::translate(Self, @geometry.Vector) -> Self raise
@@ -2354,6 +2376,7 @@ pub fn EllipticalCenterArc::tangent_angle_at(Self, location_param? : Double, pos
 pub fn EllipticalCenterArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn EllipticalCenterArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn EllipticalCenterArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn EllipticalCenterArc::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn EllipticalCenterArc::topo_owner(Self) -> @topology.Shape?
 pub fn EllipticalCenterArc::topo_parent(Self) -> @topology.Shape?
 pub fn EllipticalCenterArc::translate(Self, @geometry.Vector) -> Self raise
@@ -2467,6 +2490,7 @@ pub fn EllipticalStartArc::tangent_angle_at(Self, location_param? : Double, posi
 pub fn EllipticalStartArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn EllipticalStartArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn EllipticalStartArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn EllipticalStartArc::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn EllipticalStartArc::topo_owner(Self) -> @topology.Shape?
 pub fn EllipticalStartArc::topo_parent(Self) -> @topology.Shape?
 pub fn EllipticalStartArc::translate(Self, @geometry.Vector) -> Self raise
@@ -2561,6 +2585,7 @@ pub fn ExtensionLine::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn ExtensionLine::static_moments(Self) -> (Double, Double, Double) raise
 pub fn ExtensionLine::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn ExtensionLine::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn ExtensionLine::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn ExtensionLine::topo_owner(Self) -> @topology.Shape?
 pub fn ExtensionLine::topo_parent(Self) -> @topology.Shape?
 pub fn ExtensionLine::translate(Self, @geometry.Vector) -> Self raise
@@ -2684,6 +2709,7 @@ pub fn FilletPolyline::tangent_angle_at(Self, location_param? : Double, position
 pub fn FilletPolyline::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn FilletPolyline::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn FilletPolyline::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn FilletPolyline::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn FilletPolyline::topo_owner(Self) -> @topology.Shape?
 pub fn FilletPolyline::topo_parent(Self) -> @topology.Shape?
 pub fn FilletPolyline::translate(Self, @geometry.Vector) -> Self raise
@@ -2807,6 +2833,7 @@ pub fn Helix::tangent_angle_at(Self, location_param? : Double, position_mode? : 
 pub fn Helix::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn Helix::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn Helix::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Helix::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Helix::topo_owner(Self) -> @topology.Shape?
 pub fn Helix::topo_parent(Self) -> @topology.Shape?
 pub fn Helix::translate(Self, @geometry.Vector) -> Self raise
@@ -2907,6 +2934,7 @@ pub fn Hole::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Hole::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Hole::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Hole::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Hole::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Hole::topo_owner(Self) -> @topology.Shape?
 pub fn Hole::topo_parent(Self) -> @topology.Shape?
 pub fn Hole::translate(Self, @geometry.Vector) -> Self raise
@@ -3019,6 +3047,7 @@ pub fn HyperbolicCenterArc::tangent_angle_at(Self, location_param? : Double, pos
 pub fn HyperbolicCenterArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn HyperbolicCenterArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn HyperbolicCenterArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn HyperbolicCenterArc::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn HyperbolicCenterArc::topo_owner(Self) -> @topology.Shape?
 pub fn HyperbolicCenterArc::topo_parent(Self) -> @topology.Shape?
 pub fn HyperbolicCenterArc::translate(Self, @geometry.Vector) -> Self raise
@@ -3132,6 +3161,7 @@ pub fn IntersectingLine::tangent_angle_at(Self, location_param? : Double, positi
 pub fn IntersectingLine::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn IntersectingLine::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn IntersectingLine::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn IntersectingLine::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn IntersectingLine::topo_owner(Self) -> @topology.Shape?
 pub fn IntersectingLine::topo_parent(Self) -> @topology.Shape?
 pub fn IntersectingLine::translate(Self, @geometry.Vector) -> Self raise
@@ -3245,6 +3275,7 @@ pub fn JernArc::tangent_angle_at(Self, location_param? : Double, position_mode? 
 pub fn JernArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn JernArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn JernArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn JernArc::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn JernArc::topo_owner(Self) -> @topology.Shape?
 pub fn JernArc::topo_parent(Self) -> @topology.Shape?
 pub fn JernArc::translate(Self, @geometry.Vector) -> Self raise
@@ -3294,13 +3325,16 @@ pub fn JointDict::get(Self, String) -> Joint?
 pub fn JointDict::joints(Self) -> Array[Joint]
 pub fn JointDict::labels(Self) -> Array[String]
 pub fn JointDict::length(Self) -> Int32
+pub fn JointDict::mirror_to(Self, &@topology.AnyShape, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn JointDict::new(&@topology.AnyShape) -> Self
 pub fn[J : IsJoint] JointDict::of(&@topology.AnyShape, Array[J]) -> Self raise
 pub fn JointDict::rebind_to(Self, &@topology.AnyShape) -> Self
 pub fn JointDict::remove(Self, String) -> Joint?
+pub fn JointDict::scale_to(Self, &@topology.AnyShape, Double, about? : @geometry.Vector) -> Self raise
 pub fn[J : IsJoint] JointDict::set(Self, String, J) -> Unit
 #alias("_[_]=_")
 pub fn JointDict::set_joint(Self, String, Joint) -> Unit
+pub fn JointDict::transform_to(Self, &@topology.AnyShape, @geometry.Matrix) -> Self raise
 pub fn[J : IsJoint] JointDict::update(Self, Array[J]) -> Unit raise
 
 pub struct Line {
@@ -3402,6 +3436,7 @@ pub fn Line::tangent_angle_at(Self, location_param? : Double, position_mode? : @
 pub fn Line::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn Line::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn Line::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Line::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Line::topo_owner(Self) -> @topology.Shape?
 pub fn Line::topo_parent(Self) -> @topology.Shape?
 pub fn Line::translate(Self, @geometry.Vector) -> Self raise
@@ -3543,6 +3578,7 @@ pub fn ParabolicCenterArc::tangent_angle_at(Self, location_param? : Double, posi
 pub fn ParabolicCenterArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn ParabolicCenterArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn ParabolicCenterArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn ParabolicCenterArc::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn ParabolicCenterArc::topo_owner(Self) -> @topology.Shape?
 pub fn ParabolicCenterArc::topo_parent(Self) -> @topology.Shape?
 pub fn ParabolicCenterArc::translate(Self, @geometry.Vector) -> Self raise
@@ -3635,6 +3671,7 @@ pub fn Part::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Part::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Part::sub(Self, &@topology.AnyShape) -> Self raise
 pub fn Part::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Part::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Part::to_bytes(Self) -> Bytes raise
 pub fn Part::topo_owner(Self) -> @topology.Shape?
 pub fn Part::topo_parent(Self) -> @topology.Shape?
@@ -3756,6 +3793,7 @@ pub fn PolarLine::tangent_angle_at(Self, location_param? : Double, position_mode
 pub fn PolarLine::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn PolarLine::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn PolarLine::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn PolarLine::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn PolarLine::topo_owner(Self) -> @topology.Shape?
 pub fn PolarLine::topo_parent(Self) -> @topology.Shape?
 pub fn PolarLine::translate(Self, @geometry.Vector) -> Self raise
@@ -3855,6 +3893,7 @@ pub fn Polygon::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Polygon::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Polygon::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Polygon::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Polygon::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Polygon::topo_owner(Self) -> @topology.Shape?
 pub fn Polygon::topo_parent(Self) -> @topology.Shape?
 pub fn Polygon::translate(Self, @geometry.Vector) -> Self raise
@@ -3966,6 +4005,7 @@ pub fn Polyline::tangent_angle_at(Self, location_param? : Double, position_mode?
 pub fn Polyline::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn Polyline::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn Polyline::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Polyline::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Polyline::topo_owner(Self) -> @topology.Shape?
 pub fn Polyline::topo_parent(Self) -> @topology.Shape?
 pub fn Polyline::translate(Self, @geometry.Vector) -> Self raise
@@ -4089,6 +4129,7 @@ pub fn RadiusArc::tangent_angle_at(Self, location_param? : Double, position_mode
 pub fn RadiusArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn RadiusArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn RadiusArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn RadiusArc::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn RadiusArc::topo_owner(Self) -> @topology.Shape?
 pub fn RadiusArc::topo_parent(Self) -> @topology.Shape?
 pub fn RadiusArc::translate(Self, @geometry.Vector) -> Self raise
@@ -4181,6 +4222,7 @@ pub fn Rectangle::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Rectangle::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Rectangle::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Rectangle::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Rectangle::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Rectangle::topo_owner(Self) -> @topology.Shape?
 pub fn Rectangle::topo_parent(Self) -> @topology.Shape?
 pub fn Rectangle::translate(Self, @geometry.Vector) -> Self raise
@@ -4271,6 +4313,7 @@ pub fn RectangleRounded::solids(Self) -> @topology.ShapeList[@topology.Solid] ra
 pub fn RectangleRounded::static_moments(Self) -> (Double, Double, Double) raise
 pub fn RectangleRounded::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn RectangleRounded::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn RectangleRounded::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn RectangleRounded::topo_owner(Self) -> @topology.Shape?
 pub fn RectangleRounded::topo_parent(Self) -> @topology.Shape?
 pub fn RectangleRounded::translate(Self, @geometry.Vector) -> Self raise
@@ -4361,6 +4404,7 @@ pub fn RegularPolygon::solids(Self) -> @topology.ShapeList[@topology.Solid] rais
 pub fn RegularPolygon::static_moments(Self) -> (Double, Double, Double) raise
 pub fn RegularPolygon::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn RegularPolygon::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn RegularPolygon::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn RegularPolygon::topo_owner(Self) -> @topology.Shape?
 pub fn RegularPolygon::topo_parent(Self) -> @topology.Shape?
 pub fn RegularPolygon::translate(Self, @geometry.Vector) -> Self raise
@@ -4517,6 +4561,7 @@ pub fn SagittaArc::tangent_angle_at(Self, location_param? : Double, position_mod
 pub fn SagittaArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn SagittaArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn SagittaArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn SagittaArc::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn SagittaArc::topo_owner(Self) -> @topology.Shape?
 pub fn SagittaArc::topo_parent(Self) -> @topology.Shape?
 pub fn SagittaArc::translate(Self, @geometry.Vector) -> Self raise
@@ -4620,6 +4665,7 @@ pub fn Sketch::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Sketch::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Sketch::sub(Self, &@topology.AnyShape) -> Self raise
 pub fn Sketch::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Sketch::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Sketch::to_bytes(Self) -> Bytes raise
 pub fn Sketch::topo_owner(Self) -> @topology.Shape?
 pub fn Sketch::topo_parent(Self) -> @topology.Shape?
@@ -4714,6 +4760,7 @@ pub fn SlotArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn SlotArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn SlotArc::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn SlotArc::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn SlotArc::topo_owner(Self) -> @topology.Shape?
 pub fn SlotArc::topo_parent(Self) -> @topology.Shape?
 pub fn SlotArc::translate(Self, @geometry.Vector) -> Self raise
@@ -4804,6 +4851,7 @@ pub fn SlotCenterPoint::solids(Self) -> @topology.ShapeList[@topology.Solid] rai
 pub fn SlotCenterPoint::static_moments(Self) -> (Double, Double, Double) raise
 pub fn SlotCenterPoint::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterPoint::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn SlotCenterPoint::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn SlotCenterPoint::topo_owner(Self) -> @topology.Shape?
 pub fn SlotCenterPoint::topo_parent(Self) -> @topology.Shape?
 pub fn SlotCenterPoint::translate(Self, @geometry.Vector) -> Self raise
@@ -4894,6 +4942,7 @@ pub fn SlotCenterToCenter::solids(Self) -> @topology.ShapeList[@topology.Solid] 
 pub fn SlotCenterToCenter::static_moments(Self) -> (Double, Double, Double) raise
 pub fn SlotCenterToCenter::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterToCenter::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn SlotCenterToCenter::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn SlotCenterToCenter::topo_owner(Self) -> @topology.Shape?
 pub fn SlotCenterToCenter::topo_parent(Self) -> @topology.Shape?
 pub fn SlotCenterToCenter::translate(Self, @geometry.Vector) -> Self raise
@@ -4984,6 +5033,7 @@ pub fn SlotCurve::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn SlotCurve::static_moments(Self) -> (Double, Double, Double) raise
 pub fn SlotCurve::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCurve::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn SlotCurve::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn SlotCurve::topo_owner(Self) -> @topology.Shape?
 pub fn SlotCurve::topo_parent(Self) -> @topology.Shape?
 pub fn SlotCurve::translate(Self, @geometry.Vector) -> Self raise
@@ -5074,6 +5124,7 @@ pub fn SlotOverall::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn SlotOverall::static_moments(Self) -> (Double, Double, Double) raise
 pub fn SlotOverall::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotOverall::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn SlotOverall::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn SlotOverall::topo_owner(Self) -> @topology.Shape?
 pub fn SlotOverall::topo_parent(Self) -> @topology.Shape?
 pub fn SlotOverall::translate(Self, @geometry.Vector) -> Self raise
@@ -5163,6 +5214,7 @@ pub fn Sphere::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Sphere::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Sphere::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Sphere::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Sphere::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Sphere::topo_owner(Self) -> @topology.Shape?
 pub fn Sphere::topo_parent(Self) -> @topology.Shape?
 pub fn Sphere::translate(Self, @geometry.Vector) -> Self raise
@@ -5275,6 +5327,7 @@ pub fn Spline::tangent_angle_at(Self, location_param? : Double, position_mode? :
 pub fn Spline::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn Spline::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn Spline::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Spline::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Spline::topo_owner(Self) -> @topology.Shape?
 pub fn Spline::topo_parent(Self) -> @topology.Shape?
 pub fn Spline::translate(Self, @geometry.Vector) -> Self raise
@@ -5367,6 +5420,7 @@ pub fn Superellipse::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Superellipse::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Superellipse::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Superellipse::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Superellipse::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Superellipse::topo_owner(Self) -> @topology.Shape?
 pub fn Superellipse::topo_parent(Self) -> @topology.Shape?
 pub fn Superellipse::translate(Self, @geometry.Vector) -> Self raise
@@ -5478,6 +5532,7 @@ pub fn TangentArc::tangent_angle_at(Self, location_param? : Double, position_mod
 pub fn TangentArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn TangentArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn TangentArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn TangentArc::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn TangentArc::topo_owner(Self) -> @topology.Shape?
 pub fn TangentArc::topo_parent(Self) -> @topology.Shape?
 pub fn TangentArc::translate(Self, @geometry.Vector) -> Self raise
@@ -5570,6 +5625,7 @@ pub fn TechnicalDrawing::solids(Self) -> @topology.ShapeList[@topology.Solid] ra
 pub fn TechnicalDrawing::static_moments(Self) -> (Double, Double, Double) raise
 pub fn TechnicalDrawing::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn TechnicalDrawing::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn TechnicalDrawing::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn TechnicalDrawing::topo_owner(Self) -> @topology.Shape?
 pub fn TechnicalDrawing::topo_parent(Self) -> @topology.Shape?
 pub fn TechnicalDrawing::translate(Self, @geometry.Vector) -> Self raise
@@ -5669,6 +5725,7 @@ pub fn Text::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Text::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Text::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Text::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Text::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Text::topo_owner(Self) -> @topology.Shape?
 pub fn Text::topo_parent(Self) -> @topology.Shape?
 pub fn Text::translate(Self, @geometry.Vector) -> Self raise
@@ -5780,6 +5837,7 @@ pub fn ThreePointArc::tangent_angle_at(Self, location_param? : Double, position_
 pub fn ThreePointArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
 pub fn ThreePointArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
 pub fn ThreePointArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn ThreePointArc::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn ThreePointArc::topo_owner(Self) -> @topology.Shape?
 pub fn ThreePointArc::topo_parent(Self) -> @topology.Shape?
 pub fn ThreePointArc::translate(Self, @geometry.Vector) -> Self raise
@@ -5871,6 +5929,7 @@ pub fn Torus::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Torus::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Torus::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Torus::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Torus::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Torus::topo_owner(Self) -> @topology.Shape?
 pub fn Torus::topo_parent(Self) -> @topology.Shape?
 pub fn Torus::translate(Self, @geometry.Vector) -> Self raise
@@ -5962,6 +6021,7 @@ pub fn Trapezoid::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Trapezoid::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Trapezoid::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Trapezoid::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Trapezoid::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Trapezoid::topo_owner(Self) -> @topology.Shape?
 pub fn Trapezoid::topo_parent(Self) -> @topology.Shape?
 pub fn Trapezoid::translate(Self, @geometry.Vector) -> Self raise
@@ -6052,6 +6112,7 @@ pub fn Triangle::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Triangle::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Triangle::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Triangle::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Triangle::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Triangle::topo_owner(Self) -> @topology.Shape?
 pub fn Triangle::topo_parent(Self) -> @topology.Shape?
 pub fn Triangle::translate(Self, @geometry.Vector) -> Self raise
@@ -6146,6 +6207,7 @@ pub fn Wedge::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Wedge::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Wedge::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Wedge::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Wedge::tessellate_with_uvs(Self, Double, angular_tolerance? : Double, atlas_packing? : Bool, atlas_gutter? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Array[@geometry.Vector], Array[(Double, Double)]) raise
 pub fn Wedge::topo_owner(Self) -> @topology.Shape?
 pub fn Wedge::topo_parent(Self) -> @topology.Shape?
 pub fn Wedge::translate(Self, @geometry.Vector) -> Self raise

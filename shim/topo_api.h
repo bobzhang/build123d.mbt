@@ -9,6 +9,10 @@ extern "C" {
 int tp_face_convexity(const void *f);
 // the corner of face f at v; same codes
 int tp_vertex_corner_convexity(const void *v, const void *f);
+// buffer: nfaces, then per face n, nt, has_uv, arc_w, arc_h, xyz*n, normal*n, uv*n if has_uv, ijk*nt; returns its length
+int tp_gaps_tessellate_uvs(const void *s, double tolerance, double angular_tolerance);
+// frame[9]: axis point, axis, spoke; the cylinder face over its whole u range
+void *tp_gaps_roll_cylinder(double *frame, double radius);
 // buffer: degree, periodic, nb knots, nb poles, rational, knots, mults, poles xyz, weights if rational
 int tp_edge_gordon_bspline(const void *edge);
 // data: u degree, v degree, nb u knots, nb v knots, nb u poles, nb v poles, u knots, v knots, u mults, v mults, poles xyz (u major)
@@ -203,6 +207,8 @@ int tp_sheet_is_positive_bend(const void *face);
 void *tp_sheet_unfold(const void *shell, int has_parameters, double thickness, double k_factor, int surface);
 // _wrap_strip: frame[9] near, across, normal
 void *tp_sheet_wrap_strip(const void *strip, double *frame, double angle, double radius, double allowance);
+// _uv_topods_face_with_map: compound (uv face, then source edge, uv edge per source edge)
+void *tp_sheet_uv_face_with_map(const void *face);
 // edges that can be made, in order, as one wire (closed: closing segment added); null if none
 void *tp_svg_wire(double *segs, int count, int closed);
 // faces_from_wire_soup: a compound of faces; error "InvalidWiresForFace: ..." if not coplanar

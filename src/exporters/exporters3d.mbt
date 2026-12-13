@@ -291,28 +291,82 @@ fn g9(x : Double) -> String {
 }
 
 ///|
-/// Export a shape to a Wavefront OBJ file (build123d `export_obj` with
-/// `include_uvs=False`: vertices and faces; texture coordinates need
-/// tessellate_with_uvs, not ported).
+/// Export a shape to a Wavefront OBJ file (build123d `export_obj`). With
+/// `include_uvs` (the default) each vertex gets the texture coordinates of
+/// `tessellate_with_uvs` (`vt`, packed into one atlas with `atlas_packing`,
+/// each island inset by `atlas_gutter`) and its normal (`vn`); without, only
+/// vertices and faces are written.
 pub fn export_obj(
   to_export : &@topology.AnyShape,
   file_path : String,
   linear_deflection~ : Double = 0.001,
   angular_deflection~ : Double = 0.1,
+  include_uvs~ : Bool = true,
+  atlas_packing~ : Bool = true,
+  atlas_gutter~ : Double = 0.0,
 ) -> Bool raise {
-  nothing_to_export(to_export)
-  let (vertices, triangles) = @topology.Shape::from_any(to_export).tessellate(
-    linear_deflection,
-    angular_tolerance=angular_deflection,
+  @topology.write_file(
+    file_path,
+    @utf8.encode(
+      obj_text(
+        to_export,
+        linear_deflection~,
+        angular_deflection~,
+        include_uvs~,
+        atlas_packing~,
+        atlas_gutter~,
+      ),
+    ),
   )
+  true
+}
+
+///|
+/// The OBJ document `export_obj` writes (build123d's export to a stream).
+pub fn obj_text(
+  to_export : &@topology.AnyShape,
+  linear_deflection~ : Double = 0.001,
+  angular_deflection~ : Double = 0.1,
+  include_uvs~ : Bool = true,
+  atlas_packing~ : Bool = true,
+  atlas_gutter~ : Double = 0.0,
+) -> String raise {
+  nothing_to_export(to_export)
+  let shape = @topology.Shape::from_any(to_export)
+  let (vertices, triangles, normals, uvs) = if include_uvs {
+    shape.tessellate_with_uvs(
+      linear_deflection,
+      angular_tolerance=angular_deflection,
+      atlas_packing~,
+      atlas_gutter~,
+    )
+  } else {
+    let (vertices, triangles) = shape.tessellate(
+      linear_deflection,
+      angular_tolerance=angular_deflection,
+    )
+    (vertices, triangles, [], [])
+  }
   let out = StringBuilder()
   out.write_string("# Wavefront OBJ exported by build123d\n")
   for v in vertices {
     out.write_string("v \{g9(v.x)} \{g9(v.y)} \{g9(v.z)}\n")
   }
-  for t in triangles {
-    out.write_string("f \{t.0 + 1} \{t.1 + 1} \{t.2 + 1}\n")
+  if include_uvs {
+    for uv in uvs {
+      out.write_string("vt \{g9(uv.0)} \{g9(uv.1)}\n")
+    }
+    for n in normals {
+      out.write_string("vn \{g9(n.x)} \{g9(n.y)} \{g9(n.z)}\n")
+    }
+    for t in triangles {
+      let (a, b, c) = (t.0 + 1, t.1 + 1, t.2 + 1)
+      out.write_string("f \{a}/\{a}/\{a} \{b}/\{b}/\{b} \{c}/\{c}/\{c}\n")
+    }
+  } else {
+    for t in triangles {
+      out.write_string("f \{t.0 + 1} \{t.1 + 1} \{t.2 + 1}\n")
+    }
   }
-  @topology.write_file(file_path, @utf8.encode(out.to_string()))
-  true
+  out.to_string()
 }

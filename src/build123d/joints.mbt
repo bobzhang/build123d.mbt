@@ -29,10 +29,15 @@
 // build123d does for the ones it refuses. `Joint` is the enum of the five
 // for code that handles any joint.
 //
+// Joints are carried to a copy of their part explicitly: `copy_to` for a
+// relocated copy, `rebind_to` for a boolean or other rebuilt result (where
+// they stay in the world), `transform_to` / `mirror_to` / `scale_to` for a
+// copy whose geometry was transformed.
+//
 // Not ported: joints made inside a builder or a Locations context (the
 // builders here have no implicit context: bind a joint to `b.part()` or
-// place free joints with `at_each`), and joints carried through booleans
-// and transforms of their part.
+// place free joints with `at_each`), and joints carried implicitly through
+// booleans and transforms of their part.
 
 ///|
 /// build123d's TypeError: an argument of a type the function refuses.
@@ -1410,4 +1415,167 @@ pub fn JointDict::rebind_to(
     result.map.set(c.label(), c)
   }
   result
+}
+
+// ---------------------------------------------------------------------------
+// Joints through transforms of their part's geometry (build123d's
+// Joint._transform, applied by Shape._apply_transform: mirror, scale,
+// transformed, rotate/translate with transform=True)
+
+///|
+/// A point under an affine transformation.
+fn transformed_point(
+  m : @geometry.Matrix,
+  p : @geometry.Vector,
+) -> @geometry.Vector {
+  m.multiply_vector(p)
+}
+
+///|
+/// A direction under an affine transformation, as gp_Dir.Transformed: the
+/// linear part applied and the result normalized.
+fn transformed_dir(
+  m : @geometry.Matrix,
+  d : @geometry.Vector,
+) -> @geometry.Vector raise {
+  (m.multiply_vector(d) - m.multiply_vector(@geometry.Vector::zero())).normalized()
+}
+
+///|
+/// `location` under a transformation (build123d
+/// `Joint._transformed_location`): the origin transformed as a point, the X
+/// and Z directions as directions, Y recomputed to keep the frame
+/// right-handed, as `Location.mirror` does for a reflection.
+fn transformed_location(
+  location : @geometry.Location,
+  m : @geometry.Matrix,
+) -> @geometry.Location raise {
+  let plane = @geometry.Plane::from_location(location)
+  @geometry.Location::from_plane(
+    @geometry.Plane::new(
+      origin=transformed_point(m, plane.origin),
+      x_dir=transformed_dir(m, plane.x_dir),
+      z_dir=transformed_dir(m, plane.z_dir),
+    ),
+  )
+}
+
+///|
+/// Move the joint, bound to `owner` now, to where the transformation takes
+/// it from where it was in the world under `frame` (build123d
+/// `Joint._transform`, which reads the frame of the part's copy; here the
+/// copy may sit anywhere). Axis joints transform their angle reference as a
+/// direction; a ball joint's reference plane is in its own frame and stays.
+fn Joint::transform_into(
+  self : Joint,
+  frame : @geometry.Location,
+  m : @geometry.Matrix,
+  owner : @topology.Shape,
+) -> Unit raise {
+  let new_frame = frame_of(Some(owner))
+  let back = new_frame.inverse()
+  let axis_in = fn(a : @geometry.Axis) raise {
+    let world = a.located(frame)
+    @geometry.Axis::new(
+      transformed_point(m, world.position),
+      transformed_dir(m, world.direction),
+    ).located(back)
+  }
+  let reference_in = fn(d : @geometry.Vector) raise {
+    rotated_direction(transformed_dir(m, rotated_direction(d, frame)), back)
+  }
+  match self {
+    Rigid(j) =>
+      j.relative_location = back *
+        transformed_location(frame * j.relative_location, m)
+    Ball(j) =>
+      j.relative_location = back *
+        transformed_location(frame * j.relative_location, m)
+    Revolute(j) => {
+      j.relative_axis = axis_in(j.relative_axis)
+      j.angle_reference = reference_in(j.angle_reference)
+    }
+    Linear(j) => j.relative_axis = axis_in(j.relative_axis)
+    Cylindrical(j) => {
+      j.relative_axis = axis_in(j.relative_axis)
+      j.angle_reference = reference_in(j.angle_reference)
+    }
+  }
+  self.set_parent(Some(owner))
+}
+
+///|
+/// Copies of these joints bound to `owner`, the part's geometry under the
+/// affine transformation `transformation` (a similarity: rotation,
+/// translation, reflection, uniform scale), each transformed with it, as
+/// build123d's transformed copies of a part carry its joints.
+pub fn JointDict::transform_to(
+  self : JointDict,
+  owner : &@topology.AnyShape,
+  transformation : @geometry.Matrix,
+) -> JointDict raise {
+  let result = JointDict::new(owner)
+  for j in self.joints() {
+    let c = j.copy()
+    c.transform_into(frame_of(j.parent()), transformation, result.owner)
+    result.labels.push(c.label())
+    result.map.set(c.label(), c)
+  }
+  result
+}
+
+///|
+/// The matrix of the reflection in `plane` (build123d's
+/// `gp_Trsf.SetMirror(gp_Ax2(origin, z_dir))`).
+pub fn mirror_matrix(plane : @geometry.Plane) -> @geometry.Matrix raise {
+  let n = plane.z_dir.normalized()
+  let o = plane.origin
+  let k = 2.0 * o.dot(n)
+  let c = [n.x, n.y, n.z]
+  let rows = []
+  for i in 0..<3 {
+    let row = []
+    for j in 0..<3 {
+      row.push((if i == j { 1.0 } else { 0.0 }) - 2.0 * c[i] * c[j])
+    }
+    row.push(k * c[i])
+    rows.push(row)
+  }
+  @geometry.Matrix::from_rows(rows)
+}
+
+///|
+/// The joints of a part copied to its mirror image `owner`
+/// (`part.mirror(mirror_plane)`), mirrored with it.
+pub fn JointDict::mirror_to(
+  self : JointDict,
+  owner : &@topology.AnyShape,
+  mirror_plane? : @geometry.Plane = @geometry.Plane::xy(),
+) -> JointDict raise {
+  self.transform_to(owner, mirror_matrix(mirror_plane))
+}
+
+///|
+/// The joints of a part copied to it scaled, `owner`
+/// (`part.scale(factor, about)`), scaled with it: about `about`, by
+/// default the part's location as build123d's `scale` does.
+pub fn JointDict::scale_to(
+  self : JointDict,
+  owner : &@topology.AnyShape,
+  factor : Double,
+  about? : @geometry.Vector,
+) -> JointDict raise {
+  let p = match about {
+    Some(p) => p
+    None => frame_of(Some(self.owner)).position()
+  }
+  let t = p.multiply(1.0 - factor)
+  self.transform_to(
+    owner,
+    @geometry.Matrix::from_rows([
+      [factor, 0.0, 0.0, t.x],
+      [0.0, factor, 0.0, t.y],
+      [0.0, 0.0, factor, t.z],
+    ]),
+  )
 }

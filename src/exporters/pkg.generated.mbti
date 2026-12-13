@@ -20,7 +20,7 @@ pub fn export_gltf_assembly(@topology.Assembly, String, unit? : @enums.MeasureUn
 
 pub fn export_html(&@topology.AnyShape, String, title? : String) -> Unit raise
 
-pub fn export_obj(&@topology.AnyShape, String, linear_deflection? : Double, angular_deflection? : Double) -> Bool raise
+pub fn export_obj(&@topology.AnyShape, String, linear_deflection? : Double, angular_deflection? : Double, include_uvs? : Bool, atlas_packing? : Bool, atlas_gutter? : Double) -> Bool raise
 
 pub fn export_step(&@topology.AnyShape, String, unit? : @enums.MeasureUnit, write_pcurves? : Bool, precision_mode? : @enums.PrecisionMode, timestamp? : String) -> Bool raise
 
@@ -29,6 +29,8 @@ pub fn export_step_assembly(@topology.Assembly, String, unit? : @enums.MeasureUn
 pub fn export_stl(&@topology.AnyShape, String, tolerance? : Double, angular_tolerance? : Double, ascii_format? : Bool) -> Bool raise
 
 pub fn iso_pattern(Array[Double]) -> Array[Double]
+
+pub fn obj_text(&@topology.AnyShape, linear_deflection? : Double, angular_deflection? : Double, include_uvs? : Bool, atlas_packing? : Bool, atlas_gutter? : Double) -> String raise
 
 pub fn shape_to_html(&@topology.AnyShape, div_id? : String) -> String raise
 
@@ -74,7 +76,20 @@ pub struct Drawing {
 }
 pub fn Drawing::new(&@topology.AnyShape, look_at? : @geometry.Vector, look_from? : @geometry.Vector, look_up? : @geometry.Vector, with_hidden? : Bool, focus? : Double) -> Self raise
 
+#derive(Compare, Eq, Show)
+pub(all) enum DxfVersion {
+  R12
+  R2000
+  R2004
+  R2007
+  R2010
+  R2013
+  R2018
+}
+pub fn DxfVersion::acad_version(Self) -> String
+
 pub struct ExportDXF {
+  version : DxfVersion
   unit : @enums.MeasureUnit
   // private fields
 }
@@ -82,10 +97,12 @@ pub fn ExportDXF::add_layer(Self, String, color? : @geometry.Color, line_weight?
 pub fn ExportDXF::add_shape(Self, &@topology.AnyShape, layer? : String) -> Self raise
 pub fn ExportDXF::add_shapes(Self, Array[&@topology.AnyShape], layer? : String) -> Self raise
 pub fn ExportDXF::layer_color(Self, String) -> (Int32?, Double?) raise
-pub fn ExportDXF::new(unit? : @enums.MeasureUnit, color? : @geometry.Color, line_weight? : Double, line_type? : LineType) -> Self raise
+pub fn ExportDXF::layer_color_index(Self, String) -> Int32 raise
+pub fn ExportDXF::new(version? : DxfVersion, unit? : @enums.MeasureUnit, color? : @geometry.Color, line_weight? : Double, line_type? : LineType) -> Self raise
 pub fn ExportDXF::non_planar_point_count(Self) -> Int32
-pub fn ExportDXF::to_dxf(Self) -> String raise
-pub fn ExportDXF::write(Self, String) -> Unit raise
+pub fn ExportDXF::to_bytes(Self, ascii_format? : Bool) -> Bytes
+pub fn ExportDXF::to_dxf(Self) -> String
+pub fn ExportDXF::write(Self, String, ascii_format? : Bool) -> Unit raise
 
 pub struct ExportSVG {
   unit : @enums.MeasureUnit

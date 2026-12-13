@@ -430,6 +430,12 @@ pub fn Face::wrap_strip(
   surface_radius : Double,
   allowance : Double,
 ) -> Face raise {
+  // gaps.mbt: a strip going a whole turn round needs a seam
+  if strip_goes_round(strip, near, across, angle, surface_radius, allowance) {
+    return wrap_strip_through_uv_frame(
+      strip, near, across, normal, angle, surface_radius, allowance,
+    )
+  }
   let raw = raw_sheet_wrap_strip(
     strip.data.raw,
     xyz([near, across, normal]),

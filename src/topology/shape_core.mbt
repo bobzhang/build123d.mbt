@@ -343,6 +343,18 @@ pub(open) trait ShapeLike: AnyShape {
   edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[
     Array[@geometry.Vector],
   ] raise = _
+  tessellate_with_uvs(
+    Self,
+    Double,
+    angular_tolerance? : Double,
+    atlas_packing? : Bool,
+    atlas_gutter? : Double,
+  ) -> (
+    Array[@geometry.Vector],
+    Array[(Int, Int, Int)],
+    Array[@geometry.Vector],
+    Array[(Double, Double)],
+  ) raise = _
 }
 
 ///|

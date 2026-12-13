@@ -782,6 +782,29 @@ void *tp_sheet_unfold(const void *shell, int has_parameters, double thickness, d
   });
 }
 
+// sheet_utils._uv_topods_face_with_map (Face.uv_face_with_map): a compound of
+// the uv face then, per source edge (keyed as the shell's edge index keys
+// them, so a seam's two occurrences are one), that edge and its uv edge.
+void *tp_sheet_uv_face_with_map(const void *face) {
+  return guard("sheet_uv_face_with_map", (void *)nullptr, [&]() -> void * {
+    try {
+      const TopoDS_Face &source = TopoDS::Face(S(face));
+      TopTools_IndexedMapOfShape edge_index;
+      TopExp::MapShapes(source, TopAbs_EDGE, edge_index);
+      Developed developed = uv_face_with_map(source, edge_index);
+      std::vector<TopoDS_Shape> parts{developed.face};
+      for (int key : developed.keys) {
+        parts.push_back(developed.edges.at(key).source);
+        parts.push_back(developed.edges.at(key).developed);
+      }
+      return wrap(compound_of(parts));
+    } catch (const SheetError &e) {
+      g_error = e.what();
+      return nullptr;
+    }
+  });
+}
+
 // operations_sheet._wrap_strip: a planar strip rolled onto a bend's cylinder.
 // frame[9]: the near line's point, across (away from the fixed face), the
 // fixed face's normal.

@@ -25,6 +25,16 @@ extern "C" fn raw_face_convexity(f : RawShape) -> Int = "mbt_tp_face_convexity"
 extern "C" fn raw_vertex_corner_convexity(v : RawShape, f : RawShape) -> Int = "mbt_tp_vertex_corner_convexity"
 
 ///|
+/// buffer: nfaces, then per face n, nt, has_uv, arc_w, arc_h, xyz*n, normal*n, uv*n if has_uv, ijk*nt; returns its length
+#borrow(s)
+extern "C" fn raw_gaps_tessellate_uvs(s : RawShape, tolerance : Double, angular_tolerance : Double) -> Int = "mbt_tp_gaps_tessellate_uvs"
+
+///|
+/// frame[9]: axis point, axis, spoke; the cylinder face over its whole u range
+#borrow(frame)
+extern "C" fn raw_gaps_roll_cylinder(frame : FixedArray[Double], radius : Double) -> RawShape = "mbt_tp_gaps_roll_cylinder"
+
+///|
 /// buffer: degree, periodic, nb knots, nb poles, rational, knots, mults, poles xyz, weights if rational
 #borrow(edge)
 extern "C" fn raw_edge_gordon_bspline(edge : RawShape) -> Int = "mbt_tp_edge_gordon_bspline"
@@ -525,6 +535,11 @@ extern "C" fn raw_sheet_unfold(shell : RawShape, has_parameters : Bool, thicknes
 /// _wrap_strip: frame[9] near, across, normal
 #borrow(strip, frame)
 extern "C" fn raw_sheet_wrap_strip(strip : RawShape, frame : FixedArray[Double], angle : Double, radius : Double, allowance : Double) -> RawShape = "mbt_tp_sheet_wrap_strip"
+
+///|
+/// _uv_topods_face_with_map: compound (uv face, then source edge, uv edge per source edge)
+#borrow(face)
+extern "C" fn raw_sheet_uv_face_with_map(face : RawShape) -> RawShape = "mbt_tp_sheet_uv_face_with_map"
 
 ///|
 /// edges that can be made, in order, as one wire (closed: closing segment added); null if none
