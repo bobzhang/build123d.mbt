@@ -40,6 +40,54 @@ void *tp_revolve(const void *s, double *axis, double angle);
 void *tp_loft(const void *const *sections, int sections_count, int filled, int ruled);
 // one wire of Solid.sweep
 void *tp_sweep(const void *profile, const void *path, int make_solid, int transition, int frame, double *direction, double tolerance);
+// BRepAlgoAPI_Section as an operation of _bool_op
+void *tp_section_op(const void *const *args, int args_count, const void *const *tools, int tools_count);
+// Shape._ocp_section: approximated, pcurves on both
+void *tp_ocp_section(const void *a, const void *b);
+// Face(Plane): unbounded planar face
+void *tp_infinite_face(double *ax2);
+// faces hit by the line in hit order; buffer: per hit point, normal, distance along, squared distance
+void *tp_line_hits(const void *s, double *axis, double tol);
+// BRepExtrema_DistShapeShape; buffer: value, n, (p1, p2) * n; returns its length
+int tp_extrema(const void *a, const void *b, double deflection);
+// out[6]: point, normal at normalised (u, v)
+void tp_face_point_normal(const void *f, double u, double v, double *out);
+// Edge.geom_equal by type and sampled points
+int tp_edge_geom_equal(const void *a, const void *b, double tol);
+// planes: 14 values each; compound of pieces, or of (tops, bottoms)
+void *tp_split(const void *s, const void *const *tools, int tools_count, double *planes, int plane_count, int keep_all);
+// BRepClass3d_SolidClassifier: IN or on a face
+int tp_is_inside(const void *s, double *point, double tolerance);
+// kind 0 arc, 1 intersection, 2 tangent
+void *tp_offset_3d(const void *s, const void *const *openings, int openings_count, double thickness, double tolerance, int kind);
+void *tp_hollow(const void *s, const void *const *faces, int faces_count, double thickness, double tolerance, int kind);
+// mode 0 thru all, 1 depth, 2 up to face
+void *tp_dprism(const void *s, const void *profile, const void *const *basis, int basis_count, double taper, int additive, int mode, double depth, const void *const *until, int until_count);
+// BRepOffset_MakeOffset skin, thickening
+void *tp_thicken(const void *s, double depth);
+// plane[6]: origin, normal; on failure buffer[0]: face index or -1
+void *tp_draft(const void *s, const void *const *faces, int faces_count, double *plane, double angle);
+// null, no error, when the draft doesn't apply
+void *tp_taper_draft(const void *profile, double *direction, double taper, int flip_inner);
+// compound of the lofts, outer first
+void *tp_taper_loft(const void *profile, double *direction, double taper, int flip_inner);
+// normalised normal where the surface is nearest point
+void tp_face_normal_at(const void *f, double *point, double *out);
+// axis[6]: center, normal
+void *tp_twist_extrude(const void *outer, const void *const *inners, int inners_count, double *axis, double angle, double tolerance);
+void *tp_sweep_multi(const void *const *profiles, int profiles_count, const void *path, int make_solid, int frame, double *direction, const void *const *guide, int guide_count, double tolerance);
+int tp_has_degenerate_edge(const void *s);
+// ShapeFix_Solid::SolidFromShell
+void *tp_solid_from_shell(const void *shell);
+int tp_is_manifold(const void *s);
+// BRepBuilderAPI_Sewing
+void *tp_sew(const void *const *faces, int faces_count, double tolerance);
+// solid of the hull's triangles
+void *tp_convex_hull(double *points, int count);
+// BRepBuilderAPI_Copy
+void *tp_copy(const void *s);
+// m[12] rows of a 3x4 matrix; transform_geometry / transform_shape
+void *tp_transform_matrix(const void *s, double *m, int geometry);
 // TopoDS_Compound with no children
 void *tp_empty_compound(void);
 // TopoDS_Builder compound of items

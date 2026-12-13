@@ -13,7 +13,14 @@ pub fn[S : AnyShape] export_stl(S, String, tolerance? : Double, angular_toleranc
 
 pub fn live_shape_count() -> Int64
 
+pub fn topo_explore_common_vertex(Edge, Edge) -> Vertex raise
+
 // Errors
+pub suberror DraftAngleError {
+  DraftAngleError(String, Face?)
+}
+pub impl Show for DraftAngleError
+
 pub suberror OcctError {
   OcctError(String)
 }
@@ -35,29 +42,43 @@ pub fn Compound::class_type(Self) -> ShapeType
 pub fn Compound::clean(Self) -> Self
 pub fn Compound::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
 pub fn Compound::color(Self) -> @geometry.Color?
+pub fn Compound::common(Self, Array[&AnyShape]) -> Shape raise
 pub fn Compound::compound(Self) -> Self raise
 pub fn Compound::compounds(Self) -> ShapeList[Self] raise
 pub fn Compound::compute_volume(Self) -> Double raise
+pub fn Compound::copy(Self) -> Self raise
 pub fn Compound::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Compound::deep_copy(Self) -> Self raise
 pub fn Compound::dim(Self) -> Int32?
 pub fn Compound::distance(Self, &AnyShape) -> Double raise
 pub fn Compound::distance_to(Self, &AnyShape) -> Double raise
 pub fn Compound::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Compound::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Compound::do_children_intersect(Self, include_parent? : Bool, tolerance? : Double) -> (Bool, (Shape?, Shape?), Double) raise
+pub fn Compound::dprism(Self, Face?, Array[&AnyShape], depth? : Double, taper? : Double, up_to_face? : Face, thru_all? : Bool, additive? : Bool) -> Self raise
 pub fn Compound::edge(Self) -> Edge raise
 pub fn Compound::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Compound::edges(Self) -> ShapeList[Edge] raise
 pub fn Compound::empty() -> Self
+pub fn Compound::extrude(Shell, @geometry.Vector) -> Self raise
 pub fn Compound::face(Self) -> Face raise
 pub fn Compound::faces(Self) -> ShapeList[Face] raise
+pub fn Compound::faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> ShapeList[Face] raise
 pub fn Compound::fillet(Self, Double, Array[Edge]) -> Self raise
+pub fn Compound::find_intersection_points(Self, @geometry.Axis, tolerance? : Double) -> Array[(@geometry.Vector, @geometry.Vector)] raise
 pub fn Compound::fix(Self) -> Self raise
 pub fn Compound::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
 pub fn Compound::geom_type(Self) -> @enums.GeomType raise
 pub fn Compound::get_top_level_shapes(Self) -> ShapeList[Shape] raise
+pub fn Compound::get_type(Self, ShapeType) -> Array[Shape]
 pub fn Compound::hash_code(Self) -> Int64
+pub fn Compound::hollow(Self, Array[Face], Double, tolerance? : Double, kind? : @enums.Kind) -> Shape raise
+pub fn Compound::intersect(Self, Array[&AnyShape], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
+pub fn Compound::intersect_geometry(Self, Array[@geometry.GeomObj], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
 pub fn Compound::is_empty(Self) -> Bool
 pub fn Compound::is_equal(Self, &AnyShape) -> Bool
+pub fn Compound::is_inside(Self, @geometry.Vector, tolerance? : Double) -> Bool
+pub fn Compound::is_manifold(Self) -> Bool
 pub fn Compound::is_same(Self, &AnyShape) -> Bool
 pub fn Compound::is_valid(Self) -> Bool
 pub fn Compound::label(Self) -> String
@@ -70,6 +91,8 @@ pub fn Compound::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Compound::move_by(Self, @geometry.Location) -> Self
 pub fn Compound::moved(Self, @geometry.Location) -> Self raise
 pub fn Compound::new(Array[&AnyShape]) -> Self raise OcctError
+pub fn Compound::ocp_section(Self, &AnyShape) -> (ShapeList[Vertex], ShapeList[Edge]) raise
+pub fn Compound::offset_3d(Self, Array[Face], Double, tolerance? : Double, kind? : @enums.Kind) -> Shape raise
 pub fn Compound::order(Self) -> Double
 pub fn Compound::orientation(Self) -> @geometry.Vector raise
 pub fn Compound::position(Self) -> @geometry.Vector raise
@@ -88,12 +111,20 @@ pub fn Compound::shell(Self) -> Shell raise
 pub fn Compound::shells(Self) -> ShapeList[Shell] raise
 pub fn Compound::solid(Self) -> Solid raise
 pub fn Compound::solids(Self) -> ShapeList[Solid] raise
+pub fn Compound::split(Self, SplitTool, keep? : @enums.Keep) -> ShapeList[Shape] raise
+pub fn Compound::split_all(Self, Array[SplitTool]) -> ShapeList[Shape] raise
+pub fn Compound::split_both(Self, SplitTool) -> (ShapeList[Shape], ShapeList[Shape]) raise
 pub fn Compound::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Compound::sub(Self, Array[&AnyShape]) -> Shape raise
 pub fn Compound::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Compound::topo_owner(Self) -> Shape?
 pub fn Compound::topo_parent(Self) -> Shape?
+pub fn Compound::touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise
+pub fn Compound::transform_geometry(Self, @geometry.Matrix) -> Self raise
+pub fn Compound::transform_shape(Self, @geometry.Matrix) -> Self raise
+pub fn Compound::transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise
 pub fn Compound::translate(Self, @geometry.Vector) -> Self raise
+pub fn Compound::unwrap(Self, fully? : Bool) -> Shape
 pub fn Compound::vertex(Self) -> Vertex raise
 pub fn Compound::vertices(Self) -> ShapeList[Vertex] raise
 pub fn Compound::volume(Self) -> Double
@@ -102,6 +133,7 @@ pub fn Compound::wires(Self) -> ShapeList[Wire] raise
 pub impl AnyShape for Compound
 pub impl Mixin3D for Compound
 pub impl ShapeLike for Compound
+pub impl ShapeOps for Compound
 pub impl Show for Compound
 
 pub struct Edge {
@@ -119,10 +151,13 @@ pub fn Edge::clean(Self) -> Self
 pub fn Edge::close(Self) -> Wire raise
 pub fn Edge::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
 pub fn Edge::color(Self) -> @geometry.Color?
+pub fn Edge::common(Self, Array[&AnyShape]) -> Shape raise
 pub fn Edge::compound(Self) -> Compound raise
 pub fn Edge::compounds(Self) -> ShapeList[Compound] raise
 pub fn Edge::compute_volume(Self) -> Double raise
+pub fn Edge::copy(Self) -> Self raise
 pub fn Edge::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Edge::deep_copy(Self) -> Self raise
 pub fn Edge::dim(Self) -> Int32?
 pub fn Edge::distance(Self, &AnyShape) -> Double raise
 pub fn Edge::distance_to(Self, &AnyShape) -> Double raise
@@ -135,15 +170,19 @@ pub fn Edge::end_point(Self) -> @geometry.Vector raise
 pub fn Edge::extrude(Vertex, @geometry.Vector) -> Self raise
 pub fn Edge::face(Self) -> Face raise
 pub fn Edge::faces(Self) -> ShapeList[Face] raise
+pub fn Edge::faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> ShapeList[Face] raise
 pub fn Edge::fix(Self) -> Self raise
 pub fn Edge::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
 pub fn Edge::geom_type(Self) -> @enums.GeomType raise
 pub fn Edge::get_top_level_shapes(Self) -> ShapeList[Shape] raise
 pub fn Edge::hash_code(Self) -> Int64
+pub fn Edge::intersect(Self, Array[&AnyShape], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
+pub fn Edge::intersect_geometry(Self, Array[@geometry.GeomObj], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
 pub fn Edge::is_closed(Self) -> Bool raise
 pub fn Edge::is_empty(Self) -> Bool
 pub fn Edge::is_equal(Self, &AnyShape) -> Bool
 pub fn Edge::is_forward(Self) -> Bool raise
+pub fn Edge::is_manifold(Self) -> Bool
 pub fn Edge::is_same(Self, &AnyShape) -> Bool
 pub fn Edge::is_valid(Self) -> Bool
 pub fn Edge::label(Self) -> String
@@ -163,6 +202,7 @@ pub fn Edge::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Edge::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Edge::move_by(Self, @geometry.Location) -> Self
 pub fn Edge::moved(Self, @geometry.Location) -> Self raise
+pub fn Edge::ocp_section(Self, &AnyShape) -> (ShapeList[Vertex], ShapeList[Self]) raise
 pub fn Edge::order(Self) -> Double
 pub fn Edge::orientation(Self) -> @geometry.Vector raise
 pub fn Edge::position(Self) -> @geometry.Vector raise
@@ -182,12 +222,19 @@ pub fn Edge::shell(Self) -> Shell raise
 pub fn Edge::shells(Self) -> ShapeList[Shell] raise
 pub fn Edge::solid(Self) -> Solid raise
 pub fn Edge::solids(Self) -> ShapeList[Solid] raise
+pub fn Edge::split(Self, SplitTool, keep? : @enums.Keep) -> ShapeList[Shape] raise
+pub fn Edge::split_all(Self, Array[SplitTool]) -> ShapeList[Shape] raise
+pub fn Edge::split_both(Self, SplitTool) -> (ShapeList[Shape], ShapeList[Shape]) raise
 pub fn Edge::start_point(Self) -> @geometry.Vector raise
 pub fn Edge::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Edge::sub(Self, Array[&AnyShape]) -> Shape raise
 pub fn Edge::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Edge::topo_owner(Self) -> Shape?
 pub fn Edge::topo_parent(Self) -> Shape?
+pub fn Edge::touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise
+pub fn Edge::transform_geometry(Self, @geometry.Matrix) -> Self raise
+pub fn Edge::transform_shape(Self, @geometry.Matrix) -> Self raise
+pub fn Edge::transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise
 pub fn Edge::translate(Self, @geometry.Vector) -> Self raise
 pub fn Edge::vertex(Self) -> Vertex raise
 pub fn Edge::vertices(Self) -> ShapeList[Vertex] raise
@@ -197,6 +244,7 @@ pub fn Edge::wires(Self) -> ShapeList[Wire] raise
 pub impl AnyShape for Edge
 pub impl Mixin1D for Edge
 pub impl ShapeLike for Edge
+pub impl ShapeOps for Edge
 pub impl Show for Edge
 
 pub struct Face {
@@ -213,10 +261,13 @@ pub fn Face::class_type(Self) -> ShapeType
 pub fn Face::clean(Self) -> Self
 pub fn Face::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
 pub fn Face::color(Self) -> @geometry.Color?
+pub fn Face::common(Self, Array[&AnyShape]) -> Shape raise
 pub fn Face::compound(Self) -> Compound raise
 pub fn Face::compounds(Self) -> ShapeList[Compound] raise
 pub fn Face::compute_volume(Self) -> Double raise
+pub fn Face::copy(Self) -> Self raise
 pub fn Face::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Face::deep_copy(Self) -> Self raise
 pub fn Face::dim(Self) -> Int32?
 pub fn Face::distance(Self, &AnyShape) -> Double raise
 pub fn Face::distance_to(Self, &AnyShape) -> Double raise
@@ -228,14 +279,18 @@ pub fn Face::edges(Self) -> ShapeList[Edge] raise
 pub fn Face::extrude(Edge, @geometry.Vector) -> Self raise
 pub fn Face::face(Self) -> Self raise
 pub fn Face::faces(Self) -> ShapeList[Self] raise
+pub fn Face::faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> ShapeList[Self] raise
 pub fn Face::fix(Self) -> Self raise
 pub fn Face::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
 pub fn Face::geom_type(Self) -> @enums.GeomType raise
 pub fn Face::get_top_level_shapes(Self) -> ShapeList[Shape] raise
 pub fn Face::hash_code(Self) -> Int64
 pub fn Face::inner_wires(Self) -> ShapeList[Wire] raise
+pub fn Face::intersect(Self, Array[&AnyShape], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
+pub fn Face::intersect_geometry(Self, Array[@geometry.GeomObj], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
 pub fn Face::is_empty(Self) -> Bool
 pub fn Face::is_equal(Self, &AnyShape) -> Bool
+pub fn Face::is_manifold(Self) -> Bool
 pub fn Face::is_planar_face(Self) -> Bool
 pub fn Face::is_same(Self, &AnyShape) -> Bool
 pub fn Face::is_valid(Self) -> Bool
@@ -249,6 +304,7 @@ pub fn Face::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Face::move_by(Self, @geometry.Location) -> Self
 pub fn Face::moved(Self, @geometry.Location) -> Self raise
 pub fn Face::new(Wire, inner_wires? : Array[Wire]) -> Self raise
+pub fn Face::ocp_section(Self, &AnyShape) -> (ShapeList[Vertex], ShapeList[Edge]) raise
 pub fn Face::order(Self) -> Double
 pub fn Face::orientation(Self) -> @geometry.Vector raise
 pub fn Face::outer_wire(Self) -> Wire raise
@@ -270,11 +326,18 @@ pub fn Face::shell(Self) -> Shell raise
 pub fn Face::shells(Self) -> ShapeList[Shell] raise
 pub fn Face::solid(Self) -> Solid raise
 pub fn Face::solids(Self) -> ShapeList[Solid] raise
+pub fn Face::split(Self, SplitTool, keep? : @enums.Keep) -> ShapeList[Shape] raise
+pub fn Face::split_all(Self, Array[SplitTool]) -> ShapeList[Shape] raise
+pub fn Face::split_both(Self, SplitTool) -> (ShapeList[Shape], ShapeList[Shape]) raise
 pub fn Face::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Face::sub(Self, Array[&AnyShape]) -> Shape raise
 pub fn Face::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Face::topo_owner(Self) -> Shape?
 pub fn Face::topo_parent(Self) -> Shape?
+pub fn Face::touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise
+pub fn Face::transform_geometry(Self, @geometry.Matrix) -> Self raise
+pub fn Face::transform_shape(Self, @geometry.Matrix) -> Self raise
+pub fn Face::transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise
 pub fn Face::translate(Self, @geometry.Vector) -> Self raise
 pub fn Face::vertex(Self) -> Vertex raise
 pub fn Face::vertices(Self) -> ShapeList[Vertex] raise
@@ -283,6 +346,7 @@ pub fn Face::wire(Self) -> Wire raise
 pub fn Face::wires(Self) -> ShapeList[Wire] raise
 pub impl AnyShape for Face
 pub impl ShapeLike for Face
+pub impl ShapeOps for Face
 pub impl Show for Face
 
 pub struct GroupBy[T] {
@@ -316,10 +380,13 @@ pub fn Shape::class_type(Self) -> ShapeType
 pub fn Shape::clean(Self) -> Self
 pub fn Shape::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
 pub fn Shape::color(Self) -> @geometry.Color?
+pub fn Shape::common(Self, Array[&AnyShape]) -> Self raise
 pub fn Shape::compound(Self) -> Compound raise
 pub fn Shape::compounds(Self) -> ShapeList[Compound] raise
 pub fn Shape::compute_volume(Self) -> Double raise
+pub fn Shape::copy(Self) -> Self raise
 pub fn Shape::cut(Self, Array[&AnyShape]) -> Self raise
+pub fn Shape::deep_copy(Self) -> Self raise
 pub fn Shape::dim(Self) -> Int32?
 pub fn Shape::distance(Self, &AnyShape) -> Double raise
 pub fn Shape::distance_to(Self, &AnyShape) -> Double raise
@@ -330,13 +397,17 @@ pub fn Shape::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array
 pub fn Shape::edges(Self) -> ShapeList[Edge] raise
 pub fn Shape::face(Self) -> Face raise
 pub fn Shape::faces(Self) -> ShapeList[Face] raise
+pub fn Shape::faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> ShapeList[Face] raise
 pub fn Shape::fix(Self) -> Self raise
 pub fn Shape::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Self raise
 pub fn Shape::geom_type(Self) -> @enums.GeomType raise
 pub fn Shape::get_top_level_shapes(Self) -> ShapeList[Self] raise
 pub fn Shape::hash_code(Self) -> Int64
+pub fn Shape::intersect(Self, Array[&AnyShape], tolerance? : Double, include_touched? : Bool) -> ShapeList[Self] raise
+pub fn Shape::intersect_geometry(Self, Array[@geometry.GeomObj], tolerance? : Double, include_touched? : Bool) -> ShapeList[Self] raise
 pub fn Shape::is_empty(Self) -> Bool
 pub fn Shape::is_equal(Self, &AnyShape) -> Bool
+pub fn Shape::is_manifold(Self) -> Bool
 pub fn Shape::is_same(Self, &AnyShape) -> Bool
 pub fn Shape::is_valid(Self) -> Bool
 pub fn Shape::label(Self) -> String
@@ -347,6 +418,7 @@ pub fn Shape::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Shape::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Shape::move_by(Self, @geometry.Location) -> Self
 pub fn Shape::moved(Self, @geometry.Location) -> Self raise
+pub fn Shape::ocp_section(Self, &AnyShape) -> (ShapeList[Vertex], ShapeList[Edge]) raise
 pub fn Shape::order(Self) -> Double
 pub fn Shape::orientation(Self) -> @geometry.Vector raise
 pub fn Shape::position(Self) -> @geometry.Vector raise
@@ -365,6 +437,9 @@ pub fn Shape::shell(Self) -> Shell raise
 pub fn Shape::shells(Self) -> ShapeList[Shell] raise
 pub fn Shape::solid(Self) -> Solid raise
 pub fn Shape::solids(Self) -> ShapeList[Solid] raise
+pub fn Shape::split(Self, SplitTool, keep? : @enums.Keep) -> ShapeList[Self] raise
+pub fn Shape::split_all(Self, Array[SplitTool]) -> ShapeList[Self] raise
+pub fn Shape::split_both(Self, SplitTool) -> (ShapeList[Self], ShapeList[Self]) raise
 pub fn Shape::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Shape::sub(Self, Array[&AnyShape]) -> Self raise
 pub fn Shape::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -377,6 +452,10 @@ pub fn Shape::to_vertex(Self) -> Vertex?
 pub fn Shape::to_wire(Self) -> Wire?
 pub fn Shape::topo_owner(Self) -> Self?
 pub fn Shape::topo_parent(Self) -> Self?
+pub fn Shape::touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Self] raise
+pub fn Shape::transform_geometry(Self, @geometry.Matrix) -> Self raise
+pub fn Shape::transform_shape(Self, @geometry.Matrix) -> Self raise
+pub fn Shape::transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise
 pub fn Shape::translate(Self, @geometry.Vector) -> Self raise
 pub fn Shape::vertex(Self) -> Vertex raise
 pub fn Shape::vertices(Self) -> ShapeList[Vertex] raise
@@ -385,6 +464,7 @@ pub fn Shape::wire(Self) -> Wire raise
 pub fn Shape::wires(Self) -> ShapeList[Wire] raise
 pub impl AnyShape for Shape
 pub impl ShapeLike for Shape
+pub impl ShapeOps for Shape
 pub impl Eq for Shape
 pub impl Hash for Shape
 pub impl Show for Shape
@@ -456,10 +536,13 @@ pub fn Shell::class_type(Self) -> ShapeType
 pub fn Shell::clean(Self) -> Self
 pub fn Shell::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
 pub fn Shell::color(Self) -> @geometry.Color?
+pub fn Shell::common(Self, Array[&AnyShape]) -> Shape raise
 pub fn Shell::compound(Self) -> Compound raise
 pub fn Shell::compounds(Self) -> ShapeList[Compound] raise
 pub fn Shell::compute_volume(Self) -> Double raise
+pub fn Shell::copy(Self) -> Self raise
 pub fn Shell::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Shell::deep_copy(Self) -> Self raise
 pub fn Shell::dim(Self) -> Int32?
 pub fn Shell::distance(Self, &AnyShape) -> Double raise
 pub fn Shell::distance_to(Self, &AnyShape) -> Double raise
@@ -471,13 +554,17 @@ pub fn Shell::edges(Self) -> ShapeList[Edge] raise
 pub fn Shell::extrude(Wire, @geometry.Vector) -> Self raise
 pub fn Shell::face(Self) -> Face raise
 pub fn Shell::faces(Self) -> ShapeList[Face] raise
+pub fn Shell::faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> ShapeList[Face] raise
 pub fn Shell::fix(Self) -> Self raise
 pub fn Shell::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
 pub fn Shell::geom_type(Self) -> @enums.GeomType raise
 pub fn Shell::get_top_level_shapes(Self) -> ShapeList[Shape] raise
 pub fn Shell::hash_code(Self) -> Int64
+pub fn Shell::intersect(Self, Array[&AnyShape], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
+pub fn Shell::intersect_geometry(Self, Array[@geometry.GeomObj], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
 pub fn Shell::is_empty(Self) -> Bool
 pub fn Shell::is_equal(Self, &AnyShape) -> Bool
+pub fn Shell::is_manifold(Self) -> Bool
 pub fn Shell::is_same(Self, &AnyShape) -> Bool
 pub fn Shell::is_valid(Self) -> Bool
 pub fn Shell::label(Self) -> String
@@ -489,6 +576,7 @@ pub fn Shell::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Shell::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Shell::move_by(Self, @geometry.Location) -> Self
 pub fn Shell::moved(Self, @geometry.Location) -> Self raise
+pub fn Shell::ocp_section(Self, &AnyShape) -> (ShapeList[Vertex], ShapeList[Edge]) raise
 pub fn Shell::order(Self) -> Double
 pub fn Shell::orientation(Self) -> @geometry.Vector raise
 pub fn Shell::position(Self) -> @geometry.Vector raise
@@ -507,11 +595,18 @@ pub fn Shell::shell(Self) -> Self raise
 pub fn Shell::shells(Self) -> ShapeList[Self] raise
 pub fn Shell::solid(Self) -> Solid raise
 pub fn Shell::solids(Self) -> ShapeList[Solid] raise
+pub fn Shell::split(Self, SplitTool, keep? : @enums.Keep) -> ShapeList[Shape] raise
+pub fn Shell::split_all(Self, Array[SplitTool]) -> ShapeList[Shape] raise
+pub fn Shell::split_both(Self, SplitTool) -> (ShapeList[Shape], ShapeList[Shape]) raise
 pub fn Shell::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Shell::sub(Self, Array[&AnyShape]) -> Shape raise
 pub fn Shell::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Shell::topo_owner(Self) -> Shape?
 pub fn Shell::topo_parent(Self) -> Shape?
+pub fn Shell::touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise
+pub fn Shell::transform_geometry(Self, @geometry.Matrix) -> Self raise
+pub fn Shell::transform_shape(Self, @geometry.Matrix) -> Self raise
+pub fn Shell::transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise
 pub fn Shell::translate(Self, @geometry.Vector) -> Self raise
 pub fn Shell::vertex(Self) -> Vertex raise
 pub fn Shell::vertices(Self) -> ShapeList[Vertex] raise
@@ -520,6 +615,7 @@ pub fn Shell::wire(Self) -> Wire raise
 pub fn Shell::wires(Self) -> ShapeList[Wire] raise
 pub impl AnyShape for Shell
 pub impl ShapeLike for Shell
+pub impl ShapeOps for Shell
 pub impl Show for Shell
 
 pub struct Solid {
@@ -536,29 +632,46 @@ pub fn Solid::class_type(Self) -> ShapeType
 pub fn Solid::clean(Self) -> Self
 pub fn Solid::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
 pub fn Solid::color(Self) -> @geometry.Color?
+pub fn Solid::common(Self, Array[&AnyShape]) -> Shape raise
 pub fn Solid::compound(Self) -> Compound raise
 pub fn Solid::compounds(Self) -> ShapeList[Compound] raise
 pub fn Solid::compute_volume(Self) -> Double raise
+pub fn Solid::copy(Self) -> Self raise
 pub fn Solid::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Solid::deep_copy(Self) -> Self raise
 pub fn Solid::dim(Self) -> Int32?
 pub fn Solid::distance(Self, &AnyShape) -> Double raise
 pub fn Solid::distance_to(Self, &AnyShape) -> Double raise
 pub fn Solid::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Solid::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Solid::dprism(Self, Face?, Array[&AnyShape], depth? : Double, taper? : Double, up_to_face? : Face, thru_all? : Bool, additive? : Bool) -> Self raise
+pub fn Solid::draft(Self, Array[Face], @geometry.Plane, Double) -> Self raise
 pub fn Solid::edge(Self) -> Edge raise
 pub fn Solid::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Solid::edges(Self) -> ShapeList[Edge] raise
 pub fn Solid::extrude(Face, @geometry.Vector) -> Self raise
+pub fn Solid::extrude_linear_with_rotation(&AnyShape, @geometry.Vector, @geometry.Vector, Double, inner_wires? : Array[Wire], tolerance? : Double) -> Self raise
+pub fn Solid::extrude_taper(Face, @geometry.Vector, Double, flip_inner? : Bool) -> Self raise
+pub fn Solid::extrude_until(Face, &AnyShape, @geometry.Vector, until? : @enums.Until, taper? : Double) -> Shape raise
 pub fn Solid::face(Self) -> Face raise
 pub fn Solid::faces(Self) -> ShapeList[Face] raise
+pub fn Solid::faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> ShapeList[Face] raise
 pub fn Solid::fillet(Self, Double, Array[Edge]) -> Self raise
+pub fn Solid::find_intersection_points(Self, @geometry.Axis, tolerance? : Double) -> Array[(@geometry.Vector, @geometry.Vector)] raise
 pub fn Solid::fix(Self) -> Self raise
+pub fn Solid::from_bounding_box(@geometry.BoundBox) -> Self raise
+pub fn Solid::from_shell(Shell) -> Self raise
 pub fn Solid::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
 pub fn Solid::geom_type(Self) -> @enums.GeomType raise
 pub fn Solid::get_top_level_shapes(Self) -> ShapeList[Shape] raise
 pub fn Solid::hash_code(Self) -> Int64
+pub fn Solid::hollow(Self, Array[Face], Double, tolerance? : Double, kind? : @enums.Kind) -> Self raise
+pub fn Solid::intersect(Self, Array[&AnyShape], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
+pub fn Solid::intersect_geometry(Self, Array[@geometry.GeomObj], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
 pub fn Solid::is_empty(Self) -> Bool
 pub fn Solid::is_equal(Self, &AnyShape) -> Bool
+pub fn Solid::is_inside(Self, @geometry.Vector, tolerance? : Double) -> Bool
+pub fn Solid::is_manifold(Self) -> Bool
 pub fn Solid::is_same(Self, &AnyShape) -> Bool
 pub fn Solid::is_valid(Self) -> Bool
 pub fn Solid::label(Self) -> String
@@ -568,6 +681,7 @@ pub fn Solid::location(Self) -> @geometry.Location raise
 pub fn Solid::loft(Array[&AnyShape], ruled? : Bool) -> Self raise
 pub fn Solid::make_box(Double, Double, Double, plane? : @geometry.Plane) -> Self raise OcctError
 pub fn Solid::make_cone(Double, Double, Double, plane? : @geometry.Plane, angle? : Double) -> Self raise OcctError
+pub fn Solid::make_convex_hull(Array[@geometry.Vector]) -> Self raise
 pub fn Solid::make_cylinder(Double, Double, plane? : @geometry.Plane, angle? : Double) -> Self raise OcctError
 pub fn Solid::make_sphere(Double, plane? : @geometry.Plane, angle1? : Double, angle2? : Double, angle3? : Double) -> Self raise OcctError
 pub fn Solid::make_torus(Double, Double, plane? : @geometry.Plane, start_angle? : Double, end_angle? : Double, major_angle? : Double) -> Self raise OcctError
@@ -577,6 +691,8 @@ pub fn Solid::max_fillet(Self, Array[Edge], tolerance? : Double, max_iterations?
 pub fn Solid::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Solid::move_by(Self, @geometry.Location) -> Self
 pub fn Solid::moved(Self, @geometry.Location) -> Self raise
+pub fn Solid::ocp_section(Self, &AnyShape) -> (ShapeList[Vertex], ShapeList[Edge]) raise
+pub fn Solid::offset_3d(Self, Array[Face], Double, tolerance? : Double, kind? : @enums.Kind) -> Self raise
 pub fn Solid::order(Self) -> Double
 pub fn Solid::orientation(Self) -> @geometry.Vector raise
 pub fn Solid::position(Self) -> @geometry.Vector raise
@@ -596,12 +712,21 @@ pub fn Solid::shell(Self) -> Shell raise
 pub fn Solid::shells(Self) -> ShapeList[Shell] raise
 pub fn Solid::solid(Self) -> Self raise
 pub fn Solid::solids(Self) -> ShapeList[Self] raise
+pub fn Solid::split(Self, SplitTool, keep? : @enums.Keep) -> ShapeList[Shape] raise
+pub fn Solid::split_all(Self, Array[SplitTool]) -> ShapeList[Shape] raise
+pub fn Solid::split_both(Self, SplitTool) -> (ShapeList[Shape], ShapeList[Shape]) raise
 pub fn Solid::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Solid::sub(Self, Array[&AnyShape]) -> Shape raise
 pub fn Solid::sweep(Face, Wire, transition? : @enums.Transition, frame? : @enums.SweepFrame, normal? : @geometry.Vector, binormal? : @geometry.Vector, tolerance? : Double) -> Self raise
+pub fn Solid::sweep_multi(Array[&AnyShape], Wire, make_solid? : Bool, frame? : @enums.SweepFrame, normal? : @geometry.Vector, binormal? : @geometry.Vector, guide? : Wire, tolerance? : Double) -> Self raise
 pub fn Solid::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Solid::thicken(&AnyShape, Double, normal_override? : @geometry.Vector) -> Self raise
 pub fn Solid::topo_owner(Self) -> Shape?
 pub fn Solid::topo_parent(Self) -> Shape?
+pub fn Solid::touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise
+pub fn Solid::transform_geometry(Self, @geometry.Matrix) -> Self raise
+pub fn Solid::transform_shape(Self, @geometry.Matrix) -> Self raise
+pub fn Solid::transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise
 pub fn Solid::translate(Self, @geometry.Vector) -> Self raise
 pub fn Solid::vertex(Self) -> Vertex raise
 pub fn Solid::vertices(Self) -> ShapeList[Vertex] raise
@@ -611,7 +736,14 @@ pub fn Solid::wires(Self) -> ShapeList[Wire] raise
 pub impl AnyShape for Solid
 pub impl Mixin3D for Solid
 pub impl ShapeLike for Solid
+pub impl ShapeOps for Solid
 pub impl Show for Solid
+
+pub(all) enum SplitTool {
+  ByPlane(@geometry.Plane)
+  ByFace(Face)
+  ByShell(Shell)
+}
 
 pub struct Vertex {
   // private fields
@@ -626,10 +758,13 @@ pub fn Vertex::class_type(Self) -> ShapeType
 pub fn Vertex::clean(Self) -> Self
 pub fn Vertex::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
 pub fn Vertex::color(Self) -> @geometry.Color?
+pub fn Vertex::common(Self, Array[&AnyShape]) -> Shape raise
 pub fn Vertex::compound(Self) -> Compound raise
 pub fn Vertex::compounds(Self) -> ShapeList[Compound] raise
 pub fn Vertex::compute_volume(Self) -> Double raise
+pub fn Vertex::copy(Self) -> Self raise
 pub fn Vertex::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Vertex::deep_copy(Self) -> Self raise
 pub fn Vertex::dim(Self) -> Int32?
 pub fn Vertex::distance(Self, &AnyShape) -> Double raise
 pub fn Vertex::distance_to(Self, &AnyShape) -> Double raise
@@ -640,13 +775,17 @@ pub fn Vertex::edge_polylines(Self, Double, angular_tolerance? : Double) -> Arra
 pub fn Vertex::edges(Self) -> ShapeList[Edge] raise
 pub fn Vertex::face(Self) -> Face raise
 pub fn Vertex::faces(Self) -> ShapeList[Face] raise
+pub fn Vertex::faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> ShapeList[Face] raise
 pub fn Vertex::fix(Self) -> Self raise
 pub fn Vertex::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
 pub fn Vertex::geom_type(Self) -> @enums.GeomType raise
 pub fn Vertex::get_top_level_shapes(Self) -> ShapeList[Shape] raise
 pub fn Vertex::hash_code(Self) -> Int64
+pub fn Vertex::intersect(Self, Array[&AnyShape], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
+pub fn Vertex::intersect_geometry(Self, Array[@geometry.GeomObj], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
 pub fn Vertex::is_empty(Self) -> Bool
 pub fn Vertex::is_equal(Self, &AnyShape) -> Bool
+pub fn Vertex::is_manifold(Self) -> Bool
 pub fn Vertex::is_same(Self, &AnyShape) -> Bool
 pub fn Vertex::is_valid(Self) -> Bool
 pub fn Vertex::label(Self) -> String
@@ -658,6 +797,7 @@ pub fn Vertex::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Vertex::move_by(Self, @geometry.Location) -> Self
 pub fn Vertex::moved(Self, @geometry.Location) -> Self raise
 pub fn Vertex::new(Double, Double, Double) -> Self raise OcctError
+pub fn Vertex::ocp_section(Self, &AnyShape) -> (ShapeList[Self], ShapeList[Edge]) raise
 pub fn Vertex::order(Self) -> Double
 pub fn Vertex::orientation(Self) -> @geometry.Vector raise
 pub fn Vertex::position(Self) -> @geometry.Vector raise
@@ -676,6 +816,9 @@ pub fn Vertex::shell(Self) -> Shell raise
 pub fn Vertex::shells(Self) -> ShapeList[Shell] raise
 pub fn Vertex::solid(Self) -> Solid raise
 pub fn Vertex::solids(Self) -> ShapeList[Solid] raise
+pub fn Vertex::split(Self, SplitTool, keep? : @enums.Keep) -> ShapeList[Shape] raise
+pub fn Vertex::split_all(Self, Array[SplitTool]) -> ShapeList[Shape] raise
+pub fn Vertex::split_both(Self, SplitTool) -> (ShapeList[Shape], ShapeList[Shape]) raise
 pub fn Vertex::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Vertex::sub(Self, @geometry.Vector) -> Self raise OcctError
 pub fn Vertex::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -683,6 +826,10 @@ pub fn Vertex::to_tuple(Self) -> (Double, Double, Double)
 pub fn Vertex::to_vector(Self) -> @geometry.Vector
 pub fn Vertex::topo_owner(Self) -> Shape?
 pub fn Vertex::topo_parent(Self) -> Shape?
+pub fn Vertex::touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise
+pub fn Vertex::transform_geometry(Self, @geometry.Matrix) -> Self raise
+pub fn Vertex::transform_shape(Self, @geometry.Matrix) -> Self raise
+pub fn Vertex::transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise
 pub fn Vertex::translate(Self, @geometry.Vector) -> Self raise
 pub fn Vertex::vertex(Self) -> Self raise
 pub fn Vertex::vertices(Self) -> ShapeList[Self] raise
@@ -694,6 +841,7 @@ pub fn Vertex::y(Self) -> Double
 pub fn Vertex::z(Self) -> Double
 pub impl AnyShape for Vertex
 pub impl ShapeLike for Vertex
+pub impl ShapeOps for Vertex
 pub impl Show for Vertex
 
 pub struct Wire {
@@ -710,10 +858,13 @@ pub fn Wire::clean(Self) -> Self
 pub fn Wire::close(Self) -> Self raise
 pub fn Wire::closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
 pub fn Wire::color(Self) -> @geometry.Color?
+pub fn Wire::common(Self, Array[&AnyShape]) -> Shape raise
 pub fn Wire::compound(Self) -> Compound raise
 pub fn Wire::compounds(Self) -> ShapeList[Compound] raise
 pub fn Wire::compute_volume(Self) -> Double raise
+pub fn Wire::copy(Self) -> Self raise
 pub fn Wire::cut(Self, Array[&AnyShape]) -> Shape raise
+pub fn Wire::deep_copy(Self) -> Self raise
 pub fn Wire::dim(Self) -> Int32?
 pub fn Wire::distance(Self, &AnyShape) -> Double raise
 pub fn Wire::distance_to(Self, &AnyShape) -> Double raise
@@ -725,15 +876,19 @@ pub fn Wire::edges(Self) -> ShapeList[Edge] raise
 pub fn Wire::end_point(Self) -> @geometry.Vector raise
 pub fn Wire::face(Self) -> Face raise
 pub fn Wire::faces(Self) -> ShapeList[Face] raise
+pub fn Wire::faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> ShapeList[Face] raise
 pub fn Wire::fix(Self) -> Self raise
 pub fn Wire::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise
 pub fn Wire::geom_type(Self) -> @enums.GeomType raise
 pub fn Wire::get_top_level_shapes(Self) -> ShapeList[Shape] raise
 pub fn Wire::hash_code(Self) -> Int64
+pub fn Wire::intersect(Self, Array[&AnyShape], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
+pub fn Wire::intersect_geometry(Self, Array[@geometry.GeomObj], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
 pub fn Wire::is_closed(Self) -> Bool raise
 pub fn Wire::is_empty(Self) -> Bool
 pub fn Wire::is_equal(Self, &AnyShape) -> Bool
 pub fn Wire::is_forward(Self) -> Bool raise
+pub fn Wire::is_manifold(Self) -> Bool
 pub fn Wire::is_same(Self, &AnyShape) -> Bool
 pub fn Wire::is_valid(Self) -> Bool
 pub fn Wire::label(Self) -> String
@@ -750,6 +905,7 @@ pub fn Wire::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
 pub fn Wire::move_by(Self, @geometry.Location) -> Self
 pub fn Wire::moved(Self, @geometry.Location) -> Self raise
 pub fn Wire::new(Array[Edge], sequenced? : Bool) -> Self raise
+pub fn Wire::ocp_section(Self, &AnyShape) -> (ShapeList[Vertex], ShapeList[Edge]) raise
 pub fn Wire::order(Self) -> Double
 pub fn Wire::orientation(Self) -> @geometry.Vector raise
 pub fn Wire::position(Self) -> @geometry.Vector raise
@@ -769,12 +925,19 @@ pub fn Wire::shell(Self) -> Shell raise
 pub fn Wire::shells(Self) -> ShapeList[Shell] raise
 pub fn Wire::solid(Self) -> Solid raise
 pub fn Wire::solids(Self) -> ShapeList[Solid] raise
+pub fn Wire::split(Self, SplitTool, keep? : @enums.Keep) -> ShapeList[Shape] raise
+pub fn Wire::split_all(Self, Array[SplitTool]) -> ShapeList[Shape] raise
+pub fn Wire::split_both(Self, SplitTool) -> (ShapeList[Shape], ShapeList[Shape]) raise
 pub fn Wire::start_point(Self) -> @geometry.Vector raise
 pub fn Wire::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Wire::sub(Self, Array[&AnyShape]) -> Shape raise
 pub fn Wire::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
 pub fn Wire::topo_owner(Self) -> Shape?
 pub fn Wire::topo_parent(Self) -> Shape?
+pub fn Wire::touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise
+pub fn Wire::transform_geometry(Self, @geometry.Matrix) -> Self raise
+pub fn Wire::transform_shape(Self, @geometry.Matrix) -> Self raise
+pub fn Wire::transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise
 pub fn Wire::translate(Self, @geometry.Vector) -> Self raise
 pub fn Wire::vertex(Self) -> Vertex raise
 pub fn Wire::vertices(Self) -> ShapeList[Vertex] raise
@@ -784,6 +947,7 @@ pub fn Wire::wires(Self) -> ShapeList[Self] raise
 pub impl AnyShape for Wire
 pub impl Mixin1D for Wire
 pub impl ShapeLike for Wire
+pub impl ShapeOps for Wire
 pub impl Show for Wire
 
 // Type aliases
@@ -880,4 +1044,22 @@ pub(open) trait ShapeLike : AnyShape {
   fn sub(Self, Array[&AnyShape]) -> Shape raise = _
   fn tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise = _
   fn edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise = _
+}
+
+pub(open) trait ShapeOps : ShapeLike {
+  fn intersect(Self, Array[&AnyShape], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise = _
+  fn intersect_geometry(Self, Array[@geometry.GeomObj], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise = _
+  fn common(Self, Array[&AnyShape]) -> Shape raise = _
+  fn touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise = _
+  fn split(Self, SplitTool, keep? : @enums.Keep) -> ShapeList[Shape] raise = _
+  fn split_both(Self, SplitTool) -> (ShapeList[Shape], ShapeList[Shape]) raise = _
+  fn split_all(Self, Array[SplitTool]) -> ShapeList[Shape] raise = _
+  fn faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> ShapeList[Face] raise = _
+  fn transform_shape(Self, @geometry.Matrix) -> Self raise = _
+  fn transform_geometry(Self, @geometry.Matrix) -> Self raise = _
+  fn transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise = _
+  fn is_manifold(Self) -> Bool = _
+  fn copy(Self) -> Self raise = _
+  fn deep_copy(Self) -> Self raise = _
+  fn ocp_section(Self, &AnyShape) -> (ShapeList[Vertex], ShapeList[Edge]) raise = _
 }

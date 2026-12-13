@@ -52,6 +52,25 @@ pub(all) enum GeomType {
 pub impl Show for GeomType
 
 #derive(Eq, Hash)
+pub(all) enum Keep {
+  All
+  Bottom
+  Both
+  Inside
+  Outside
+  Top
+}
+pub impl Show for Keep
+
+#derive(Eq, Hash)
+pub(all) enum Kind {
+  Arc
+  Intersection
+  Tangent
+}
+pub impl Show for Kind
+
+#derive(Eq, Hash)
 pub(all) enum PositionMode {
   Length
   Parameter
@@ -105,6 +124,15 @@ pub(all) enum Transition {
   Transformed
 }
 pub impl Show for Transition
+
+#derive(Eq, Hash)
+pub(all) enum Until {
+  Next
+  Last
+  Previous
+  First
+}
+pub impl Show for Until
 
 // Type aliases
 

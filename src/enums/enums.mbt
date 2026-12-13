@@ -240,3 +240,71 @@ pub impl Show for Transition with output(self, logger) {
     },
   )
 }
+
+///|
+/// Which pieces of a split to keep (build123d `Keep`).
+#derive(Eq, Hash)
+pub(all) enum Keep {
+  All
+  Bottom
+  Both
+  Inside
+  Outside
+  Top
+}
+
+///|
+pub impl Show for Keep with output(self, logger) {
+  logger.write_string(
+    match self {
+      All => "<Keep.ALL>"
+      Bottom => "<Keep.BOTTOM>"
+      Both => "<Keep.BOTH>"
+      Inside => "<Keep.INSIDE>"
+      Outside => "<Keep.OUTSIDE>"
+      Top => "<Keep.TOP>"
+    },
+  )
+}
+
+///|
+/// How offset corners are joined (build123d `Kind`).
+#derive(Eq, Hash)
+pub(all) enum Kind {
+  Arc
+  Intersection
+  Tangent
+}
+
+///|
+pub impl Show for Kind with output(self, logger) {
+  logger.write_string(
+    match self {
+      Arc => "<Kind.ARC>"
+      Intersection => "<Kind.INTERSECTION>"
+      Tangent => "<Kind.TANGENT>"
+    },
+  )
+}
+
+///|
+/// Where an extrusion stops on a target (build123d `Until`).
+#derive(Eq, Hash)
+pub(all) enum Until {
+  Next
+  Last
+  Previous
+  First
+}
+
+///|
+pub impl Show for Until with output(self, logger) {
+  logger.write_string(
+    match self {
+      Next => "<Until.NEXT>"
+      Last => "<Until.LAST>"
+      Previous => "<Until.PREVIOUS>"
+      First => "<Until.FIRST>"
+    },
+  )
+}
