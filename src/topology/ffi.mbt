@@ -15,6 +15,98 @@ extern "C" fn raw_last_error() -> Bytes = "mbt_tp_last_error"
 extern "C" fn raw_live_shapes() -> Int64 = "mbt_tp_live_shapes"
 
 ///|
+/// points[6]: start, end
+#borrow(points)
+extern "C" fn raw_make_line(points : FixedArray[Double]) -> RawShape = "mbt_tp_make_line"
+
+///|
+/// start == end: full circle
+#borrow(ax2)
+extern "C" fn raw_make_circle(ax2 : FixedArray[Double], radius : Double, start : Double, end : Double, ccw : Bool) -> RawShape = "mbt_tp_make_circle"
+
+///|
+#borrow(ax2)
+extern "C" fn raw_make_ellipse(ax2 : FixedArray[Double], x_radius : Double, y_radius : Double, start : Double, end : Double, ccw : Bool) -> RawShape = "mbt_tp_make_ellipse"
+
+///|
+/// points[9]
+#borrow(points)
+extern "C" fn raw_make_three_point_arc(points : FixedArray[Double]) -> RawShape = "mbt_tp_make_three_point_arc"
+
+///|
+/// points[9]: start, tangent, end
+#borrow(points)
+extern "C" fn raw_make_tangent_arc(points : FixedArray[Double]) -> RawShape = "mbt_tp_make_tangent_arc"
+
+///|
+#borrow(points, tangents, parameters)
+extern "C" fn raw_make_spline(points : FixedArray[Double], count : Int, tangents : FixedArray[Double], tangent_count : Int, periodic : Bool, parameters : FixedArray[Double], parameter_count : Int, scale : Bool, tol : Double) -> RawShape = "mbt_tp_make_spline"
+
+///|
+#borrow(points, weights)
+extern "C" fn raw_make_bezier(points : FixedArray[Double], count : Int, weights : FixedArray[Double], weight_count : Int) -> RawShape = "mbt_tp_make_bezier"
+
+///|
+/// axis[6]: centre, normal
+#borrow(axis)
+extern "C" fn raw_make_helix(pitch : Double, height : Double, radius : Double, axis : FixedArray[Double], angle : Double, lefthand : Bool) -> RawShape = "mbt_tp_make_helix"
+
+///|
+/// false unless a circle or ellipse
+#borrow(e, out)
+extern "C" fn raw_edge_arc_center(e : RawShape, out : FixedArray[Double]) -> Bool = "mbt_tp_edge_arc_center"
+
+///|
+/// BRep_Tool::IsClosed
+#borrow(s)
+extern "C" fn raw_is_closed(s : RawShape) -> Bool = "mbt_tp_is_closed"
+
+///|
+/// build123d Wire._make_wire
+#borrow(edges)
+extern "C" fn raw_make_wire(edges : FixedArray[RawShape]) -> RawShape = "mbt_tp_make_wire"
+
+///|
+/// BRepBuilderAPI_MakePolygon
+#borrow(points)
+extern "C" fn raw_make_polygon(points : FixedArray[Double], count : Int) -> RawShape = "mbt_tp_make_polygon"
+
+///|
+/// Face(outer_wire, inner_wires), planar
+#borrow(outer, inners)
+extern "C" fn raw_make_face(outer : RawShape, inners : FixedArray[RawShape]) -> RawShape = "mbt_tp_make_face"
+
+///|
+/// Face.make_rect
+#borrow(ax2)
+extern "C" fn raw_make_plane_face(ax2 : FixedArray[Double], width : Double, height : Double) -> RawShape = "mbt_tp_make_plane_face"
+
+///|
+/// BRepTools::OuterWire
+#borrow(face)
+extern "C" fn raw_outer_wire(face : RawShape) -> RawShape = "mbt_tp_outer_wire"
+
+///|
+/// build123d _extrude_topods_shape
+#borrow(s)
+extern "C" fn raw_extrude(s : RawShape, x : Double, y : Double, z : Double) -> RawShape = "mbt_tp_extrude"
+
+///|
+/// BRepPrimAPI_MakeRevol; axis[6], angle in degrees
+#borrow(s, axis)
+extern "C" fn raw_revolve(s : RawShape, axis : FixedArray[Double], angle : Double) -> RawShape = "mbt_tp_revolve"
+
+///|
+/// BRepOffsetAPI_ThruSections of vertices and wires
+#borrow(sections)
+extern "C" fn raw_loft(sections : FixedArray[RawShape], filled : Bool, ruled : Bool) -> RawShape = "mbt_tp_loft"
+
+///|
+/// one wire of Solid.sweep
+#borrow(profile, path, direction)
+extern "C" fn raw_sweep(profile : RawShape, path : RawShape, make_solid : Bool, transition : Int, frame : Int, direction : FixedArray[Double], tolerance : Double) -> RawShape = "mbt_tp_sweep"
+
+///|
 /// TopoDS_Compound with no children
 extern "C" fn raw_empty_compound() -> RawShape = "mbt_tp_empty_compound"
 
@@ -247,98 +339,6 @@ extern "C" fn raw_chamfer(s : RawShape, edges : FixedArray[RawShape], faces : Fi
 /// first face of `edge` in s's edge->face map
 #borrow(s, edge)
 extern "C" fn raw_edge_first_face(s : RawShape, edge : RawShape) -> RawShape = "mbt_tp_edge_first_face"
-
-///|
-/// points[6]: start, end
-#borrow(points)
-extern "C" fn raw_make_line(points : FixedArray[Double]) -> RawShape = "mbt_tp_make_line"
-
-///|
-/// start == end: full circle
-#borrow(ax2)
-extern "C" fn raw_make_circle(ax2 : FixedArray[Double], radius : Double, start : Double, end : Double, ccw : Bool) -> RawShape = "mbt_tp_make_circle"
-
-///|
-#borrow(ax2)
-extern "C" fn raw_make_ellipse(ax2 : FixedArray[Double], x_radius : Double, y_radius : Double, start : Double, end : Double, ccw : Bool) -> RawShape = "mbt_tp_make_ellipse"
-
-///|
-/// points[9]
-#borrow(points)
-extern "C" fn raw_make_three_point_arc(points : FixedArray[Double]) -> RawShape = "mbt_tp_make_three_point_arc"
-
-///|
-/// points[9]: start, tangent, end
-#borrow(points)
-extern "C" fn raw_make_tangent_arc(points : FixedArray[Double]) -> RawShape = "mbt_tp_make_tangent_arc"
-
-///|
-#borrow(points, tangents, parameters)
-extern "C" fn raw_make_spline(points : FixedArray[Double], count : Int, tangents : FixedArray[Double], tangent_count : Int, periodic : Bool, parameters : FixedArray[Double], parameter_count : Int, scale : Bool, tol : Double) -> RawShape = "mbt_tp_make_spline"
-
-///|
-#borrow(points, weights)
-extern "C" fn raw_make_bezier(points : FixedArray[Double], count : Int, weights : FixedArray[Double], weight_count : Int) -> RawShape = "mbt_tp_make_bezier"
-
-///|
-/// axis[6]: centre, normal
-#borrow(axis)
-extern "C" fn raw_make_helix(pitch : Double, height : Double, radius : Double, axis : FixedArray[Double], angle : Double, lefthand : Bool) -> RawShape = "mbt_tp_make_helix"
-
-///|
-/// false unless a circle or ellipse
-#borrow(e, out)
-extern "C" fn raw_edge_arc_center(e : RawShape, out : FixedArray[Double]) -> Bool = "mbt_tp_edge_arc_center"
-
-///|
-/// BRep_Tool::IsClosed
-#borrow(s)
-extern "C" fn raw_is_closed(s : RawShape) -> Bool = "mbt_tp_is_closed"
-
-///|
-/// build123d Wire._make_wire
-#borrow(edges)
-extern "C" fn raw_make_wire(edges : FixedArray[RawShape]) -> RawShape = "mbt_tp_make_wire"
-
-///|
-/// BRepBuilderAPI_MakePolygon
-#borrow(points)
-extern "C" fn raw_make_polygon(points : FixedArray[Double], count : Int) -> RawShape = "mbt_tp_make_polygon"
-
-///|
-/// Face(outer_wire, inner_wires), planar
-#borrow(outer, inners)
-extern "C" fn raw_make_face(outer : RawShape, inners : FixedArray[RawShape]) -> RawShape = "mbt_tp_make_face"
-
-///|
-/// Face.make_rect
-#borrow(ax2)
-extern "C" fn raw_make_plane_face(ax2 : FixedArray[Double], width : Double, height : Double) -> RawShape = "mbt_tp_make_plane_face"
-
-///|
-/// BRepTools::OuterWire
-#borrow(face)
-extern "C" fn raw_outer_wire(face : RawShape) -> RawShape = "mbt_tp_outer_wire"
-
-///|
-/// build123d _extrude_topods_shape
-#borrow(s)
-extern "C" fn raw_extrude(s : RawShape, x : Double, y : Double, z : Double) -> RawShape = "mbt_tp_extrude"
-
-///|
-/// BRepPrimAPI_MakeRevol; axis[6], angle in degrees
-#borrow(s, axis)
-extern "C" fn raw_revolve(s : RawShape, axis : FixedArray[Double], angle : Double) -> RawShape = "mbt_tp_revolve"
-
-///|
-/// BRepOffsetAPI_ThruSections of vertices and wires
-#borrow(sections)
-extern "C" fn raw_loft(sections : FixedArray[RawShape], filled : Bool, ruled : Bool) -> RawShape = "mbt_tp_loft"
-
-///|
-/// one wire of Solid.sweep
-#borrow(profile, path, direction)
-extern "C" fn raw_sweep(profile : RawShape, path : RawShape, make_solid : Bool, transition : Int, frame : Int, direction : FixedArray[Double], tolerance : Double) -> RawShape = "mbt_tp_sweep"
 
 ///|
 /// Shape.tessellate; buffer: nv, nt, xyz * nv, ijk * nt; returns its length
