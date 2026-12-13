@@ -1,6 +1,6 @@
-// The browser demo's model: build123d's classic plate with two holes,
-// filleted top edges and a boss, rebuilt from the page's parameters.
-// web_stub.c connects it to the page (web/index.html).
+// The browser gallery: builds the models of models.mbt from the page's
+// parameters, meshes them and sends them back. web_stub.c connects it to
+// the page (web/worker.js runs it off the page's main thread).
 
 ///|
 #borrow(vertices, triangles, lines, stats)
@@ -21,26 +21,15 @@ extern "C" fn emit_export(path : Bytes) -> Unit = "web_emit_export"
 
 ///|
 extern "C" fn register(
-  rebuild : FuncRef[(Double, Double, Double, Double, Double, Double, Double) -> Unit],
+  rebuild : FuncRef[
+    (Int, Double, Double, Double, Double, Double, Double, Double, Double) -> Unit,
+  ],
   exporter : FuncRef[(Int) -> Unit],
 ) -> Unit = "web_register"
 
 ///|
 /// The last part built, for export.
 let current : Ref[@topology.Shape?] = { val: None }
-
-///|
-fn cylinder_at(
-  radius : Double,
-  height : Double,
-  x : Double,
-  y : Double,
-  z : Double,
-) -> @topology.Solid raise {
-  @topology.Solid::make_cylinder(radius, height).translate(
-    @geometry.Vector::new(x, y, z),
-  )
-}
 
 ///|
 /// A part the parameters can't make, with a message for the page.
@@ -90,50 +79,6 @@ fn message_of(e : Error) -> String {
 }
 
 ///|
-/// The part, as in build123d:
-///   plate = Box(length, width, thickness) - holes at x = +-length/4
-///   plate = fillet(plate.edges().group_by(Axis.Z)[-1], fillet_radius)
-///   part = plate + boss on top
-fn build_part(
-  length : Double,
-  width : Double,
-  thickness : Double,
-  hole_radius : Double,
-  fillet_radius : Double,
-  boss_radius : Double,
-  boss_height : Double,
-) -> @topology.Shape raise {
-  let block = @topology.Solid::make_box(length, width, thickness).translate(
-    @geometry.Vector::new(-length / 2.0, -width / 2.0, -thickness / 2.0),
-  )
-  let mut plate : @topology.Shape = Solid(block)
-  if hole_radius > 0.0 {
-    let holes : Array[&@topology.AnyShape] = [
-      cylinder_at(hole_radius, 2.0 * thickness, length / 4.0, 0.0, -thickness),
-      cylinder_at(hole_radius, 2.0 * thickness, -length / 4.0, 0.0, -thickness),
-    ]
-    plate = block.sub(holes)
-  }
-  if fillet_radius > 0.0 {
-    guard plate.to_solid() is Some(solid) else {
-      raise PartError("the holes split the plate in two")
-    }
-    let top = solid.edges().group_by(axis=@geometry.Axis::z())[-1].to_array()
-    plate = Solid(
-      solid.fillet(fillet_radius, top) catch {
-        _ => raise PartError(fillet_advice(solid, top, fillet_radius, thickness))
-      },
-    )
-  }
-  if boss_radius > 0.0 && boss_height > 0.0 {
-    plate = plate.add([
-      cylinder_at(boss_radius, boss_height, 0.0, 0.0, thickness / 2.0),
-    ])
-  }
-  plate
-}
-
-///|
 fn flat(points : Array[@geometry.Vector]) -> FixedArray[Double] {
   let out = FixedArray::make(3 * points.length(), 0.0)
   for i, p in points {
@@ -146,10 +91,11 @@ fn flat(points : Array[@geometry.Vector]) -> FixedArray[Double] {
 
 ///|
 /// Mesh the part and send it to the page with its measures.
-fn show(part : @topology.Shape) -> Unit raise {
+fn show(part : @topology.Shape, angle : Double) -> Unit raise {
   let bb = part.bounding_box()
-  let tolerance = @cmp.maximum(bb.diagonal() * 5.0e-4, 1.0e-3)
-  let (vertices, triangles) = part.tessellate(tolerance, angular_tolerance=0.2)
+  // a deflection relative to the part's size keeps long swept surfaces light
+  let tolerance = @cmp.maximum(bb.diagonal() * 1.0e-3, 1.0e-3)
+  let (vertices, triangles) = part.tessellate(tolerance, angular_tolerance=angle)
   let tri = FixedArray::make(3 * triangles.length(), 0.0)
   for i, t in triangles {
     tri[3 * i] = t.0.to_double()
@@ -158,7 +104,7 @@ fn show(part : @topology.Shape) -> Unit raise {
   }
   // outlines as line segments: each polyline's consecutive point pairs
   let segments = []
-  for line in part.edge_polylines(tolerance, angular_tolerance=0.2) {
+  for line in part.edge_polylines(tolerance, angular_tolerance=angle) {
     for i in 1..<line.length() {
       segments.push(line[i - 1])
       segments.push(line[i])
@@ -180,20 +126,12 @@ fn show(part : @topology.Shape) -> Unit raise {
 }
 
 ///|
-fn rebuild(
-  length : Double,
-  width : Double,
-  thickness : Double,
-  hole_radius : Double,
-  fillet_radius : Double,
-  boss_radius : Double,
-  boss_height : Double,
-) -> Unit {
+/// Build model `index` from the page's parameters and send it back.
+fn rebuild(index : Int, params : Array[Double]) -> Unit {
   try {
-    let part = build_part(
-      length, width, thickness, hole_radius, fillet_radius, boss_radius, boss_height,
-    )
-    show(part)
+    let part = build_model(index, params)
+    // thin tubes (spring, knot) mesh finely enough with coarser angles
+    show(part, if index == 1 || index == 5 { 0.35 } else { 0.2 })
     current.val = Some(part)
   } catch {
     e => emit_error(@utf8.encode(message_of(e)))
@@ -221,7 +159,7 @@ fn export_part(kind : Int) -> Unit {
 ///|
 fn main {
   register(
-    fn(a, b, c, d, e, f, g) { rebuild(a, b, c, d, e, f, g) },
+    fn(index, a, b, c, d, e, f, g, h) { rebuild(index, [a, b, c, d, e, f, g, h]) },
     fn(kind) { export_part(kind) },
   )
 }

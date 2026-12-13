@@ -4,7 +4,10 @@ A port of [build123d](https://github.com/gumyr/build123d), the Python CAD
 library, to [MoonBit](https://www.moonbitlang.com).
 
 **[Try it in the browser](https://bobzhang.github.io/build123d.mbt/)**: a
-parametric part modelled in MoonBit, with OpenCascade compiled to WebAssembly.
+gallery of parametric parts modelled in MoonBit (a filleted plate, a coil
+spring, involute spur/helical/herringbone gears, a twisted tower, a turned
+vase, torus knots and a flanged pipe elbow), with OpenCascade compiled to
+WebAssembly.
 
 Like build123d it is built on [OpenCascade](https://dev.opencascade.org) (OCCT), reached through a small C++
 shim. It runs on MoonBit's native target.
@@ -92,8 +95,12 @@ The demo gives the same results in Node as natively. The wasm file is 15 MB,
 about 4.8 MB gzipped. It uses no threads, so a plain static host such as
 GitHub Pages can serve it.
 
-The browser demo is `src/web` (the model, in MoonBit) and `web/` (the page,
-with a three.js viewer). Build it into `_build/site` and serve that folder:
+The browser gallery is `src/web` (the models in `models.mbt`, in MoonBit)
+and `web/` (the page, with a three.js viewer). The models run in a Web
+Worker (`web/worker.js`), so the page stays responsive while a part builds,
+and the page shows each model's MoonBit source, extracted from
+`models.mbt` at build time. Build it into `_build/site` and serve that
+folder:
 
 ```bash
 web/build.sh
