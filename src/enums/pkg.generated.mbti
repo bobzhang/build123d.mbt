@@ -1,6 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "bobzhang/build123d/enums"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
 
 // Errors
@@ -21,6 +25,16 @@ pub(all) enum AngularDirection {
   CounterClockwise
 }
 pub impl Show for AngularDirection
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum BendPosition {
+  Center
+  MaterialInside
+  MaterialOutside
+  BendOutside
+}
+pub fn BendPosition::name(Self) -> String
+pub impl Show for BendPosition
 
 #derive(Eq, Hash)
 pub(all) enum CenterOf {
@@ -76,6 +90,16 @@ pub(all) enum GeomType {
 }
 pub impl Show for GeomType
 
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum HemType {
+  Flat
+  Open
+  Teardrop
+  Rolled
+}
+pub fn HemType::name(Self) -> String
+pub impl Show for HemType
+
 #derive(Eq, Hash)
 pub(all) enum Hit {
   All
@@ -104,6 +128,15 @@ pub(all) enum Kind {
 }
 pub impl Show for Kind
 
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum LengthFrom {
+  Tangent
+  InnerSharp
+  OuterSharp
+}
+pub fn LengthFrom::name(Self) -> String
+pub impl Show for LengthFrom
+
 #derive(Eq, Hash, Show)
 pub(all) enum LengthMode {
   Diagonal
@@ -126,6 +159,16 @@ pub(all) enum PositionMode {
   Parameter
 }
 pub impl Show for PositionMode
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum ReliefType {
+  Round
+  Square
+  Obround
+  ConstantWidth
+}
+pub fn ReliefType::name(Self) -> String
+pub impl Show for ReliefType
 
 #derive(Eq, Hash)
 pub(all) enum RotationOrder {
@@ -165,6 +208,16 @@ pub(all) enum Select {
   Last
   New
 }
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum SheetSurface {
+  Inside
+  Outside
+  Mid
+  Neutral
+}
+pub fn SheetSurface::name(Self) -> String
+pub impl Show for SheetSurface
 
 #derive(Eq, Hash)
 pub(all) enum Side {

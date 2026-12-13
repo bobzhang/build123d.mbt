@@ -5,9 +5,16 @@ import {
   "bobzhang/build123d/enums",
   "bobzhang/build123d/geometry",
   "bobzhang/build123d/topology",
+  "moonbitlang/core/debug",
 }
 
 // Values
+pub fn bend(@topology.Edge, angle? : Double, radius? : Double, position? : @enums.BendPosition, sheet_parameters? : SheetMetalParameters) -> @topology.Shell raise
+
+pub fn bend_allowance(Double, Double, SheetMetalParameters) -> Double
+
+pub fn bend_pairs(Array[@topology.Face]) -> Array[(@topology.Face, @topology.Face, Double)] raise
+
 pub fn bounding_box(Array[&@topology.AnyShape]) -> Compound3 raise
 
 pub fn chamfer_vertices(&@topology.AnyShape, Double, Array[@topology.Vertex], length2? : Double, angle? : Double, reference? : @topology.Edge) -> Sketch raise
@@ -16,29 +23,59 @@ pub fn extrude(&@topology.AnyShape, amount? : Double, dir? : @geometry.Vector, u
 
 pub fn fillet_vertices(&@topology.AnyShape, Double, Array[@topology.Vertex]) -> Sketch raise
 
+pub fn flange(Array[@topology.Edge], length~ : Double, angle? : Double, radius? : Double, gaps? : (Double, Double), position? : @enums.BendPosition, length_mode? : @enums.LengthMode, length_from? : @enums.LengthFrom, sheet_parameters? : SheetMetalParameters) -> @topology.Shell raise
+
+pub fn hem(Array[@topology.Edge], hem_type? : @enums.HemType, width? : Double, opening? : Double, radius? : Double, roll_angle? : Double, sheet_parameters? : SheetMetalParameters) -> @topology.Shell raise
+
+pub fn hem_parameters(@enums.HemType, Double, Double?, Double, Double?, Double?) -> (Double, Double, Double) raise
+
+pub fn jog(Array[@topology.Edge], offset~ : Double, angle? : Double, length? : Double, radius? : Double, gaps? : (Double, Double), position? : @enums.BendPosition, sheet_parameters? : SheetMetalParameters) -> @topology.Shell raise
+
 pub fn loft(Array[&@topology.AnyShape], ruled? : Bool, clean? : Bool) -> Part raise
 
 pub fn make_face(Array[@topology.Edge]) -> Sketch raise
 
 pub fn make_hull(Array[&@topology.AnyShape]) -> Sketch raise
 
+pub fn material_offsets(SheetMetalParameters) -> (Double, Double)
+
+pub let min_bend_radius : Double
+
 pub fn mirror(Array[&@topology.AnyShape], about? : @geometry.Plane) -> Compound3 raise
 
+pub fn neutral_radius(Double, SheetMetalParameters, Bool) -> Double raise
+
 pub fn offset(Array[&@topology.AnyShape], Double, openings? : Array[@topology.Face], kind? : @enums.Kind, side? : @enums.Side, closed? : Bool) -> Compound3 raise
+
+pub fn outward_direction(@topology.Edge, @topology.Face) -> (@geometry.Vector, @geometry.Vector) raise
+
+pub fn reference_radius(Double, SheetMetalParameters, Double) -> Double
 
 pub fn revolve(&@topology.AnyShape, axis? : @geometry.Axis, revolution_arc? : Double, clean? : Bool) -> Part raise
 
 pub fn section(&@topology.AnyShape, section_by? : Array[@geometry.Plane], height? : Double, clean? : Bool) -> Sketch raise
 
+pub fn sheet_shells(&@topology.AnyShape, thickness? : Double, tolerance? : Double) -> (@topology.Shell, @topology.Shell, Double) raise
+
 pub fn split(Array[&@topology.AnyShape], bisect_by? : @topology.SplitTool, keep? : @enums.Keep) -> Compound3 raise
+
+pub fn surface_offset(SheetMetalParameters, Bool) -> Double
 
 pub fn sweep(Array[&@topology.AnyShape], &@topology.AnyShape, multisection? : Bool, transition? : @enums.Transition, frame? : @enums.SweepFrame, normal? : @geometry.Vector, binormal? : @geometry.Vector, tolerance? : Double, clean? : Bool) -> Compound3 raise
 
+pub let tangent_tolerance : Double
+
 pub fn thicken(&@topology.AnyShape, Double, normal_override? : @geometry.Vector, both? : Bool, clean? : Bool) -> Part raise
+
+pub fn thicken_sheet(@topology.Shell, sheet_parameters~ : SheetMetalParameters) -> Part raise
 
 pub fn[A : Placement, B : Placement] times(A, B) -> @geometry.Location
 
 pub fn trace(Array[&@topology.AnyShape], line_width? : Double) -> Sketch raise
+
+pub fn unfold(@topology.Shell, sheet_parameters~ : SheetMetalParameters, align? : Array[@enums.Align]) -> UnfoldOutput raise
+
+pub fn unfold_sheet(@topology.Shell, SheetMetalParameters) -> UnfoldOutput raise
 
 // Errors
 
@@ -378,16 +415,52 @@ pub fn BuildPart::offset(Self, Double, objects? : Array[&@topology.AnyShape], op
 pub fn BuildPart::part(Self) -> Part
 pub fn BuildPart::pending_edges(Self) -> Array[@topology.Edge]
 pub fn BuildPart::pending_faces(Self) -> Array[@topology.Face]
+pub fn BuildPart::pending_sheets(Self) -> Array[(@topology.Shell, SheetMetalParameters)]
 pub fn BuildPart::revolve(Self, profiles? : &@topology.AnyShape, axis? : @geometry.Axis, revolution_arc? : Double, mode? : @enums.Mode) -> Part raise
 pub fn BuildPart::section(Self, section_by? : Array[@geometry.Plane], height? : Double) -> Sketch raise
+pub fn BuildPart::sheet(Self, (BuildSheet) -> Unit raise, workplanes? : Array[@geometry.Plane], thickness~ : Double, bend_radius? : Double, k_factor? : Double, sheet_surface? : @enums.SheetSurface) -> BuildSheet raise
 pub fn BuildPart::sketch(Self, (BuildSketch) -> Unit raise, on? : Array[@geometry.Plane], mode? : @enums.Mode) -> Sketch raise
 pub fn BuildPart::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn BuildPart::split(Self, bisect_by? : @topology.SplitTool, keep? : @enums.Keep, mode? : @enums.Mode) -> Part raise
 pub fn BuildPart::sub(Self, &@topology.AnyShape) -> Unit raise
 pub fn BuildPart::sweep(Self, sections? : Array[&@topology.AnyShape], path? : &@topology.AnyShape, multisection? : Bool, transition? : @enums.Transition, frame? : @enums.SweepFrame, normal? : @geometry.Vector, binormal? : @geometry.Vector, mode? : @enums.Mode) -> Part raise
 pub fn BuildPart::thicken(Self, Double, to_thicken? : &@topology.AnyShape, normal_override? : @geometry.Vector, both? : Bool, mode? : @enums.Mode) -> Part raise
+pub fn BuildPart::thicken_sheet(Self, mode? : @enums.Mode) -> Part raise
 pub fn BuildPart::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn BuildPart::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
+
+pub struct BuildSheet {
+  // private fields
+}
+pub fn BuildSheet::BuildSheet((Self) -> Unit raise, workplanes? : Array[@geometry.Plane], thickness~ : Double, bend_radius? : Double, k_factor? : Double, sheet_surface? : @enums.SheetSurface) -> Self raise
+pub fn BuildSheet::add(Self, &@topology.AnyShape, mode? : @enums.Mode, rotation? : @geometry.Vector) -> Unit raise
+pub fn BuildSheet::add_sheet(Self, Self, mode? : @enums.Mode) -> Unit raise
+pub fn BuildSheet::bend(Self, @topology.Edge, angle? : Double, radius? : Double, position? : @enums.BendPosition) -> @topology.Shell raise
+pub fn BuildSheet::bend_radius(Self) -> Double
+pub fn BuildSheet::bends(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
+pub fn BuildSheet::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
+pub fn BuildSheet::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
+pub fn BuildSheet::flange(Self, Array[@topology.Edge], length~ : Double, angle? : Double, radius? : Double, gaps? : (Double, Double), position? : @enums.BendPosition, length_mode? : @enums.LengthMode, length_from? : @enums.LengthFrom) -> @topology.Shell raise
+pub fn BuildSheet::flats(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
+pub fn BuildSheet::fold_lines(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
+pub fn BuildSheet::hem(Self, Array[@topology.Edge], hem_type? : @enums.HemType, width? : Double, opening? : Double, radius? : Double, roll_angle? : Double) -> @topology.Shell raise
+pub fn BuildSheet::jog(Self, Array[@topology.Edge], offset~ : Double, angle? : Double, length? : Double, radius? : Double, gaps? : (Double, Double), position? : @enums.BendPosition) -> @topology.Shell raise
+pub fn BuildSheet::k_factor(Self) -> Double
+pub fn BuildSheet::line(Self, (BuildLine) -> Unit raise) -> Curve raise
+pub fn[L : Places] BuildSheet::locate(Self, L, () -> Unit raise) -> Unit raise
+pub fn BuildSheet::rims(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
+pub fn BuildSheet::set_sheet(Self, @topology.Shell) -> Unit
+pub fn BuildSheet::sheet(Self) -> @topology.Shell raise
+pub fn BuildSheet::sheet_local(Self) -> @topology.Shell
+pub fn BuildSheet::sheet_parameters(Self) -> SheetMetalParameters
+pub fn BuildSheet::sheet_surface(Self) -> @enums.SheetSurface
+pub fn BuildSheet::sheets(Self) -> Array[@topology.Shell] raise
+pub fn BuildSheet::sketch(Self, (BuildSketch) -> Unit raise, mode? : @enums.Mode) -> Sketch raise
+pub fn BuildSheet::sub(Self, &@topology.AnyShape) -> Unit raise
+pub fn BuildSheet::thickness(Self) -> Double
+pub fn BuildSheet::unfold(Self, sheet? : @topology.Shell, align? : Array[@enums.Align]) -> UnfoldOutput raise
+pub fn BuildSheet::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn BuildSheet::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 
 pub struct BuildSketch {
   // private fields
@@ -1322,6 +1395,18 @@ pub impl @topology.AnyShape for EllipticalCenterArc
 pub impl @topology.Mixin1D for EllipticalCenterArc
 pub impl @topology.ShapeLike for EllipticalCenterArc
 pub impl Show for EllipticalCenterArc
+
+pub struct FaceMap[T] {
+  // private fields
+}
+pub fn[T] FaceMap::at(Self[T], @topology.Face) -> T raise
+pub fn[T] FaceMap::contains(Self[T], @topology.Face) -> Bool
+pub fn[T] FaceMap::faces(Self[T]) -> Array[@topology.Face]
+pub fn[T] FaceMap::get(Self[T], @topology.Face) -> T?
+pub fn[T] FaceMap::length(Self[T]) -> Int32
+pub fn[T] FaceMap::new() -> Self[T]
+pub fn[T] FaceMap::set(Self[T], @topology.Face, T) -> Unit
+pub fn[T] FaceMap::values(Self[T]) -> Array[T]
 
 pub struct FilletPolyline {
   // private fields
@@ -2985,6 +3070,16 @@ pub impl @topology.Mixin1D for SagittaArc
 pub impl @topology.ShapeLike for SagittaArc
 pub impl Show for SagittaArc
 
+#derive(Eq, @debug.Debug)
+pub struct SheetMetalParameters {
+  thickness : Double
+  bend_radius : Double?
+  k_factor : Double
+  sheet_surface : @enums.SheetSurface
+}
+pub fn SheetMetalParameters::SheetMetalParameters(thickness~ : Double, bend_radius? : Double, k_factor? : Double, sheet_surface? : @enums.SheetSurface) -> Self raise
+pub fn SheetMetalParameters::resolved_bend_radius(Self) -> Double
+
 pub struct Sketch {
   // private fields
 }
@@ -4260,6 +4355,11 @@ pub fn Triangle::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Triangle
 pub impl @topology.ShapeLike for Triangle
 pub impl Show for Triangle
+
+pub struct UnfoldOutput {
+  flat : @topology.Shell
+  face_map : FaceMap[@topology.UnfoldedFace]
+}
 
 pub struct Wedge {
   // private fields
