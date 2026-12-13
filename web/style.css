@@ -206,12 +206,51 @@ code .p { color: #4078f2; }
 #axis .end.minus { width: 11px; height: 11px; background: #fff; border: 2px solid var(--axis); box-shadow: none; }
 #axis .end:hover { outline: 2px solid rgb(47 95 208 / 0.45); }
 
+/* the handle of the phone's sheet of controls */
+.sheet-handle { display: none; }
+
+/* On a phone the part fills the screen and the controls are a sheet over
+   it, as high as main's data-sheet says: a peek at the models, half the
+   screen, or nearly all of it. logic/sheet.mbt snaps a drag to the same
+   heights. While the handle is dragged, main.mbt sets --sheet itself. */
 @media (max-width: 760px) {
-  main { grid-template-columns: minmax(0, 1fr); grid-template-rows: 60vh auto; height: auto; }
-  #stage { grid-row: 1; height: 60vh; }
-  aside { border-right: 0; border-top: 1px solid var(--line); }
-  nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #tools { left: 6px; right: 6px; bottom: 6px; gap: 4px 10px; padding: 6px 8px; font-size: 12px; }
+  main {
+    display: block; height: 100dvh; overflow: hidden;
+    --sheet: 132px; --sheet-top: calc(100dvh - 56px);
+  }
+  main[data-sheet="half"] { --sheet: 50dvh; }
+  main[data-sheet="full"] { --sheet: var(--sheet-top); }
+  #stage { position: fixed; inset: 0; min-height: 0; }
+  aside {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    height: var(--sheet-top); padding: 0 16px 24px; gap: 16px;
+    transform: translateY(calc(var(--sheet-top) - var(--sheet)));
+    transition: transform var(--sheet-speed, 0.25s) ease;
+    border-right: 0; border-radius: 16px 16px 0 0;
+    box-shadow: 0 -6px 28px rgb(20 30 50 / 0.16);
+    overscroll-behavior: contain;
+  }
+  .sheet-handle {
+    display: flex; justify-content: center; align-items: center; flex: none;
+    position: sticky; top: 0; z-index: 2; margin: 0 -16px -10px; height: 28px;
+    border: 0; padding: 0; background: var(--panel); cursor: grab; touch-action: none;
+  }
+  .sheet-handle:active { cursor: grabbing; }
+  .grip { width: 38px; height: 5px; border-radius: 3px; background: #c9ced8; }
+  .sheet-handle:focus-visible .grip { outline: 2px solid var(--accent); outline-offset: 3px; }
+  /* a sheet of fixed height: its sections keep their size and it scrolls */
+  aside > * { flex: none; }
+  /* the site's header goes to the end; the models are one row to swipe */
+  aside > header { order: 10; }
+  nav {
+    display: flex; overflow-x: auto; scrollbar-width: none;
+    margin: 0 -16px; padding: 2px 16px;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .card { flex: none; }
+  #tools { bottom: calc(var(--sheet) + 8px); transition: bottom var(--sheet-speed, 0.25s) ease; }
+  main[data-sheet="full"] #tools { visibility: hidden; }
+  #tools { left: 6px; right: 6px; gap: 4px 10px; padding: 6px 8px; font-size: 12px; }
   #tools input[type="range"] { width: 80px; }
   #axis { width: 76px; height: 76px; }
 }

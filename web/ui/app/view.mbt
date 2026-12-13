@@ -43,8 +43,11 @@ fn yes(b : Bool) -> String {
 ///|
 /// The page.
 fn view(s : State, emit : @cmd.Emit[Msg]) -> Html {
-  main_([
-    aside([
+  // on a phone the panel is a sheet over the view, as high as `data-sheet`
+  // says (web/style.css)
+  main_(id="page", attrs=attrs().attribute("data-sheet", s.sheet.name()), [
+    aside(id="panel", [
+      sheet_handle(s, emit),
       header([
         h1([text("build123d"), span(".mbt")]),
         p([
@@ -63,6 +66,27 @@ fn view(s : State, emit : @cmd.Emit[Msg]) -> Html {
     ]),
     stage(s, emit),
   ])
+}
+
+///|
+/// The handle at the top of the phone's sheet: tap it for the next height,
+/// or drag it (main.mbt follows the drag). Hidden on wider screens.
+fn sheet_handle(s : State, emit : @cmd.Emit[Msg]) -> Html {
+  let label = match s.sheet {
+    Full => "Show the part"
+    _ => "Show more controls"
+  }
+  button(
+    type_="button",
+    id="sheet-handle",
+    class="sheet-handle",
+    on_click=emit(SheetTap),
+    attrs=attrs()
+      .aria_label(label)
+      .aria_expanded(yes(s.sheet != Peek))
+      .aria_controls("panel"),
+    [span(class="grip", "")],
+  )
 }
 
 ///|

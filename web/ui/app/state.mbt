@@ -64,6 +64,8 @@ struct State {
   /// the standard view the camera shows, or "Custom"
   view : String
   view_menu : Bool
+  /// on a phone, how high the sheet of controls stands
+  sheet : @logic.Sheet
 }
 
 ///|
@@ -102,6 +104,10 @@ enum Msg {
   Look(String)
   Fit
   ViewMenu(Bool)
+  /// the sheet's handle was tapped (or clicked, or pressed with a key)
+  SheetTap
+  /// the sheet was dragged and let go: it rests here
+  SheetTo(@logic.Sheet)
 }
 
 ///|
@@ -137,6 +143,7 @@ fn State::new(hash : String) -> State {
     colour: 0,
     view: "Isometric",
     view_menu: false,
+    sheet: Peek,
   }
 }
 

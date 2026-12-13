@@ -77,3 +77,69 @@ pub extern "js" fn Element::on_key(self : Element, f : (String) -> Unit) -> Unit
 /// Call `f` with the element's new size whenever it changes.
 pub extern "js" fn Element::on_resize(self : Element, f : (Double, Double) -> Unit) -> Unit =
   #|(e, f) => new ResizeObserver(() => f(e.clientWidth, e.clientHeight)).observe(e)
+
+///|
+/// Where the element's top edge is on the screen, in pixels from the top
+/// of the window (after any transform).
+pub extern "js" fn Element::top(self : Element) -> Double =
+  #|(e) => e.getBoundingClientRect().top
+
+///|
+/// Take back a style set with `set_style`, so the stylesheet's applies.
+pub extern "js" fn Element::clear_style(self : Element, name : String) -> Unit =
+  #|(e, n) => e.style.removeProperty(n)
+
+///|
+/// Follow a finger or mouse dragging the element up and down: `start` is
+/// called once a press begins to move, `follow` gets how far up it has
+/// gone since it was pressed, in pixels, and `end` the same and its speed
+/// when let go, in pixels per millisecond (up is positive). A press that
+/// hardly moves is left as a click.
+pub extern "js" fn Element::on_vertical_drag(
+  self : Element,
+  start : () -> Unit,
+  follow : (Double) -> Unit,
+  end : (Double, Double) -> Unit,
+) -> Unit =
+  #|(e, start, follow, end) => {
+  #|  let id = null, y0 = 0, moved = false, trail = [];
+  #|  e.addEventListener("pointerdown", (ev) => {
+  #|    if (ev.button !== 0) return;
+  #|    id = ev.pointerId; y0 = ev.clientY; moved = false;
+  #|    trail = [[ev.timeStamp, ev.clientY]];
+  #|    e.setPointerCapture(id);
+  #|  });
+  #|  e.addEventListener("pointermove", (ev) => {
+  #|    if (ev.pointerId !== id) return;
+  #|    if (!moved && Math.abs(ev.clientY - y0) > 5) { moved = true; start(); }
+  #|    trail.push([ev.timeStamp, ev.clientY]);
+  #|    if (trail.length > 6) trail.shift();
+  #|    if (moved) follow(y0 - ev.clientY);
+  #|  });
+  #|  const finish = (ev) => {
+  #|    if (ev.pointerId !== id) return;
+  #|    id = null;
+  #|    if (!moved) return;
+  #|    const [t0, ya] = trail[0];
+  #|    const dt = ev.timeStamp - t0;
+  #|    end(y0 - ev.clientY, dt > 0 ? (ya - ev.clientY) / dt : 0);
+  #|    // the click that ends a drag is not a tap
+  #|    const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
+  #|    window.addEventListener("click", eat, { capture: true, once: true });
+  #|    setTimeout(() => window.removeEventListener("click", eat, { capture: true }), 0);
+  #|  };
+  #|  e.addEventListener("pointerup", finish);
+  #|  e.addEventListener("pointercancel", finish);
+  #|}
+
+///|
+/// Call `f` when a transition of the element's own `property` ends (not
+/// one of its children's).
+pub extern "js" fn Element::on_transition_end(
+  self : Element,
+  property : String,
+  f : () -> Unit,
+) -> Unit =
+  #|(e, p, f) => e.addEventListener("transitionend", (ev) => {
+  #|  if (ev.target === e && ev.propertyName === p) f();
+  #|})

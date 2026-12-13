@@ -241,6 +241,10 @@ fn step(s : State, msg : Msg) -> (State, @cmd.Cmd) {
     Look(name) => ({ ..s, view_menu: false }, with_viewer(v => v.look(name)))
     Fit => ({ ..s, view_menu: false }, with_viewer(v => v.fit()))
     ViewMenu(open) => ({ ..s, view_menu: open }, @rabbita.none)
+    SheetTap => step(s, SheetTo(s.sheet.next()))
+    // the viewer frames the part again once the sheet (and the toolbar on
+    // it) has moved
+    SheetTo(sheet) => ({ ..s, sheet }, @rabbita.none)
   }
 }
 

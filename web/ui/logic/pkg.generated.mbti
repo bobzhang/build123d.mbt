@@ -20,6 +20,12 @@ pub fn parse_number(StringView) -> Double?
 
 pub fn place_dimension(V3, V3, Int32, Double, Double, (V3) -> P2?, offset? : Double, shortest? : Double) -> Placed?
 
+pub fn settle_sheet(Double, Double, Array[Double]) -> Sheet
+
+pub fn sheet_stops(Double) -> Array[Double]
+
+pub let sheets : Array[Sheet]
+
 pub fn view_name(V3) -> String?
 
 pub let views : Array[(String, V3)]
@@ -87,6 +93,15 @@ pub(all) struct Placed {
   extensions : Array[(P2, P2)]
   label : P2
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Sheet {
+  Peek
+  Half
+  Full
+}
+pub fn Sheet::name(Self) -> String
+pub fn Sheet::next(Self) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Snapshot {

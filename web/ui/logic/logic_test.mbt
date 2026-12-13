@@ -217,3 +217,19 @@ test "dimensions sit below the part, outside it" {
   // too short on screen: not drawn
   assert_eq(@logic.place_dimension(lo, hi, 2, lo.z, hi.z, project, shortest=500.0), None)
 }
+
+///|
+test "the sheet comes to rest at the nearest height, a flick carries it on" {
+  let stops = @logic.sheet_stops(800.0)
+  assert_eq(stops, [132.0, 400.0, 744.0])
+  // let go without moving: the nearest height
+  inspect(@logic.settle_sheet(300.0, 0.0, stops).name(), content="half")
+  inspect(@logic.settle_sheet(200.0, 0.0, stops).name(), content="peek")
+  inspect(@logic.settle_sheet(700.0, 0.0, stops).name(), content="full")
+  // a flick up from just above the peek reaches half; one down drops to it
+  inspect(@logic.settle_sheet(180.0, 1.2, stops).name(), content="half")
+  inspect(@logic.settle_sheet(380.0, -1.5, stops).name(), content="peek")
+  // taps go up a height at a time, and round
+  inspect(@logic.Sheet::Peek.next().next().next().name(), content="peek")
+  inspect(@logic.Sheet::Full.name(), content="full")
+}

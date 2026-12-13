@@ -191,6 +191,9 @@ fn Viewer::new(
   })
   editor.on("blur", () => v.finish_edit(true))
   view_el.on_resize((w, h) => v.resize(w, h))
+  // on a phone the toolbar rides on the sheet of controls: when it has
+  // moved, the room for the part has changed
+  @browser.element_by_id("tools").on_transition_end("bottom", () => v.refit())
   v.resize(view_el.width(), view_el.height())
   v.look_along(@logic.views[0].1)
   animate(renderer, () => v.frame())
@@ -276,11 +279,19 @@ fn Viewer::basis(self : Viewer) -> @logic.Frame {
 }
 
 ///|
+/// How far the toolbar's top is from the bottom of the view: it sits at
+/// the bottom, or on a phone just above the sheet of controls.
+fn Viewer::below_tools(self : Viewer) -> Double {
+  let tools = @browser.element_by_id("tools")
+  self.height - (tools.top() - self.dims_layer.top())
+}
+
+///|
 /// The room the part leaves free in the view: the toolbar at the bottom,
 /// the view menu and orientation widget at the top right, the status at
 /// the top left, and space for the dimensions when they show.
 fn Viewer::window(self : Viewer) -> @logic.Window? {
-  let tools = @browser.element_by_id("tools").outer_height()
+  let tools = self.below_tools()
   let dims = if self.dims_shown() { 56.0 } else { 0.0 }
   let side = 0.04 * self.width + dims
   @logic.Window::new(
@@ -290,7 +301,7 @@ fn Viewer::window(self : Viewer) -> @logic.Window? {
     left=side,
     right=side,
     top=0.05 * self.height + 36.0 + dims * 0.3,
-    bottom=tools + 24.0 + dims * 0.8,
+    bottom=tools + 8.0 + dims * 0.8,
   )
 }
 
@@ -372,6 +383,16 @@ fn Viewer::look_along(self : Viewer, dir : @logic.V3) -> Unit {
     10000.0,
   )
   self.fit()
+}
+
+///|
+/// Frame the part again for a view whose free room changed (the sheet of
+/// controls moved), unless the camera was moved by hand.
+fn Viewer::refit(self : Viewer) -> Unit {
+  if self.automatic {
+    self.fit()
+  }
+  self.dirty = true
 }
 
 ///|
@@ -598,7 +619,7 @@ fn Viewer::update_overlays(self : Viewer) -> Unit {
   // the dimensions
   let project = self.project_fn()
   let taken : Array[@logic.P2] = []
-  let tools_top = self.height - @browser.element_by_id("tools").outer_height() - 16.0
+  let tools_top = self.height - self.below_tools()
   for i, w in self.widgets {
     let placed = if self.show_dims && self.part is Some(_) {
       match self.measured(w.dim) {

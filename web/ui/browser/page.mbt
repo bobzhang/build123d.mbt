@@ -56,3 +56,8 @@ pub extern "js" fn focus_select(id : String) -> Unit =
 /// Set the document's title.
 pub extern "js" fn set_title(title : String) -> Unit =
   #|(t) => { document.title = t; }
+
+///|
+/// The window's height in pixels.
+pub extern "js" fn window_height() -> Double =
+  #|() => window.innerHeight
