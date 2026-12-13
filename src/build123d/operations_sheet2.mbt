@@ -109,7 +109,7 @@ fn onto_surface(
   face : @topology.Face,
   developed : @topology.Face,
 ) -> @topology.Face raise {
-  @topology.UVFrame::identity(face).write_face(developed)
+  @topology.UVFrame::identity(face).write_face(developed)[0]
 }
 
 ///|
@@ -145,7 +145,7 @@ fn affine_frame(
   let r11 = axes.1.dot(d_v) * scales.1
   let u0 = u0 - (r00 * origin_at.0 + r10 * origin_at.1)
   let v0 = v0 - (r01 * origin_at.0 + r11 * origin_at.1)
-  @topology.UVFrame::new(face, r00, r10, u0, r01, r11, v0)
+  @topology.UVFrame::affine(face, r00, r10, u0, r01, r11, v0)
 }
 
 ///|

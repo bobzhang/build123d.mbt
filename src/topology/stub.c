@@ -239,6 +239,24 @@ int tp_contact_points(const void *a, const void *b, double tolerance);
 void *tp_project_faces(const void *profile, const void *target, double *direction);
 void *tp_sweep_profiles(const void *const *profiles, int profiles_count, const void *path, int transition, int frame, double *direction, const void *aux, double tolerance);
 void *tp_revolve_wire(const void *s, double *axis, double angle);
+int tp_uv_periods(const void *face, double *out);
+void tp_uv_surface_bounds(const void *face, double *out);
+void *tp_uv_lift_affine(const void *edge, double *map);
+void tp_uv_edge_range(const void *edge, double *out);
+void tp_uv_edge_values(const void *edge, double *params, int count, double *out);
+void tp_uv_surface_values(const void *face, double *uvs, int count, double *out);
+void tp_uv_surface_d2(const void *face, double u, double v, double *out);
+void *tp_uv_write_edge(const void *face, const void *lifted, double tolerance);
+void *tp_uv_write_face(const void *face, const void *lifted, double *trim, double tolerance);
+void *tp_uv_write_around(const void *face, const void *const *parts, int parts_count, double inner_line, int along_u, double start, double period, double tolerance);
+void *tp_uv_punch(const void *face, const void *lifted, double tolerance);
+void *tp_uv_face(const void *face);
+void tp_uv_geodesic(const void *face, double *state, double length, double tolerance, double *out);
+int tp_uv_surface_info(const void *face, double *out);
+void *tp_uv_carrier(const void *face);
+void *tp_uv_boundary(const void *face, double *out);
+void tp_uv_pcurve(const void *edge, const void *face, double *params, int count, double *out);
+void *tp_uv_closed_up(const void *wire, double too_short, double meeting, double *out);
 
 typedef struct {
   void *shape; // TopoDS_Shape*, or NULL when the operation failed
@@ -1525,5 +1543,90 @@ MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sweep_profiles(raw_shape **profiles, raw_sh
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_revolve_wire(raw_shape *s, double *axis, double angle) {
   void *result = tp_revolve_wire(s->shape, axis, angle);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_uv_periods(raw_shape *face, double *out) {
+  int32_t result = tp_uv_periods(face->shape, out);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_uv_surface_bounds(raw_shape *face, double *out) {
+  tp_uv_surface_bounds(face->shape, out);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_uv_lift_affine(raw_shape *edge, double *map) {
+  void *result = tp_uv_lift_affine(edge->shape, map);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_uv_edge_range(raw_shape *edge, double *out) {
+  tp_uv_edge_range(edge->shape, out);
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_uv_edge_values(raw_shape *edge, double *params, int32_t count, double *out) {
+  tp_uv_edge_values(edge->shape, params, count, out);
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_uv_surface_values(raw_shape *face, double *uvs, int32_t count, double *out) {
+  tp_uv_surface_values(face->shape, uvs, count, out);
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_uv_surface_d2(raw_shape *face, double u, double v, double *out) {
+  tp_uv_surface_d2(face->shape, u, v, out);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_uv_write_edge(raw_shape *face, raw_shape *lifted, double tolerance) {
+  void *result = tp_uv_write_edge(face->shape, lifted->shape, tolerance);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_uv_write_face(raw_shape *face, raw_shape *lifted, double *trim, double tolerance) {
+  void *result = tp_uv_write_face(face->shape, lifted->shape, trim, tolerance);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_uv_write_around(raw_shape *face, raw_shape **parts, double inner_line, int32_t along_u, double start, double period, double tolerance) {
+  const void **parts_c = unwrap_all(parts);
+  void *result = tp_uv_write_around(face->shape, parts_c, Moonbit_array_length(parts), inner_line, along_u, start, period, tolerance);
+  free((void *)parts_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_uv_punch(raw_shape *face, raw_shape *lifted, double tolerance) {
+  void *result = tp_uv_punch(face->shape, lifted->shape, tolerance);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_uv_face(raw_shape *face) {
+  void *result = tp_uv_face(face->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_uv_geodesic(raw_shape *face, double *state, double length, double tolerance, double *out) {
+  tp_uv_geodesic(face->shape, state, length, tolerance, out);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_uv_surface_info(raw_shape *face, double *out) {
+  int32_t result = tp_uv_surface_info(face->shape, out);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_uv_carrier(raw_shape *face) {
+  void *result = tp_uv_carrier(face->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_uv_boundary(raw_shape *face, double *out) {
+  void *result = tp_uv_boundary(face->shape, out);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_uv_pcurve(raw_shape *edge, raw_shape *face, double *params, int32_t count, double *out) {
+  tp_uv_pcurve(edge->shape, face->shape, params, count, out);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_uv_closed_up(raw_shape *wire, double too_short, double meeting, double *out) {
+  void *result = tp_uv_closed_up(wire->shape, too_short, meeting, out);
   return wrap(result);
 }

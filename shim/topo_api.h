@@ -422,6 +422,42 @@ void *tp_project_faces(const void *profile, const void *target, double *directio
 void *tp_sweep_profiles(const void *const *profiles, int profiles_count, const void *path, int transition, int frame, double *direction, const void *aux, double tolerance);
 // BRepPrimAPI_MakeRevol of a wire of s's edges
 void *tp_revolve_wire(const void *s, double *axis, double angle);
+// out[6]: (along_u, start, period) per periodic direction, u first; the count
+int tp_uv_periods(const void *face, double *out);
+// out[4]: the surface's u1 u2 v1 v2
+void tp_uv_surface_bounds(const void *face, double *out);
+// _affine_image: map[6] u = m0 x + m1 y + m2, v = m3 x + m4 y + m5
+void *tp_uv_lift_affine(const void *edge, double *map);
+// out[2]: the parameter range of the edge's curve
+void tp_uv_edge_range(const void *edge, double *out);
+// out[3 count]: points of the edge's curve
+void tp_uv_edge_values(const void *edge, double *params, int count, double *out);
+// out[3 count]: surface points (unplaced)
+void tp_uv_surface_values(const void *face, double *uvs, int count, double *out);
+// out[15]: S_u S_v S_uu S_vv S_uv (unplaced)
+void tp_uv_surface_d2(const void *face, double u, double v, double *out);
+// UVFrame._write_edge, placed
+void *tp_uv_write_edge(const void *face, const void *lifted, double tolerance);
+// UVFrame._write_face; trim[4] u1 u2 v1 v2 (NaN: untrimmed)
+void *tp_uv_write_face(const void *face, const void *lifted, double *trim, double tolerance);
+// end of UVFrame._write_around; inner_line NaN: none
+void *tp_uv_write_around(const void *face, const void *const *parts, int parts_count, double inner_line, int along_u, double start, double period, double tolerance);
+// UVFrame.punch: compound of the punched face and the islands
+void *tp_uv_punch(const void *face, const void *lifted, double tolerance);
+// Face.uv_face
+void *tp_uv_face(const void *face);
+// _geodesic_end: state[4] u v u' v'; out[2]
+void tp_uv_geodesic(const void *face, double *state, double length, double tolerance, double *out);
+// 1 cone: semi angle, ref radius, apex; 2 sphere: radius, centre, x y z dirs; 0 other
+int tp_uv_surface_info(const void *face, double *out);
+// uv_offset._carrier: the whole surface, placed and oriented as the face
+void *tp_uv_carrier(const void *face);
+// uv_offset._boundary: compound of the edges; out[0] 1 when at a pole
+void *tp_uv_boundary(const void *face, double *out);
+// out[2 + 4 count]: range, then u v du dv per param
+void tp_uv_pcurve(const void *edge, const void *face, double *params, int count, double *out);
+// uv_offset._closed_up; out[0] 1 when the wire was made again
+void *tp_uv_closed_up(const void *wire, double too_short, double meeting, double *out);
 
 #ifdef __cplusplus
 }

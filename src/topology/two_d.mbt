@@ -8,10 +8,11 @@
 // @geometry.ValueError.
 //
 // Not ported: make_gordon_surface (needs the ocp_gordon curve-network
-// interpolation), wrap, wrap_faces, uv_frame, uv_face, convexity,
-// interior_point, unfold and the sheet-metal helpers, and offset_2d of
-// non-planar faces. axes_of_symmetry is in uv.mbt, silhouette_edges and
-// Hit.VISIBLE projections in silhouette.mbt.
+// interpolation), convexity, interior_point, unfold and the sheet-metal
+// helpers. axes_of_symmetry is in uv.mbt, silhouette_edges and
+// Hit.VISIBLE projections in silhouette.mbt, wrap, wrap_faces, uv_frame
+// and uv_face in uv_write.mbt, and offset_2d of non-planar faces in
+// uv_offset.mbt.
 
 ///|
 fn vec_at(out : FixedArray[Double], i : Int32) -> @geometry.Vector {
@@ -1117,16 +1118,15 @@ fn enclosed_faces(
 ///|
 /// Grow (positive `amount`) or shrink the face within its own plane: the
 /// outline moves outwards and the holes inwards, square to themselves,
-/// with corners shaped by `kind` (build123d `offset_2d`; planar faces
-/// only here). Shrinking can part the face, so every face of the result
-/// is returned.
+/// with corners shaped by `kind` (build123d `offset_2d`). A face that is
+/// not planar is grown within its own surface by uv_offset.mbt. Shrinking
+/// can part the face, so every face of the result is returned.
 pub fn Face::offset_2d(
   self : Face,
   amount : Double,
   kind~ : @enums.Kind = Arc,
   tolerance~ : Double = 1.0e-4,
 ) -> ShapeList[Face] raise {
-  ignore(tolerance)
   if self.is_empty() {
     raise value_error("Can't offset an empty face")
   }
@@ -1134,7 +1134,7 @@ pub fn Face::offset_2d(
     return ShapeList::new([self])
   }
   if self.is_planar() is None {
-    raise value_error("offset_2d of a non-planar face is not supported")
+    return offset_face_2d(self, amount, kind, tolerance) // uv_offset.mbt
   }
   let normal = self.normal_at()
   let regions = enclosed_faces(
