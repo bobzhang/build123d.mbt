@@ -45,6 +45,108 @@ extern "C" fn raw_edge_gordon_bspline(edge : RawShape) -> Int = "mbt_tp_edge_gor
 extern "C" fn raw_make_bspline_face(data : FixedArray[Double]) -> RawShape = "mbt_tp_make_bspline_face"
 
 ///|
+/// an empty BRepTools_History
+extern "C" fn raw_history_new() -> RawShape = "mbt_tp_history_new"
+
+///|
+/// the record of the last operation that kept one (null if none)
+extern "C" fn raw_history_take() -> RawShape = "mbt_tp_history_take"
+
+///|
+/// BRepTools_History::Merge, in place
+#borrow(h, later)
+extern "C" fn raw_history_merge(h : RawShape, later : RawShape) -> Bool = "mbt_tp_history_merge"
+
+///|
+/// AddModified when `before` is a tracked kind
+#borrow(h, before, after)
+extern "C" fn raw_history_add_modified(h : RawShape, before : RawShape, after : RawShape) -> Bool = "mbt_tp_history_add_modified"
+
+///|
+/// compound of what `s` was rebuilt into
+#borrow(h, s)
+extern "C" fn raw_history_modified(h : RawShape, s : RawShape) -> RawShape = "mbt_tp_history_modified"
+
+///|
+/// compound of what was made from `s`
+#borrow(h, s)
+extern "C" fn raw_history_generated(h : RawShape, s : RawShape) -> RawShape = "mbt_tp_history_generated"
+
+///|
+#borrow(h, s)
+extern "C" fn raw_history_is_removed(h : RawShape, s : RawShape) -> Bool = "mbt_tp_history_is_removed"
+
+///|
+/// bits: 1 modified, 2 generated, 4 removed; -1 on error
+#borrow(h)
+extern "C" fn raw_history_has(h : RawShape) -> Int = "mbt_tp_history_has"
+
+///|
+/// compound of every distinct vertex, edge, face and solid
+#borrow(shapes)
+extern "C" fn raw_tracked_subshapes(shapes : FixedArray[RawShape]) -> RawShape = "mbt_tp_tracked_subshapes"
+
+///|
+/// ShapeHistory.from_relocation
+#borrow(before, after)
+extern "C" fn raw_history_from_relocation(before : RawShape, after : RawShape) -> RawShape = "mbt_tp_history_from_relocation"
+
+///|
+/// the record of a transformed copy: n-th sub-shape to n-th
+#borrow(before, after)
+extern "C" fn raw_history_from_copy(before : RawShape, after : RawShape) -> RawShape = "mbt_tp_history_from_copy"
+
+///|
+/// a Trace of the record for the inputs
+#borrow(h, inputs)
+extern "C" fn raw_history_trace(h : RawShape, inputs : FixedArray[RawShape]) -> RawShape = "mbt_tp_history_trace"
+
+///|
+/// bits: 1 untouched, 2 modified, 4 generated
+#borrow(t, s)
+extern "C" fn raw_trace_query(t : RawShape, s : RawShape) -> Int = "mbt_tp_trace_query"
+
+///|
+/// a separate handle to the same shape (keeps its Location)
+#borrow(s)
+extern "C" fn raw_history_anchor(s : RawShape) -> RawShape = "mbt_tp_history_anchor"
+
+///|
+/// TopLoc_Location::IsEqual
+#borrow(a, b)
+extern "C" fn raw_history_same_location(a : RawShape, b : RawShape) -> Bool = "mbt_tp_history_same_location"
+
+///|
+/// sub moved by anchor.Location * here.Location^-1
+#borrow(anchor, here, sub)
+extern "C" fn raw_history_key(anchor : RawShape, here : RawShape, sub : RawShape) -> RawShape = "mbt_tp_history_key"
+
+///|
+/// tp_boolean, keeping the record
+#borrow(args, tools)
+extern "C" fn raw_boolean_recorded(op : Int, args : FixedArray[RawShape], tools : FixedArray[RawShape], fuzzy : Double, glue : Bool) -> RawShape = "mbt_tp_boolean_recorded"
+
+///|
+/// tp_clean, keeping UnifySameDomain's record
+#borrow(s)
+extern "C" fn raw_clean_recorded(s : RawShape) -> RawShape = "mbt_tp_clean_recorded"
+
+///|
+/// tp_fillet, keeping the record
+#borrow(s, edges)
+extern "C" fn raw_fillet_recorded(s : RawShape, edges : FixedArray[RawShape], radius : Double) -> RawShape = "mbt_tp_fillet_recorded"
+
+///|
+/// tp_chamfer, keeping the record
+#borrow(s, edges, faces)
+extern "C" fn raw_chamfer_recorded(s : RawShape, edges : FixedArray[RawShape], faces : FixedArray[RawShape], d1 : Double, d2 : Double) -> RawShape = "mbt_tp_chamfer_recorded"
+
+///|
+/// tp_sew_faces, keeping the sewing's record
+#borrow(faces)
+extern "C" fn raw_sew_recorded(faces : FixedArray[RawShape], tolerance : Double) -> RawShape = "mbt_tp_sew_recorded"
+
+///|
 /// buffer: the bytes; returns the length, -1 if unreadable
 #borrow(path)
 extern "C" fn raw_read_file(path : Bytes) -> Int = "mbt_tp_read_file"

@@ -2419,7 +2419,10 @@ pub fn Wire::chamfer_2d(
     }
     raise value_error(msg)
   }
-  wire_raw(raw, "chamfer_2d")
+  let result = wire_raw(raw, "chamfer_2d")
+  // ShapeHistory.from_algorithm of BRepFilletAPI_MakeFillet2d
+  result.data.made_by(taken_history([self.data.raw], []))
+  result
 }
 
 ///|

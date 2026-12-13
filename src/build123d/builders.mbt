@@ -22,16 +22,19 @@
 // Objects added are placed at each location of the current `locate`
 // (initially the builder's workplanes); operations work on what the
 // builder holds and its pending faces and edges.
+//
+// Select.LAST and Select.NEW come from the record of the last operation
+// (@topology.ShapeHistory), as in build123d: what the builder held before
+// and what the operation brought in, and what the kernel says became of
+// each of their sub-shapes.
 
 ///|
-/// What all three builders share: what has been built, the locations new
-/// objects go to, and what the last operation changed.
+/// What all three builders share: what has been built (carrying the record
+/// of the last operation), and the locations new objects go to.
 priv struct Core {
   /// 3 for BuildPart, 2 for BuildSketch, 1 for BuildLine
   dim : Int
   mut obj : @topology.Compound
-  mut before : @topology.Compound
-  mut added : Array[@topology.Shape]
   mut locations : Array[@geometry.Location]
   /// the material assigned to the builder's output (materials.mbt)
   mut material : @bd_materials.FinishedMaterial?
@@ -40,7 +43,7 @@ priv struct Core {
 ///|
 fn Core::new(dim : Int, locations : Array[@geometry.Location]) -> Core {
   let empty = @topology.Compound::empty()
-  { dim, obj: empty, before: empty, added: [], locations, material: None }
+  { dim, obj: empty, locations, material: None }
 }
 
 ///|
@@ -62,11 +65,10 @@ fn Core::combine(
   objects : Array[@topology.Shape],
   mode : @enums.Mode,
 ) -> (Array[@topology.Face], Array[@topology.Edge]) raise {
-  self.before = self.obj
-  self.added = objects
   if mode == Private || objects.is_empty() {
     return ([], [])
   }
+  let before = self.obj
   let mine = []
   let faces = []
   let edges = []
@@ -110,37 +112,77 @@ fn Core::combine(
       }
     }
   }
-  if mine.is_empty() {
-    return (faces, edges)
-  }
-  let others = anys(mine)
-  let held = self.obj.children().length() > 0
-  let combined : @topology.Shape = match mode {
-    Add if self.dim == 1 =>
-      @topology.Compound::new(anys(self.obj.children() + mine)).as_shape()
-    Add if !held =>
-      if mine.length() == 1 {
-        mine[0].clean()
-      } else {
-        mine[0].fuse(others[1:].to_array())
+  // what the operation did to its inputs, when the kernel says, and the
+  // shapes it brought in (none when it rebuilt the whole object)
+  let mut history : @topology.ShapeHistory? = None
+  let mut brought_in = mine
+  if !mine.is_empty() {
+    let others = anys(mine)
+    let held = self.obj.children().length() > 0
+    let combined : @topology.Shape = match mode {
+      Add if self.dim == 1 => {
+        // lines are kept side by side: nothing changed, all untouched
+        history = Some(@topology.ShapeHistory::new())
+        @topology.Compound::new(anys(self.obj.children() + mine)).as_shape()
       }
-    Add => self.obj.fuse(others)
-    Subtract => {
-      if !held {
-        raise @geometry.ValueError("Nothing to subtract from")
+      Add if !held =>
+        if mine.length() == 1 {
+          let only = mine[0]
+          let record = @topology.ShapeHistory::new()
+          let cleaned = only.clean()
+          history = Some(record.merge(cleaned.history()))
+          cleaned
+        } else {
+          let fused = mine[0].fuse(others[1:].to_array())
+          history = fused.history()
+          fused
+        }
+      Add => {
+        let fused = self.obj.fuse(others)
+        history = fused.history()
+        fused
       }
-      self.obj.cut(others)
+      Subtract => {
+        if !held {
+          raise @geometry.ValueError("Nothing to subtract from")
+        }
+        let cut = self.obj.cut(others)
+        history = cut.history()
+        cut
+      }
+      Intersect => {
+        if !held {
+          raise @geometry.ValueError("Nothing to intersect with")
+        }
+        let common = self.obj.as_shape().common([@topology.Compound::new(others)])
+        history = common.history()
+        common
+      }
+      Replace => {
+        // the replacement is the result, so nothing was brought in; its
+        // record, if the operation kept one, relates it to what it replaces
+        brought_in = []
+        history = @topology.ShapeHistory::of(anys(objects))
+        @topology.Compound::new(others).as_shape()
+      }
+      Private => panic()
     }
-    Intersect => {
-      if !held {
-        raise @geometry.ValueError("Nothing to intersect with")
-      }
-      self.obj.as_shape().common([@topology.Compound::new(others)])
-    }
-    Replace => @topology.Compound::new(others).as_shape()
-    Private => panic()
+    self.obj = @topology.Compound::new(anys(self.keep(combined)))
   }
-  self.obj = @topology.Compound::new(anys(self.keep(combined)))
+  // the record of this operation, with what was there before and what was
+  // brought in, answers Select.LAST and Select.NEW; without one, the
+  // sub-shapes still identical to before are untouched and the rest new
+  let record = match history {
+    Some(h) => h
+    None => @topology.ShapeHistory::new()
+  }
+  ignore(
+    record.with_inputs(
+      if before.is_empty() { [] } else { [before] },
+      anys(brought_in),
+    ),
+  )
+  @topology.made_by(self.obj, Some(record))
   (if self.dim == 3 { faces } else { [] }, if self.dim >= 2 { edges } else { [] })
 }
 
@@ -179,25 +221,6 @@ fn[L : Places] Core::locate(
 }
 
 ///|
-/// The shapes in `now` that are not in `then`.
-fn[T : @topology.ShapeLike] minus(now : Array[T], then : Array[T]) -> Array[T] {
-  let seen : Map[Int64, Array[T]] = {}
-  for t in then {
-    let h = t.hash_code()
-    match seen.get(h) {
-      Some(bucket) => bucket.push(t)
-      None => seen.set(h, [t])
-    }
-  }
-  now.filter(n => {
-    match seen.get(n.hash_code()) {
-      Some(bucket) => !bucket.iter().any(t => n.is_same(t))
-      None => true
-    }
-  })
-}
-
-///|
 fn[T : @topology.ShapeLike] dedup(xs : Array[T]) -> Array[T] {
   let out : Array[T] = []
   for x in xs {
@@ -209,51 +232,55 @@ fn[T : @topology.ShapeLike] dedup(xs : Array[T]) -> Array[T] {
 }
 
 ///|
-/// build123d's selectors: everything, what the last operation changed
-/// (Last), or what it made that wasn't in what was added (New).
-fn[T : @topology.ShapeLike] Core::select(
+/// build123d's selectors: everything, what the last operation brought in
+/// or created (Last), or what it created outright (New), as the object's
+/// own record classifies them (build123d `_selected`).
+fn[T] Core::select(
   self : Core,
   select : @enums.Select,
-  get : (@topology.Shape) -> Array[T] raise,
+  get : (@topology.Shape, @enums.Select) -> Array[T] raise,
 ) -> @topology.ShapeList[T] raise {
-  let now = get(self.obj.as_shape())
+  @topology.ShapeList::new(get(self.obj.as_shape(), select))
+}
+
+///|
+fn verts(
+  s : @topology.Shape,
+  select : @enums.Select,
+) -> Array[@topology.Vertex] raise {
   match select {
-    All => @topology.ShapeList::new(now)
-    Last => @topology.ShapeList::new(minus(now, get(self.before.as_shape())))
-    New => {
-      let last = minus(now, get(self.before.as_shape()))
-      let added = []
-      for a in self.added {
-        added.append(get(a))
-      }
-      @topology.ShapeList::new(minus(last, added))
-    }
+    All => dedup(s.vertices().to_array())
+    _ => s.vertices(select~).to_array()
   }
 }
 
 ///|
-fn verts(s : @topology.Shape) -> Array[@topology.Vertex] raise {
-  dedup(s.vertices().to_array())
+fn edges(s : @topology.Shape, select : @enums.Select) -> Array[@topology.Edge] raise {
+  s.edges(select~).to_array()
 }
 
 ///|
-fn edges(s : @topology.Shape) -> Array[@topology.Edge] raise {
-  s.edges().to_array()
+/// The wires: all of them, or the selected edges joined up (build123d's
+/// builder `wires`).
+fn wires(s : @topology.Shape, select : @enums.Select) -> Array[@topology.Wire] raise {
+  match select {
+    All => s.wires().to_array()
+    _ =>
+      @topology.Wire::combine(anys(s.edges(select~).to_array())).to_array()
+  }
 }
 
 ///|
-fn wires(s : @topology.Shape) -> Array[@topology.Wire] raise {
-  s.wires().to_array()
+fn faces(s : @topology.Shape, select : @enums.Select) -> Array[@topology.Face] raise {
+  s.faces(select~).to_array()
 }
 
 ///|
-fn faces(s : @topology.Shape) -> Array[@topology.Face] raise {
-  s.faces().to_array()
-}
-
-///|
-fn solids(s : @topology.Shape) -> Array[@topology.Solid] raise {
-  s.solids().to_array()
+fn solids(
+  s : @topology.Shape,
+  select : @enums.Select,
+) -> Array[@topology.Solid] raise {
+  s.solids(select~).to_array()
 }
 
 ///|
@@ -374,7 +401,7 @@ pub fn BuildPart::sketch(
   }
   let placed = []
   for loc in locations {
-    placed.append(faces(s.core.obj.as_shape().moved(loc)))
+    placed.append(faces(s.core.obj.as_shape().moved(loc), All))
   }
   self.take(placed.map(f => @topology.Shape::Face(f)), mode)
   { base: @topology.Compound::new(anys(placed)) }
@@ -391,7 +418,7 @@ pub fn BuildPart::line(
   let l = BuildLine::BuildLine(body)
   let placed = []
   for loc in self.core.locations {
-    placed.append(edges(l.core.obj.as_shape().moved(loc)))
+    placed.append(edges(l.core.obj.as_shape().moved(loc), All))
   }
   self.take(placed.map(e => @topology.Shape::Edge(e)), mode)
   { base: @topology.Compound::new(anys(placed)) }
@@ -709,7 +736,7 @@ pub fn BuildSketch::BuildSketch(
 pub fn BuildSketch::sketch(self : BuildSketch) -> Sketch raise {
   let placed = []
   for loc in planes_locations(self.workplanes) {
-    placed.append(faces(self.core.obj.as_shape().moved(loc)))
+    placed.append(faces(self.core.obj.as_shape().moved(loc), All))
   }
   { base: @topology.Compound::new(anys(placed)) }
 }
@@ -777,7 +804,7 @@ pub fn BuildSketch::line(
   let l = BuildLine::BuildLine(body)
   let placed = []
   for loc in self.core.locations {
-    placed.append(edges(l.core.obj.as_shape().moved(loc)))
+    placed.append(edges(l.core.obj.as_shape().moved(loc), All))
   }
   self.pending_edges.append(placed)
   { base: @topology.Compound::new(anys(placed)) }

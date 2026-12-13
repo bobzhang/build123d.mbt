@@ -189,9 +189,10 @@ fn bool_op_list(
   if op == 2 && (arg.is_empty() || tool.is_empty()) {
     return []
   }
+  let mut history = None
   let raw = if op == 2 {
-    check(
-      raw_boolean(
+    let r = check(
+      raw_boolean_recorded(
         2,
         FixedArray::from_array(arg),
         FixedArray::from_array(tool),
@@ -199,15 +200,20 @@ fn bool_op_list(
         false,
       ),
     )
+    history = taken_history(arg, tool)
+    r
   } else {
     check(
       raw_section_op(FixedArray::from_array(arg), FixedArray::from_array(tool)),
     )
   }
   let mut result = raw
-  let cleaned = raw_clean(result)
+  let cleaned = raw_clean_recorded(result)
   if !raw_is_null(cleaned) {
     result = cleaned
+    if history is Some(h) {
+      ignore(h.merge(taken_history([], [])))
+    }
   }
   if raw_shape_type(result) == 0 {
     result = unwrap_compound(result, true)
@@ -216,11 +222,16 @@ fn bool_op_list(
     return []
   }
   let data = base.shape_data()
-  if raw_shape_type(result) == 0 {
+  let pieces = if raw_shape_type(result) == 0 {
     top_level_raw(result).map(r => cast_from(data, r))
   } else {
     [cast_from(data, result)]
   }
+  // the same operation made them all
+  for piece in pieces {
+    piece.shape_data().made_by(history)
+  }
+  pieces
 }
 
 ///|
@@ -922,7 +933,14 @@ fn[S : ShapeLike] split_pieces(
     ),
   )
   let data = data_of(self)
-  let pieces = (r : RawShape) => raw_children(r).map(p => cast_from(data, p))
+  // ShapeHistory.from_boolean of the splitter, before=[self], brought=the
+  // tools (the faces the shim makes for planes are not among them)
+  let history = taken_history([raw_of(self)], shapes)
+  let pieces = (r : RawShape) => raw_children(r).map(p => {
+    let piece = cast_from(data, p)
+    piece.shape_data().made_by(history)
+    piece
+  })
   if keep == All {
     (pieces(raw), [])
   } else {

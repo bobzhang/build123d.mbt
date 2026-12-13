@@ -18,11 +18,10 @@
 // Inside a BuildPart, `p.sheet(...)` builds one and leaves the placed shell
 // with its parameters pending for `p.thicken_sheet()`.
 //
-// Select.LAST and Select.NEW are worked out from the sheet before and after
-// an operation (build123d follows its ShapeHistory record): a face is the
-// last operation's when no face before it lay on its surface and overlapped
-// it, so a face only trimmed is not; an edge when no edge before it had its
-// geometry.
+// Select.LAST and Select.NEW follow the sheet's ShapeHistory record: the
+// sewing and the booleans that made each face, with the sheet before the
+// operation and the faces it brought in, so a face only trimmed or notched
+// is not the last operation's.
 
 ///|
 /// Builds a sheet metal reference Shell (build123d `BuildSheet`).
@@ -30,8 +29,6 @@ pub struct BuildSheet {
   priv parameters : SheetMetalParameters
   priv workplanes : Array[@geometry.Plane]
   priv mut sheet : @topology.Shell
-  priv mut before : Array[@topology.Face]
-  priv mut brought : Array[@topology.Face]
   priv mut locations : Array[@geometry.Location]
 }
 
@@ -56,8 +53,6 @@ pub fn BuildSheet::BuildSheet(
     parameters,
     workplanes,
     sheet: empty_shell(),
-    before: [],
-    brought: [],
     locations: [@geometry.Location::identity()],
   }
   body(b)
@@ -163,131 +158,11 @@ pub fn[L : Places] BuildSheet::locate(
 }
 
 ///|
-/// Two faces on one surface: the same plane, or coaxial cylinders of one
-/// radius.
-fn same_surface(a : @topology.Face, b : @topology.Face) -> Bool {
-  try {
-    let kind = a.geom_type()
-    if kind != b.geom_type() {
-      return false
-    }
-    match kind {
-      Plane => {
-        let n = a.normal_at(surface_point=a.center())
-        let m = b.normal_at(surface_point=b.center())
-        n.cross(m).length() < 1.0e-9 &&
-        (b.center() - a.center()).dot(n).abs() < 1.0e-6
-      }
-      Cylinder =>
-        match (a.axis_of_rotation(), b.axis_of_rotation()) {
-          (Some(p), Some(q)) =>
-            p.is_coaxial(q) &&
-            (a.radius().unwrap_or(0.0) - b.radius().unwrap_or(0.0)).abs() <
-            1.0e-6
-          _ => false
-        }
-      _ => false
-    }
-  } catch {
-    _ => false
-  }
-}
-
-///|
-/// A face that is what an earlier face was, trimmed or added to: on its
-/// surface and overlapping it.
-fn carried_over(face : @topology.Face, earlier : @topology.Face) -> Bool {
-  if !same_surface(face, earlier) {
-    return false
-  }
-  try {
-    let mut area = 0.0
-    for piece in @topology.ShapeOps::intersect(face, [earlier]) {
-      area += piece.area()
-    }
-    area > 1.0e-6
-  } catch {
-    _ => false
-  }
-}
-
-///|
-/// Two edges with the same geometry: the same kind, length and ends.
-fn same_edge(a : @topology.Edge, b : @topology.Edge) -> Bool {
-  try {
-    if a.geom_type() != b.geom_type() || (a.length() - b.length()).abs() > 1.0e-6 {
-      return false
-    }
-    let (a0, a1) = (a.position_at(0.0), a.position_at(1.0))
-    let (b0, b1) = (b.position_at(0.0), b.position_at(1.0))
-    let ends = ((a0 - b0).length() < 1.0e-6 && (a1 - b1).length() < 1.0e-6) ||
-      ((a0 - b1).length() < 1.0e-6 && (a1 - b0).length() < 1.0e-6)
-    ends && (a.position_at(0.5) - b.position_at(0.5)).length() < 1.0e-6
-  } catch {
-    _ => false
-  }
-}
-
-///|
-fn sheet_face_edges(faces : Array[@topology.Face]) -> Array[@topology.Edge] raise {
-  let out = []
-  for face in faces {
-    out.append(face.edges().to_array())
-  }
-  out
-}
-
-///|
-/// The faces of the sheet the last operation made or moved (Select.LAST):
-/// those on no surface an earlier face overlapped, so a face that was only
-/// trimmed is not one; Select.NEW leaves out those brought in.
-fn BuildSheet::selected_faces(
-  self : BuildSheet,
-  select : @enums.Select,
-) -> Array[@topology.Face] raise {
-  let now = self.sheet.faces().to_array()
-  let made = (f : @topology.Face) => !self.before.iter().any(b => carried_over(f, b))
-  match select {
-    All => now
-    Last => now.filter(made)
-    New =>
-      now.filter(f => made(f) && !self.brought.iter().any(b => carried_over(f, b)))
-  }
-}
-
-///|
-/// The edges of the sheet no edge before the last operation matches
-/// (Select.LAST); Select.NEW leaves out the edges of what was brought in.
-fn BuildSheet::selected_edges(
-  self : BuildSheet,
-  select : @enums.Select,
-) -> Array[@topology.Edge] raise {
-  let now = self.sheet.edges().to_array()
-  let earlier = sheet_face_edges(self.before)
-  let made = now.filter(e => !earlier.iter().any(b => same_edge(e, b)))
-  match select {
-    All => now
-    Last => made
-    New => {
-      let brought = sheet_face_edges(self.brought)
-      made.filter(e => !brought.iter().any(b => same_edge(e, b)))
-    }
-  }
-}
-
-///|
 pub fn BuildSheet::faces(
   self : BuildSheet,
   select? : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Face] raise {
-  match select {
-    All => self.sheet.faces()
-    _ => {
-      // keep the sheet on the faces' route, as sheet.faces() does
-      let chosen = self.selected_faces(select)
-      self.sheet.faces().filter_by(f => chosen.iter().any(c => c.is_same(f)))
-    }
-  }
+  self.sheet.faces(select~)
 }
 
 ///|
@@ -295,29 +170,18 @@ pub fn BuildSheet::edges(
   self : BuildSheet,
   select? : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Edge] raise {
-  match select {
-    All => self.sheet.edges()
-    _ => {
-      let chosen = self.selected_edges(select)
-      self.sheet.edges().filter_by(e => chosen.iter().any(c => c.is_same(e)))
-    }
-  }
+  self.sheet.edges(select~)
 }
 
 ///|
+/// The sheet's wires: all of them, or the selected edges joined up.
 pub fn BuildSheet::wires(
   self : BuildSheet,
   select? : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Wire] raise {
   match select {
     All => self.sheet.wires()
-    _ => {
-      let out = []
-      for face in self.selected_faces(select) {
-        out.append(face.wires().to_array())
-      }
-      @topology.ShapeList::new(out)
-    }
+    _ => @topology.Wire::combine(anys(self.edges(select~).to_array()))
   }
 }
 
@@ -326,16 +190,7 @@ pub fn BuildSheet::vertices(
   self : BuildSheet,
   select? : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Vertex] raise {
-  match select {
-    All => self.sheet.vertices()
-    _ => {
-      let chosen = []
-      for edge in self.selected_edges(select) {
-        chosen.append(edge.vertices().to_array())
-      }
-      self.sheet.vertices().filter_by(v => chosen.iter().any(c => c.is_same(v)))
-    }
-  }
+  self.sheet.vertices(select~)
 }
 
 ///|
@@ -447,6 +302,11 @@ fn BuildSheet::add_to_context(
     return
   }
   let existing = self.sheet.faces().to_array()
+  let before : Array[&@topology.AnyShape] = if self.sheet.is_empty() {
+    []
+  } else {
+    [self.sheet]
+  }
   let new_shell = match mode {
     Add =>
       @topology.Shell::make_sheet(existing + incoming_faces, merge=incoming_faces)
@@ -458,8 +318,12 @@ fn BuildSheet::add_to_context(
         incoming_solids + incoming_faces.map(f => @topology.Shape::Face(f)),
       )
     }
+    // an operation hands over the sheet it has already sewn, record and
+    // all; anything else is sewn here
     Replace =>
-      if incoming_shells.length() == 1 && objects.length() == 1 {
+      if incoming_shells.length() == 1 &&
+        objects.length() == 1 &&
+        incoming_shells[0].history() is Some(_) {
         incoming_shells[0]
       } else {
         @topology.Shell::make_sheet(incoming_faces)
@@ -468,13 +332,31 @@ fn BuildSheet::add_to_context(
       raise @geometry.ValueError("BuildSheet does not yet support Mode.INTERSECT")
     Private => return
   }
-  self.before = existing
-  self.brought = if mode == Replace {
-    incoming_faces.filter(f => !existing.iter().any(e => carried_over(f, e)))
+  self.sheet = new_shell
+  // the shell's record says what became of each face; the builder says
+  // which faces were there before and which the operation brought in. A
+  // replacement carries the faces it left alone, and the ones the record
+  // traces back to a face that was there, along with the ones it made;
+  // only the last are brought in
+  let record = match new_shell.history() {
+    Some(h) => h
+    None => @topology.ShapeHistory::new()
+  }
+  let brought = if mode == Replace {
+    let carried : Array[&@topology.AnyShape] = anys(existing)
+    for e in existing {
+      for m in record.modified(e) {
+        carried.push(m)
+      }
+    }
+    // a face the operation moved shares its shape with the one that was
+    // there, but not its place, and is brought in like a new one
+    incoming_faces.filter(f => !carried.iter().any(c => f.is_same(c)))
   } else {
     incoming_faces
   }
-  self.sheet = new_shell
+  ignore(record.with_inputs(before, anys(brought)))
+  @topology.made_by(new_shell, Some(record))
 }
 
 ///|

@@ -1181,6 +1181,8 @@ fn Face::rebuild_wires(
   change : (Wire, Array[Vertex]) -> Wire raise,
 ) -> Face raise {
   let wires = [self.outer_wire(), ..self.inner_wires().to_array()]
+  // each changed wire's record, then the face rebuilt from them
+  let record = ShapeHistory::new()
   let changed = wires.map(wire => {
     let wire_vertices = wire.vertices().to_array()
     let inside = vertices.filter(v => {
@@ -1189,15 +1191,19 @@ fn Face::rebuild_wires(
     if inside.is_empty() {
       wire
     } else {
-      change(wire, inside)
+      let new_wire = change(wire, inside)
+      ignore(record.merge(new_wire.data.history))
+      new_wire
     }
   })
   let face = Face::new(changed[0], inner_wires=changed[1:].to_owned())
-  if self.normal_at() != face.normal_at() {
+  let face = if self.normal_at() != face.normal_at() {
     face.negate()
   } else {
     face
   }
+  face.data.made_by(Some(record.add_modified(self, face)))
+  face
 }
 
 ///|
@@ -1213,11 +1219,14 @@ pub fn Face::fillet_2d(
     return self
   }
   self.rebuild_wires(vertices, (wire, vs) => {
-    typed(
+    let filleted : Wire = typed(
       raw_wire_fillet_2d(wire.data.raw, raws_of(vs), radius),
       Wire,
       "fillet_2d",
     )
+    // ShapeHistory.from_algorithm of BRepFilletAPI_MakeFillet2d
+    filleted.data.made_by(taken_history([wire.data.raw], []))
+    filleted
   })
 }
 
@@ -1256,7 +1265,10 @@ pub fn Face::chamfer_2d(
       }
       raise OcctError(msg)
     }
-    typed(raw, Wire, "chamfer_2d")
+    let chamfered : Wire = typed(raw, Wire, "chamfer_2d")
+    // ShapeHistory.from_algorithm of BRepFilletAPI_MakeFillet2d
+    chamfered.data.made_by(taken_history([wire.data.raw], []))
+    chamfered
   })
 }
 

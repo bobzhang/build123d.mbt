@@ -8,10 +8,12 @@
 // for results whose type is only known at run time. Any shape can be passed
 // where `&AnyShape` is expected.
 //
-// Not ported: ShapeHistory (the builders find Select.LAST/NEW from the
-// geometry instead), materials (the separate bd_materials package), and
-// parent/child links (joints live in build123d's JointDict, assemblies in
-// io.mbt's Assembly).
+// A shape made by an operation that records carries its ShapeHistory
+// (history.mbt), and the selectors take `select=Last`/`New` from it.
+//
+// Not ported: parent/child links (joints live in build123d's JointDict,
+// assemblies in io.mbt's Assembly). Materials come from the separate
+// bd_materials package.
 
 ///|
 /// An OpenCascade operation failed; the payload is OpenCascade's message.
@@ -140,11 +142,23 @@ pub struct ShapeData {
   priv mut color : @geometry.Color?
   priv mut topo_path : Array[Shape]
   priv mut material : @bd_materials.FinishedMaterial?
+  /// the record of the operation that made the shape (build123d `_history`)
+  priv mut history : ShapeHistory?
+  /// a handle to the shape where it stood when recorded (`_history_at`)
+  priv mut history_at : RawShape?
 }
 
 ///|
 fn ShapeData::new(raw : RawShape) -> ShapeData {
-  { raw, label: "", color: None, topo_path: [], material: None }
+  {
+    raw,
+    label: "",
+    color: None,
+    topo_path: [],
+    material: None,
+    history: None,
+    history_at: None,
+  }
 }
 
 ///|
@@ -157,6 +171,8 @@ fn ShapeData::with_raw(self : ShapeData, raw : RawShape) -> ShapeData {
     color: self.color,
     topo_path: self.topo_path,
     material: self.material,
+    history: None,
+    history_at: None,
   }
 }
 
@@ -300,17 +316,19 @@ pub(open) trait ShapeLike: AnyShape {
   is_same(Self, &AnyShape) -> Bool = _
   is_equal(Self, &AnyShape) -> Bool = _
   hash_code(Self) -> Int64 = _
-  vertices(Self) -> ShapeList[Vertex] raise = _
+  /// The record of the operation that made the shape (build123d `_history`).
+  history(Self) -> ShapeHistory? = _
+  vertices(Self, select? : @enums.Select) -> ShapeList[Vertex] raise = _
   vertex(Self) -> Vertex raise = _
-  edges(Self) -> ShapeList[Edge] raise = _
+  edges(Self, select? : @enums.Select) -> ShapeList[Edge] raise = _
   edge(Self) -> Edge raise = _
-  wires(Self) -> ShapeList[Wire] raise = _
+  wires(Self, select? : @enums.Select) -> ShapeList[Wire] raise = _
   wire(Self) -> Wire raise = _
-  faces(Self) -> ShapeList[Face] raise = _
+  faces(Self, select? : @enums.Select) -> ShapeList[Face] raise = _
   face(Self) -> Face raise = _
-  shells(Self) -> ShapeList[Shell] raise = _
+  shells(Self, select? : @enums.Select) -> ShapeList[Shell] raise = _
   shell(Self) -> Shell raise = _
-  solids(Self) -> ShapeList[Solid] raise = _
+  solids(Self, select? : @enums.Select) -> ShapeList[Solid] raise = _
   solid(Self) -> Solid raise = _
   compounds(Self) -> ShapeList[Compound] raise = _
   compound(Self) -> Compound raise = _
@@ -676,9 +694,18 @@ impl ShapeLike with clean(self) {
   if self.is_empty() {
     return self
   }
-  let cleaned = raw_clean(raw_of(self))
+  let data = data_of(self)
+  let cleaned = raw_clean_recorded(data.raw)
   if !raw_is_null(cleaned) {
-    data_of(self).raw = cleaned
+    let record = data.history_here()
+    data.raw = cleaned
+    let unified = taken_history([], [])
+    data.made_by(
+      match record {
+        None => unified
+        Some(r) => Some(r.merge(unified))
+      },
+    )
   }
   self
 }
@@ -759,8 +786,13 @@ fn[T] single_of(list : ShapeList[T], name : String) -> T raise {
 }
 
 ///|
-impl ShapeLike with vertices(self) {
-  shape_list_of(self, Vertex)
+impl ShapeLike with history(self) {
+  data_of(self).history
+}
+
+///|
+impl ShapeLike with vertices(self, select? = All) {
+  select_recorded(data_of(self), shape_list_of(self, Vertex), select)
 }
 
 ///|
@@ -769,9 +801,13 @@ impl ShapeLike with vertex(self) {
 }
 
 ///|
-impl ShapeLike with edges(self) {
+impl ShapeLike with edges(self, select? = All) {
   let all : ShapeList[Edge] = shape_list_of(self, Edge)
-  all.filter_by(e => !raw_is_degenerated(raw_of(e)))
+  select_recorded(
+    data_of(self),
+    all.filter_by(e => !raw_is_degenerated(raw_of(e))),
+    select,
+  )
 }
 
 ///|
@@ -780,8 +816,9 @@ impl ShapeLike with edge(self) {
 }
 
 ///|
-impl ShapeLike with wires(self) {
-  shape_list_of(self, Wire)
+impl ShapeLike with wires(self, select? = All) {
+  // a wire is no kind a record tracks: every one is last and new
+  select_recorded(data_of(self), shape_list_of(self, Wire), select)
 }
 
 ///|
@@ -790,8 +827,8 @@ impl ShapeLike with wire(self) {
 }
 
 ///|
-impl ShapeLike with faces(self) {
-  shape_list_of(self, Face)
+impl ShapeLike with faces(self, select? = All) {
+  select_recorded(data_of(self), shape_list_of(self, Face), select)
 }
 
 ///|
@@ -800,8 +837,8 @@ impl ShapeLike with face(self) {
 }
 
 ///|
-impl ShapeLike with shells(self) {
-  shape_list_of(self, Shell)
+impl ShapeLike with shells(self, select? = All) {
+  select_recorded(data_of(self), shape_list_of(self, Shell), select)
 }
 
 ///|
@@ -810,8 +847,8 @@ impl ShapeLike with shell(self) {
 }
 
 ///|
-impl ShapeLike with solids(self) {
-  shape_list_of(self, Solid)
+impl ShapeLike with solids(self, select? = All) {
+  select_recorded(data_of(self), shape_list_of(self, Solid), select)
 }
 
 ///|
@@ -847,7 +884,7 @@ impl ShapeLike with moved(self, loc) {
   if self.is_empty() {
     return placed(self, empty_compound_raw())
   }
-  placed(self, check(raw_moved(raw_of(self), loc_parts(loc))))
+  relocated(self, check(raw_moved(raw_of(self), loc_parts(loc))))
 }
 
 ///|
@@ -855,7 +892,13 @@ impl ShapeLike with located(self, loc) {
   if self.is_empty() {
     return placed(self, empty_compound_raw())
   }
-  placed(self, check(raw_located(raw_of(self), loc_parts(loc))))
+  relocated(self, check(raw_located(raw_of(self), loc_parts(loc))))
+}
+
+///|
+/// A moved copy that keeps the shape's record (build123d `_placed`).
+fn[S : ShapeLike] relocated(self : S, raw : RawShape) -> S {
+  ShapeLike::from_data(data_of(self).relocated(raw))
 }
 
 ///|
@@ -877,7 +920,13 @@ impl ShapeLike with locate(self, loc) {
 ///|
 /// build123d's `_apply_transform`: a transformed copy of the geometry.
 fn[S : ShapeLike] apply_transform(self : S, raw : RawShape) -> S raise {
-  placed(self, check(raw))
+  let data = data_of(self)
+  let copy = placed(self, check(raw))
+  // the record follows the transform (build123d `_transformed`)
+  if data.history is Some(_) {
+    data_of(copy).made_by(data.transformed_history(raw_of(copy)))
+  }
+  copy
 }
 
 ///|
@@ -1078,11 +1127,15 @@ fn bool_op(
       }
     _ => if tool.is_empty() || arg.is_empty() { return zero() }
   }
+  // the arguments were there before and the tools are brought in; an empty
+  // record says every input sub-shape came through untouched, which is
+  // what the shortcuts above produce
+  let mut history = ShapeHistory::empty_raw(arg, tool)
   let mut result = match topo_result {
     Some(r) => r
-    None =>
-      check(
-        raw_boolean(
+    None => {
+      let r = check(
+        raw_boolean_recorded(
           op,
           FixedArray::from_array(arg),
           FixedArray::from_array(tool),
@@ -1090,11 +1143,17 @@ fn bool_op(
           glue,
         ),
       )
+      if taken_history(arg, tool) is Some(h) {
+        history = h
+      }
+      r
+    }
   }
   // SkipClean.clean is on by default: unify faces and edges
-  let cleaned = raw_clean(result)
+  let cleaned = raw_clean_recorded(result)
   if !raw_is_null(cleaned) {
     result = cleaned
+    ignore(history.merge(taken_history([], [])))
   }
   if raw_shape_type(result) == 0 {
     result = unwrap_compound(result, true)
@@ -1105,12 +1164,17 @@ fn bool_op(
       highest,
       base_data.with_raw(r),
     ))
+    for piece in pieces {
+      piece.shape_data().made_by(Some(history))
+    }
     let composite = make_composite(pieces, Some(order_dim(highest)))
     copy_attributes(base_data, composite.shape_data())
+    composite.shape_data().made_by(Some(history))
     return composite
   }
   let out = Shape::cast_raw(result)
   copy_attributes(base_data, out.shape_data())
+  out.shape_data().made_by(Some(history))
   out
 }
 
@@ -1143,7 +1207,19 @@ fn copy_attributes(source : ShapeData, target : ShapeData) -> Unit {
 /// makes Curve, Sketch or Part by dimension; those are Compounds here.)
 fn make_composite(shapes : Array[Shape], _dimension : Int?) -> Shape {
   let raw = raw_compound(shapes.map(s => s.shape_data().raw))
-  Compound({ data: ShapeData::new(raw) })
+  let composite = Shape::Compound({ data: ShapeData::new(raw) })
+  // pieces of one operation share its record; wrapping them keeps it
+  let records : Array[ShapeHistory] = []
+  for s in shapes {
+    if s.shape_data().history is Some(h) &&
+      !records.iter().any(r => physical_equal(r, h)) {
+      records.push(h)
+    }
+  }
+  if records.length() == 1 {
+    composite.shape_data().made_by(Some(records[0]))
+  }
+  composite
 }
 
 ///|

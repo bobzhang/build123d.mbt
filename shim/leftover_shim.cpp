@@ -2,6 +2,7 @@
 // solvers (topology/constrained_lines.py) and the silhouette of a face
 // (topology/silhouette.py), and OrientedBoundBox.corners (geometry.py).
 #include "occt_util.hpp"
+#include "history.hpp"
 #include "topo_api.h"
 
 #include <array>
@@ -839,6 +840,7 @@ void *tp_split_by_edges(const void *shape, const void *const *tools, int tools_c
       g_error = "split_by_silhouette: the splitter failed";
       return nullptr;
     }
+    record_history(splitter.History());  // ShapeHistory.from_boolean
     return wrap(splitter.Shape());
   });
 }

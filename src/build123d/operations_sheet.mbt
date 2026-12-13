@@ -292,11 +292,16 @@ fn negligible_area(face : @topology.Face) -> Double raise {
 }
 
 ///|
-/// The faces a boolean on planar faces left, slivers dropped.
+/// The faces a boolean on planar faces left, slivers dropped. A face is
+/// taken as it is, record and all (build123d `_faces_of`).
 fn planar_pieces(shapes : Array[@topology.Shape]) -> Array[@topology.Face] raise {
   let out = []
   for s in shapes {
-    for face in s.faces() {
+    let faces = match s {
+      Face(f) if !f.is_empty() => [f]
+      _ => s.faces().to_array()
+    }
+    for face in faces {
       if face.area() > negligible_area(face) {
         out.push(face)
       }
@@ -392,7 +397,13 @@ fn apply_faces(
       c.add_to_context(face_shapes(faces), Replace)
       c.sheet_local()
     }
-    None => @topology.Shell::make_sheet(faces)
+    None => {
+      let joined = @topology.Shell::make_sheet(faces)
+      if joined.history() is Some(h) {
+        ignore(h.with_inputs([target], anys(additions)))
+      }
+      joined
+    }
   }
 }
 

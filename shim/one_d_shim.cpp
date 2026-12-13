@@ -2,6 +2,7 @@
 // curves, trimming, intersections, offsets, 2D fillets and chamfers,
 // projections and the analytic recognition of curves.
 #include "occt_util.hpp"
+#include "history.hpp"
 #include "topo_api.h"
 
 #include <BOPAlgo_Splitter.hxx>
@@ -949,7 +950,9 @@ void *tp_chamfer_2d(const void *wire, const void *const *vertices, int count, do
       g_error = "An internal error occurred creating the chamfer";
       return nullptr;
     }
-    return wrap(BRepTools::OuterWire(TopoDS::Face(result)));
+    TopoDS_Wire outer = BRepTools::OuterWire(TopoDS::Face(result));
+    record_algorithm(builder, one_shape_list(S(wire)), outer);  // ShapeHistory.from_algorithm
+    return wrap(outer);
   });
 }
 

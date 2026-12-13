@@ -117,7 +117,12 @@ pub fn Rot::then(self : Rot, other : &Placement) -> @geometry.Location {
 fn compound_of(s : @topology.Shape) -> @topology.Compound raise {
   match s {
     Compound(c) => c
-    other => @topology.Compound::new([other])
+    other => {
+      // the wrapper carries the record of the operation that made the shape
+      let c = @topology.Compound::new([other])
+      @topology.made_by(c, other.history())
+      c
+    }
   }
 }
 

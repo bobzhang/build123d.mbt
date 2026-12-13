@@ -18,6 +18,27 @@ int tp_gaps_tessellate_uvs(const void *s, double tolerance, double angular_toler
 void *tp_gaps_roll_cylinder(double *frame, double radius);
 int tp_edge_gordon_bspline(const void *edge);
 void *tp_make_bspline_face(double *data);
+void *tp_history_new(void);
+void *tp_history_take(void);
+int tp_history_merge(const void *h, const void *later);
+int tp_history_add_modified(const void *h, const void *before, const void *after);
+void *tp_history_modified(const void *h, const void *s);
+void *tp_history_generated(const void *h, const void *s);
+int tp_history_is_removed(const void *h, const void *s);
+int tp_history_has(const void *h);
+void *tp_tracked_subshapes(const void *const *shapes, int shapes_count);
+void *tp_history_from_relocation(const void *before, const void *after);
+void *tp_history_from_copy(const void *before, const void *after);
+void *tp_history_trace(const void *h, const void *const *inputs, int inputs_count);
+int tp_trace_query(const void *t, const void *s);
+void *tp_history_anchor(const void *s);
+int tp_history_same_location(const void *a, const void *b);
+void *tp_history_key(const void *anchor, const void *here, const void *sub);
+void *tp_boolean_recorded(int op, const void *const *args, int args_count, const void *const *tools, int tools_count, double fuzzy, int glue);
+void *tp_clean_recorded(const void *s);
+void *tp_fillet_recorded(const void *s, const void *const *edges, int edges_count, double radius);
+void *tp_chamfer_recorded(const void *s, const void *const *edges, int edges_count, const void *const *faces, int faces_count, double d1, double d2);
+void *tp_sew_recorded(const void *const *faces, int faces_count, double tolerance);
 int tp_read_file(const char *path);
 int tp_write_file(const char *path, const char *data, int length);
 int tp_temp_dir(void);
@@ -339,6 +360,127 @@ MOONBIT_FFI_EXPORT int32_t mbt_tp_edge_gordon_bspline(raw_shape *edge) {
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_bspline_face(double *data) {
   void *result = tp_make_bspline_face(data);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_history_new(void) {
+  void *result = tp_history_new();
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_history_take(void) {
+  void *result = tp_history_take();
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_history_merge(raw_shape *h, raw_shape *later) {
+  int32_t result = tp_history_merge(h->shape, later->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_history_add_modified(raw_shape *h, raw_shape *before, raw_shape *after) {
+  int32_t result = tp_history_add_modified(h->shape, before->shape, after->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_history_modified(raw_shape *h, raw_shape *s) {
+  void *result = tp_history_modified(h->shape, s->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_history_generated(raw_shape *h, raw_shape *s) {
+  void *result = tp_history_generated(h->shape, s->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_history_is_removed(raw_shape *h, raw_shape *s) {
+  int32_t result = tp_history_is_removed(h->shape, s->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_history_has(raw_shape *h) {
+  int32_t result = tp_history_has(h->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_tracked_subshapes(raw_shape **shapes) {
+  const void **shapes_c = unwrap_all(shapes);
+  void *result = tp_tracked_subshapes(shapes_c, Moonbit_array_length(shapes));
+  free((void *)shapes_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_history_from_relocation(raw_shape *before, raw_shape *after) {
+  void *result = tp_history_from_relocation(before->shape, after->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_history_from_copy(raw_shape *before, raw_shape *after) {
+  void *result = tp_history_from_copy(before->shape, after->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_history_trace(raw_shape *h, raw_shape **inputs) {
+  const void **inputs_c = unwrap_all(inputs);
+  void *result = tp_history_trace(h->shape, inputs_c, Moonbit_array_length(inputs));
+  free((void *)inputs_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_trace_query(raw_shape *t, raw_shape *s) {
+  int32_t result = tp_trace_query(t->shape, s->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_history_anchor(raw_shape *s) {
+  void *result = tp_history_anchor(s->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_history_same_location(raw_shape *a, raw_shape *b) {
+  int32_t result = tp_history_same_location(a->shape, b->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_history_key(raw_shape *anchor, raw_shape *here, raw_shape *sub) {
+  void *result = tp_history_key(anchor->shape, here->shape, sub->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_boolean_recorded(int32_t op, raw_shape **args, raw_shape **tools, double fuzzy, int32_t glue) {
+  const void **args_c = unwrap_all(args);
+  const void **tools_c = unwrap_all(tools);
+  void *result = tp_boolean_recorded(op, args_c, Moonbit_array_length(args), tools_c, Moonbit_array_length(tools), fuzzy, glue);
+  free((void *)args_c);
+  free((void *)tools_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_clean_recorded(raw_shape *s) {
+  void *result = tp_clean_recorded(s->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_fillet_recorded(raw_shape *s, raw_shape **edges, double radius) {
+  const void **edges_c = unwrap_all(edges);
+  void *result = tp_fillet_recorded(s->shape, edges_c, Moonbit_array_length(edges), radius);
+  free((void *)edges_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_chamfer_recorded(raw_shape *s, raw_shape **edges, raw_shape **faces, double d1, double d2) {
+  const void **edges_c = unwrap_all(edges);
+  const void **faces_c = unwrap_all(faces);
+  void *result = tp_chamfer_recorded(s->shape, edges_c, Moonbit_array_length(edges), faces_c, Moonbit_array_length(faces), d1, d2);
+  free((void *)edges_c);
+  free((void *)faces_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sew_recorded(raw_shape **faces, double tolerance) {
+  const void **faces_c = unwrap_all(faces);
+  void *result = tp_sew_recorded(faces_c, Moonbit_array_length(faces), tolerance);
+  free((void *)faces_c);
   return wrap(result);
 }
 

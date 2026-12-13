@@ -106,6 +106,8 @@ fn copy_data(s : Shape, from : ShapeData) -> Shape {
   d.label = from.label
   d.color = from.color
   d.topo_path = from.topo_path
+  d.history = from.history
+  d.history_at = from.history_at
   s
 }
 
@@ -425,7 +427,7 @@ pub impl ShapeLike for Wire with center(self) {
 ///|
 /// A wire's edges in connection order (BRepTools_WireExplorer), followed by
 /// any it does not reach.
-pub impl ShapeLike for Wire with edges(self) {
+pub impl ShapeLike for Wire with edges(self, select? = All) {
   if self.is_empty() {
     return ShapeList::new([])
   }
@@ -436,7 +438,11 @@ pub impl ShapeLike for Wire with edges(self) {
     data.topo_path = path
     (ShapeLike::from_data(data) : Edge)
   })
-  ShapeList::new(items).filter_by(e => !raw_is_degenerated(e.data.raw))
+  select_recorded(
+    self.data,
+    ShapeList::new(items).filter_by(e => !raw_is_degenerated(e.data.raw)),
+    select,
+  )
 }
 
 ///|
@@ -956,13 +962,17 @@ fn[S : AnyShape] fillet_raw(
 /// Round the given edges to `radius` (build123d `fillet`).
 impl Mixin3D with fillet(self, radius, edges) {
   needs_geometry(self, "edges to fillet")
-  match fillet_raw(self, edges, radius) {
-    Some(raw) => placed(self, raw)
-    None =>
-      raise value_error(
-        "Failed creating a fillet with radius of \{radius}, try a smaller value or use max_fillet() to find the largest valid fillet radius",
-      )
+  let raws = FixedArray::from_array(edges.map(e => e.data.raw))
+  let raw = raw_fillet_recorded(raw_of(self), raws, radius)
+  if raw_is_null(raw) || !raw_is_valid(raw) {
+    raise value_error(
+      "Failed creating a fillet with radius of \{radius}, try a smaller value or use max_fillet() to find the largest valid fillet radius",
+    )
   }
+  // ShapeHistory.from_algorithm of the fillet builder
+  let result = placed(self, raw)
+  data_of(result).made_by(taken_history([raw_of(self)], []))
+  result
 }
 
 ///|
@@ -1007,9 +1017,9 @@ impl Mixin3D with chamfer(self, length, edges, length2?, face?) {
       None => faces.push(check(raw_edge_first_face(raw_of(self), e.data.raw)))
     }
   }
-  checked_3d(
+  let result = checked_3d(
     self,
-    raw_chamfer(
+    raw_chamfer_recorded(
       raw_of(self),
       FixedArray::from_array(edges.map(e => e.data.raw)),
       FixedArray::from_array(faces),
@@ -1018,6 +1028,9 @@ impl Mixin3D with chamfer(self, length, edges, length2?, face?) {
     ),
     "Failed creating a chamfer, try a smaller length value(s)",
   )
+  // ShapeHistory.from_algorithm of the chamfer builder
+  data_of(result).made_by(taken_history([raw_of(self)], []))
+  result
 }
 
 ///|

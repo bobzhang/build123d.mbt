@@ -158,11 +158,27 @@ fn replace_relief_faces(
   let faces = []
   for face in shell.faces() {
     match replacements.search_by(r => r.0.is_same(face)) {
-      Some(i) => faces.push(replacements[i].1)
+      Some(i) => {
+        // the replacement records that it was rebuilt from the face it
+        // stands in for, so the sheet's history follows the face
+        let replacement = replacements[i].1
+        @topology.made_by(
+          replacement,
+          Some(@topology.ShapeHistory::new().add_modified(face, replacement)),
+        )
+        faces.push(replacement)
+      }
       None => faces.push(face)
     }
   }
-  @topology.Shell::make_sheet(faces)
+  let result = @topology.Shell::make_sheet(faces)
+  // one relief follows another on the same shell, so each record carries
+  // on from the one before it
+  let record = @topology.ShapeHistory::new()
+    .merge(shell.history())
+    .merge(result.history())
+  @topology.made_by(result, Some(record))
+  result
 }
 
 // ---------------------------------------------------------------------------
@@ -1215,8 +1231,9 @@ fn corner_relief_impl(
     }
     ConstantWidth => reach = values["depth"]
   }
-  let mut target = owning_shell_of_vertices(
-    ctx, vertices, "corner_relief vertices",
+  // a fresh shell, so the relief's record starts at the sheet as it is
+  let mut target = @topology.unrecorded(
+    owning_shell_of_vertices(ctx, vertices, "corner_relief vertices"),
   )
   for vertex in vertices {
     target = cut_corner_relief(
@@ -1604,6 +1621,8 @@ fn bend_relief_impl(
       plans.push((point, away, values))
     }
   }
+  // a fresh shell, so the record the reliefs chain up starts from this sheet
+  target = @topology.unrecorded(target)
   for plan in plans {
     let (point, away, values) = plan
     target = cut_bend_relief(target, point, away, relief_type, values, parameters)
@@ -1852,8 +1871,11 @@ pub fn BuildSheet::split(
       _ => face.split(bisect_by, keep~).to_array()
     }
     for piece in pieces {
-      if !piece.is_empty() {
-        split_faces.append(piece.faces().to_array())
+      match piece {
+        // a face keeps the record of the split that made it
+        Face(f) if !f.is_empty() => split_faces.push(f)
+        _ if !piece.is_empty() => split_faces.append(piece.faces().to_array())
+        _ => ()
       }
     }
   }

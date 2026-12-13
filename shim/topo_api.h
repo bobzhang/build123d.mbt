@@ -17,6 +17,47 @@ void *tp_gaps_roll_cylinder(double *frame, double radius);
 int tp_edge_gordon_bspline(const void *edge);
 // data: u degree, v degree, nb u knots, nb v knots, nb u poles, nb v poles, u knots, v knots, u mults, v mults, poles xyz (u major)
 void *tp_make_bspline_face(double *data);
+// an empty BRepTools_History
+void *tp_history_new(void);
+// the record of the last operation that kept one (null if none)
+void *tp_history_take(void);
+// BRepTools_History::Merge, in place
+int tp_history_merge(const void *h, const void *later);
+// AddModified when `before` is a tracked kind
+int tp_history_add_modified(const void *h, const void *before, const void *after);
+// compound of what `s` was rebuilt into
+void *tp_history_modified(const void *h, const void *s);
+// compound of what was made from `s`
+void *tp_history_generated(const void *h, const void *s);
+int tp_history_is_removed(const void *h, const void *s);
+// bits: 1 modified, 2 generated, 4 removed; -1 on error
+int tp_history_has(const void *h);
+// compound of every distinct vertex, edge, face and solid
+void *tp_tracked_subshapes(const void *const *shapes, int shapes_count);
+// ShapeHistory.from_relocation
+void *tp_history_from_relocation(const void *before, const void *after);
+// the record of a transformed copy: n-th sub-shape to n-th
+void *tp_history_from_copy(const void *before, const void *after);
+// a Trace of the record for the inputs
+void *tp_history_trace(const void *h, const void *const *inputs, int inputs_count);
+// bits: 1 untouched, 2 modified, 4 generated
+int tp_trace_query(const void *t, const void *s);
+// a separate handle to the same shape (keeps its Location)
+void *tp_history_anchor(const void *s);
+// TopLoc_Location::IsEqual
+int tp_history_same_location(const void *a, const void *b);
+// sub moved by anchor.Location * here.Location^-1
+void *tp_history_key(const void *anchor, const void *here, const void *sub);
+// tp_boolean, keeping the record
+void *tp_boolean_recorded(int op, const void *const *args, int args_count, const void *const *tools, int tools_count, double fuzzy, int glue);
+// tp_clean, keeping UnifySameDomain's record
+void *tp_clean_recorded(const void *s);
+// tp_fillet, keeping the record
+void *tp_fillet_recorded(const void *s, const void *const *edges, int edges_count, double radius);
+// tp_chamfer, keeping the record
+void *tp_chamfer_recorded(const void *s, const void *const *edges, int edges_count, const void *const *faces, int faces_count, double d1, double d2);
+// tp_sew_faces, keeping the sewing's record
+void *tp_sew_recorded(const void *const *faces, int faces_count, double tolerance);
 // buffer: the bytes; returns the length, -1 if unreadable
 int tp_read_file(const char *path);
 // write length bytes of data

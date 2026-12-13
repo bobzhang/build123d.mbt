@@ -522,7 +522,7 @@ pub fn fillet_vertices(
       face.fillet_2d(radius, mine)
     }
   })
-  { base: @topology.Compound::new(anys(faces)) }
+  recorded_sketch(faces)
 }
 
 ///|
@@ -549,7 +549,16 @@ pub fn chamfer_vertices(
       face.chamfer_2d(length, length2, mine, edge?=reference)
     }
   })
-  { base: @topology.Compound::new(anys(faces)) }
+  recorded_sketch(faces)
+}
+
+///|
+/// A Sketch of `faces` carrying their records (build123d
+/// `Sketch(...)._made_by(ShapeHistory.of(*new_faces))`).
+fn recorded_sketch(faces : Array[@topology.Face]) -> Sketch raise {
+  let c = @topology.Compound::new(anys(faces))
+  @topology.made_by(c, @topology.ShapeHistory::of(anys(faces)))
+  { base: c }
 }
 
 ///|
@@ -647,7 +656,15 @@ pub fn split(
       }
     }
   }
-  compound3(objects, made)
+  let result = compound3(objects, made)
+  // the pieces carry the record of the split that made them
+  let held : &@topology.AnyShape = match result {
+    Part3(p) => p as &@topology.AnyShape
+    Sketch2(s) => s as &@topology.AnyShape
+    Curve1(c) => c as &@topology.AnyShape
+  }
+  @topology.made_by(held, @topology.ShapeHistory::of(made))
+  result
 }
 
 ///|

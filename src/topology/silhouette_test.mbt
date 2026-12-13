@@ -14,7 +14,7 @@ fn sil_front(
   shape : &@topology.AnyShape,
   viewer : @topology.Viewer,
 ) -> (Double, @topology.Shape) raise {
-  let split = @topology.split_by_silhouette(shape, viewer)
+  let (split, _) = @topology.split_by_silhouette(shape, viewer)
   let fragments = split.faces()
   for f in fragments {
     assert_true(f.is_valid())
@@ -127,8 +127,12 @@ test "silhouette: split a sphere, cone, cylinder and torus" {
 test "silhouette: a box does not split" {
   let box = sil_box(10)
   let viewer = sil_along(1, 1, 1)
-  let split = @topology.split_by_silhouette(box, viewer)
+  let (split, history) = @topology.split_by_silhouette(box, viewer)
   inspect(split.faces().length(), content="6")
+  let trace = history.trace([box])
+  for face in split.faces() {
+    assert_true(trace.is_untouched(face))
+  }
   let front = @topology.front_facing(split.faces(), viewer)
   inspect(front.length(), content="3")
   assert_true(near(sil_area(front.to_array()), 300.0, tol=1.0e-5))
@@ -185,7 +189,7 @@ test "silhouette: fragments meet the view only along their edges" {
     @topology.Solid::make_torus(10, 3),
     @topology.Solid::make_cone(10, 3, 15),
   ] {
-    let split = @topology.split_by_silhouette(shape, viewer)
+    let (split, _) = @topology.split_by_silhouette(shape, viewer)
     for fragment in split.faces() {
       inspect(
         fragment.silhouette_edges(direction=v(1, 0.3, 0.2)).length(),
@@ -367,4 +371,12 @@ test "silhouette: shadows" {
     @topology.curve_shadow(upright, @geometry.Plane::xy(), v(0, 0, -1)).length(),
     content="0",
   )
+}
+
+///|
+test "silhouette: the history maps each face to its fragments" {
+  let sphere = @topology.Solid::make_sphere(10)
+  let (_, history) = @topology.split_by_silhouette(sphere, sil_along(0, 0, 1))
+  let fragments = history.modified(sphere.faces()[0])
+  inspect(fragments.length(), content="2")
 }

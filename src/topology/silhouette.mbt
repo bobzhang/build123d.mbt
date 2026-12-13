@@ -7,8 +7,8 @@
 // shim/leftover_shim.cpp). A walking contour is interpolated on the uv
 // plane and written onto the face as its pcurve, as build123d does through
 // an identity UVFrame; lines and circles are built from the geometry.
-// split_by_silhouette returns the split shape only (build123d also returns
-// a ShapeHistory, which is not ported). Face.interior_point, which the
+// split_by_silhouette returns the split shape and the ShapeHistory of the
+// split, from each face to its fragments. Face.interior_point, which the
 // facing tests sample at, is the parametric centre when it is on the face,
 // else the inside point of a 24 x 24 grid nearest the centre.
 
@@ -132,9 +132,14 @@ pub fn Face::silhouette_edges(
 }
 
 ///|
-/// The shape with each face split along its silhouette (build123d
-/// `split_by_silhouette`, without the history).
-pub fn split_by_silhouette(shape : &AnyShape, viewer : Viewer) -> Shape raise {
+/// The shape with each face split along its silhouette, and the record of
+/// the split: which fragments each face became (build123d
+/// `split_by_silhouette`). With no silhouette to split along, the shape
+/// itself and a record that changes nothing.
+pub fn split_by_silhouette(
+  shape : &AnyShape,
+  viewer : Viewer,
+) -> (Shape, ShapeHistory) raise {
   let s = Shape::of_any(shape)
   let tools = []
   for face in s.faces() {
@@ -143,11 +148,16 @@ pub fn split_by_silhouette(shape : &AnyShape, viewer : Viewer) -> Shape raise {
     }
   }
   if tools.is_empty() {
-    return s
+    return (s, ShapeHistory::new(before=[s]))
   }
-  Shape::cast_raw(
+  let result = Shape::cast_raw(
     check(raw_split_by_edges(raw_of(s), FixedArray::from_array(tools))),
   )
+  let history = match taken_history([raw_of(s)], []) {
+    Some(h) => h
+    None => ShapeHistory::new(before=[s])
+  }
+  (result, history)
 }
 
 ///|
@@ -171,7 +181,7 @@ pub fn front_facing(faces : ShapeList[Face], viewer : Viewer) -> ShapeList[Face]
 /// The faces of the shape, split along its silhouette, that look toward
 /// the viewer (build123d `visible_faces`).
 pub fn visible_faces(shape : &AnyShape, viewer : Viewer) -> ShapeList[Face] raise {
-  front_facing(split_by_silhouette(shape, viewer).faces(), viewer)
+  front_facing(split_by_silhouette(shape, viewer).0.faces(), viewer)
 }
 
 ///|
@@ -361,7 +371,7 @@ pub fn face_shadow(
   let fragments = if face.is_planar() is Some(_) {
     [face]
   } else {
-    split_by_silhouette(face, Viewer::along(direction)).faces().to_array()
+    split_by_silhouette(face, Viewer::along(direction)).0.faces().to_array()
   }
   let shadows = []
   for fragment in fragments {

@@ -149,16 +149,17 @@ pub fn Airfoil::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (D
 pub fn Airfoil::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn Airfoil::edge(Self) -> @topology.Edge raise
 pub fn Airfoil::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Airfoil::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Airfoil::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Airfoil::end_point(Self) -> @geometry.Vector raise
 pub fn Airfoil::face(Self) -> @topology.Face raise
-pub fn Airfoil::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Airfoil::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Airfoil::fix(Self) -> Self raise
 pub fn Airfoil::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn Airfoil::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn Airfoil::geom_type(Self) -> @enums.GeomType raise
 pub fn Airfoil::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Airfoil::hash_code(Self) -> Int64
+pub fn Airfoil::history(Self) -> @topology.ShapeHistory?
 pub fn Airfoil::is_closed(Self) -> Bool raise
 pub fn Airfoil::is_empty(Self) -> Bool
 pub fn Airfoil::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -206,9 +207,9 @@ pub fn Airfoil::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Airfoil::shape_data(Self) -> @topology.ShapeData
 pub fn Airfoil::shape_type(Self) -> @topology.ShapeType
 pub fn Airfoil::shell(Self) -> @topology.Shell raise
-pub fn Airfoil::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Airfoil::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Airfoil::solid(Self) -> @topology.Solid raise
-pub fn Airfoil::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Airfoil::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Airfoil::start_point(Self) -> @geometry.Vector raise
 pub fn Airfoil::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Airfoil::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -222,10 +223,10 @@ pub fn Airfoil::topo_parent(Self) -> @topology.Shape?
 pub fn Airfoil::translate(Self, @geometry.Vector) -> Self raise
 pub fn Airfoil::trim(Self, Double, Double) -> Self raise
 pub fn Airfoil::vertex(Self) -> @topology.Vertex raise
-pub fn Airfoil::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Airfoil::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Airfoil::volume(Self) -> Double
 pub fn Airfoil::wire(Self) -> @topology.Wire raise
-pub fn Airfoil::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Airfoil::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Airfoil
 pub impl @topology.Mixin1D for Airfoil
 pub impl @topology.ShapeLike for Airfoil
@@ -269,16 +270,17 @@ pub fn Arrow::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Arrow::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Arrow::edge(Self) -> @topology.Edge raise
 pub fn Arrow::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Arrow::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Arrow::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Arrow::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Arrow::face(Self) -> @topology.Face raise
-pub fn Arrow::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Arrow::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Arrow::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Arrow::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Arrow::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Arrow::geom_type(Self) -> @enums.GeomType raise
 pub fn Arrow::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Arrow::hash_code(Self) -> Int64
+pub fn Arrow::history(Self) -> @topology.ShapeHistory?
 pub fn Arrow::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Arrow::is_empty(Self) -> Bool
 pub fn Arrow::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -313,10 +315,10 @@ pub fn Arrow::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Arrow::shape_data(Self) -> @topology.ShapeData
 pub fn Arrow::shape_type(Self) -> @topology.ShapeType
 pub fn Arrow::shell(Self) -> @topology.Shell raise
-pub fn Arrow::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Arrow::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Arrow::sketch(Self) -> Sketch
 pub fn Arrow::solid(Self) -> @topology.Solid raise
-pub fn Arrow::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Arrow::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Arrow::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Arrow::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Arrow::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -325,10 +327,10 @@ pub fn Arrow::topo_owner(Self) -> @topology.Shape?
 pub fn Arrow::topo_parent(Self) -> @topology.Shape?
 pub fn Arrow::translate(Self, @geometry.Vector) -> Self raise
 pub fn Arrow::vertex(Self) -> @topology.Vertex raise
-pub fn Arrow::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Arrow::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Arrow::volume(Self) -> Double
 pub fn Arrow::wire(Self) -> @topology.Wire raise
-pub fn Arrow::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Arrow::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Arrow
 pub impl @topology.ShapeLike for Arrow
 pub impl Show for Arrow
@@ -360,16 +362,17 @@ pub fn ArrowHead::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn ArrowHead::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn ArrowHead::edge(Self) -> @topology.Edge raise
 pub fn ArrowHead::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn ArrowHead::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn ArrowHead::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn ArrowHead::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn ArrowHead::face(Self) -> @topology.Face raise
-pub fn ArrowHead::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn ArrowHead::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn ArrowHead::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn ArrowHead::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] ArrowHead::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn ArrowHead::geom_type(Self) -> @enums.GeomType raise
 pub fn ArrowHead::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn ArrowHead::hash_code(Self) -> Int64
+pub fn ArrowHead::history(Self) -> @topology.ShapeHistory?
 pub fn ArrowHead::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn ArrowHead::is_empty(Self) -> Bool
 pub fn ArrowHead::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -404,10 +407,10 @@ pub fn ArrowHead::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ArrowHead::shape_data(Self) -> @topology.ShapeData
 pub fn ArrowHead::shape_type(Self) -> @topology.ShapeType
 pub fn ArrowHead::shell(Self) -> @topology.Shell raise
-pub fn ArrowHead::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn ArrowHead::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn ArrowHead::sketch(Self) -> Sketch
 pub fn ArrowHead::solid(Self) -> @topology.Solid raise
-pub fn ArrowHead::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn ArrowHead::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn ArrowHead::static_moments(Self) -> (Double, Double, Double) raise
 pub fn ArrowHead::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn ArrowHead::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -416,10 +419,10 @@ pub fn ArrowHead::topo_owner(Self) -> @topology.Shape?
 pub fn ArrowHead::topo_parent(Self) -> @topology.Shape?
 pub fn ArrowHead::translate(Self, @geometry.Vector) -> Self raise
 pub fn ArrowHead::vertex(Self) -> @topology.Vertex raise
-pub fn ArrowHead::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn ArrowHead::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn ArrowHead::volume(Self) -> Double
 pub fn ArrowHead::wire(Self) -> @topology.Wire raise
-pub fn ArrowHead::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn ArrowHead::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for ArrowHead
 pub impl @topology.ShapeLike for ArrowHead
 pub impl Show for ArrowHead
@@ -458,16 +461,17 @@ pub fn BSpline::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (D
 pub fn BSpline::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn BSpline::edge(Self) -> @topology.Edge raise
 pub fn BSpline::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn BSpline::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn BSpline::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn BSpline::end_point(Self) -> @geometry.Vector raise
 pub fn BSpline::face(Self) -> @topology.Face raise
-pub fn BSpline::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn BSpline::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn BSpline::fix(Self) -> Self raise
 pub fn BSpline::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn BSpline::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn BSpline::geom_type(Self) -> @enums.GeomType raise
 pub fn BSpline::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn BSpline::hash_code(Self) -> Int64
+pub fn BSpline::history(Self) -> @topology.ShapeHistory?
 pub fn BSpline::is_closed(Self) -> Bool raise
 pub fn BSpline::is_empty(Self) -> Bool
 pub fn BSpline::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -513,9 +517,9 @@ pub fn BSpline::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn BSpline::shape_data(Self) -> @topology.ShapeData
 pub fn BSpline::shape_type(Self) -> @topology.ShapeType
 pub fn BSpline::shell(Self) -> @topology.Shell raise
-pub fn BSpline::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn BSpline::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn BSpline::solid(Self) -> @topology.Solid raise
-pub fn BSpline::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn BSpline::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn BSpline::start_point(Self) -> @geometry.Vector raise
 pub fn BSpline::static_moments(Self) -> (Double, Double, Double) raise
 pub fn BSpline::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -529,10 +533,10 @@ pub fn BSpline::topo_parent(Self) -> @topology.Shape?
 pub fn BSpline::translate(Self, @geometry.Vector) -> Self raise
 pub fn BSpline::trim(Self, Double, Double) -> Self raise
 pub fn BSpline::vertex(Self) -> @topology.Vertex raise
-pub fn BSpline::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn BSpline::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn BSpline::volume(Self) -> Double
 pub fn BSpline::wire(Self) -> @topology.Wire raise
-pub fn BSpline::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn BSpline::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for BSpline
 pub impl @topology.Mixin1D for BSpline
 pub impl @topology.ShapeLike for BSpline
@@ -590,16 +594,17 @@ pub fn Bezier::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Do
 pub fn Bezier::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn Bezier::edge(Self) -> @topology.Edge raise
 pub fn Bezier::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Bezier::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Bezier::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Bezier::end_point(Self) -> @geometry.Vector raise
 pub fn Bezier::face(Self) -> @topology.Face raise
-pub fn Bezier::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Bezier::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Bezier::fix(Self) -> Self raise
 pub fn Bezier::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn Bezier::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn Bezier::geom_type(Self) -> @enums.GeomType raise
 pub fn Bezier::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Bezier::hash_code(Self) -> Int64
+pub fn Bezier::history(Self) -> @topology.ShapeHistory?
 pub fn Bezier::is_closed(Self) -> Bool raise
 pub fn Bezier::is_empty(Self) -> Bool
 pub fn Bezier::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -645,9 +650,9 @@ pub fn Bezier::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Bezier::shape_data(Self) -> @topology.ShapeData
 pub fn Bezier::shape_type(Self) -> @topology.ShapeType
 pub fn Bezier::shell(Self) -> @topology.Shell raise
-pub fn Bezier::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Bezier::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Bezier::solid(Self) -> @topology.Solid raise
-pub fn Bezier::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Bezier::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Bezier::start_point(Self) -> @geometry.Vector raise
 pub fn Bezier::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Bezier::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -661,10 +666,10 @@ pub fn Bezier::topo_parent(Self) -> @topology.Shape?
 pub fn Bezier::translate(Self, @geometry.Vector) -> Self raise
 pub fn Bezier::trim(Self, Double, Double) -> Self raise
 pub fn Bezier::vertex(Self) -> @topology.Vertex raise
-pub fn Bezier::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Bezier::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Bezier::volume(Self) -> Double
 pub fn Bezier::wire(Self) -> @topology.Wire raise
-pub fn Bezier::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Bezier::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Bezier
 pub impl @topology.Mixin1D for Bezier
 pub impl @topology.ShapeLike for Bezier
@@ -704,16 +709,17 @@ pub fn BlendCurve::distance_to_with_closest_points(Self, &@topology.AnyShape) ->
 pub fn BlendCurve::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn BlendCurve::edge(Self) -> @topology.Edge raise
 pub fn BlendCurve::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn BlendCurve::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn BlendCurve::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn BlendCurve::end_point(Self) -> @geometry.Vector raise
 pub fn BlendCurve::face(Self) -> @topology.Face raise
-pub fn BlendCurve::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn BlendCurve::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn BlendCurve::fix(Self) -> Self raise
 pub fn BlendCurve::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn BlendCurve::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn BlendCurve::geom_type(Self) -> @enums.GeomType raise
 pub fn BlendCurve::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn BlendCurve::hash_code(Self) -> Int64
+pub fn BlendCurve::history(Self) -> @topology.ShapeHistory?
 pub fn BlendCurve::is_closed(Self) -> Bool raise
 pub fn BlendCurve::is_empty(Self) -> Bool
 pub fn BlendCurve::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -759,9 +765,9 @@ pub fn BlendCurve::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn BlendCurve::shape_data(Self) -> @topology.ShapeData
 pub fn BlendCurve::shape_type(Self) -> @topology.ShapeType
 pub fn BlendCurve::shell(Self) -> @topology.Shell raise
-pub fn BlendCurve::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn BlendCurve::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn BlendCurve::solid(Self) -> @topology.Solid raise
-pub fn BlendCurve::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn BlendCurve::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn BlendCurve::start_point(Self) -> @geometry.Vector raise
 pub fn BlendCurve::static_moments(Self) -> (Double, Double, Double) raise
 pub fn BlendCurve::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -775,10 +781,10 @@ pub fn BlendCurve::topo_parent(Self) -> @topology.Shape?
 pub fn BlendCurve::translate(Self, @geometry.Vector) -> Self raise
 pub fn BlendCurve::trim(Self, Double, Double) -> Self raise
 pub fn BlendCurve::vertex(Self) -> @topology.Vertex raise
-pub fn BlendCurve::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn BlendCurve::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn BlendCurve::volume(Self) -> Double
 pub fn BlendCurve::wire(Self) -> @topology.Wire raise
-pub fn BlendCurve::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn BlendCurve::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for BlendCurve
 pub impl @topology.Mixin1D for BlendCurve
 pub impl @topology.ShapeLike for BlendCurve
@@ -812,15 +818,16 @@ pub fn Box::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Box::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Box::edge(Self) -> @topology.Edge raise
 pub fn Box::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Box::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Box::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Box::face(Self) -> @topology.Face raise
-pub fn Box::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Box::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Box::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
 pub fn Box::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Box::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Part raise
 pub fn Box::geom_type(Self) -> @enums.GeomType raise
 pub fn Box::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Box::hash_code(Self) -> Int64
+pub fn Box::history(Self) -> @topology.ShapeHistory?
 pub fn Box::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Box::is_empty(Self) -> Bool
 pub fn Box::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -855,9 +862,9 @@ pub fn Box::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Box::shape_data(Self) -> @topology.ShapeData
 pub fn Box::shape_type(Self) -> @topology.ShapeType
 pub fn Box::shell(Self) -> @topology.Shell raise
-pub fn Box::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Box::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Box::solid(Self) -> @topology.Solid raise
-pub fn Box::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Box::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Box::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Box::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Box::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -866,10 +873,10 @@ pub fn Box::topo_owner(Self) -> @topology.Shape?
 pub fn Box::topo_parent(Self) -> @topology.Shape?
 pub fn Box::translate(Self, @geometry.Vector) -> Self raise
 pub fn Box::vertex(Self) -> @topology.Vertex raise
-pub fn Box::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Box::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Box::volume(Self) -> Double
 pub fn Box::wire(Self) -> @topology.Wire raise
-pub fn Box::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Box::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Box
 pub impl @topology.Mixin3D for Box
 pub impl @topology.ShapeLike for Box
@@ -1028,16 +1035,17 @@ pub fn CenterArc::distance_to_with_closest_points(Self, &@topology.AnyShape) -> 
 pub fn CenterArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn CenterArc::edge(Self) -> @topology.Edge raise
 pub fn CenterArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn CenterArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn CenterArc::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn CenterArc::end_point(Self) -> @geometry.Vector raise
 pub fn CenterArc::face(Self) -> @topology.Face raise
-pub fn CenterArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn CenterArc::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn CenterArc::fix(Self) -> Self raise
 pub fn CenterArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn CenterArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn CenterArc::geom_type(Self) -> @enums.GeomType raise
 pub fn CenterArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn CenterArc::hash_code(Self) -> Int64
+pub fn CenterArc::history(Self) -> @topology.ShapeHistory?
 pub fn CenterArc::is_closed(Self) -> Bool raise
 pub fn CenterArc::is_empty(Self) -> Bool
 pub fn CenterArc::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -1083,9 +1091,9 @@ pub fn CenterArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn CenterArc::shape_data(Self) -> @topology.ShapeData
 pub fn CenterArc::shape_type(Self) -> @topology.ShapeType
 pub fn CenterArc::shell(Self) -> @topology.Shell raise
-pub fn CenterArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn CenterArc::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn CenterArc::solid(Self) -> @topology.Solid raise
-pub fn CenterArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn CenterArc::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn CenterArc::start_point(Self) -> @geometry.Vector raise
 pub fn CenterArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn CenterArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -1099,10 +1107,10 @@ pub fn CenterArc::topo_parent(Self) -> @topology.Shape?
 pub fn CenterArc::translate(Self, @geometry.Vector) -> Self raise
 pub fn CenterArc::trim(Self, Double, Double) -> Self raise
 pub fn CenterArc::vertex(Self) -> @topology.Vertex raise
-pub fn CenterArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn CenterArc::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn CenterArc::volume(Self) -> Double
 pub fn CenterArc::wire(Self) -> @topology.Wire raise
-pub fn CenterArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn CenterArc::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for CenterArc
 pub impl @topology.Mixin1D for CenterArc
 pub impl @topology.ShapeLike for CenterArc
@@ -1135,16 +1143,17 @@ pub fn Circle::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Circle::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Circle::edge(Self) -> @topology.Edge raise
 pub fn Circle::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Circle::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Circle::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Circle::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Circle::face(Self) -> @topology.Face raise
-pub fn Circle::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Circle::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Circle::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Circle::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Circle::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Circle::geom_type(Self) -> @enums.GeomType raise
 pub fn Circle::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Circle::hash_code(Self) -> Int64
+pub fn Circle::history(Self) -> @topology.ShapeHistory?
 pub fn Circle::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Circle::is_empty(Self) -> Bool
 pub fn Circle::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -1179,10 +1188,10 @@ pub fn Circle::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Circle::shape_data(Self) -> @topology.ShapeData
 pub fn Circle::shape_type(Self) -> @topology.ShapeType
 pub fn Circle::shell(Self) -> @topology.Shell raise
-pub fn Circle::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Circle::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Circle::sketch(Self) -> Sketch
 pub fn Circle::solid(Self) -> @topology.Solid raise
-pub fn Circle::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Circle::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Circle::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Circle::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Circle::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -1191,10 +1200,10 @@ pub fn Circle::topo_owner(Self) -> @topology.Shape?
 pub fn Circle::topo_parent(Self) -> @topology.Shape?
 pub fn Circle::translate(Self, @geometry.Vector) -> Self raise
 pub fn Circle::vertex(Self) -> @topology.Vertex raise
-pub fn Circle::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Circle::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Circle::volume(Self) -> Double
 pub fn Circle::wire(Self) -> @topology.Wire raise
-pub fn Circle::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Circle::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Circle
 pub impl @topology.ShapeLike for Circle
 pub impl Show for Circle
@@ -1236,15 +1245,16 @@ pub fn Cone::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Cone::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Cone::edge(Self) -> @topology.Edge raise
 pub fn Cone::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Cone::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Cone::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Cone::face(Self) -> @topology.Face raise
-pub fn Cone::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Cone::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Cone::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
 pub fn Cone::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Cone::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Part raise
 pub fn Cone::geom_type(Self) -> @enums.GeomType raise
 pub fn Cone::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Cone::hash_code(Self) -> Int64
+pub fn Cone::history(Self) -> @topology.ShapeHistory?
 pub fn Cone::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Cone::is_empty(Self) -> Bool
 pub fn Cone::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -1279,9 +1289,9 @@ pub fn Cone::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Cone::shape_data(Self) -> @topology.ShapeData
 pub fn Cone::shape_type(Self) -> @topology.ShapeType
 pub fn Cone::shell(Self) -> @topology.Shell raise
-pub fn Cone::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Cone::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Cone::solid(Self) -> @topology.Solid raise
-pub fn Cone::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Cone::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Cone::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Cone::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Cone::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -1290,10 +1300,10 @@ pub fn Cone::topo_owner(Self) -> @topology.Shape?
 pub fn Cone::topo_parent(Self) -> @topology.Shape?
 pub fn Cone::translate(Self, @geometry.Vector) -> Self raise
 pub fn Cone::vertex(Self) -> @topology.Vertex raise
-pub fn Cone::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Cone::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Cone::volume(Self) -> Double
 pub fn Cone::wire(Self) -> @topology.Wire raise
-pub fn Cone::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Cone::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Cone
 pub impl @topology.Mixin3D for Cone
 pub impl @topology.ShapeLike for Cone
@@ -1326,14 +1336,15 @@ pub fn ConstrainedArcs::distance_to_point(Self, @geometry.Vector) -> Double rais
 pub fn ConstrainedArcs::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn ConstrainedArcs::edge(Self) -> @topology.Edge raise
 pub fn ConstrainedArcs::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn ConstrainedArcs::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn ConstrainedArcs::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn ConstrainedArcs::face(Self) -> @topology.Face raise
-pub fn ConstrainedArcs::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn ConstrainedArcs::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn ConstrainedArcs::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] ConstrainedArcs::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Curve raise
 pub fn ConstrainedArcs::geom_type(Self) -> @enums.GeomType raise
 pub fn ConstrainedArcs::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn ConstrainedArcs::hash_code(Self) -> Int64
+pub fn ConstrainedArcs::history(Self) -> @topology.ShapeHistory?
 pub fn ConstrainedArcs::intersect(Self, &@topology.AnyShape) -> Curve raise
 pub fn ConstrainedArcs::is_empty(Self) -> Bool
 pub fn ConstrainedArcs::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -1366,9 +1377,9 @@ pub fn ConstrainedArcs::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ConstrainedArcs::shape_data(Self) -> @topology.ShapeData
 pub fn ConstrainedArcs::shape_type(Self) -> @topology.ShapeType
 pub fn ConstrainedArcs::shell(Self) -> @topology.Shell raise
-pub fn ConstrainedArcs::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn ConstrainedArcs::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn ConstrainedArcs::solid(Self) -> @topology.Solid raise
-pub fn ConstrainedArcs::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn ConstrainedArcs::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn ConstrainedArcs::static_moments(Self) -> (Double, Double, Double) raise
 pub fn ConstrainedArcs::sub(Self, &@topology.AnyShape) -> Curve raise
 pub fn ConstrainedArcs::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -1377,10 +1388,10 @@ pub fn ConstrainedArcs::topo_owner(Self) -> @topology.Shape?
 pub fn ConstrainedArcs::topo_parent(Self) -> @topology.Shape?
 pub fn ConstrainedArcs::translate(Self, @geometry.Vector) -> Self raise
 pub fn ConstrainedArcs::vertex(Self) -> @topology.Vertex raise
-pub fn ConstrainedArcs::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn ConstrainedArcs::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn ConstrainedArcs::volume(Self) -> Double
 pub fn ConstrainedArcs::wire(Self) -> @topology.Wire raise
-pub fn ConstrainedArcs::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn ConstrainedArcs::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for ConstrainedArcs
 pub impl @topology.ShapeLike for ConstrainedArcs
 pub impl Show for ConstrainedArcs
@@ -1412,14 +1423,15 @@ pub fn ConstrainedLines::distance_to_point(Self, @geometry.Vector) -> Double rai
 pub fn ConstrainedLines::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn ConstrainedLines::edge(Self) -> @topology.Edge raise
 pub fn ConstrainedLines::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn ConstrainedLines::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn ConstrainedLines::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn ConstrainedLines::face(Self) -> @topology.Face raise
-pub fn ConstrainedLines::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn ConstrainedLines::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn ConstrainedLines::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] ConstrainedLines::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Curve raise
 pub fn ConstrainedLines::geom_type(Self) -> @enums.GeomType raise
 pub fn ConstrainedLines::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn ConstrainedLines::hash_code(Self) -> Int64
+pub fn ConstrainedLines::history(Self) -> @topology.ShapeHistory?
 pub fn ConstrainedLines::intersect(Self, &@topology.AnyShape) -> Curve raise
 pub fn ConstrainedLines::is_empty(Self) -> Bool
 pub fn ConstrainedLines::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -1452,9 +1464,9 @@ pub fn ConstrainedLines::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ConstrainedLines::shape_data(Self) -> @topology.ShapeData
 pub fn ConstrainedLines::shape_type(Self) -> @topology.ShapeType
 pub fn ConstrainedLines::shell(Self) -> @topology.Shell raise
-pub fn ConstrainedLines::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn ConstrainedLines::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn ConstrainedLines::solid(Self) -> @topology.Solid raise
-pub fn ConstrainedLines::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn ConstrainedLines::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn ConstrainedLines::static_moments(Self) -> (Double, Double, Double) raise
 pub fn ConstrainedLines::sub(Self, &@topology.AnyShape) -> Curve raise
 pub fn ConstrainedLines::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -1463,10 +1475,10 @@ pub fn ConstrainedLines::topo_owner(Self) -> @topology.Shape?
 pub fn ConstrainedLines::topo_parent(Self) -> @topology.Shape?
 pub fn ConstrainedLines::translate(Self, @geometry.Vector) -> Self raise
 pub fn ConstrainedLines::vertex(Self) -> @topology.Vertex raise
-pub fn ConstrainedLines::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn ConstrainedLines::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn ConstrainedLines::volume(Self) -> Double
 pub fn ConstrainedLines::wire(Self) -> @topology.Wire raise
-pub fn ConstrainedLines::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn ConstrainedLines::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for ConstrainedLines
 pub impl @topology.ShapeLike for ConstrainedLines
 pub impl Show for ConstrainedLines
@@ -1499,15 +1511,16 @@ pub fn ConvexPolyhedron::distance_to_point(Self, @geometry.Vector) -> Double rai
 pub fn ConvexPolyhedron::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn ConvexPolyhedron::edge(Self) -> @topology.Edge raise
 pub fn ConvexPolyhedron::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn ConvexPolyhedron::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn ConvexPolyhedron::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn ConvexPolyhedron::face(Self) -> @topology.Face raise
-pub fn ConvexPolyhedron::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn ConvexPolyhedron::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn ConvexPolyhedron::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
 pub fn ConvexPolyhedron::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] ConvexPolyhedron::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Part raise
 pub fn ConvexPolyhedron::geom_type(Self) -> @enums.GeomType raise
 pub fn ConvexPolyhedron::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn ConvexPolyhedron::hash_code(Self) -> Int64
+pub fn ConvexPolyhedron::history(Self) -> @topology.ShapeHistory?
 pub fn ConvexPolyhedron::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn ConvexPolyhedron::is_empty(Self) -> Bool
 pub fn ConvexPolyhedron::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -1542,9 +1555,9 @@ pub fn ConvexPolyhedron::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ConvexPolyhedron::shape_data(Self) -> @topology.ShapeData
 pub fn ConvexPolyhedron::shape_type(Self) -> @topology.ShapeType
 pub fn ConvexPolyhedron::shell(Self) -> @topology.Shell raise
-pub fn ConvexPolyhedron::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn ConvexPolyhedron::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn ConvexPolyhedron::solid(Self) -> @topology.Solid raise
-pub fn ConvexPolyhedron::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn ConvexPolyhedron::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn ConvexPolyhedron::static_moments(Self) -> (Double, Double, Double) raise
 pub fn ConvexPolyhedron::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn ConvexPolyhedron::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -1553,10 +1566,10 @@ pub fn ConvexPolyhedron::topo_owner(Self) -> @topology.Shape?
 pub fn ConvexPolyhedron::topo_parent(Self) -> @topology.Shape?
 pub fn ConvexPolyhedron::translate(Self, @geometry.Vector) -> Self raise
 pub fn ConvexPolyhedron::vertex(Self) -> @topology.Vertex raise
-pub fn ConvexPolyhedron::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn ConvexPolyhedron::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn ConvexPolyhedron::volume(Self) -> Double
 pub fn ConvexPolyhedron::wire(Self) -> @topology.Wire raise
-pub fn ConvexPolyhedron::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn ConvexPolyhedron::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for ConvexPolyhedron
 pub impl @topology.Mixin3D for ConvexPolyhedron
 pub impl @topology.ShapeLike for ConvexPolyhedron
@@ -1590,15 +1603,16 @@ pub fn CounterBoreHole::distance_to_point(Self, @geometry.Vector) -> Double rais
 pub fn CounterBoreHole::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn CounterBoreHole::edge(Self) -> @topology.Edge raise
 pub fn CounterBoreHole::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn CounterBoreHole::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn CounterBoreHole::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn CounterBoreHole::face(Self) -> @topology.Face raise
-pub fn CounterBoreHole::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn CounterBoreHole::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn CounterBoreHole::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
 pub fn CounterBoreHole::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] CounterBoreHole::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Part raise
 pub fn CounterBoreHole::geom_type(Self) -> @enums.GeomType raise
 pub fn CounterBoreHole::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn CounterBoreHole::hash_code(Self) -> Int64
+pub fn CounterBoreHole::history(Self) -> @topology.ShapeHistory?
 pub fn CounterBoreHole::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn CounterBoreHole::is_empty(Self) -> Bool
 pub fn CounterBoreHole::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -1633,9 +1647,9 @@ pub fn CounterBoreHole::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn CounterBoreHole::shape_data(Self) -> @topology.ShapeData
 pub fn CounterBoreHole::shape_type(Self) -> @topology.ShapeType
 pub fn CounterBoreHole::shell(Self) -> @topology.Shell raise
-pub fn CounterBoreHole::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn CounterBoreHole::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn CounterBoreHole::solid(Self) -> @topology.Solid raise
-pub fn CounterBoreHole::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn CounterBoreHole::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn CounterBoreHole::static_moments(Self) -> (Double, Double, Double) raise
 pub fn CounterBoreHole::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn CounterBoreHole::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -1644,10 +1658,10 @@ pub fn CounterBoreHole::topo_owner(Self) -> @topology.Shape?
 pub fn CounterBoreHole::topo_parent(Self) -> @topology.Shape?
 pub fn CounterBoreHole::translate(Self, @geometry.Vector) -> Self raise
 pub fn CounterBoreHole::vertex(Self) -> @topology.Vertex raise
-pub fn CounterBoreHole::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn CounterBoreHole::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn CounterBoreHole::volume(Self) -> Double
 pub fn CounterBoreHole::wire(Self) -> @topology.Wire raise
-pub fn CounterBoreHole::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn CounterBoreHole::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for CounterBoreHole
 pub impl @topology.Mixin3D for CounterBoreHole
 pub impl @topology.ShapeLike for CounterBoreHole
@@ -1681,15 +1695,16 @@ pub fn CounterSinkHole::distance_to_point(Self, @geometry.Vector) -> Double rais
 pub fn CounterSinkHole::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn CounterSinkHole::edge(Self) -> @topology.Edge raise
 pub fn CounterSinkHole::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn CounterSinkHole::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn CounterSinkHole::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn CounterSinkHole::face(Self) -> @topology.Face raise
-pub fn CounterSinkHole::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn CounterSinkHole::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn CounterSinkHole::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
 pub fn CounterSinkHole::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] CounterSinkHole::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Part raise
 pub fn CounterSinkHole::geom_type(Self) -> @enums.GeomType raise
 pub fn CounterSinkHole::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn CounterSinkHole::hash_code(Self) -> Int64
+pub fn CounterSinkHole::history(Self) -> @topology.ShapeHistory?
 pub fn CounterSinkHole::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn CounterSinkHole::is_empty(Self) -> Bool
 pub fn CounterSinkHole::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -1724,9 +1739,9 @@ pub fn CounterSinkHole::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn CounterSinkHole::shape_data(Self) -> @topology.ShapeData
 pub fn CounterSinkHole::shape_type(Self) -> @topology.ShapeType
 pub fn CounterSinkHole::shell(Self) -> @topology.Shell raise
-pub fn CounterSinkHole::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn CounterSinkHole::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn CounterSinkHole::solid(Self) -> @topology.Solid raise
-pub fn CounterSinkHole::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn CounterSinkHole::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn CounterSinkHole::static_moments(Self) -> (Double, Double, Double) raise
 pub fn CounterSinkHole::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn CounterSinkHole::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -1735,10 +1750,10 @@ pub fn CounterSinkHole::topo_owner(Self) -> @topology.Shape?
 pub fn CounterSinkHole::topo_parent(Self) -> @topology.Shape?
 pub fn CounterSinkHole::translate(Self, @geometry.Vector) -> Self raise
 pub fn CounterSinkHole::vertex(Self) -> @topology.Vertex raise
-pub fn CounterSinkHole::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn CounterSinkHole::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn CounterSinkHole::volume(Self) -> Double
 pub fn CounterSinkHole::wire(Self) -> @topology.Wire raise
-pub fn CounterSinkHole::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn CounterSinkHole::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for CounterSinkHole
 pub impl @topology.Mixin3D for CounterSinkHole
 pub impl @topology.ShapeLike for CounterSinkHole
@@ -1770,9 +1785,9 @@ pub fn Curve::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Curve::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Curve::edge(Self) -> @topology.Edge raise
 pub fn Curve::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Curve::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Curve::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Curve::face(Self) -> @topology.Face raise
-pub fn Curve::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Curve::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Curve::fix(Self) -> Self raise
 pub fn Curve::from_bytes(Bytes) -> Self raise
 pub fn Curve::from_shape(@topology.Shape) -> Self raise
@@ -1780,6 +1795,7 @@ pub fn[T : @topology.AnyShape] Curve::fuse(Self, Array[T], glue? : Bool, tol? : 
 pub fn Curve::geom_type(Self) -> @enums.GeomType raise
 pub fn Curve::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Curve::hash_code(Self) -> Int64
+pub fn Curve::history(Self) -> @topology.ShapeHistory?
 pub fn Curve::intersect(Self, &@topology.AnyShape) -> Self raise
 pub fn Curve::is_empty(Self) -> Bool
 pub fn Curve::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -1813,9 +1829,9 @@ pub fn Curve::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Curve::shape_data(Self) -> @topology.ShapeData
 pub fn Curve::shape_type(Self) -> @topology.ShapeType
 pub fn Curve::shell(Self) -> @topology.Shell raise
-pub fn Curve::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Curve::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Curve::solid(Self) -> @topology.Solid raise
-pub fn Curve::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Curve::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Curve::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Curve::sub(Self, &@topology.AnyShape) -> Self raise
 pub fn Curve::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -1825,10 +1841,10 @@ pub fn Curve::topo_owner(Self) -> @topology.Shape?
 pub fn Curve::topo_parent(Self) -> @topology.Shape?
 pub fn Curve::translate(Self, @geometry.Vector) -> Self raise
 pub fn Curve::vertex(Self) -> @topology.Vertex raise
-pub fn Curve::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Curve::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Curve::volume(Self) -> Double
 pub fn Curve::wire(Self) -> @topology.Wire raise
-pub fn Curve::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Curve::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Curve
 pub impl @topology.ShapeLike for Curve
 pub impl Add for Curve
@@ -1862,15 +1878,16 @@ pub fn Cylinder::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Cylinder::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Cylinder::edge(Self) -> @topology.Edge raise
 pub fn Cylinder::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Cylinder::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Cylinder::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Cylinder::face(Self) -> @topology.Face raise
-pub fn Cylinder::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Cylinder::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Cylinder::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
 pub fn Cylinder::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Cylinder::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Part raise
 pub fn Cylinder::geom_type(Self) -> @enums.GeomType raise
 pub fn Cylinder::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Cylinder::hash_code(Self) -> Int64
+pub fn Cylinder::history(Self) -> @topology.ShapeHistory?
 pub fn Cylinder::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Cylinder::is_empty(Self) -> Bool
 pub fn Cylinder::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -1905,9 +1922,9 @@ pub fn Cylinder::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Cylinder::shape_data(Self) -> @topology.ShapeData
 pub fn Cylinder::shape_type(Self) -> @topology.ShapeType
 pub fn Cylinder::shell(Self) -> @topology.Shell raise
-pub fn Cylinder::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Cylinder::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Cylinder::solid(Self) -> @topology.Solid raise
-pub fn Cylinder::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Cylinder::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Cylinder::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Cylinder::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Cylinder::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -1916,10 +1933,10 @@ pub fn Cylinder::topo_owner(Self) -> @topology.Shape?
 pub fn Cylinder::topo_parent(Self) -> @topology.Shape?
 pub fn Cylinder::translate(Self, @geometry.Vector) -> Self raise
 pub fn Cylinder::vertex(Self) -> @topology.Vertex raise
-pub fn Cylinder::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Cylinder::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Cylinder::volume(Self) -> Double
 pub fn Cylinder::wire(Self) -> @topology.Wire raise
-pub fn Cylinder::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Cylinder::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Cylinder
 pub impl @topology.Mixin3D for Cylinder
 pub impl @topology.ShapeLike for Cylinder
@@ -1976,16 +1993,17 @@ pub fn DimensionLine::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn DimensionLine::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn DimensionLine::edge(Self) -> @topology.Edge raise
 pub fn DimensionLine::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn DimensionLine::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn DimensionLine::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn DimensionLine::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn DimensionLine::face(Self) -> @topology.Face raise
-pub fn DimensionLine::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn DimensionLine::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn DimensionLine::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn DimensionLine::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] DimensionLine::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn DimensionLine::geom_type(Self) -> @enums.GeomType raise
 pub fn DimensionLine::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn DimensionLine::hash_code(Self) -> Int64
+pub fn DimensionLine::history(Self) -> @topology.ShapeHistory?
 pub fn DimensionLine::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn DimensionLine::is_empty(Self) -> Bool
 pub fn DimensionLine::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -2020,10 +2038,10 @@ pub fn DimensionLine::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn DimensionLine::shape_data(Self) -> @topology.ShapeData
 pub fn DimensionLine::shape_type(Self) -> @topology.ShapeType
 pub fn DimensionLine::shell(Self) -> @topology.Shell raise
-pub fn DimensionLine::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn DimensionLine::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn DimensionLine::sketch(Self) -> Sketch
 pub fn DimensionLine::solid(Self) -> @topology.Solid raise
-pub fn DimensionLine::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn DimensionLine::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn DimensionLine::static_moments(Self) -> (Double, Double, Double) raise
 pub fn DimensionLine::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn DimensionLine::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -2032,10 +2050,10 @@ pub fn DimensionLine::topo_owner(Self) -> @topology.Shape?
 pub fn DimensionLine::topo_parent(Self) -> @topology.Shape?
 pub fn DimensionLine::translate(Self, @geometry.Vector) -> Self raise
 pub fn DimensionLine::vertex(Self) -> @topology.Vertex raise
-pub fn DimensionLine::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn DimensionLine::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn DimensionLine::volume(Self) -> Double
 pub fn DimensionLine::wire(Self) -> @topology.Wire raise
-pub fn DimensionLine::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn DimensionLine::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for DimensionLine
 pub impl @topology.ShapeLike for DimensionLine
 pub impl Show for DimensionLine
@@ -2086,16 +2104,17 @@ pub fn DoubleTangentArc::distance_to_with_closest_points(Self, &@topology.AnySha
 pub fn DoubleTangentArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn DoubleTangentArc::edge(Self) -> @topology.Edge raise
 pub fn DoubleTangentArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn DoubleTangentArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn DoubleTangentArc::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn DoubleTangentArc::end_point(Self) -> @geometry.Vector raise
 pub fn DoubleTangentArc::face(Self) -> @topology.Face raise
-pub fn DoubleTangentArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn DoubleTangentArc::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn DoubleTangentArc::fix(Self) -> Self raise
 pub fn DoubleTangentArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn DoubleTangentArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn DoubleTangentArc::geom_type(Self) -> @enums.GeomType raise
 pub fn DoubleTangentArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn DoubleTangentArc::hash_code(Self) -> Int64
+pub fn DoubleTangentArc::history(Self) -> @topology.ShapeHistory?
 pub fn DoubleTangentArc::is_closed(Self) -> Bool raise
 pub fn DoubleTangentArc::is_empty(Self) -> Bool
 pub fn DoubleTangentArc::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -2141,9 +2160,9 @@ pub fn DoubleTangentArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn DoubleTangentArc::shape_data(Self) -> @topology.ShapeData
 pub fn DoubleTangentArc::shape_type(Self) -> @topology.ShapeType
 pub fn DoubleTangentArc::shell(Self) -> @topology.Shell raise
-pub fn DoubleTangentArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn DoubleTangentArc::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn DoubleTangentArc::solid(Self) -> @topology.Solid raise
-pub fn DoubleTangentArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn DoubleTangentArc::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn DoubleTangentArc::start_point(Self) -> @geometry.Vector raise
 pub fn DoubleTangentArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn DoubleTangentArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -2157,10 +2176,10 @@ pub fn DoubleTangentArc::topo_parent(Self) -> @topology.Shape?
 pub fn DoubleTangentArc::translate(Self, @geometry.Vector) -> Self raise
 pub fn DoubleTangentArc::trim(Self, Double, Double) -> Self raise
 pub fn DoubleTangentArc::vertex(Self) -> @topology.Vertex raise
-pub fn DoubleTangentArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn DoubleTangentArc::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn DoubleTangentArc::volume(Self) -> Double
 pub fn DoubleTangentArc::wire(Self) -> @topology.Wire raise
-pub fn DoubleTangentArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn DoubleTangentArc::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for DoubleTangentArc
 pub impl @topology.Mixin1D for DoubleTangentArc
 pub impl @topology.ShapeLike for DoubleTangentArc
@@ -2213,16 +2232,17 @@ pub fn Ellipse::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Ellipse::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Ellipse::edge(Self) -> @topology.Edge raise
 pub fn Ellipse::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Ellipse::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Ellipse::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Ellipse::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Ellipse::face(Self) -> @topology.Face raise
-pub fn Ellipse::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Ellipse::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Ellipse::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Ellipse::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Ellipse::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Ellipse::geom_type(Self) -> @enums.GeomType raise
 pub fn Ellipse::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Ellipse::hash_code(Self) -> Int64
+pub fn Ellipse::history(Self) -> @topology.ShapeHistory?
 pub fn Ellipse::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Ellipse::is_empty(Self) -> Bool
 pub fn Ellipse::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -2257,10 +2277,10 @@ pub fn Ellipse::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Ellipse::shape_data(Self) -> @topology.ShapeData
 pub fn Ellipse::shape_type(Self) -> @topology.ShapeType
 pub fn Ellipse::shell(Self) -> @topology.Shell raise
-pub fn Ellipse::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Ellipse::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Ellipse::sketch(Self) -> Sketch
 pub fn Ellipse::solid(Self) -> @topology.Solid raise
-pub fn Ellipse::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Ellipse::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Ellipse::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Ellipse::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Ellipse::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -2269,10 +2289,10 @@ pub fn Ellipse::topo_owner(Self) -> @topology.Shape?
 pub fn Ellipse::topo_parent(Self) -> @topology.Shape?
 pub fn Ellipse::translate(Self, @geometry.Vector) -> Self raise
 pub fn Ellipse::vertex(Self) -> @topology.Vertex raise
-pub fn Ellipse::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Ellipse::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Ellipse::volume(Self) -> Double
 pub fn Ellipse::wire(Self) -> @topology.Wire raise
-pub fn Ellipse::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Ellipse::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Ellipse
 pub impl @topology.ShapeLike for Ellipse
 pub impl Show for Ellipse
@@ -2311,16 +2331,17 @@ pub fn EllipticalCenterArc::distance_to_with_closest_points(Self, &@topology.Any
 pub fn EllipticalCenterArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn EllipticalCenterArc::edge(Self) -> @topology.Edge raise
 pub fn EllipticalCenterArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn EllipticalCenterArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn EllipticalCenterArc::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn EllipticalCenterArc::end_point(Self) -> @geometry.Vector raise
 pub fn EllipticalCenterArc::face(Self) -> @topology.Face raise
-pub fn EllipticalCenterArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn EllipticalCenterArc::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn EllipticalCenterArc::fix(Self) -> Self raise
 pub fn EllipticalCenterArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn EllipticalCenterArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn EllipticalCenterArc::geom_type(Self) -> @enums.GeomType raise
 pub fn EllipticalCenterArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn EllipticalCenterArc::hash_code(Self) -> Int64
+pub fn EllipticalCenterArc::history(Self) -> @topology.ShapeHistory?
 pub fn EllipticalCenterArc::is_closed(Self) -> Bool raise
 pub fn EllipticalCenterArc::is_empty(Self) -> Bool
 pub fn EllipticalCenterArc::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -2366,9 +2387,9 @@ pub fn EllipticalCenterArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn EllipticalCenterArc::shape_data(Self) -> @topology.ShapeData
 pub fn EllipticalCenterArc::shape_type(Self) -> @topology.ShapeType
 pub fn EllipticalCenterArc::shell(Self) -> @topology.Shell raise
-pub fn EllipticalCenterArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn EllipticalCenterArc::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn EllipticalCenterArc::solid(Self) -> @topology.Solid raise
-pub fn EllipticalCenterArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn EllipticalCenterArc::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn EllipticalCenterArc::start_point(Self) -> @geometry.Vector raise
 pub fn EllipticalCenterArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn EllipticalCenterArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -2382,10 +2403,10 @@ pub fn EllipticalCenterArc::topo_parent(Self) -> @topology.Shape?
 pub fn EllipticalCenterArc::translate(Self, @geometry.Vector) -> Self raise
 pub fn EllipticalCenterArc::trim(Self, Double, Double) -> Self raise
 pub fn EllipticalCenterArc::vertex(Self) -> @topology.Vertex raise
-pub fn EllipticalCenterArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn EllipticalCenterArc::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn EllipticalCenterArc::volume(Self) -> Double
 pub fn EllipticalCenterArc::wire(Self) -> @topology.Wire raise
-pub fn EllipticalCenterArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn EllipticalCenterArc::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for EllipticalCenterArc
 pub impl @topology.Mixin1D for EllipticalCenterArc
 pub impl @topology.ShapeLike for EllipticalCenterArc
@@ -2425,16 +2446,17 @@ pub fn EllipticalStartArc::distance_to_with_closest_points(Self, &@topology.AnyS
 pub fn EllipticalStartArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn EllipticalStartArc::edge(Self) -> @topology.Edge raise
 pub fn EllipticalStartArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn EllipticalStartArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn EllipticalStartArc::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn EllipticalStartArc::end_point(Self) -> @geometry.Vector raise
 pub fn EllipticalStartArc::face(Self) -> @topology.Face raise
-pub fn EllipticalStartArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn EllipticalStartArc::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn EllipticalStartArc::fix(Self) -> Self raise
 pub fn EllipticalStartArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn EllipticalStartArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn EllipticalStartArc::geom_type(Self) -> @enums.GeomType raise
 pub fn EllipticalStartArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn EllipticalStartArc::hash_code(Self) -> Int64
+pub fn EllipticalStartArc::history(Self) -> @topology.ShapeHistory?
 pub fn EllipticalStartArc::is_closed(Self) -> Bool raise
 pub fn EllipticalStartArc::is_empty(Self) -> Bool
 pub fn EllipticalStartArc::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -2480,9 +2502,9 @@ pub fn EllipticalStartArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn EllipticalStartArc::shape_data(Self) -> @topology.ShapeData
 pub fn EllipticalStartArc::shape_type(Self) -> @topology.ShapeType
 pub fn EllipticalStartArc::shell(Self) -> @topology.Shell raise
-pub fn EllipticalStartArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn EllipticalStartArc::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn EllipticalStartArc::solid(Self) -> @topology.Solid raise
-pub fn EllipticalStartArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn EllipticalStartArc::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn EllipticalStartArc::start_point(Self) -> @geometry.Vector raise
 pub fn EllipticalStartArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn EllipticalStartArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -2496,10 +2518,10 @@ pub fn EllipticalStartArc::topo_parent(Self) -> @topology.Shape?
 pub fn EllipticalStartArc::translate(Self, @geometry.Vector) -> Self raise
 pub fn EllipticalStartArc::trim(Self, Double, Double) -> Self raise
 pub fn EllipticalStartArc::vertex(Self) -> @topology.Vertex raise
-pub fn EllipticalStartArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn EllipticalStartArc::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn EllipticalStartArc::volume(Self) -> Double
 pub fn EllipticalStartArc::wire(Self) -> @topology.Wire raise
-pub fn EllipticalStartArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn EllipticalStartArc::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for EllipticalStartArc
 pub impl @topology.Mixin1D for EllipticalStartArc
 pub impl @topology.ShapeLike for EllipticalStartArc
@@ -2534,16 +2556,17 @@ pub fn ExtensionLine::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn ExtensionLine::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn ExtensionLine::edge(Self) -> @topology.Edge raise
 pub fn ExtensionLine::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn ExtensionLine::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn ExtensionLine::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn ExtensionLine::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn ExtensionLine::face(Self) -> @topology.Face raise
-pub fn ExtensionLine::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn ExtensionLine::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn ExtensionLine::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn ExtensionLine::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] ExtensionLine::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn ExtensionLine::geom_type(Self) -> @enums.GeomType raise
 pub fn ExtensionLine::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn ExtensionLine::hash_code(Self) -> Int64
+pub fn ExtensionLine::history(Self) -> @topology.ShapeHistory?
 pub fn ExtensionLine::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn ExtensionLine::is_empty(Self) -> Bool
 pub fn ExtensionLine::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -2578,10 +2601,10 @@ pub fn ExtensionLine::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ExtensionLine::shape_data(Self) -> @topology.ShapeData
 pub fn ExtensionLine::shape_type(Self) -> @topology.ShapeType
 pub fn ExtensionLine::shell(Self) -> @topology.Shell raise
-pub fn ExtensionLine::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn ExtensionLine::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn ExtensionLine::sketch(Self) -> Sketch
 pub fn ExtensionLine::solid(Self) -> @topology.Solid raise
-pub fn ExtensionLine::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn ExtensionLine::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn ExtensionLine::static_moments(Self) -> (Double, Double, Double) raise
 pub fn ExtensionLine::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn ExtensionLine::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -2590,10 +2613,10 @@ pub fn ExtensionLine::topo_owner(Self) -> @topology.Shape?
 pub fn ExtensionLine::topo_parent(Self) -> @topology.Shape?
 pub fn ExtensionLine::translate(Self, @geometry.Vector) -> Self raise
 pub fn ExtensionLine::vertex(Self) -> @topology.Vertex raise
-pub fn ExtensionLine::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn ExtensionLine::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn ExtensionLine::volume(Self) -> Double
 pub fn ExtensionLine::wire(Self) -> @topology.Wire raise
-pub fn ExtensionLine::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn ExtensionLine::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for ExtensionLine
 pub impl @topology.ShapeLike for ExtensionLine
 pub impl Show for ExtensionLine
@@ -2644,16 +2667,17 @@ pub fn FilletPolyline::distance_to_with_closest_points(Self, &@topology.AnyShape
 pub fn FilletPolyline::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn FilletPolyline::edge(Self) -> @topology.Edge raise
 pub fn FilletPolyline::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn FilletPolyline::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn FilletPolyline::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn FilletPolyline::end_point(Self) -> @geometry.Vector raise
 pub fn FilletPolyline::face(Self) -> @topology.Face raise
-pub fn FilletPolyline::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn FilletPolyline::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn FilletPolyline::fix(Self) -> Self raise
 pub fn FilletPolyline::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn FilletPolyline::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn FilletPolyline::geom_type(Self) -> @enums.GeomType raise
 pub fn FilletPolyline::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn FilletPolyline::hash_code(Self) -> Int64
+pub fn FilletPolyline::history(Self) -> @topology.ShapeHistory?
 pub fn FilletPolyline::is_closed(Self) -> Bool raise
 pub fn FilletPolyline::is_empty(Self) -> Bool
 pub fn FilletPolyline::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -2699,9 +2723,9 @@ pub fn FilletPolyline::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn FilletPolyline::shape_data(Self) -> @topology.ShapeData
 pub fn FilletPolyline::shape_type(Self) -> @topology.ShapeType
 pub fn FilletPolyline::shell(Self) -> @topology.Shell raise
-pub fn FilletPolyline::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn FilletPolyline::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn FilletPolyline::solid(Self) -> @topology.Solid raise
-pub fn FilletPolyline::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn FilletPolyline::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn FilletPolyline::start_point(Self) -> @geometry.Vector raise
 pub fn FilletPolyline::static_moments(Self) -> (Double, Double, Double) raise
 pub fn FilletPolyline::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -2715,10 +2739,10 @@ pub fn FilletPolyline::topo_parent(Self) -> @topology.Shape?
 pub fn FilletPolyline::translate(Self, @geometry.Vector) -> Self raise
 pub fn FilletPolyline::trim(Self, Double, Double) -> Self raise
 pub fn FilletPolyline::vertex(Self) -> @topology.Vertex raise
-pub fn FilletPolyline::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn FilletPolyline::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn FilletPolyline::volume(Self) -> Double
 pub fn FilletPolyline::wire(Self) -> @topology.Wire raise
-pub fn FilletPolyline::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn FilletPolyline::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for FilletPolyline
 pub impl @topology.Mixin1D for FilletPolyline
 pub impl @topology.ShapeLike for FilletPolyline
@@ -2768,16 +2792,17 @@ pub fn Helix::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Dou
 pub fn Helix::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn Helix::edge(Self) -> @topology.Edge raise
 pub fn Helix::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Helix::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Helix::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Helix::end_point(Self) -> @geometry.Vector raise
 pub fn Helix::face(Self) -> @topology.Face raise
-pub fn Helix::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Helix::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Helix::fix(Self) -> Self raise
 pub fn Helix::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn Helix::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn Helix::geom_type(Self) -> @enums.GeomType raise
 pub fn Helix::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Helix::hash_code(Self) -> Int64
+pub fn Helix::history(Self) -> @topology.ShapeHistory?
 pub fn Helix::is_closed(Self) -> Bool raise
 pub fn Helix::is_empty(Self) -> Bool
 pub fn Helix::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -2823,9 +2848,9 @@ pub fn Helix::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Helix::shape_data(Self) -> @topology.ShapeData
 pub fn Helix::shape_type(Self) -> @topology.ShapeType
 pub fn Helix::shell(Self) -> @topology.Shell raise
-pub fn Helix::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Helix::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Helix::solid(Self) -> @topology.Solid raise
-pub fn Helix::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Helix::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Helix::start_point(Self) -> @geometry.Vector raise
 pub fn Helix::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Helix::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -2839,10 +2864,10 @@ pub fn Helix::topo_parent(Self) -> @topology.Shape?
 pub fn Helix::translate(Self, @geometry.Vector) -> Self raise
 pub fn Helix::trim(Self, Double, Double) -> Self raise
 pub fn Helix::vertex(Self) -> @topology.Vertex raise
-pub fn Helix::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Helix::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Helix::volume(Self) -> Double
 pub fn Helix::wire(Self) -> @topology.Wire raise
-pub fn Helix::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Helix::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Helix
 pub impl @topology.Mixin1D for Helix
 pub impl @topology.ShapeLike for Helix
@@ -2885,15 +2910,16 @@ pub fn Hole::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Hole::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Hole::edge(Self) -> @topology.Edge raise
 pub fn Hole::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Hole::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Hole::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Hole::face(Self) -> @topology.Face raise
-pub fn Hole::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Hole::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Hole::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
 pub fn Hole::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Hole::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Part raise
 pub fn Hole::geom_type(Self) -> @enums.GeomType raise
 pub fn Hole::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Hole::hash_code(Self) -> Int64
+pub fn Hole::history(Self) -> @topology.ShapeHistory?
 pub fn Hole::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Hole::is_empty(Self) -> Bool
 pub fn Hole::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -2928,9 +2954,9 @@ pub fn Hole::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Hole::shape_data(Self) -> @topology.ShapeData
 pub fn Hole::shape_type(Self) -> @topology.ShapeType
 pub fn Hole::shell(Self) -> @topology.Shell raise
-pub fn Hole::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Hole::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Hole::solid(Self) -> @topology.Solid raise
-pub fn Hole::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Hole::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Hole::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Hole::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Hole::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -2939,10 +2965,10 @@ pub fn Hole::topo_owner(Self) -> @topology.Shape?
 pub fn Hole::topo_parent(Self) -> @topology.Shape?
 pub fn Hole::translate(Self, @geometry.Vector) -> Self raise
 pub fn Hole::vertex(Self) -> @topology.Vertex raise
-pub fn Hole::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Hole::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Hole::volume(Self) -> Double
 pub fn Hole::wire(Self) -> @topology.Wire raise
-pub fn Hole::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Hole::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Hole
 pub impl @topology.Mixin3D for Hole
 pub impl @topology.ShapeLike for Hole
@@ -2982,16 +3008,17 @@ pub fn HyperbolicCenterArc::distance_to_with_closest_points(Self, &@topology.Any
 pub fn HyperbolicCenterArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn HyperbolicCenterArc::edge(Self) -> @topology.Edge raise
 pub fn HyperbolicCenterArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn HyperbolicCenterArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn HyperbolicCenterArc::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn HyperbolicCenterArc::end_point(Self) -> @geometry.Vector raise
 pub fn HyperbolicCenterArc::face(Self) -> @topology.Face raise
-pub fn HyperbolicCenterArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn HyperbolicCenterArc::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn HyperbolicCenterArc::fix(Self) -> Self raise
 pub fn HyperbolicCenterArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn HyperbolicCenterArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn HyperbolicCenterArc::geom_type(Self) -> @enums.GeomType raise
 pub fn HyperbolicCenterArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn HyperbolicCenterArc::hash_code(Self) -> Int64
+pub fn HyperbolicCenterArc::history(Self) -> @topology.ShapeHistory?
 pub fn HyperbolicCenterArc::is_closed(Self) -> Bool raise
 pub fn HyperbolicCenterArc::is_empty(Self) -> Bool
 pub fn HyperbolicCenterArc::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -3037,9 +3064,9 @@ pub fn HyperbolicCenterArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn HyperbolicCenterArc::shape_data(Self) -> @topology.ShapeData
 pub fn HyperbolicCenterArc::shape_type(Self) -> @topology.ShapeType
 pub fn HyperbolicCenterArc::shell(Self) -> @topology.Shell raise
-pub fn HyperbolicCenterArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn HyperbolicCenterArc::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn HyperbolicCenterArc::solid(Self) -> @topology.Solid raise
-pub fn HyperbolicCenterArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn HyperbolicCenterArc::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn HyperbolicCenterArc::start_point(Self) -> @geometry.Vector raise
 pub fn HyperbolicCenterArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn HyperbolicCenterArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -3053,10 +3080,10 @@ pub fn HyperbolicCenterArc::topo_parent(Self) -> @topology.Shape?
 pub fn HyperbolicCenterArc::translate(Self, @geometry.Vector) -> Self raise
 pub fn HyperbolicCenterArc::trim(Self, Double, Double) -> Self raise
 pub fn HyperbolicCenterArc::vertex(Self) -> @topology.Vertex raise
-pub fn HyperbolicCenterArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn HyperbolicCenterArc::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn HyperbolicCenterArc::volume(Self) -> Double
 pub fn HyperbolicCenterArc::wire(Self) -> @topology.Wire raise
-pub fn HyperbolicCenterArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn HyperbolicCenterArc::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for HyperbolicCenterArc
 pub impl @topology.Mixin1D for HyperbolicCenterArc
 pub impl @topology.ShapeLike for HyperbolicCenterArc
@@ -3096,16 +3123,17 @@ pub fn IntersectingLine::distance_to_with_closest_points(Self, &@topology.AnySha
 pub fn IntersectingLine::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn IntersectingLine::edge(Self) -> @topology.Edge raise
 pub fn IntersectingLine::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn IntersectingLine::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn IntersectingLine::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn IntersectingLine::end_point(Self) -> @geometry.Vector raise
 pub fn IntersectingLine::face(Self) -> @topology.Face raise
-pub fn IntersectingLine::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn IntersectingLine::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn IntersectingLine::fix(Self) -> Self raise
 pub fn IntersectingLine::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn IntersectingLine::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn IntersectingLine::geom_type(Self) -> @enums.GeomType raise
 pub fn IntersectingLine::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn IntersectingLine::hash_code(Self) -> Int64
+pub fn IntersectingLine::history(Self) -> @topology.ShapeHistory?
 pub fn IntersectingLine::is_closed(Self) -> Bool raise
 pub fn IntersectingLine::is_empty(Self) -> Bool
 pub fn IntersectingLine::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -3151,9 +3179,9 @@ pub fn IntersectingLine::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn IntersectingLine::shape_data(Self) -> @topology.ShapeData
 pub fn IntersectingLine::shape_type(Self) -> @topology.ShapeType
 pub fn IntersectingLine::shell(Self) -> @topology.Shell raise
-pub fn IntersectingLine::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn IntersectingLine::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn IntersectingLine::solid(Self) -> @topology.Solid raise
-pub fn IntersectingLine::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn IntersectingLine::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn IntersectingLine::start_point(Self) -> @geometry.Vector raise
 pub fn IntersectingLine::static_moments(Self) -> (Double, Double, Double) raise
 pub fn IntersectingLine::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -3167,10 +3195,10 @@ pub fn IntersectingLine::topo_parent(Self) -> @topology.Shape?
 pub fn IntersectingLine::translate(Self, @geometry.Vector) -> Self raise
 pub fn IntersectingLine::trim(Self, Double, Double) -> Self raise
 pub fn IntersectingLine::vertex(Self) -> @topology.Vertex raise
-pub fn IntersectingLine::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn IntersectingLine::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn IntersectingLine::volume(Self) -> Double
 pub fn IntersectingLine::wire(Self) -> @topology.Wire raise
-pub fn IntersectingLine::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn IntersectingLine::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for IntersectingLine
 pub impl @topology.Mixin1D for IntersectingLine
 pub impl @topology.ShapeLike for IntersectingLine
@@ -3210,16 +3238,17 @@ pub fn JernArc::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (D
 pub fn JernArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn JernArc::edge(Self) -> @topology.Edge raise
 pub fn JernArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn JernArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn JernArc::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn JernArc::end_point(Self) -> @geometry.Vector raise
 pub fn JernArc::face(Self) -> @topology.Face raise
-pub fn JernArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn JernArc::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn JernArc::fix(Self) -> Self raise
 pub fn JernArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn JernArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn JernArc::geom_type(Self) -> @enums.GeomType raise
 pub fn JernArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn JernArc::hash_code(Self) -> Int64
+pub fn JernArc::history(Self) -> @topology.ShapeHistory?
 pub fn JernArc::is_closed(Self) -> Bool raise
 pub fn JernArc::is_empty(Self) -> Bool
 pub fn JernArc::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -3265,9 +3294,9 @@ pub fn JernArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn JernArc::shape_data(Self) -> @topology.ShapeData
 pub fn JernArc::shape_type(Self) -> @topology.ShapeType
 pub fn JernArc::shell(Self) -> @topology.Shell raise
-pub fn JernArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn JernArc::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn JernArc::solid(Self) -> @topology.Solid raise
-pub fn JernArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn JernArc::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn JernArc::start_point(Self) -> @geometry.Vector raise
 pub fn JernArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn JernArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -3281,10 +3310,10 @@ pub fn JernArc::topo_parent(Self) -> @topology.Shape?
 pub fn JernArc::translate(Self, @geometry.Vector) -> Self raise
 pub fn JernArc::trim(Self, Double, Double) -> Self raise
 pub fn JernArc::vertex(Self) -> @topology.Vertex raise
-pub fn JernArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn JernArc::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn JernArc::volume(Self) -> Double
 pub fn JernArc::wire(Self) -> @topology.Wire raise
-pub fn JernArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn JernArc::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for JernArc
 pub impl @topology.Mixin1D for JernArc
 pub impl @topology.ShapeLike for JernArc
@@ -3371,16 +3400,17 @@ pub fn Line::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Doub
 pub fn Line::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn Line::edge(Self) -> @topology.Edge raise
 pub fn Line::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Line::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Line::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Line::end_point(Self) -> @geometry.Vector raise
 pub fn Line::face(Self) -> @topology.Face raise
-pub fn Line::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Line::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Line::fix(Self) -> Self raise
 pub fn Line::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn Line::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn Line::geom_type(Self) -> @enums.GeomType raise
 pub fn Line::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Line::hash_code(Self) -> Int64
+pub fn Line::history(Self) -> @topology.ShapeHistory?
 pub fn Line::is_closed(Self) -> Bool raise
 pub fn Line::is_empty(Self) -> Bool
 pub fn Line::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -3426,9 +3456,9 @@ pub fn Line::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Line::shape_data(Self) -> @topology.ShapeData
 pub fn Line::shape_type(Self) -> @topology.ShapeType
 pub fn Line::shell(Self) -> @topology.Shell raise
-pub fn Line::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Line::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Line::solid(Self) -> @topology.Solid raise
-pub fn Line::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Line::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Line::start_point(Self) -> @geometry.Vector raise
 pub fn Line::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Line::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -3442,10 +3472,10 @@ pub fn Line::topo_parent(Self) -> @topology.Shape?
 pub fn Line::translate(Self, @geometry.Vector) -> Self raise
 pub fn Line::trim(Self, Double, Double) -> Self raise
 pub fn Line::vertex(Self) -> @topology.Vertex raise
-pub fn Line::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Line::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Line::volume(Self) -> Double
 pub fn Line::wire(Self) -> @topology.Wire raise
-pub fn Line::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Line::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Line
 pub impl @topology.Mixin1D for Line
 pub impl @topology.ShapeLike for Line
@@ -3513,16 +3543,17 @@ pub fn ParabolicCenterArc::distance_to_with_closest_points(Self, &@topology.AnyS
 pub fn ParabolicCenterArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn ParabolicCenterArc::edge(Self) -> @topology.Edge raise
 pub fn ParabolicCenterArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn ParabolicCenterArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn ParabolicCenterArc::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn ParabolicCenterArc::end_point(Self) -> @geometry.Vector raise
 pub fn ParabolicCenterArc::face(Self) -> @topology.Face raise
-pub fn ParabolicCenterArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn ParabolicCenterArc::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn ParabolicCenterArc::fix(Self) -> Self raise
 pub fn ParabolicCenterArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn ParabolicCenterArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn ParabolicCenterArc::geom_type(Self) -> @enums.GeomType raise
 pub fn ParabolicCenterArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn ParabolicCenterArc::hash_code(Self) -> Int64
+pub fn ParabolicCenterArc::history(Self) -> @topology.ShapeHistory?
 pub fn ParabolicCenterArc::is_closed(Self) -> Bool raise
 pub fn ParabolicCenterArc::is_empty(Self) -> Bool
 pub fn ParabolicCenterArc::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -3568,9 +3599,9 @@ pub fn ParabolicCenterArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ParabolicCenterArc::shape_data(Self) -> @topology.ShapeData
 pub fn ParabolicCenterArc::shape_type(Self) -> @topology.ShapeType
 pub fn ParabolicCenterArc::shell(Self) -> @topology.Shell raise
-pub fn ParabolicCenterArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn ParabolicCenterArc::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn ParabolicCenterArc::solid(Self) -> @topology.Solid raise
-pub fn ParabolicCenterArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn ParabolicCenterArc::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn ParabolicCenterArc::start_point(Self) -> @geometry.Vector raise
 pub fn ParabolicCenterArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn ParabolicCenterArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -3584,10 +3615,10 @@ pub fn ParabolicCenterArc::topo_parent(Self) -> @topology.Shape?
 pub fn ParabolicCenterArc::translate(Self, @geometry.Vector) -> Self raise
 pub fn ParabolicCenterArc::trim(Self, Double, Double) -> Self raise
 pub fn ParabolicCenterArc::vertex(Self) -> @topology.Vertex raise
-pub fn ParabolicCenterArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn ParabolicCenterArc::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn ParabolicCenterArc::volume(Self) -> Double
 pub fn ParabolicCenterArc::wire(Self) -> @topology.Wire raise
-pub fn ParabolicCenterArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn ParabolicCenterArc::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for ParabolicCenterArc
 pub impl @topology.Mixin1D for ParabolicCenterArc
 pub impl @topology.ShapeLike for ParabolicCenterArc
@@ -3621,9 +3652,9 @@ pub fn Part::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Part::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Part::edge(Self) -> @topology.Edge raise
 pub fn Part::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Part::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Part::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Part::face(Self) -> @topology.Face raise
-pub fn Part::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Part::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Part::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
 pub fn Part::fix(Self) -> Self raise
 pub fn Part::from_bytes(Bytes) -> Self raise
@@ -3632,6 +3663,7 @@ pub fn[T : @topology.AnyShape] Part::fuse(Self, Array[T], glue? : Bool, tol? : D
 pub fn Part::geom_type(Self) -> @enums.GeomType raise
 pub fn Part::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Part::hash_code(Self) -> Int64
+pub fn Part::history(Self) -> @topology.ShapeHistory?
 pub fn Part::intersect(Self, &@topology.AnyShape) -> Self raise
 pub fn Part::is_empty(Self) -> Bool
 pub fn Part::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -3665,9 +3697,9 @@ pub fn Part::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Part::shape_data(Self) -> @topology.ShapeData
 pub fn Part::shape_type(Self) -> @topology.ShapeType
 pub fn Part::shell(Self) -> @topology.Shell raise
-pub fn Part::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Part::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Part::solid(Self) -> @topology.Solid raise
-pub fn Part::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Part::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Part::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Part::sub(Self, &@topology.AnyShape) -> Self raise
 pub fn Part::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -3677,10 +3709,10 @@ pub fn Part::topo_owner(Self) -> @topology.Shape?
 pub fn Part::topo_parent(Self) -> @topology.Shape?
 pub fn Part::translate(Self, @geometry.Vector) -> Self raise
 pub fn Part::vertex(Self) -> @topology.Vertex raise
-pub fn Part::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Part::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Part::volume(Self) -> Double
 pub fn Part::wire(Self) -> @topology.Wire raise
-pub fn Part::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Part::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Part
 pub impl @topology.Mixin3D for Part
 pub impl @topology.ShapeLike for Part
@@ -3728,16 +3760,17 @@ pub fn PolarLine::distance_to_with_closest_points(Self, &@topology.AnyShape) -> 
 pub fn PolarLine::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn PolarLine::edge(Self) -> @topology.Edge raise
 pub fn PolarLine::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn PolarLine::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn PolarLine::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn PolarLine::end_point(Self) -> @geometry.Vector raise
 pub fn PolarLine::face(Self) -> @topology.Face raise
-pub fn PolarLine::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn PolarLine::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn PolarLine::fix(Self) -> Self raise
 pub fn PolarLine::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn PolarLine::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn PolarLine::geom_type(Self) -> @enums.GeomType raise
 pub fn PolarLine::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn PolarLine::hash_code(Self) -> Int64
+pub fn PolarLine::history(Self) -> @topology.ShapeHistory?
 pub fn PolarLine::is_closed(Self) -> Bool raise
 pub fn PolarLine::is_empty(Self) -> Bool
 pub fn PolarLine::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -3783,9 +3816,9 @@ pub fn PolarLine::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn PolarLine::shape_data(Self) -> @topology.ShapeData
 pub fn PolarLine::shape_type(Self) -> @topology.ShapeType
 pub fn PolarLine::shell(Self) -> @topology.Shell raise
-pub fn PolarLine::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn PolarLine::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn PolarLine::solid(Self) -> @topology.Solid raise
-pub fn PolarLine::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn PolarLine::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn PolarLine::start_point(Self) -> @geometry.Vector raise
 pub fn PolarLine::static_moments(Self) -> (Double, Double, Double) raise
 pub fn PolarLine::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -3799,10 +3832,10 @@ pub fn PolarLine::topo_parent(Self) -> @topology.Shape?
 pub fn PolarLine::translate(Self, @geometry.Vector) -> Self raise
 pub fn PolarLine::trim(Self, Double, Double) -> Self raise
 pub fn PolarLine::vertex(Self) -> @topology.Vertex raise
-pub fn PolarLine::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn PolarLine::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn PolarLine::volume(Self) -> Double
 pub fn PolarLine::wire(Self) -> @topology.Wire raise
-pub fn PolarLine::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn PolarLine::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for PolarLine
 pub impl @topology.Mixin1D for PolarLine
 pub impl @topology.ShapeLike for PolarLine
@@ -3842,16 +3875,17 @@ pub fn Polygon::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Polygon::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Polygon::edge(Self) -> @topology.Edge raise
 pub fn Polygon::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Polygon::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Polygon::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Polygon::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Polygon::face(Self) -> @topology.Face raise
-pub fn Polygon::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Polygon::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Polygon::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Polygon::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Polygon::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Polygon::geom_type(Self) -> @enums.GeomType raise
 pub fn Polygon::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Polygon::hash_code(Self) -> Int64
+pub fn Polygon::history(Self) -> @topology.ShapeHistory?
 pub fn Polygon::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Polygon::is_empty(Self) -> Bool
 pub fn Polygon::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -3886,10 +3920,10 @@ pub fn Polygon::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Polygon::shape_data(Self) -> @topology.ShapeData
 pub fn Polygon::shape_type(Self) -> @topology.ShapeType
 pub fn Polygon::shell(Self) -> @topology.Shell raise
-pub fn Polygon::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Polygon::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Polygon::sketch(Self) -> Sketch
 pub fn Polygon::solid(Self) -> @topology.Solid raise
-pub fn Polygon::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Polygon::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Polygon::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Polygon::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Polygon::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -3898,10 +3932,10 @@ pub fn Polygon::topo_owner(Self) -> @topology.Shape?
 pub fn Polygon::topo_parent(Self) -> @topology.Shape?
 pub fn Polygon::translate(Self, @geometry.Vector) -> Self raise
 pub fn Polygon::vertex(Self) -> @topology.Vertex raise
-pub fn Polygon::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Polygon::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Polygon::volume(Self) -> Double
 pub fn Polygon::wire(Self) -> @topology.Wire raise
-pub fn Polygon::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Polygon::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Polygon
 pub impl @topology.ShapeLike for Polygon
 pub impl Show for Polygon
@@ -3940,16 +3974,17 @@ pub fn Polyline::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (
 pub fn Polyline::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn Polyline::edge(Self) -> @topology.Edge raise
 pub fn Polyline::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Polyline::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Polyline::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Polyline::end_point(Self) -> @geometry.Vector raise
 pub fn Polyline::face(Self) -> @topology.Face raise
-pub fn Polyline::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Polyline::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Polyline::fix(Self) -> Self raise
 pub fn Polyline::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn Polyline::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn Polyline::geom_type(Self) -> @enums.GeomType raise
 pub fn Polyline::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Polyline::hash_code(Self) -> Int64
+pub fn Polyline::history(Self) -> @topology.ShapeHistory?
 pub fn Polyline::is_closed(Self) -> Bool raise
 pub fn Polyline::is_empty(Self) -> Bool
 pub fn Polyline::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -3995,9 +4030,9 @@ pub fn Polyline::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Polyline::shape_data(Self) -> @topology.ShapeData
 pub fn Polyline::shape_type(Self) -> @topology.ShapeType
 pub fn Polyline::shell(Self) -> @topology.Shell raise
-pub fn Polyline::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Polyline::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Polyline::solid(Self) -> @topology.Solid raise
-pub fn Polyline::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Polyline::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Polyline::start_point(Self) -> @geometry.Vector raise
 pub fn Polyline::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Polyline::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -4011,10 +4046,10 @@ pub fn Polyline::topo_parent(Self) -> @topology.Shape?
 pub fn Polyline::translate(Self, @geometry.Vector) -> Self raise
 pub fn Polyline::trim(Self, Double, Double) -> Self raise
 pub fn Polyline::vertex(Self) -> @topology.Vertex raise
-pub fn Polyline::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Polyline::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Polyline::volume(Self) -> Double
 pub fn Polyline::wire(Self) -> @topology.Wire raise
-pub fn Polyline::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Polyline::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Polyline
 pub impl @topology.Mixin1D for Polyline
 pub impl @topology.ShapeLike for Polyline
@@ -4064,16 +4099,17 @@ pub fn RadiusArc::distance_to_with_closest_points(Self, &@topology.AnyShape) -> 
 pub fn RadiusArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn RadiusArc::edge(Self) -> @topology.Edge raise
 pub fn RadiusArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn RadiusArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn RadiusArc::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn RadiusArc::end_point(Self) -> @geometry.Vector raise
 pub fn RadiusArc::face(Self) -> @topology.Face raise
-pub fn RadiusArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn RadiusArc::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn RadiusArc::fix(Self) -> Self raise
 pub fn RadiusArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn RadiusArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn RadiusArc::geom_type(Self) -> @enums.GeomType raise
 pub fn RadiusArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn RadiusArc::hash_code(Self) -> Int64
+pub fn RadiusArc::history(Self) -> @topology.ShapeHistory?
 pub fn RadiusArc::is_closed(Self) -> Bool raise
 pub fn RadiusArc::is_empty(Self) -> Bool
 pub fn RadiusArc::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -4119,9 +4155,9 @@ pub fn RadiusArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn RadiusArc::shape_data(Self) -> @topology.ShapeData
 pub fn RadiusArc::shape_type(Self) -> @topology.ShapeType
 pub fn RadiusArc::shell(Self) -> @topology.Shell raise
-pub fn RadiusArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn RadiusArc::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn RadiusArc::solid(Self) -> @topology.Solid raise
-pub fn RadiusArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn RadiusArc::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn RadiusArc::start_point(Self) -> @geometry.Vector raise
 pub fn RadiusArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn RadiusArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -4135,10 +4171,10 @@ pub fn RadiusArc::topo_parent(Self) -> @topology.Shape?
 pub fn RadiusArc::translate(Self, @geometry.Vector) -> Self raise
 pub fn RadiusArc::trim(Self, Double, Double) -> Self raise
 pub fn RadiusArc::vertex(Self) -> @topology.Vertex raise
-pub fn RadiusArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn RadiusArc::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn RadiusArc::volume(Self) -> Double
 pub fn RadiusArc::wire(Self) -> @topology.Wire raise
-pub fn RadiusArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn RadiusArc::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for RadiusArc
 pub impl @topology.Mixin1D for RadiusArc
 pub impl @topology.ShapeLike for RadiusArc
@@ -4171,16 +4207,17 @@ pub fn Rectangle::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Rectangle::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Rectangle::edge(Self) -> @topology.Edge raise
 pub fn Rectangle::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Rectangle::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Rectangle::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Rectangle::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Rectangle::face(Self) -> @topology.Face raise
-pub fn Rectangle::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Rectangle::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Rectangle::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Rectangle::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Rectangle::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Rectangle::geom_type(Self) -> @enums.GeomType raise
 pub fn Rectangle::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Rectangle::hash_code(Self) -> Int64
+pub fn Rectangle::history(Self) -> @topology.ShapeHistory?
 pub fn Rectangle::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Rectangle::is_empty(Self) -> Bool
 pub fn Rectangle::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -4215,10 +4252,10 @@ pub fn Rectangle::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Rectangle::shape_data(Self) -> @topology.ShapeData
 pub fn Rectangle::shape_type(Self) -> @topology.ShapeType
 pub fn Rectangle::shell(Self) -> @topology.Shell raise
-pub fn Rectangle::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Rectangle::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Rectangle::sketch(Self) -> Sketch
 pub fn Rectangle::solid(Self) -> @topology.Solid raise
-pub fn Rectangle::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Rectangle::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Rectangle::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Rectangle::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Rectangle::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -4227,10 +4264,10 @@ pub fn Rectangle::topo_owner(Self) -> @topology.Shape?
 pub fn Rectangle::topo_parent(Self) -> @topology.Shape?
 pub fn Rectangle::translate(Self, @geometry.Vector) -> Self raise
 pub fn Rectangle::vertex(Self) -> @topology.Vertex raise
-pub fn Rectangle::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Rectangle::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Rectangle::volume(Self) -> Double
 pub fn Rectangle::wire(Self) -> @topology.Wire raise
-pub fn Rectangle::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Rectangle::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Rectangle
 pub impl @topology.ShapeLike for Rectangle
 pub impl Show for Rectangle
@@ -4262,16 +4299,17 @@ pub fn RectangleRounded::distance_to_point(Self, @geometry.Vector) -> Double rai
 pub fn RectangleRounded::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn RectangleRounded::edge(Self) -> @topology.Edge raise
 pub fn RectangleRounded::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn RectangleRounded::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn RectangleRounded::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn RectangleRounded::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn RectangleRounded::face(Self) -> @topology.Face raise
-pub fn RectangleRounded::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn RectangleRounded::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn RectangleRounded::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn RectangleRounded::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] RectangleRounded::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn RectangleRounded::geom_type(Self) -> @enums.GeomType raise
 pub fn RectangleRounded::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn RectangleRounded::hash_code(Self) -> Int64
+pub fn RectangleRounded::history(Self) -> @topology.ShapeHistory?
 pub fn RectangleRounded::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn RectangleRounded::is_empty(Self) -> Bool
 pub fn RectangleRounded::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -4306,10 +4344,10 @@ pub fn RectangleRounded::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn RectangleRounded::shape_data(Self) -> @topology.ShapeData
 pub fn RectangleRounded::shape_type(Self) -> @topology.ShapeType
 pub fn RectangleRounded::shell(Self) -> @topology.Shell raise
-pub fn RectangleRounded::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn RectangleRounded::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn RectangleRounded::sketch(Self) -> Sketch
 pub fn RectangleRounded::solid(Self) -> @topology.Solid raise
-pub fn RectangleRounded::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn RectangleRounded::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn RectangleRounded::static_moments(Self) -> (Double, Double, Double) raise
 pub fn RectangleRounded::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn RectangleRounded::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -4318,10 +4356,10 @@ pub fn RectangleRounded::topo_owner(Self) -> @topology.Shape?
 pub fn RectangleRounded::topo_parent(Self) -> @topology.Shape?
 pub fn RectangleRounded::translate(Self, @geometry.Vector) -> Self raise
 pub fn RectangleRounded::vertex(Self) -> @topology.Vertex raise
-pub fn RectangleRounded::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn RectangleRounded::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn RectangleRounded::volume(Self) -> Double
 pub fn RectangleRounded::wire(Self) -> @topology.Wire raise
-pub fn RectangleRounded::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn RectangleRounded::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for RectangleRounded
 pub impl @topology.ShapeLike for RectangleRounded
 pub impl Show for RectangleRounded
@@ -4353,16 +4391,17 @@ pub fn RegularPolygon::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn RegularPolygon::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn RegularPolygon::edge(Self) -> @topology.Edge raise
 pub fn RegularPolygon::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn RegularPolygon::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn RegularPolygon::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn RegularPolygon::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn RegularPolygon::face(Self) -> @topology.Face raise
-pub fn RegularPolygon::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn RegularPolygon::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn RegularPolygon::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn RegularPolygon::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] RegularPolygon::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn RegularPolygon::geom_type(Self) -> @enums.GeomType raise
 pub fn RegularPolygon::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn RegularPolygon::hash_code(Self) -> Int64
+pub fn RegularPolygon::history(Self) -> @topology.ShapeHistory?
 pub fn RegularPolygon::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn RegularPolygon::is_empty(Self) -> Bool
 pub fn RegularPolygon::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -4397,10 +4436,10 @@ pub fn RegularPolygon::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn RegularPolygon::shape_data(Self) -> @topology.ShapeData
 pub fn RegularPolygon::shape_type(Self) -> @topology.ShapeType
 pub fn RegularPolygon::shell(Self) -> @topology.Shell raise
-pub fn RegularPolygon::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn RegularPolygon::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn RegularPolygon::sketch(Self) -> Sketch
 pub fn RegularPolygon::solid(Self) -> @topology.Solid raise
-pub fn RegularPolygon::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn RegularPolygon::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn RegularPolygon::static_moments(Self) -> (Double, Double, Double) raise
 pub fn RegularPolygon::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn RegularPolygon::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -4409,10 +4448,10 @@ pub fn RegularPolygon::topo_owner(Self) -> @topology.Shape?
 pub fn RegularPolygon::topo_parent(Self) -> @topology.Shape?
 pub fn RegularPolygon::translate(Self, @geometry.Vector) -> Self raise
 pub fn RegularPolygon::vertex(Self) -> @topology.Vertex raise
-pub fn RegularPolygon::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn RegularPolygon::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn RegularPolygon::volume(Self) -> Double
 pub fn RegularPolygon::wire(Self) -> @topology.Wire raise
-pub fn RegularPolygon::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn RegularPolygon::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for RegularPolygon
 pub impl @topology.ShapeLike for RegularPolygon
 pub impl Show for RegularPolygon
@@ -4496,16 +4535,17 @@ pub fn SagittaArc::distance_to_with_closest_points(Self, &@topology.AnyShape) ->
 pub fn SagittaArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn SagittaArc::edge(Self) -> @topology.Edge raise
 pub fn SagittaArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn SagittaArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn SagittaArc::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn SagittaArc::end_point(Self) -> @geometry.Vector raise
 pub fn SagittaArc::face(Self) -> @topology.Face raise
-pub fn SagittaArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn SagittaArc::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn SagittaArc::fix(Self) -> Self raise
 pub fn SagittaArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn SagittaArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn SagittaArc::geom_type(Self) -> @enums.GeomType raise
 pub fn SagittaArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn SagittaArc::hash_code(Self) -> Int64
+pub fn SagittaArc::history(Self) -> @topology.ShapeHistory?
 pub fn SagittaArc::is_closed(Self) -> Bool raise
 pub fn SagittaArc::is_empty(Self) -> Bool
 pub fn SagittaArc::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -4551,9 +4591,9 @@ pub fn SagittaArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn SagittaArc::shape_data(Self) -> @topology.ShapeData
 pub fn SagittaArc::shape_type(Self) -> @topology.ShapeType
 pub fn SagittaArc::shell(Self) -> @topology.Shell raise
-pub fn SagittaArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn SagittaArc::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn SagittaArc::solid(Self) -> @topology.Solid raise
-pub fn SagittaArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn SagittaArc::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn SagittaArc::start_point(Self) -> @geometry.Vector raise
 pub fn SagittaArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn SagittaArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -4567,10 +4607,10 @@ pub fn SagittaArc::topo_parent(Self) -> @topology.Shape?
 pub fn SagittaArc::translate(Self, @geometry.Vector) -> Self raise
 pub fn SagittaArc::trim(Self, Double, Double) -> Self raise
 pub fn SagittaArc::vertex(Self) -> @topology.Vertex raise
-pub fn SagittaArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn SagittaArc::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn SagittaArc::volume(Self) -> Double
 pub fn SagittaArc::wire(Self) -> @topology.Wire raise
-pub fn SagittaArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn SagittaArc::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for SagittaArc
 pub impl @topology.Mixin1D for SagittaArc
 pub impl @topology.ShapeLike for SagittaArc
@@ -4613,10 +4653,10 @@ pub fn Sketch::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Sketch::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Sketch::edge(Self) -> @topology.Edge raise
 pub fn Sketch::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Sketch::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Sketch::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Sketch::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Sketch::face(Self) -> @topology.Face raise
-pub fn Sketch::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Sketch::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Sketch::fillet(Self, Double, Array[@topology.Vertex]) -> Self raise
 pub fn Sketch::fix(Self) -> Self raise
 pub fn Sketch::from_bytes(Bytes) -> Self raise
@@ -4625,6 +4665,7 @@ pub fn[T : @topology.AnyShape] Sketch::fuse(Self, Array[T], glue? : Bool, tol? :
 pub fn Sketch::geom_type(Self) -> @enums.GeomType raise
 pub fn Sketch::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Sketch::hash_code(Self) -> Int64
+pub fn Sketch::history(Self) -> @topology.ShapeHistory?
 pub fn Sketch::intersect(Self, &@topology.AnyShape) -> Self raise
 pub fn Sketch::is_empty(Self) -> Bool
 pub fn Sketch::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -4659,9 +4700,9 @@ pub fn Sketch::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Sketch::shape_data(Self) -> @topology.ShapeData
 pub fn Sketch::shape_type(Self) -> @topology.ShapeType
 pub fn Sketch::shell(Self) -> @topology.Shell raise
-pub fn Sketch::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Sketch::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Sketch::solid(Self) -> @topology.Solid raise
-pub fn Sketch::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Sketch::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Sketch::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Sketch::sub(Self, &@topology.AnyShape) -> Self raise
 pub fn Sketch::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -4671,10 +4712,10 @@ pub fn Sketch::topo_owner(Self) -> @topology.Shape?
 pub fn Sketch::topo_parent(Self) -> @topology.Shape?
 pub fn Sketch::translate(Self, @geometry.Vector) -> Self raise
 pub fn Sketch::vertex(Self) -> @topology.Vertex raise
-pub fn Sketch::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Sketch::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Sketch::volume(Self) -> Double
 pub fn Sketch::wire(Self) -> @topology.Wire raise
-pub fn Sketch::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Sketch::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Sketch
 pub impl @topology.ShapeLike for Sketch
 pub impl Add for Sketch
@@ -4709,16 +4750,17 @@ pub fn SlotArc::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn SlotArc::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn SlotArc::edge(Self) -> @topology.Edge raise
 pub fn SlotArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn SlotArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn SlotArc::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn SlotArc::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn SlotArc::face(Self) -> @topology.Face raise
-pub fn SlotArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn SlotArc::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn SlotArc::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn SlotArc::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] SlotArc::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn SlotArc::geom_type(Self) -> @enums.GeomType raise
 pub fn SlotArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn SlotArc::hash_code(Self) -> Int64
+pub fn SlotArc::history(Self) -> @topology.ShapeHistory?
 pub fn SlotArc::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotArc::is_empty(Self) -> Bool
 pub fn SlotArc::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -4753,10 +4795,10 @@ pub fn SlotArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn SlotArc::shape_data(Self) -> @topology.ShapeData
 pub fn SlotArc::shape_type(Self) -> @topology.ShapeType
 pub fn SlotArc::shell(Self) -> @topology.Shell raise
-pub fn SlotArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn SlotArc::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn SlotArc::sketch(Self) -> Sketch
 pub fn SlotArc::solid(Self) -> @topology.Solid raise
-pub fn SlotArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn SlotArc::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn SlotArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn SlotArc::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -4765,10 +4807,10 @@ pub fn SlotArc::topo_owner(Self) -> @topology.Shape?
 pub fn SlotArc::topo_parent(Self) -> @topology.Shape?
 pub fn SlotArc::translate(Self, @geometry.Vector) -> Self raise
 pub fn SlotArc::vertex(Self) -> @topology.Vertex raise
-pub fn SlotArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn SlotArc::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn SlotArc::volume(Self) -> Double
 pub fn SlotArc::wire(Self) -> @topology.Wire raise
-pub fn SlotArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn SlotArc::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for SlotArc
 pub impl @topology.ShapeLike for SlotArc
 pub impl Show for SlotArc
@@ -4800,16 +4842,17 @@ pub fn SlotCenterPoint::distance_to_point(Self, @geometry.Vector) -> Double rais
 pub fn SlotCenterPoint::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn SlotCenterPoint::edge(Self) -> @topology.Edge raise
 pub fn SlotCenterPoint::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn SlotCenterPoint::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn SlotCenterPoint::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn SlotCenterPoint::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn SlotCenterPoint::face(Self) -> @topology.Face raise
-pub fn SlotCenterPoint::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn SlotCenterPoint::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn SlotCenterPoint::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn SlotCenterPoint::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] SlotCenterPoint::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn SlotCenterPoint::geom_type(Self) -> @enums.GeomType raise
 pub fn SlotCenterPoint::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn SlotCenterPoint::hash_code(Self) -> Int64
+pub fn SlotCenterPoint::history(Self) -> @topology.ShapeHistory?
 pub fn SlotCenterPoint::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterPoint::is_empty(Self) -> Bool
 pub fn SlotCenterPoint::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -4844,10 +4887,10 @@ pub fn SlotCenterPoint::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn SlotCenterPoint::shape_data(Self) -> @topology.ShapeData
 pub fn SlotCenterPoint::shape_type(Self) -> @topology.ShapeType
 pub fn SlotCenterPoint::shell(Self) -> @topology.Shell raise
-pub fn SlotCenterPoint::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn SlotCenterPoint::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn SlotCenterPoint::sketch(Self) -> Sketch
 pub fn SlotCenterPoint::solid(Self) -> @topology.Solid raise
-pub fn SlotCenterPoint::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn SlotCenterPoint::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn SlotCenterPoint::static_moments(Self) -> (Double, Double, Double) raise
 pub fn SlotCenterPoint::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterPoint::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -4856,10 +4899,10 @@ pub fn SlotCenterPoint::topo_owner(Self) -> @topology.Shape?
 pub fn SlotCenterPoint::topo_parent(Self) -> @topology.Shape?
 pub fn SlotCenterPoint::translate(Self, @geometry.Vector) -> Self raise
 pub fn SlotCenterPoint::vertex(Self) -> @topology.Vertex raise
-pub fn SlotCenterPoint::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn SlotCenterPoint::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn SlotCenterPoint::volume(Self) -> Double
 pub fn SlotCenterPoint::wire(Self) -> @topology.Wire raise
-pub fn SlotCenterPoint::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn SlotCenterPoint::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for SlotCenterPoint
 pub impl @topology.ShapeLike for SlotCenterPoint
 pub impl Show for SlotCenterPoint
@@ -4891,16 +4934,17 @@ pub fn SlotCenterToCenter::distance_to_point(Self, @geometry.Vector) -> Double r
 pub fn SlotCenterToCenter::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn SlotCenterToCenter::edge(Self) -> @topology.Edge raise
 pub fn SlotCenterToCenter::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn SlotCenterToCenter::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn SlotCenterToCenter::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn SlotCenterToCenter::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn SlotCenterToCenter::face(Self) -> @topology.Face raise
-pub fn SlotCenterToCenter::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn SlotCenterToCenter::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn SlotCenterToCenter::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn SlotCenterToCenter::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] SlotCenterToCenter::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn SlotCenterToCenter::geom_type(Self) -> @enums.GeomType raise
 pub fn SlotCenterToCenter::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn SlotCenterToCenter::hash_code(Self) -> Int64
+pub fn SlotCenterToCenter::history(Self) -> @topology.ShapeHistory?
 pub fn SlotCenterToCenter::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterToCenter::is_empty(Self) -> Bool
 pub fn SlotCenterToCenter::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -4935,10 +4979,10 @@ pub fn SlotCenterToCenter::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn SlotCenterToCenter::shape_data(Self) -> @topology.ShapeData
 pub fn SlotCenterToCenter::shape_type(Self) -> @topology.ShapeType
 pub fn SlotCenterToCenter::shell(Self) -> @topology.Shell raise
-pub fn SlotCenterToCenter::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn SlotCenterToCenter::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn SlotCenterToCenter::sketch(Self) -> Sketch
 pub fn SlotCenterToCenter::solid(Self) -> @topology.Solid raise
-pub fn SlotCenterToCenter::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn SlotCenterToCenter::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn SlotCenterToCenter::static_moments(Self) -> (Double, Double, Double) raise
 pub fn SlotCenterToCenter::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterToCenter::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -4947,10 +4991,10 @@ pub fn SlotCenterToCenter::topo_owner(Self) -> @topology.Shape?
 pub fn SlotCenterToCenter::topo_parent(Self) -> @topology.Shape?
 pub fn SlotCenterToCenter::translate(Self, @geometry.Vector) -> Self raise
 pub fn SlotCenterToCenter::vertex(Self) -> @topology.Vertex raise
-pub fn SlotCenterToCenter::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn SlotCenterToCenter::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn SlotCenterToCenter::volume(Self) -> Double
 pub fn SlotCenterToCenter::wire(Self) -> @topology.Wire raise
-pub fn SlotCenterToCenter::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn SlotCenterToCenter::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for SlotCenterToCenter
 pub impl @topology.ShapeLike for SlotCenterToCenter
 pub impl Show for SlotCenterToCenter
@@ -4982,16 +5026,17 @@ pub fn SlotCurve::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn SlotCurve::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn SlotCurve::edge(Self) -> @topology.Edge raise
 pub fn SlotCurve::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn SlotCurve::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn SlotCurve::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn SlotCurve::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn SlotCurve::face(Self) -> @topology.Face raise
-pub fn SlotCurve::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn SlotCurve::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn SlotCurve::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn SlotCurve::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] SlotCurve::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn SlotCurve::geom_type(Self) -> @enums.GeomType raise
 pub fn SlotCurve::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn SlotCurve::hash_code(Self) -> Int64
+pub fn SlotCurve::history(Self) -> @topology.ShapeHistory?
 pub fn SlotCurve::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCurve::is_empty(Self) -> Bool
 pub fn SlotCurve::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -5026,10 +5071,10 @@ pub fn SlotCurve::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn SlotCurve::shape_data(Self) -> @topology.ShapeData
 pub fn SlotCurve::shape_type(Self) -> @topology.ShapeType
 pub fn SlotCurve::shell(Self) -> @topology.Shell raise
-pub fn SlotCurve::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn SlotCurve::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn SlotCurve::sketch(Self) -> Sketch
 pub fn SlotCurve::solid(Self) -> @topology.Solid raise
-pub fn SlotCurve::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn SlotCurve::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn SlotCurve::static_moments(Self) -> (Double, Double, Double) raise
 pub fn SlotCurve::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCurve::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -5038,10 +5083,10 @@ pub fn SlotCurve::topo_owner(Self) -> @topology.Shape?
 pub fn SlotCurve::topo_parent(Self) -> @topology.Shape?
 pub fn SlotCurve::translate(Self, @geometry.Vector) -> Self raise
 pub fn SlotCurve::vertex(Self) -> @topology.Vertex raise
-pub fn SlotCurve::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn SlotCurve::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn SlotCurve::volume(Self) -> Double
 pub fn SlotCurve::wire(Self) -> @topology.Wire raise
-pub fn SlotCurve::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn SlotCurve::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for SlotCurve
 pub impl @topology.ShapeLike for SlotCurve
 pub impl Show for SlotCurve
@@ -5073,16 +5118,17 @@ pub fn SlotOverall::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn SlotOverall::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn SlotOverall::edge(Self) -> @topology.Edge raise
 pub fn SlotOverall::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn SlotOverall::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn SlotOverall::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn SlotOverall::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn SlotOverall::face(Self) -> @topology.Face raise
-pub fn SlotOverall::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn SlotOverall::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn SlotOverall::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn SlotOverall::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] SlotOverall::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn SlotOverall::geom_type(Self) -> @enums.GeomType raise
 pub fn SlotOverall::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn SlotOverall::hash_code(Self) -> Int64
+pub fn SlotOverall::history(Self) -> @topology.ShapeHistory?
 pub fn SlotOverall::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotOverall::is_empty(Self) -> Bool
 pub fn SlotOverall::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -5117,10 +5163,10 @@ pub fn SlotOverall::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn SlotOverall::shape_data(Self) -> @topology.ShapeData
 pub fn SlotOverall::shape_type(Self) -> @topology.ShapeType
 pub fn SlotOverall::shell(Self) -> @topology.Shell raise
-pub fn SlotOverall::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn SlotOverall::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn SlotOverall::sketch(Self) -> Sketch
 pub fn SlotOverall::solid(Self) -> @topology.Solid raise
-pub fn SlotOverall::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn SlotOverall::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn SlotOverall::static_moments(Self) -> (Double, Double, Double) raise
 pub fn SlotOverall::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotOverall::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -5129,10 +5175,10 @@ pub fn SlotOverall::topo_owner(Self) -> @topology.Shape?
 pub fn SlotOverall::topo_parent(Self) -> @topology.Shape?
 pub fn SlotOverall::translate(Self, @geometry.Vector) -> Self raise
 pub fn SlotOverall::vertex(Self) -> @topology.Vertex raise
-pub fn SlotOverall::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn SlotOverall::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn SlotOverall::volume(Self) -> Double
 pub fn SlotOverall::wire(Self) -> @topology.Wire raise
-pub fn SlotOverall::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn SlotOverall::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for SlotOverall
 pub impl @topology.ShapeLike for SlotOverall
 pub impl Show for SlotOverall
@@ -5165,15 +5211,16 @@ pub fn Sphere::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Sphere::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Sphere::edge(Self) -> @topology.Edge raise
 pub fn Sphere::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Sphere::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Sphere::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Sphere::face(Self) -> @topology.Face raise
-pub fn Sphere::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Sphere::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Sphere::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
 pub fn Sphere::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Sphere::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Part raise
 pub fn Sphere::geom_type(Self) -> @enums.GeomType raise
 pub fn Sphere::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Sphere::hash_code(Self) -> Int64
+pub fn Sphere::history(Self) -> @topology.ShapeHistory?
 pub fn Sphere::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Sphere::is_empty(Self) -> Bool
 pub fn Sphere::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -5208,9 +5255,9 @@ pub fn Sphere::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Sphere::shape_data(Self) -> @topology.ShapeData
 pub fn Sphere::shape_type(Self) -> @topology.ShapeType
 pub fn Sphere::shell(Self) -> @topology.Shell raise
-pub fn Sphere::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Sphere::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Sphere::solid(Self) -> @topology.Solid raise
-pub fn Sphere::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Sphere::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Sphere::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Sphere::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Sphere::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -5219,10 +5266,10 @@ pub fn Sphere::topo_owner(Self) -> @topology.Shape?
 pub fn Sphere::topo_parent(Self) -> @topology.Shape?
 pub fn Sphere::translate(Self, @geometry.Vector) -> Self raise
 pub fn Sphere::vertex(Self) -> @topology.Vertex raise
-pub fn Sphere::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Sphere::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Sphere::volume(Self) -> Double
 pub fn Sphere::wire(Self) -> @topology.Wire raise
-pub fn Sphere::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Sphere::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Sphere
 pub impl @topology.Mixin3D for Sphere
 pub impl @topology.ShapeLike for Sphere
@@ -5262,16 +5309,17 @@ pub fn Spline::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Do
 pub fn Spline::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn Spline::edge(Self) -> @topology.Edge raise
 pub fn Spline::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Spline::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Spline::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Spline::end_point(Self) -> @geometry.Vector raise
 pub fn Spline::face(Self) -> @topology.Face raise
-pub fn Spline::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Spline::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Spline::fix(Self) -> Self raise
 pub fn Spline::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn Spline::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn Spline::geom_type(Self) -> @enums.GeomType raise
 pub fn Spline::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Spline::hash_code(Self) -> Int64
+pub fn Spline::history(Self) -> @topology.ShapeHistory?
 pub fn Spline::is_closed(Self) -> Bool raise
 pub fn Spline::is_empty(Self) -> Bool
 pub fn Spline::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -5317,9 +5365,9 @@ pub fn Spline::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Spline::shape_data(Self) -> @topology.ShapeData
 pub fn Spline::shape_type(Self) -> @topology.ShapeType
 pub fn Spline::shell(Self) -> @topology.Shell raise
-pub fn Spline::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Spline::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Spline::solid(Self) -> @topology.Solid raise
-pub fn Spline::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Spline::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Spline::start_point(Self) -> @geometry.Vector raise
 pub fn Spline::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Spline::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -5333,10 +5381,10 @@ pub fn Spline::topo_parent(Self) -> @topology.Shape?
 pub fn Spline::translate(Self, @geometry.Vector) -> Self raise
 pub fn Spline::trim(Self, Double, Double) -> Self raise
 pub fn Spline::vertex(Self) -> @topology.Vertex raise
-pub fn Spline::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Spline::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Spline::volume(Self) -> Double
 pub fn Spline::wire(Self) -> @topology.Wire raise
-pub fn Spline::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Spline::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Spline
 pub impl @topology.Mixin1D for Spline
 pub impl @topology.ShapeLike for Spline
@@ -5369,16 +5417,17 @@ pub fn Superellipse::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Superellipse::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Superellipse::edge(Self) -> @topology.Edge raise
 pub fn Superellipse::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Superellipse::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Superellipse::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Superellipse::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Superellipse::face(Self) -> @topology.Face raise
-pub fn Superellipse::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Superellipse::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Superellipse::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Superellipse::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Superellipse::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Superellipse::geom_type(Self) -> @enums.GeomType raise
 pub fn Superellipse::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Superellipse::hash_code(Self) -> Int64
+pub fn Superellipse::history(Self) -> @topology.ShapeHistory?
 pub fn Superellipse::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Superellipse::is_empty(Self) -> Bool
 pub fn Superellipse::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -5413,10 +5462,10 @@ pub fn Superellipse::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Superellipse::shape_data(Self) -> @topology.ShapeData
 pub fn Superellipse::shape_type(Self) -> @topology.ShapeType
 pub fn Superellipse::shell(Self) -> @topology.Shell raise
-pub fn Superellipse::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Superellipse::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Superellipse::sketch(Self) -> Sketch
 pub fn Superellipse::solid(Self) -> @topology.Solid raise
-pub fn Superellipse::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Superellipse::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Superellipse::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Superellipse::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Superellipse::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -5425,10 +5474,10 @@ pub fn Superellipse::topo_owner(Self) -> @topology.Shape?
 pub fn Superellipse::topo_parent(Self) -> @topology.Shape?
 pub fn Superellipse::translate(Self, @geometry.Vector) -> Self raise
 pub fn Superellipse::vertex(Self) -> @topology.Vertex raise
-pub fn Superellipse::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Superellipse::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Superellipse::volume(Self) -> Double
 pub fn Superellipse::wire(Self) -> @topology.Wire raise
-pub fn Superellipse::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Superellipse::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Superellipse
 pub impl @topology.ShapeLike for Superellipse
 pub impl Show for Superellipse
@@ -5467,16 +5516,17 @@ pub fn TangentArc::distance_to_with_closest_points(Self, &@topology.AnyShape) ->
 pub fn TangentArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn TangentArc::edge(Self) -> @topology.Edge raise
 pub fn TangentArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn TangentArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn TangentArc::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn TangentArc::end_point(Self) -> @geometry.Vector raise
 pub fn TangentArc::face(Self) -> @topology.Face raise
-pub fn TangentArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn TangentArc::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn TangentArc::fix(Self) -> Self raise
 pub fn TangentArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn TangentArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn TangentArc::geom_type(Self) -> @enums.GeomType raise
 pub fn TangentArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn TangentArc::hash_code(Self) -> Int64
+pub fn TangentArc::history(Self) -> @topology.ShapeHistory?
 pub fn TangentArc::is_closed(Self) -> Bool raise
 pub fn TangentArc::is_empty(Self) -> Bool
 pub fn TangentArc::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -5522,9 +5572,9 @@ pub fn TangentArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn TangentArc::shape_data(Self) -> @topology.ShapeData
 pub fn TangentArc::shape_type(Self) -> @topology.ShapeType
 pub fn TangentArc::shell(Self) -> @topology.Shell raise
-pub fn TangentArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn TangentArc::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn TangentArc::solid(Self) -> @topology.Solid raise
-pub fn TangentArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn TangentArc::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn TangentArc::start_point(Self) -> @geometry.Vector raise
 pub fn TangentArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn TangentArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -5538,10 +5588,10 @@ pub fn TangentArc::topo_parent(Self) -> @topology.Shape?
 pub fn TangentArc::translate(Self, @geometry.Vector) -> Self raise
 pub fn TangentArc::trim(Self, Double, Double) -> Self raise
 pub fn TangentArc::vertex(Self) -> @topology.Vertex raise
-pub fn TangentArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn TangentArc::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn TangentArc::volume(Self) -> Double
 pub fn TangentArc::wire(Self) -> @topology.Wire raise
-pub fn TangentArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn TangentArc::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for TangentArc
 pub impl @topology.Mixin1D for TangentArc
 pub impl @topology.ShapeLike for TangentArc
@@ -5574,16 +5624,17 @@ pub fn TechnicalDrawing::distance_to_point(Self, @geometry.Vector) -> Double rai
 pub fn TechnicalDrawing::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn TechnicalDrawing::edge(Self) -> @topology.Edge raise
 pub fn TechnicalDrawing::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn TechnicalDrawing::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn TechnicalDrawing::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn TechnicalDrawing::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn TechnicalDrawing::face(Self) -> @topology.Face raise
-pub fn TechnicalDrawing::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn TechnicalDrawing::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn TechnicalDrawing::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn TechnicalDrawing::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] TechnicalDrawing::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn TechnicalDrawing::geom_type(Self) -> @enums.GeomType raise
 pub fn TechnicalDrawing::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn TechnicalDrawing::hash_code(Self) -> Int64
+pub fn TechnicalDrawing::history(Self) -> @topology.ShapeHistory?
 pub fn TechnicalDrawing::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn TechnicalDrawing::is_empty(Self) -> Bool
 pub fn TechnicalDrawing::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -5618,10 +5669,10 @@ pub fn TechnicalDrawing::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn TechnicalDrawing::shape_data(Self) -> @topology.ShapeData
 pub fn TechnicalDrawing::shape_type(Self) -> @topology.ShapeType
 pub fn TechnicalDrawing::shell(Self) -> @topology.Shell raise
-pub fn TechnicalDrawing::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn TechnicalDrawing::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn TechnicalDrawing::sketch(Self) -> Sketch
 pub fn TechnicalDrawing::solid(Self) -> @topology.Solid raise
-pub fn TechnicalDrawing::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn TechnicalDrawing::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn TechnicalDrawing::static_moments(Self) -> (Double, Double, Double) raise
 pub fn TechnicalDrawing::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn TechnicalDrawing::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -5630,10 +5681,10 @@ pub fn TechnicalDrawing::topo_owner(Self) -> @topology.Shape?
 pub fn TechnicalDrawing::topo_parent(Self) -> @topology.Shape?
 pub fn TechnicalDrawing::translate(Self, @geometry.Vector) -> Self raise
 pub fn TechnicalDrawing::vertex(Self) -> @topology.Vertex raise
-pub fn TechnicalDrawing::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn TechnicalDrawing::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn TechnicalDrawing::volume(Self) -> Double
 pub fn TechnicalDrawing::wire(Self) -> @topology.Wire raise
-pub fn TechnicalDrawing::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn TechnicalDrawing::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for TechnicalDrawing
 pub impl @topology.ShapeLike for TechnicalDrawing
 pub impl Show for TechnicalDrawing
@@ -5674,16 +5725,17 @@ pub fn Text::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Text::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Text::edge(Self) -> @topology.Edge raise
 pub fn Text::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Text::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Text::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Text::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Text::face(Self) -> @topology.Face raise
-pub fn Text::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Text::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Text::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Text::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Text::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Text::geom_type(Self) -> @enums.GeomType raise
 pub fn Text::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Text::hash_code(Self) -> Int64
+pub fn Text::history(Self) -> @topology.ShapeHistory?
 pub fn Text::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Text::is_empty(Self) -> Bool
 pub fn Text::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -5718,10 +5770,10 @@ pub fn Text::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Text::shape_data(Self) -> @topology.ShapeData
 pub fn Text::shape_type(Self) -> @topology.ShapeType
 pub fn Text::shell(Self) -> @topology.Shell raise
-pub fn Text::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Text::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Text::sketch(Self) -> Sketch
 pub fn Text::solid(Self) -> @topology.Solid raise
-pub fn Text::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Text::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Text::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Text::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Text::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -5730,10 +5782,10 @@ pub fn Text::topo_owner(Self) -> @topology.Shape?
 pub fn Text::topo_parent(Self) -> @topology.Shape?
 pub fn Text::translate(Self, @geometry.Vector) -> Self raise
 pub fn Text::vertex(Self) -> @topology.Vertex raise
-pub fn Text::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Text::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Text::volume(Self) -> Double
 pub fn Text::wire(Self) -> @topology.Wire raise
-pub fn Text::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Text::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Text
 pub impl @topology.ShapeLike for Text
 pub impl Show for Text
@@ -5772,16 +5824,17 @@ pub fn ThreePointArc::distance_to_with_closest_points(Self, &@topology.AnyShape)
 pub fn ThreePointArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
 pub fn ThreePointArc::edge(Self) -> @topology.Edge raise
 pub fn ThreePointArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn ThreePointArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn ThreePointArc::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn ThreePointArc::end_point(Self) -> @geometry.Vector raise
 pub fn ThreePointArc::face(Self) -> @topology.Face raise
-pub fn ThreePointArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn ThreePointArc::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn ThreePointArc::fix(Self) -> Self raise
 pub fn ThreePointArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
 pub fn ThreePointArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
 pub fn ThreePointArc::geom_type(Self) -> @enums.GeomType raise
 pub fn ThreePointArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn ThreePointArc::hash_code(Self) -> Int64
+pub fn ThreePointArc::history(Self) -> @topology.ShapeHistory?
 pub fn ThreePointArc::is_closed(Self) -> Bool raise
 pub fn ThreePointArc::is_empty(Self) -> Bool
 pub fn ThreePointArc::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -5827,9 +5880,9 @@ pub fn ThreePointArc::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn ThreePointArc::shape_data(Self) -> @topology.ShapeData
 pub fn ThreePointArc::shape_type(Self) -> @topology.ShapeType
 pub fn ThreePointArc::shell(Self) -> @topology.Shell raise
-pub fn ThreePointArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn ThreePointArc::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn ThreePointArc::solid(Self) -> @topology.Solid raise
-pub fn ThreePointArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn ThreePointArc::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn ThreePointArc::start_point(Self) -> @geometry.Vector raise
 pub fn ThreePointArc::static_moments(Self) -> (Double, Double, Double) raise
 pub fn ThreePointArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
@@ -5843,10 +5896,10 @@ pub fn ThreePointArc::topo_parent(Self) -> @topology.Shape?
 pub fn ThreePointArc::translate(Self, @geometry.Vector) -> Self raise
 pub fn ThreePointArc::trim(Self, Double, Double) -> Self raise
 pub fn ThreePointArc::vertex(Self) -> @topology.Vertex raise
-pub fn ThreePointArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn ThreePointArc::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn ThreePointArc::volume(Self) -> Double
 pub fn ThreePointArc::wire(Self) -> @topology.Wire raise
-pub fn ThreePointArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn ThreePointArc::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for ThreePointArc
 pub impl @topology.Mixin1D for ThreePointArc
 pub impl @topology.ShapeLike for ThreePointArc
@@ -5880,15 +5933,16 @@ pub fn Torus::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Torus::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Torus::edge(Self) -> @topology.Edge raise
 pub fn Torus::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Torus::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Torus::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Torus::face(Self) -> @topology.Face raise
-pub fn Torus::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Torus::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Torus::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
 pub fn Torus::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Torus::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Part raise
 pub fn Torus::geom_type(Self) -> @enums.GeomType raise
 pub fn Torus::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Torus::hash_code(Self) -> Int64
+pub fn Torus::history(Self) -> @topology.ShapeHistory?
 pub fn Torus::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Torus::is_empty(Self) -> Bool
 pub fn Torus::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -5923,9 +5977,9 @@ pub fn Torus::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Torus::shape_data(Self) -> @topology.ShapeData
 pub fn Torus::shape_type(Self) -> @topology.ShapeType
 pub fn Torus::shell(Self) -> @topology.Shell raise
-pub fn Torus::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Torus::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Torus::solid(Self) -> @topology.Solid raise
-pub fn Torus::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Torus::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Torus::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Torus::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Torus::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -5934,10 +5988,10 @@ pub fn Torus::topo_owner(Self) -> @topology.Shape?
 pub fn Torus::topo_parent(Self) -> @topology.Shape?
 pub fn Torus::translate(Self, @geometry.Vector) -> Self raise
 pub fn Torus::vertex(Self) -> @topology.Vertex raise
-pub fn Torus::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Torus::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Torus::volume(Self) -> Double
 pub fn Torus::wire(Self) -> @topology.Wire raise
-pub fn Torus::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Torus::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Torus
 pub impl @topology.Mixin3D for Torus
 pub impl @topology.ShapeLike for Torus
@@ -5970,16 +6024,17 @@ pub fn Trapezoid::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Trapezoid::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Trapezoid::edge(Self) -> @topology.Edge raise
 pub fn Trapezoid::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Trapezoid::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Trapezoid::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Trapezoid::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Trapezoid::face(Self) -> @topology.Face raise
-pub fn Trapezoid::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Trapezoid::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Trapezoid::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Trapezoid::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Trapezoid::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Trapezoid::geom_type(Self) -> @enums.GeomType raise
 pub fn Trapezoid::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Trapezoid::hash_code(Self) -> Int64
+pub fn Trapezoid::history(Self) -> @topology.ShapeHistory?
 pub fn Trapezoid::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Trapezoid::is_empty(Self) -> Bool
 pub fn Trapezoid::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -6014,10 +6069,10 @@ pub fn Trapezoid::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Trapezoid::shape_data(Self) -> @topology.ShapeData
 pub fn Trapezoid::shape_type(Self) -> @topology.ShapeType
 pub fn Trapezoid::shell(Self) -> @topology.Shell raise
-pub fn Trapezoid::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Trapezoid::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Trapezoid::sketch(Self) -> Sketch
 pub fn Trapezoid::solid(Self) -> @topology.Solid raise
-pub fn Trapezoid::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Trapezoid::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Trapezoid::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Trapezoid::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Trapezoid::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -6026,10 +6081,10 @@ pub fn Trapezoid::topo_owner(Self) -> @topology.Shape?
 pub fn Trapezoid::topo_parent(Self) -> @topology.Shape?
 pub fn Trapezoid::translate(Self, @geometry.Vector) -> Self raise
 pub fn Trapezoid::vertex(Self) -> @topology.Vertex raise
-pub fn Trapezoid::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Trapezoid::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Trapezoid::volume(Self) -> Double
 pub fn Trapezoid::wire(Self) -> @topology.Wire raise
-pub fn Trapezoid::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Trapezoid::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Trapezoid
 pub impl @topology.ShapeLike for Trapezoid
 pub impl Show for Trapezoid
@@ -6061,16 +6116,17 @@ pub fn Triangle::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Triangle::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Triangle::edge(Self) -> @topology.Edge raise
 pub fn Triangle::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Triangle::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Triangle::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Triangle::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
 pub fn Triangle::face(Self) -> @topology.Face raise
-pub fn Triangle::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Triangle::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Triangle::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
 pub fn Triangle::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Triangle::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
 pub fn Triangle::geom_type(Self) -> @enums.GeomType raise
 pub fn Triangle::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Triangle::hash_code(Self) -> Int64
+pub fn Triangle::history(Self) -> @topology.ShapeHistory?
 pub fn Triangle::intersect(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Triangle::is_empty(Self) -> Bool
 pub fn Triangle::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -6105,10 +6161,10 @@ pub fn Triangle::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Triangle::shape_data(Self) -> @topology.ShapeData
 pub fn Triangle::shape_type(Self) -> @topology.ShapeType
 pub fn Triangle::shell(Self) -> @topology.Shell raise
-pub fn Triangle::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Triangle::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Triangle::sketch(Self) -> Sketch
 pub fn Triangle::solid(Self) -> @topology.Solid raise
-pub fn Triangle::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Triangle::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Triangle::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Triangle::sub(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Triangle::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -6117,10 +6173,10 @@ pub fn Triangle::topo_owner(Self) -> @topology.Shape?
 pub fn Triangle::topo_parent(Self) -> @topology.Shape?
 pub fn Triangle::translate(Self, @geometry.Vector) -> Self raise
 pub fn Triangle::vertex(Self) -> @topology.Vertex raise
-pub fn Triangle::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Triangle::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Triangle::volume(Self) -> Double
 pub fn Triangle::wire(Self) -> @topology.Wire raise
-pub fn Triangle::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Triangle::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Triangle
 pub impl @topology.ShapeLike for Triangle
 pub impl Show for Triangle
@@ -6158,15 +6214,16 @@ pub fn Wedge::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Wedge::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Wedge::edge(Self) -> @topology.Edge raise
 pub fn Wedge::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
-pub fn Wedge::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Wedge::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn Wedge::face(Self) -> @topology.Face raise
-pub fn Wedge::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Wedge::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn Wedge::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
 pub fn Wedge::fix(Self) -> Self raise
 pub fn[T : @topology.AnyShape] Wedge::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Part raise
 pub fn Wedge::geom_type(Self) -> @enums.GeomType raise
 pub fn Wedge::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
 pub fn Wedge::hash_code(Self) -> Int64
+pub fn Wedge::history(Self) -> @topology.ShapeHistory?
 pub fn Wedge::intersect(Self, &@topology.AnyShape) -> Part raise
 pub fn Wedge::is_empty(Self) -> Bool
 pub fn Wedge::is_equal(Self, &@topology.AnyShape) -> Bool
@@ -6201,9 +6258,9 @@ pub fn Wedge::set_position(Self, @geometry.Vector) -> Unit raise
 pub fn Wedge::shape_data(Self) -> @topology.ShapeData
 pub fn Wedge::shape_type(Self) -> @topology.ShapeType
 pub fn Wedge::shell(Self) -> @topology.Shell raise
-pub fn Wedge::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Wedge::shells(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Shell] raise
 pub fn Wedge::solid(Self) -> @topology.Solid raise
-pub fn Wedge::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Wedge::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
 pub fn Wedge::static_moments(Self) -> (Double, Double, Double) raise
 pub fn Wedge::sub(Self, &@topology.AnyShape) -> Part raise
 pub fn Wedge::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
@@ -6212,10 +6269,10 @@ pub fn Wedge::topo_owner(Self) -> @topology.Shape?
 pub fn Wedge::topo_parent(Self) -> @topology.Shape?
 pub fn Wedge::translate(Self, @geometry.Vector) -> Self raise
 pub fn Wedge::vertex(Self) -> @topology.Vertex raise
-pub fn Wedge::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Wedge::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn Wedge::volume(Self) -> Double
 pub fn Wedge::wire(Self) -> @topology.Wire raise
-pub fn Wedge::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub fn Wedge::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Wedge
 pub impl @topology.Mixin3D for Wedge
 pub impl @topology.ShapeLike for Wedge

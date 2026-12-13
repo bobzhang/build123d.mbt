@@ -7,8 +7,9 @@
 // shim/sheet_shim.cpp. The parameters, the flat pattern's record and the
 // operations are in src/build123d (sheet_utils.mbt, operations_sheet.mbt).
 //
-// Not ported: ShapeHistory (the shell's record of what became of each face);
-// the builder works out what an operation changed from the faces instead.
+// A sheet carries the ShapeHistory of what became of each face (history.mbt):
+// the sewing, chained after whatever boolean made a face from a previous
+// one, so BuildSheet answers Select.LAST and Select.NEW from it.
 
 ///|
 /// The faces of `parent` (by default the shape the edge was taken from)
@@ -211,8 +212,11 @@ pub fn merge_coplanar_faces(
           first.distance_to(second) > @geometry.tolerance {
           continue
         }
-        let fused = first.fuse([second]).clean().faces()
+        let union = first.fuse([second]).clean()
+        let fused = union.faces()
         if fused.length() == 1 {
+          // the face carries the record of the fuse that made it
+          fused[0].data.made_by(union.history())
           merged[i] = fused[0]
           movable[i] = true
           merged.remove(j) |> ignore
@@ -248,11 +252,24 @@ pub fn Shell::make_sheet(
       _ => faces
     }
   }
-  Shell::sewn_sheet(faces)
+  // a fused face carries the record of its fuse, a trimmed one of its cut
+  let records = []
+  for face in faces {
+    if face.data.history is Some(h) {
+      records.push(h)
+    }
+  }
+  Shell::sewn_sheet(faces, records)
 }
 
 ///|
-fn Shell::sewn_sheet(faces : Array[Face]) -> Shell raise {
+/// Sew faces into a sheet, check the invariant, and record the sewing
+/// after `records`, the histories of whatever booleans made `faces` from
+/// the sheet's previous faces (build123d `_sewn_sheet`).
+fn Shell::sewn_sheet(
+  faces : Array[Face],
+  records : Array[ShapeHistory],
+) -> Shell raise {
   if faces.is_empty() {
     return { data: ShapeData::empty() }
   }
@@ -271,8 +288,9 @@ fn Shell::sewn_sheet(faces : Array[Face]) -> Shell raise {
     }
   }
   let sewn = Shape::cast_raw(
-    check(raw_sew_faces(raws_of(faces), @geometry.tolerance)),
+    check(raw_sew_recorded(raws_of(faces), @geometry.tolerance)),
   )
+  let sewing = taken_history(faces.map(f => f.data.raw), [])
   let shell : Shell = match sewn {
     Face(f) => Shell::from_face(f)
     Shell(s) => s
@@ -286,6 +304,11 @@ fn Shell::sewn_sheet(faces : Array[Face]) -> Shell raise {
       raise value_error("Sheet faces produced non-manifold topology")
     }
   }
+  let record = ShapeHistory::new()
+  for earlier in records {
+    ignore(record.merge(Some(earlier)))
+  }
+  shell.data.made_by(Some(record.merge(sewing)))
   shell
 }
 
@@ -295,6 +318,7 @@ fn Shell::sewn_sheet(faces : Array[Face]) -> Shell raise {
 /// only the planar sheet faces it is coplanar with.
 pub fn Shell::cut_sheet(self : Shell, cutters : Array[Shape]) -> Shell raise {
   let mut remaining = self.faces().to_array()
+  let records = []
   let solids : Array[&AnyShape] = []
   let planes : Array[Face] = []
   for cutter in cutters {
@@ -306,7 +330,11 @@ pub fn Shell::cut_sheet(self : Shell, cutters : Array[Shape]) -> Shell raise {
   if solids.length() > 0 {
     let trimmed = []
     for face in remaining {
-      trimmed.append(face.cut(solids).faces().to_array())
+      let result = face.cut(solids)
+      trimmed.append(result.faces().to_array())
+      if result.history() is Some(h) {
+        records.push(h)
+      }
     }
     remaining = trimmed
   }
@@ -327,7 +355,11 @@ pub fn Shell::cut_sheet(self : Shell, cutters : Array[Shape]) -> Shell raise {
         trimmed.push(face)
         continue
       }
-      trimmed.append(face.cut(matching).faces().to_array())
+      let result = face.cut(matching)
+      trimmed.append(result.faces().to_array())
+      if result.history() is Some(h) {
+        records.push(h)
+      }
     }
     if used.iter().any(u => !u) {
       raise value_error(
@@ -336,7 +368,7 @@ pub fn Shell::cut_sheet(self : Shell, cutters : Array[Shape]) -> Shell raise {
     }
     remaining = trimmed
   }
-  Shell::sewn_sheet(remaining)
+  Shell::sewn_sheet(remaining, records)
 }
 
 ///|

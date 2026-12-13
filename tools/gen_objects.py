@@ -127,7 +127,7 @@ def gen(name, base):
     w(f"///|\npub impl @topology.ShapeLike for {name} with center(self) {{\n  self.base.center()\n}}\n")
     w(f"///|\npub impl @topology.ShapeLike for {name} with volume(self) {{\n  self.base.volume()\n}}\n")
     if base in ("Wire",):
-        w(f"///|\npub impl @topology.ShapeLike for {name} with edges(self) {{\n  self.base.edges()\n}}\n")
+        w(f"///|\npub impl @topology.ShapeLike for {name} with edges(self, select? = All) {{\n  self.base.edges(select~)\n}}\n")
     for mixin in b["mixins"]:
         if mixin == "Mixin1D":
             w(f"///|\npub impl @topology.Mixin1D for {name} with position_at(\n  self,\n  position,\n  position_mode? = Parameter,\n) {{\n  self.base.position_at(position, position_mode~)\n}}\n")

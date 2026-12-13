@@ -2,6 +2,7 @@
 // queries, surfaces from curves and points, sewing, offsets, 2D fillets and
 // chamfers, splitting, projecting, sweeping 1D profiles).
 #include "occt_util.hpp"
+#include "history.hpp"
 #include "topo_api.h"
 
 #include <BOPAlgo_Splitter.hxx>
@@ -655,7 +656,9 @@ void *tp_wire_fillet_2d(const void *w, const void *const *vertices, int vertices
       g_error = "An internal error occurred creating the fillet";
       return nullptr;
     }
-    return wrap(BRepTools::OuterWire(TopoDS::Face(filleted)));
+    TopoDS_Wire outer = BRepTools::OuterWire(TopoDS::Face(filleted));
+    record_algorithm(builder, one_shape_list(S(w)), outer);  // ShapeHistory.from_algorithm
+    return wrap(outer);
   });
 }
 
@@ -699,7 +702,9 @@ void *tp_wire_chamfer_2d(const void *w, const void *const *vertices, int vertice
       g_error = "An internal error occurred creating the chamfer";
       return nullptr;
     }
-    return wrap(BRepTools::OuterWire(TopoDS::Face(chamfered)));
+    TopoDS_Wire outer = BRepTools::OuterWire(TopoDS::Face(chamfered));
+    record_algorithm(builder, one_shape_list(S(w)), outer);  // ShapeHistory.from_algorithm
+    return wrap(outer);
   });
 }
 

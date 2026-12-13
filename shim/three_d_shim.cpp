@@ -3,6 +3,7 @@
 // extrusions, multi-section sweeps, ...), and Compound and Vertex extras
 // (shape_core, three_d, composite, zero_d, utils).
 #include "occt_util.hpp"
+#include "history.hpp"
 #include "topo_api.h"
 
 #include <array>
@@ -457,6 +458,7 @@ void *tp_split(const void *s, const void *const *tools, int tools_count, double 
     splitter.SetArguments(arguments);
     splitter.SetTools(list_from(tool_shapes));
     splitter.Build();
+    record_history(splitter.History());  // ShapeHistory.from_boolean
     TopoDS_Shape result = splitter.Shape();
     if (result.ShapeType() == TopAbs_COMPOUND) result = unwrap(result, true);
     if (keep_all) return wrap(compound_of(top_level(result)));
