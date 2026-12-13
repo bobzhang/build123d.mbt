@@ -110,6 +110,44 @@ fn run() -> Unit raise {
   ])
   println("square-to-round adapter: volume = \{adapter.volume()}")
   report("loft valid", adapter.is_valid())
+  algebra_and_builders()
+}
+
+///|
+/// The same flanged bracket twice: in build123d's algebra mode and in its
+/// builder mode.
+fn algebra_and_builders() -> Unit raise {
+  println("7. algebra and builder modes")
+  let base = @build123d.Box(40, 30, 6, align=Some((Center, Center, Min)))
+  let holes = @build123d.Cylinder(2.5, 20).at_each(
+    @build123d.GridLocations(30, 20, 2, 2),
+  )
+  let boss = @build123d.Cylinder(8, 14, align=Some((Center, Center, Min)))
+  let algebra = base.cut(holes).add(boss).sub(@build123d.Cylinder(4, 40))
+  let built = @build123d.BuildPart(b => {
+    b.add(@build123d.Box(40, 30, 6, align=Some((Center, Center, Min))))
+    b.locate(@build123d.GridLocations(30, 20, 2, 2), () => {
+      b.sub(@build123d.Cylinder(2.5, 20))
+    })
+    let top = b.faces().sort_by(@geometry.Axis::z())[-1]
+    ignore(b.sketch(s => s.add(@build123d.Circle(8)), on=[top.to_plane()]))
+    ignore(b.extrude(amount=8))
+    b.sub(@build123d.Cylinder(4, 40))
+  })
+  let part = built.part()
+  println("bracket: algebra volume = \{algebra.volume()}, builder volume = \{part.volume()}")
+  report("algebra and builder agree", approx(algebra.volume(), part.volume(), 1.0e-6))
+  report("bracket valid", part.is_valid())
+  let plate = @build123d.BuildSketch(s => {
+    s.add(@build123d.RectangleRounded(30, 20, 4))
+    s.locate(@build123d.PolarLocations(6, 6), () => {
+      s.sub(@build123d.RegularPolygon(1.5, 6))
+    })
+  })
+  let tray = plate.sketch().extrude(amount=3)
+  println("hex-pocket plate: \{tray.faces().length()} faces")
+  // 4 flat and 4 rounded sides, top and bottom, and 6 walls in each hole
+  report("six hexagonal holes", tray.faces().length() == 8 + 2 + 6 * 6)
 }
 
 ///|

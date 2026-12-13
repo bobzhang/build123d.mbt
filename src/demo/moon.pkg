@@ -1,6 +1,7 @@
 import {
   "bobzhang/build123d/topology",
   "bobzhang/build123d/geometry",
+  "bobzhang/build123d/build123d",
   "moonbitlang/core/math",
 }
 
