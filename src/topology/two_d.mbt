@@ -7,8 +7,8 @@
 // OcctError with build123d's message; ValueError and TypeError become
 // @geometry.ValueError.
 //
-// Not ported: make_gordon_surface (needs the ocp_gordon curve-network
-// interpolation). convexity and interior_point are in convexity.mbt, unfold
+// make_gordon_surface is in gordon.mbt (the interpolation is the ocp_gordon
+// module). convexity and interior_point are in convexity.mbt, unfold
 // and the sheet-metal helpers in sheet.mbt. axes_of_symmetry is in uv.mbt, silhouette_edges and
 // Hit.VISIBLE projections in silhouette.mbt, wrap, wrap_faces, uv_frame
 // and uv_face in uv_write.mbt, and offset_2d of non-planar faces in

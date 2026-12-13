@@ -14,6 +14,8 @@ void tp_shape_free(void *s);
 
 int tp_face_convexity(const void *f);
 int tp_vertex_corner_convexity(const void *v, const void *f);
+int tp_edge_gordon_bspline(const void *edge);
+void *tp_make_bspline_face(double *data);
 int tp_read_file(const char *path);
 int tp_write_file(const char *path, const char *data, int length);
 int tp_temp_dir(void);
@@ -315,6 +317,16 @@ MOONBIT_FFI_EXPORT int32_t mbt_tp_face_convexity(raw_shape *f) {
 MOONBIT_FFI_EXPORT int32_t mbt_tp_vertex_corner_convexity(raw_shape *v, raw_shape *f) {
   int32_t result = tp_vertex_corner_convexity(v->shape, f->shape);
   return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_edge_gordon_bspline(raw_shape *edge) {
+  int32_t result = tp_edge_gordon_bspline(edge->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_bspline_face(double *data) {
+  void *result = tp_make_bspline_face(data);
+  return wrap(result);
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_tp_read_file(moonbit_bytes_t path) {

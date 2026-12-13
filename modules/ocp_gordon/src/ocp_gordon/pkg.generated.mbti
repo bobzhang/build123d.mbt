@@ -1,12 +1,302 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "bobzhang/ocp_gordon/ocp_gordon"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
-pub fn module_name() -> String
+pub const PAR_CHECK_TOL : Double = 1.0e-5
+
+pub const PRECISION_APPROXIMATION : Double = 1.0e-6
+
+pub const PRECISION_CONFUSION : Double = 1.0e-7
+
+pub const PRECISION_PCONFUSION : Double = 1.0e-9
+
+pub const REL_TOL_CLOSED : Double = 1.0e-8
+
+pub fn bspline_basis_mat(Int32, Array[Double], Array[Double], deriv_order? : Int32) -> Array[Array[Double]]
+
+pub fn clamp_bspline(BSplineCurve) -> BSplineCurve? raise GordonError
+
+pub fn compute_params_bspline_curve(Array[Pnt], alpha? : Double) -> Array[Double]
+
+pub fn compute_params_bspline_surf(Array[Array[Pnt]], alpha? : Double) -> (Array[Double], Array[Double])
+
+pub fn create_common_knots_vector_curve(Array[BSplineCurve], Double) -> Array[BSplineCurve] raise GordonError
+
+pub fn create_common_knots_vector_surface(Array[BSplineSurface], SurfaceDirection, tol? : Double) -> Array[BSplineSurface] raise GordonError
+
+pub fn find_first_non_zero_length_index(Array[BSplineCurve]) -> Int32
+
+pub fn flip_surface(BSplineSurface) -> BSplineSurface
+
+pub fn get_kink_parameters(BSplineCurve) -> Array[Double]
+
+pub fn get_kink_parameters_surface(BSplineSurface) -> (Array[Double], Array[Double])
+
+pub fn have_same_range(Array[BSplineCurve], Double) -> Bool
+
+pub fn insert_knot_with_multiplicity(Double, Int32, Int32, Array[Double], Array[Int32], tol? : Double) -> Unit raise GordonError
+
+pub fn interpolate_curve_network(Array[BSplineCurve], Array[BSplineCurve], tolerance? : Double) -> BSplineSurface raise GordonError
+
+pub fn interpolate_points(Array[Pnt], parameters? : Array[Double], tolerance? : Double) -> BSplineCurve raise GordonError
+
+pub fn intersect_bsplines(BSplineCurve, BSplineCurve, tolerance? : Double) -> Array[IntersectionResult] raise GordonError
+
+pub fn intersections(BSplineCurve, BSplineCurve, tolerance? : Double) -> Array[(Double, Double)] raise GordonError
+
+pub fn is_closed_points(Array[Pnt], c2_continuous? : Bool) -> Bool
+
+pub fn is_u_dir_closed(Array[Array[Pnt]], Double) -> Bool
+
+pub fn is_v_dir_closed(Array[Array[Pnt]], Double) -> Bool
+
+pub fn is_zero_length_curve(BSplineCurve, tol? : Double) -> Bool
+
+pub fn knots_from_curve_parameters(Array[Double], Int32, closed_curve? : Bool) -> Array[Double] raise GordonError
+
+pub fn linspace_with_breaks(Double, Double, Int32, Array[Double]) -> Array[Double]
+
+pub fn match_degree(Array[BSplineCurve]) -> Unit raise GordonError
+
+pub fn match_parameter_range(Array[BSplineCurve], tolerance? : Double) -> Unit raise GordonError
+
+pub fn max_distance_of_bounding_box(Array[Pnt]) -> Double
+
+pub fn points_to_surface(Array[Array[Pnt]], Array[Double], Array[Double], Bool, Bool) -> BSplineSurface raise GordonError
+
+pub fn project_point_on_curve(Pnt, BSplineCurve) -> Double
+
+pub fn reparametrize_bspline(BSplineCurve, Double, Double) -> Unit raise GordonError
+
+pub fn reparametrize_bspline_continuously_approx(BSplineCurve, Array[Double], Array[Double], Int32) -> ApproxResult raise GordonError
+
+pub fn reparametrize_bspline_simple(BSplineCurve, Double, Double) -> BSplineCurve raise GordonError
+
+pub fn scale_curve(BSplineCurve) -> Double
+
+pub fn scale_curves(Array[BSplineCurve]) -> Double
+
+pub fn scale_points(Array[Pnt]) -> Double
+
+pub fn scale_points_matrix(Array[Array[Pnt]]) -> Double
+
+pub fn to_bsplines(Array[BSplineCurve]) -> Array[BSplineCurve]
+
+pub fn trim_curve(BSplineCurve, Double, Double) -> BSplineCurve raise GordonError
+
+pub fn trimmed_to_bspline(BSplineCurve, Double, Double) -> BSplineCurve raise GordonError
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror GordonError {
+  Error(String, ErrorCode)
+  ValueError(String)
+  RuntimeError(String)
+  TypeError(String)
+  InvalidInput(String)
+  Intersection(String)
+  Compatibility(String)
+  Occt(String)
+}
+pub fn GordonError::get_code(Self) -> ErrorCode?
+pub fn GordonError::message(Self) -> String
+pub impl Show for GordonError
 
 // Types and methods
+pub struct ApproxResult {
+  curve : BSplineCurve
+  error : Double
+}
+pub fn ApproxResult::curve(Self) -> BSplineCurve
+pub fn ApproxResult::error(Self) -> Double
+
+pub struct BSplineApproxInterp {
+  // private fields
+}
+pub fn BSplineApproxInterp::fit_curve(Self, initial_params? : Array[Double]) -> ApproxResult raise GordonError
+pub fn BSplineApproxInterp::fit_curve_optimal(Self, initial_params? : Array[Double], max_iter? : Int32) -> ApproxResult raise GordonError
+pub fn BSplineApproxInterp::interpolate_point(Self, Int32, with_kink? : Bool) -> Unit raise GordonError
+pub fn BSplineApproxInterp::new(Array[Pnt], Int32, degree? : Int32, continuous_if_closed? : Bool) -> Self
+
+pub struct BSplineCurve {
+  // private fields
+}
+pub fn BSplineCurve::copy(Self) -> Self
+pub fn BSplineCurve::d1(Self, Double) -> (Pnt, Pnt)
+pub fn BSplineCurve::d2(Self, Double) -> (Pnt, Pnt, Pnt)
+pub fn BSplineCurve::degree(Self) -> Int32
+pub fn BSplineCurve::dn(Self, Double, Int32) -> Pnt
+pub fn BSplineCurve::end_point(Self) -> Pnt
+pub fn BSplineCurve::first_parameter(Self) -> Double
+pub fn BSplineCurve::increase_degree(Self, Int32) -> Unit raise GordonError
+pub fn BSplineCurve::increase_multiplicity(Self, Int32, Int32) -> Unit raise GordonError
+pub fn BSplineCurve::insert_knot(Self, Double, mult? : Int32, tolerance? : Double, add? : Bool) -> Unit raise GordonError
+pub fn BSplineCurve::insert_knots(Self, Array[Double], Array[Int32], tolerance? : Double, add? : Bool) -> Unit raise GordonError
+pub fn BSplineCurve::is_closed(Self) -> Bool
+pub fn BSplineCurve::is_cn(Self, Int32) -> Bool
+pub fn BSplineCurve::is_equal(Self, Self, Double) -> Bool
+pub fn BSplineCurve::is_periodic(Self) -> Bool
+pub fn BSplineCurve::is_rational(Self) -> Bool
+pub fn BSplineCurve::knot(Self, Int32) -> Double
+pub fn BSplineCurve::knots(Self) -> Array[Double]
+pub fn BSplineCurve::last_parameter(Self) -> Double
+pub fn BSplineCurve::multiplicities(Self) -> Array[Int32]
+pub fn BSplineCurve::multiplicity(Self, Int32) -> Int32
+pub fn BSplineCurve::nb_knots(Self) -> Int32
+pub fn BSplineCurve::nb_poles(Self) -> Int32
+pub fn BSplineCurve::new(Array[Pnt], Array[Double], Array[Int32], Int32, weights? : Array[Double], periodic? : Bool) -> Self raise GordonError
+pub fn BSplineCurve::pole(Self, Int32) -> Pnt
+pub fn BSplineCurve::poles(Self) -> Array[Pnt]
+pub fn BSplineCurve::remove_knot(Self, Int32, Int32, Double) -> Bool raise GordonError
+pub fn BSplineCurve::reverse(Self) -> Unit
+pub fn BSplineCurve::segment(Self, Double, Double, tolerance? : Double) -> Unit raise GordonError
+pub fn BSplineCurve::set_knots(Self, Array[Double]) -> Unit raise GordonError
+pub fn BSplineCurve::set_not_periodic(Self) -> Unit
+pub fn BSplineCurve::set_pole(Self, Int32, Pnt) -> Unit
+pub fn BSplineCurve::start_point(Self) -> Pnt
+pub fn BSplineCurve::value(Self, Double) -> Pnt
+pub fn BSplineCurve::weight(Self, Int32) -> Double
+pub fn BSplineCurve::weights(Self) -> Array[Double]
+
+pub struct BSplineSurface {
+  // private fields
+}
+pub fn BSplineSurface::bounds(Self) -> (Double, Double, Double, Double)
+pub fn BSplineSurface::copy(Self) -> Self
+pub fn BSplineSurface::d1(Self, Double, Double) -> (Pnt, Pnt, Pnt)
+pub fn BSplineSurface::exchange_uv(Self) -> Unit
+pub fn BSplineSurface::increase_degree(Self, Int32, Int32) -> Unit raise GordonError
+pub fn BSplineSurface::insert_u_knots(Self, Array[Double], Array[Int32], tolerance? : Double, add? : Bool) -> Unit raise GordonError
+pub fn BSplineSurface::insert_v_knots(Self, Array[Double], Array[Int32], tolerance? : Double, add? : Bool) -> Unit raise GordonError
+pub fn BSplineSurface::nb_u_knots(Self) -> Int32
+pub fn BSplineSurface::nb_u_poles(Self) -> Int32
+pub fn BSplineSurface::nb_v_knots(Self) -> Int32
+pub fn BSplineSurface::nb_v_poles(Self) -> Int32
+pub fn BSplineSurface::new(Array[Array[Pnt]], Array[Double], Array[Double], Array[Int32], Array[Int32], Int32, Int32) -> Self raise GordonError
+pub fn BSplineSurface::pole(Self, Int32, Int32) -> Pnt
+pub fn BSplineSurface::poles(Self) -> Array[Array[Pnt]]
+pub fn BSplineSurface::remove_u_knot(Self, Int32, Int32, Double) -> Bool raise GordonError
+pub fn BSplineSurface::remove_v_knot(Self, Int32, Int32, Double) -> Bool raise GordonError
+pub fn BSplineSurface::set_pole(Self, Int32, Int32, Pnt) -> Unit
+pub fn BSplineSurface::u_degree(Self) -> Int32
+pub fn BSplineSurface::u_knot(Self, Int32) -> Double
+pub fn BSplineSurface::u_knots(Self) -> Array[Double]
+pub fn BSplineSurface::u_multiplicities(Self) -> Array[Int32]
+pub fn BSplineSurface::u_multiplicity(Self, Int32) -> Int32
+pub fn BSplineSurface::v_degree(Self) -> Int32
+pub fn BSplineSurface::v_knot(Self, Int32) -> Double
+pub fn BSplineSurface::v_knots(Self) -> Array[Double]
+pub fn BSplineSurface::v_multiplicities(Self) -> Array[Int32]
+pub fn BSplineSurface::v_multiplicity(Self, Int32) -> Int32
+pub fn BSplineSurface::value(Self, Double, Double) -> Pnt
+
+pub struct CurveNetworkSorter {
+  // private fields
+}
+pub fn CurveNetworkSorter::get_start_curve_indices(Self) -> (Int32, Int32, Bool) raise GordonError
+pub fn CurveNetworkSorter::guide_indices(Self) -> Array[String]
+pub fn CurveNetworkSorter::guides(Self) -> Array[BSplineCurve]
+pub fn CurveNetworkSorter::max_col_index(Self, Array[Array[Double]], Int32) -> Int32
+pub fn CurveNetworkSorter::max_row_index(Self, Array[Array[Double]], Int32) -> Int32
+pub fn CurveNetworkSorter::min_col_index(Self, Array[Array[Double]], Int32) -> Int32
+pub fn CurveNetworkSorter::min_row_index(Self, Array[Array[Double]], Int32) -> Int32
+pub fn CurveNetworkSorter::n_guides(Self) -> Int32
+pub fn CurveNetworkSorter::n_profiles(Self) -> Int32
+pub fn CurveNetworkSorter::new(Array[BSplineCurve], Array[BSplineCurve], Array[Array[Double]], Array[Array[Double]]) -> Self raise GordonError
+pub fn CurveNetworkSorter::parms_inters_guides(Self) -> Array[Array[Double]]
+pub fn CurveNetworkSorter::parms_inters_profiles(Self) -> Array[Array[Double]]
+pub fn CurveNetworkSorter::perform(Self) -> Unit raise GordonError
+pub fn CurveNetworkSorter::profile_indices(Self) -> Array[String]
+pub fn CurveNetworkSorter::profiles(Self) -> Array[BSplineCurve]
+pub fn CurveNetworkSorter::reverse_guide(Self, Int32) -> Unit
+pub fn CurveNetworkSorter::reverse_profile(Self, Int32) -> Unit
+pub fn CurveNetworkSorter::swap_guides(Self, Int32, Int32) -> Unit
+pub fn CurveNetworkSorter::swap_profiles(Self, Int32, Int32) -> Unit
+
+pub struct CurvesToSurface {
+  // private fields
+}
+pub fn CurvesToSurface::get_parameters(Self) -> Array[Double]
+pub fn CurvesToSurface::new(Array[BSplineCurve], parameters? : Array[Double], continuous_if_closed? : Bool, tolerance? : Double) -> Self raise GordonError
+pub fn CurvesToSurface::set_max_degree(Self, Int32) -> Unit raise GordonError
+pub fn CurvesToSurface::surface(Self) -> BSplineSurface raise GordonError
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ErrorCode {
+  GenericError
+  MathError
+  NullPointer
+  IndexError
+  InvalidArgument
+}
+
+pub struct GordonSurfaceBuilder {
+  // private fields
+}
+pub fn GordonSurfaceBuilder::new(Array[BSplineCurve], Array[BSplineCurve], Array[Double], Array[Double], Double) -> Self
+pub fn GordonSurfaceBuilder::surface_gordon(Self) -> BSplineSurface raise GordonError
+pub fn GordonSurfaceBuilder::surface_guides(Self) -> BSplineSurface raise GordonError
+pub fn GordonSurfaceBuilder::surface_intersections(Self) -> BSplineSurface raise GordonError
+pub fn GordonSurfaceBuilder::surface_profiles(Self) -> BSplineSurface raise GordonError
+
+pub struct InterpolateCurveNetwork {
+  // private fields
+}
+pub fn InterpolateCurveNetwork::new(Array[BSplineCurve], Array[BSplineCurve], Double) -> Self raise GordonError
+pub fn InterpolateCurveNetwork::parameters_guides(Self) -> Array[Double] raise GordonError
+pub fn InterpolateCurveNetwork::parameters_profiles(Self) -> Array[Double] raise GordonError
+pub fn InterpolateCurveNetwork::surface(Self) -> BSplineSurface raise GordonError
+pub fn InterpolateCurveNetwork::surface_guides(Self) -> BSplineSurface raise GordonError
+pub fn InterpolateCurveNetwork::surface_intersections(Self) -> BSplineSurface raise GordonError
+pub fn InterpolateCurveNetwork::surface_profiles(Self) -> BSplineSurface raise GordonError
+
+pub struct IntersectionResult {
+  parm_on_curve1 : Double
+  parm_on_curve2 : Double
+  point : Pnt
+}
+pub fn IntersectionResult::parm_on_curve1(Self) -> Double
+pub fn IntersectionResult::parm_on_curve2(Self) -> Double
+pub fn IntersectionResult::point(Self) -> Pnt
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Pnt {
+  x : Double
+  y : Double
+  z : Double
+}
+pub fn Pnt::angle(Self, Self) -> Double
+pub fn Pnt::bary_center(Self, Double, Self, Double) -> Self
+pub fn Pnt::cross(Self, Self) -> Self
+pub fn Pnt::distance(Self, Self) -> Double
+pub fn Pnt::dot(Self, Self) -> Double
+pub fn Pnt::is_equal(Self, Self, Double) -> Bool
+pub fn Pnt::magnitude(Self) -> Double
+pub fn Pnt::new(Double, Double, Double) -> Self
+pub fn Pnt::scale(Self, Double) -> Self
+pub fn Pnt::square_distance(Self, Self) -> Double
+pub fn Pnt::square_magnitude(Self) -> Double
+pub impl Add for Pnt
+pub impl Show for Pnt
+pub impl Sub for Pnt
+
+pub struct PointsToBSplineInterpolation {
+  // private fields
+}
+pub fn PointsToBSplineInterpolation::curve(Self) -> BSplineCurve raise GordonError
+pub fn PointsToBSplineInterpolation::degree(Self) -> Int32 raise GordonError
+pub fn PointsToBSplineInterpolation::is_closed(Self) -> Bool
+pub fn PointsToBSplineInterpolation::new(Array[Pnt], parameters? : Array[Double], max_degree? : Int32, continuous_if_closed? : Bool) -> Self raise GordonError
+
+pub(all) enum SurfaceDirection {
+  U
+  V
+  Both
+}
 
 // Type aliases
 

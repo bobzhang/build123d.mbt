@@ -518,6 +518,7 @@ pub fn Face::location(Self) -> @geometry.Location raise
 pub fn Face::location_at(Self, surface_point? : @geometry.Vector, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn Face::location_at_uv(Self, Double, Double, x_dir? : @geometry.Vector) -> @geometry.Location raise
 pub fn Face::make_bezier_surface(Array[Array[@geometry.Vector]], weights? : Array[Array[Double]]) -> Self raise
+pub fn Face::make_gordon_surface(Array[&AnyShape], Array[&AnyShape], tolerance? : Double) -> Self raise
 pub fn Face::make_holes(Self, Array[Wire]) -> Self raise
 pub fn Face::make_rect(Double, Double, plane? : @geometry.Plane) -> Self raise
 pub fn Face::make_surface(Array[Edge], surface_points? : Array[@geometry.Vector], interior_wires? : Array[Wire]) -> Self raise
