@@ -246,6 +246,10 @@ void *tp_make_text(const char *txt, double size, const char *font, int style, in
     StdPrs_BRepTextBuilder builder;
     StdPrs_BRepFont brep_font(NCollection_String(system_font->FontName().ToCString()),
                               aspect_of(style), size);
+    if (brep_font.FTFont().IsNull() || !brep_font.FTFont()->IsValid()) {
+      g_error = std::string("make_text: could not load the font ") + font;
+      return nullptr;
+    }
     if (system_font->IsSingleStrokeFont()) brep_font.SetCompositeCurveMode(false);
     TopoDS_Shape text =
         builder.Perform(brep_font, NCollection_String(txt), gp_Ax3(),

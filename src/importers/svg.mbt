@@ -117,6 +117,12 @@ fn XmlParser::name(self : XmlParser) -> String raise {
 }
 
 ///|
+/// A Unicode scalar value: a code point that is not a surrogate.
+fn is_scalar_value(v : Int) -> Bool {
+  v >= 0 && v <= 0x10FFFF && !(v >= 0xD800 && v <= 0xDFFF)
+}
+
+///|
 /// Character data with its entity references replaced.
 fn xml_unescape(src : Array[Char], start : Int, end : Int, attr : Bool) -> String {
   let sb = StringBuilder()
@@ -145,11 +151,12 @@ fn xml_unescape(src : Array[Char], start : Int, end : Int, attr : Bool) -> Strin
                   continue
                 }
                 match hex_value(ch) {
-                  Some(d) => v = v * 16 + d
+                  // no overflow: stop growing past the last code point
+                  Some(d) => v = if v > 0x10FFFF { v } else { v * 16 + d }
                   None => ok = false
                 }
               }
-              if ok {
+              if ok && is_scalar_value(v) {
                 Some(Int::unsafe_to_char(v))
               } else {
                 None
@@ -162,12 +169,16 @@ fn xml_unescape(src : Array[Char], start : Int, end : Int, attr : Bool) -> Strin
                   continue
                 }
                 if ch >= '0' && ch <= '9' {
-                  v = v * 10 + (ch.to_int() - '0'.to_int())
+                  v = if v > 0x10FFFF {
+                    v
+                  } else {
+                    v * 10 + (ch.to_int() - '0'.to_int())
+                  }
                 } else {
                   ok = false
                 }
               }
-              if ok {
+              if ok && is_scalar_value(v) {
                 Some(Int::unsafe_to_char(v))
               } else {
                 None
@@ -966,8 +977,8 @@ priv struct Subpath {
 }
 
 ///|
-/// ocpsvg continuous subpaths: split at every move, `closed` if the last
-/// segment closes the path; empty lines (and arcs) left out.
+/// ocpsvg continuous subpaths (svgelements `as_subpaths`): split at every
+/// move and after every close, `closed` if the last segment closes it; empty lines (and arcs) left out.
 fn subpaths_of(psegs : Array[PSeg], m : Mat) -> Array[Subpath] {
   let out : Array[Subpath] = []
   let mut segs : Array[Seg] = []
@@ -1016,6 +1027,14 @@ fn subpaths_of(psegs : Array[PSeg], m : Mat) -> Array[Subpath] {
           )
         }
       PMove(_) => ()
+    }
+    // svgelements' as_subpaths also ends a subpath at each close: what
+    // follows a Z without an M is the next subpath
+    if closed {
+      flush()
+      segs = []
+      closed = false
+      started = false
     }
   }
   flush()
@@ -1692,6 +1711,8 @@ fn paint(values : Map[String, String], key : String) -> (Int, Int, Int, Int)? {
     None => None
   }
   match (color, values.get(key + "-opacity")) {
+    // svgelements takes float(opacity): "50%" is not a number and is ignored
+    (Some(_), Some(op)) if op.contains("%") => color
     (Some((r, g, b, _)), Some(op)) =>
       match numbers_in(op) {
         [o, ..] => {

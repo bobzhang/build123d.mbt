@@ -154,55 +154,6 @@ pub fn PageSize::to_str(self : PageSize) -> String {
 }
 
 ///|
-/// Standard units (build123d `Unit`, a name MoonBit reserves); `value` gives
-/// build123d's string value.
-#derive(Eq, Hash)
-pub(all) enum Units {
-  MC
-  MM
-  CM
-  M
-  IN
-  FT
-  G
-  KG
-  LB
-}
-
-///|
-/// build123d's repr, e.g. `<Unit.MC>`.
-pub impl Show for Units with output(self, logger) {
-  logger.write_string("<" + self.to_str() + ">")
-}
-
-///|
-/// build123d's `str()`, e.g. `Unit.MC`.
-pub fn Units::to_str(self : Units) -> String {
-  match self {
-    MC => "Unit.MC"
-    MM => "Unit.MM"
-    CM => "Unit.CM"
-    M => "Unit.M"
-    IN => "Unit.IN"
-    FT => "Unit.FT"
-    G => "Unit.G"
-    KG => "Unit.KG"
-    LB => "Unit.LB"
-  }
-}
-
-///|
-/// The unit's string value (build123d `Unit.MM.value` is "mm").
-pub fn Units::value(self : Units) -> String {
-  match self {
-    MC => "µm"
-    MM => "mm"
-    CM => "cm"
-    M => "m"
-    IN => "in"
-    FT => "ft"
-    G => "g"
-    KG => "kg"
-    LB => "lb"
-  }
-}
+/// Standard units (build123d `Unit`, a name MoonBit reserves): the same type
+/// as `MeasureUnit`, which carries `value`, `to_str`, `name` and the rest.
+pub type Units = MeasureUnit

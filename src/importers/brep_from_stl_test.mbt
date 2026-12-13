@@ -106,9 +106,15 @@ test "detect primitives: sphere" {
   assert_eq(count_type(primitives, Cylinder), 0)
   assert_eq(count_type(primitives, Sphere), 1)
   assert_eq(leftovers.length(), 0)
-  assert_eq(code, [
-    "let s0 = @build123d.Sphere(1.0).at(@build123d.Pos(x=2.71312e-6, y=3.29389e-17, z=1.27364e-16)).faces().at(0)",
-  ])
+  // y and z are rounding noise (~1e-17) that differs between platforms
+  assert_eq(code.length(), 1)
+  let head = "let s0 = @build123d.Sphere(1.0).at(@build123d.Pos(x=2.71312e-6, y="
+  let tail = ")).faces().at(0)"
+  assert_true(code[0].has_prefix(head) && code[0].has_suffix(tail))
+  let yz = code[0][head.length():code[0].length() - tail.length()].to_string()
+  guard yz.split(", z=").collect() is [y, z] else { fail("unexpected: \{code[0]}") }
+  assert_true(@string.parse_double(y).abs() < 1.0e-12)
+  assert_true(@string.parse_double(z).abs() < 1.0e-12)
   let s0 = @build123d.Sphere(1.0)
     .at(@build123d.Pos(x=2.71312e-6, y=3.29389e-17, z=1.27364e-16))
     .faces()
@@ -243,14 +249,14 @@ test "detect primitives: stl file" {
   assert_true(geom_equal(primitives.at(1), c1))
   assert_eq(
     code[3],
-    "let r3 = @build123d.Rectangle(16.7368, 40.0, align=Some((@enums.Align::Min, @enums.Align::Min))).at(@build123d.Pos(x=-13.0716, y=0.0)).at(@geometry.Plane::yz().offset(-5.76756)).face()",
+    "let r3 = @build123d.Rectangle(16.7368, 40.0, align=Some((@enums.Align::Min, @enums.Align::Min))).at(@build123d.Pos(x=-13.0716, y=0.0)).at(@geometry.Plane::yz().offset(-5.76755)).face()",
   )
   let r3 = @build123d.Rectangle(16.7368, 40.0, align=Some((
       @enums.Align::Min,
       @enums.Align::Min,
     )))
     .at(@build123d.Pos(x=-13.0716, y=0.0))
-    .at(@geometry.Plane::yz().offset(-5.76756))
+    .at(@geometry.Plane::yz().offset(-5.76755))
     .face()
   assert_true(geom_equal(primitives.at(3), r3))
 }

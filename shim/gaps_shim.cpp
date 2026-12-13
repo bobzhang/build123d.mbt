@@ -49,7 +49,7 @@ void face_mesh(const TopoDS_Face &face, std::vector<double> &out) {
     d.Multiply(reverse_factor);
     out.insert(out.end(), {d.X(), d.Y(), d.Z()});
   }
-  if (has_uv) {
+  if (has_uv && n > 0) {
     std::vector<gp_Pnt2d> uv(n);
     double u_min = 1e300, v_min = 1e300, u_max = -1e300, v_max = -1e300;
     for (int i = 1; i <= n; ++i) {
@@ -66,6 +66,8 @@ void face_mesh(const TopoDS_Face &face, std::vector<double> &out) {
     double arc_w = u_range, arc_h = v_range;
     try {
       Handle(Geom_Surface) surface = BRep_Tool::Surface(face);
+      // a mesh face (import_stl) has no surface: the uv extents stand
+      if (surface.IsNull()) throw Standard_Failure("no surface");
       double u_center = (u_min + u_max) * 0.5, v_center = (v_min + v_max) * 0.5;
       GeomAdaptor_Curve u_adaptor(surface->VIso(v_center));
       GeomAdaptor_Curve v_adaptor(surface->UIso(u_center));

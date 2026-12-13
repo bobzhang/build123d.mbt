@@ -178,9 +178,10 @@ fn create_3mf_mesh(
   let out_vertices = []
   let table = Array::make(vertices.length(), 0)
   for i, p in vertices {
-    let x = @geometry.py_round(p.x, 6)
-    let y = @geometry.py_round(p.y, 6)
-    let z = @geometry.py_round(p.z, 6)
+    // + 0.0 turns -0.0 into 0.0: the same key, as in a Python dict
+    let x = @geometry.py_round(p.x, 6) + 0.0
+    let y = @geometry.py_round(p.y, 6) + 0.0
+    let z = @geometry.py_round(p.z, 6) + 0.0
     let key = "\{x} \{y} \{z}"
     table[i] = match index.get(key) {
       Some(k) => k
@@ -227,9 +228,9 @@ fn is_manifold_and_oriented(triangles : Array[(Int32, Int32, Int32)]) -> Bool {
 
 ///|
 /// A UUID for a mesh without one: deterministic, in the version 4 layout.
-fn make_uuid(seed : Int32) -> String {
+fn make_uuid(seed : Int64) -> String {
   let digits = "0123456789abcdef"
-  let mut state = seed.to_uint64() * 6364136223846793005UL +
+  let mut state = seed.reinterpret_as_uint64() * 6364136223846793005UL +
     1442695040888963407UL
   let sb = StringBuilder()
   for i in 0..<32 {
@@ -366,7 +367,11 @@ fn Mesher::add_placed(
       mesh_type,
       uuid: match uuid_value {
         Some(u) => u
-        None => make_uuid(self.meshes.length() * 7919 + vertices.length())
+        // the mesh number in the high bits: distinct meshes, distinct seeds
+        None =>
+          make_uuid(
+            (self.meshes.length().to_int64() << 32) | vertices.length().to_int64(),
+          )
       },
       vertices,
       triangles,
@@ -615,41 +620,44 @@ fn xml_unescape(s : String) -> String {
     return s
   }
   let out = StringBuilder()
-  let mut i = 0
-  while i < s.length() {
-    let c = s[i]
-    if c == '&' {
-      match s[i:].find(";") {
-        Some(j) => {
-          let entity = s[i + 1:i + j].to_string()
-          match entity {
-            "amp" => out.write_char('&')
-            "lt" => out.write_char('<')
-            "gt" => out.write_char('>')
-            "quot" => out.write_char('"')
-            "apos" => out.write_char('\'')
-            _ =>
-              if entity.has_prefix("#x") {
-                let code = @string.parse_int(entity[2:], radix=16) catch {
-                  _ => 63
-                }
-                out.write_char(code.unsafe_to_char())
-              } else if entity.has_prefix("#") {
-                let code = @string.parse_int(entity[1:]) catch { _ => 63 }
-                out.write_char(code.unsafe_to_char())
-              } else {
-                out.write_string("&\{entity};")
-              }
-          }
-          i += j + 1
-          continue
+  let mut rest = s.view()
+  while rest.find("&") is Some(i) {
+    // text is copied as it is (whole surrogate pairs included)
+    out.write_view(rest.view(end_offset=i))
+    rest = rest.view(start_offset=i)
+    guard rest.find(";") is Some(j) else { break }
+    let entity = rest.view(start_offset=1, end_offset=j).to_string()
+    match entity {
+      "amp" => out.write_char('&')
+      "lt" => out.write_char('<')
+      "gt" => out.write_char('>')
+      "quot" => out.write_char('"')
+      "apos" => out.write_char('\'')
+      _ => {
+        let code = if entity.has_prefix("#x") {
+          Some(@string.parse_int(entity[2:], radix=16) catch { _ => 63 })
+        } else if entity.has_prefix("#") {
+          Some(@string.parse_int(entity[1:]) catch { _ => 63 })
+        } else {
+          None
         }
-        None => ()
+        match code {
+          // a Unicode scalar value, else U+FFFD
+          Some(c) =>
+            out.write_char(
+              if c >= 0 && c <= 0x10FFFF && !(c >= 0xD800 && c <= 0xDFFF) {
+                c.unsafe_to_char()
+              } else {
+                '\u{FFFD}'
+              },
+            )
+          None => out.write_string("&\{entity};")
+        }
       }
     }
-    out.write_char(c.to_int().unsafe_to_char())
-    i += 1
+    rest = rest.view(start_offset=j + 1)
   }
+  out.write_view(rest)
   out.to_string()
 }
 
@@ -679,6 +687,17 @@ fn parse_xml(text : String) -> XmlNode raise {
       match text[i:].find("-->") {
         Some(j) => i += j + 3
         None => raise value_error("unterminated comment")
+      }
+      continue
+    }
+    if text[i:].has_prefix("<![CDATA[") {
+      // character data, taken literally
+      match text[i + 9:].find("]]>") {
+        Some(j) => {
+          stack[stack.length() - 1].text.write_view(text[i + 9:i + 9 + j])
+          i += 9 + j + 3
+        }
+        None => raise value_error("unterminated CDATA section")
       }
       continue
     }
@@ -729,7 +748,11 @@ fn parse_xml(text : String) -> XmlNode raise {
         break
       }
       let name_start = i
-      while i < n && text[i] != '=' && !is_space(text[i]) && text[i] != '>' {
+      while i < n &&
+            text[i] != '=' &&
+            !is_space(text[i]) &&
+            text[i] != '>' &&
+            text[i] != '/' {
         i += 1
       }
       let name = text[name_start:i].to_string()
@@ -742,6 +765,9 @@ fn parse_xml(text : String) -> XmlNode raise {
         let value_start = i
         while i < n && text[i] != quote {
           i += 1
+        }
+        if i >= n {
+          raise value_error("unterminated attribute value")
         }
         node.attrs[name] = xml_unescape(text[value_start:i].to_string())
         i += 1
@@ -779,14 +805,6 @@ fn attr_double(node : XmlNode, name : String) -> Double {
   match node.attrs.get(name) {
     Some(v) => @string.parse_double(v) catch { _ => 0.0 }
     None => 0.0
-  }
-}
-
-///|
-fn attr_int(node : XmlNode, name : String) -> Int32 {
-  match node.attrs.get(name) {
-    Some(v) => @string.parse_int(v) catch { _ => 0 }
-    None => 0
   }
 }
 
@@ -888,9 +906,17 @@ fn Mesher::read_3mf(self : Mesher, data : Bytes) -> Unit raise {
           }
           if find_child(mesh, "triangles") is Some(ts) {
             for t in ts.children {
-              triangles.push(
-                (attr_int(t, "v1"), attr_int(t, "v2"), attr_int(t, "v3")),
-              )
+              let corner = fn(name : String) raise {
+                let k = match t.attrs.get(name) {
+                  Some(s) => @string.parse_int(s) catch { _ => -1 }
+                  None => -1
+                }
+                if k < 0 || k >= vertices.length() {
+                  raise value_error("Invalid 3MF triangle vertex index \{name}")
+                }
+                k
+              }
+              triangles.push((corner("v1"), corner("v2"), corner("v3")))
             }
           }
           let color = match (r.attrs.get("pid"), r.attrs.get("pindex")) {
@@ -943,6 +969,9 @@ fn Mesher::read_stl(self : Mesher, data : Bytes) -> Unit raise {
   let triangles = []
   let index : Map[String, Int32] = Map([])
   let add = fn(x : Float, y : Float, z : Float) {
+    // -0.0 and 0.0 are the same point
+    let zero = fn(v : Float) { if v == 0.0F { 0.0F } else { v } }
+    let (x, y, z) = (zero(x), zero(y), zero(z))
     let key = "\{x} \{y} \{z}"
     match index.get(key) {
       Some(k) => k
@@ -959,8 +988,10 @@ fn Mesher::read_stl(self : Mesher, data : Bytes) -> Unit raise {
     (data[k + 2].to_uint() << 16) |
     (data[k + 3].to_uint() << 24)
   }
+  // the triangle count is unsigned: compare in 64 bits
   let binary = data.length() >= 84 &&
-    84 + 50 * le32(80).reinterpret_as_int() == data.length()
+    84L + 50L * le32(80).to_uint64().reinterpret_as_int64() ==
+    data.length().to_int64()
   if binary {
     let count = le32(80).reinterpret_as_int()
     for t in 0..<count {
@@ -977,14 +1008,20 @@ fn Mesher::read_stl(self : Mesher, data : Bytes) -> Unit raise {
     let text = @utf8.decode_lossy(data)
     let corners = []
     for line in text.split("\n") {
+      // words split at spaces and tabs
       let words = line
         .trim(chars=" \t\r")
+        .replace_all(old="\t", new=" ")
         .split(" ")
         .filter(w => w != "")
         .collect()
       if words.length() == 4 && words[0] == "vertex" {
-        let f = fn(w : StringView) {
-          Float::from_double(@string.parse_double(w) catch { _ => 0.0 })
+        let f = fn(w : StringView) raise {
+          Float::from_double(
+            @string.parse_double(w) catch {
+              _ => raise value_error("Invalid STL vertex coordinate \{w}")
+            },
+          )
         }
         corners.push(add(f(words[1]), f(words[2]), f(words[3])))
         if corners.length() == 3 {

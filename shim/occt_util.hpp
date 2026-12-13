@@ -208,12 +208,13 @@ inline void put_xyz(double *out, const gp_XYZ &p) {
 
 inline std::vector<TopoDS_Shape> unique_entities(const TopoDS_Shape &s, TopAbs_ShapeEnum kind) {
   std::vector<TopoDS_Shape> out;
-  std::unordered_map<size_t, size_t> slot;
+  // keyed by the shape itself, so that two shapes whose hashes collide stay
+  // apart (TopTools_ShapeMapHasher compares with IsSame)
+  std::unordered_map<TopoDS_Shape, size_t, TopTools_ShapeMapHasher, TopTools_ShapeMapHasher> slot;
   for (TopExp_Explorer ex(s, kind); ex.More(); ex.Next()) {
-    size_t h = std::hash<TopoDS_Shape>{}(ex.Current());
-    auto found = slot.find(h);
+    auto found = slot.find(ex.Current());
     if (found == slot.end()) {
-      slot.emplace(h, out.size());
+      slot.emplace(ex.Current(), out.size());
       out.push_back(ex.Current());
     } else {
       out[found->second] = ex.Current();

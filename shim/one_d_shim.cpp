@@ -381,6 +381,7 @@ void *tp_edge_reversed_rebuilt(const void *e) {
   return guard("reversed", (void *)nullptr, [&] {
     double first, last;
     Handle(Geom_Curve) curve = BRep_Tool::Curve(TopoDS::Edge(S(e)), first, last);
+    if (curve.IsNull()) throw Standard_Failure("the edge has no 3D curve");
     double f = curve->ReversedParameter(first);
     double l = curve->ReversedParameter(last);
     return wrap(BRepBuilderAPI_MakeEdge(curve->Reversed(), l, f).Edge());
@@ -494,10 +495,12 @@ int tp_intersect_2d(const void *a, const void *b, int has_b, double *ax2, double
     double f, l;
     Handle(Geom2d_Curve) c1 =
         BRep_Tool::CurveOnPlane(TopoDS::Edge(S(a)), surface, TopLoc_Location(), f, l);
+    if (c1.IsNull()) throw Standard_Failure("the edge has no curve on the plane");
     std::unique_ptr<Geom2dAPI_InterCurveCurve> inter;
     if (has_b) {
       Handle(Geom2d_Curve) c2 =
           BRep_Tool::CurveOnPlane(TopoDS::Edge(S(b)), surface, TopLoc_Location(), f, l);
+      if (c2.IsNull()) throw Standard_Failure("the edge has no curve on the plane");
       inter.reset(new Geom2dAPI_InterCurveCurve(c1, c2, tol));
     } else {
       inter.reset(new Geom2dAPI_InterCurveCurve(c1, tol));
@@ -682,6 +685,7 @@ void *tp_extended_to(const void *base, double *points, double tol, double base_l
   return guard("merge", (void *)nullptr, [&]() -> void * {
     double first, last;
     Handle(Geom_Curve) curve = BRep_Tool::Curve(TopoDS::Edge(S(base)), first, last);
+    if (curve.IsNull() || !(base_length > 0)) return nullptr;
     Handle(Geom_TrimmedCurve) trimmed = Handle(Geom_TrimmedCurve)::DownCast(curve);
     if (!trimmed.IsNull()) curve = trimmed->BasisCurve();
     double params[3];
@@ -903,6 +907,10 @@ void *tp_wire_to_bspline(const void *w) {
       if (BRep_Tool::Degenerated(edge)) continue;
       double first, last;
       Handle(Geom_Curve) curve = BRep_Tool::Curve(edge, first, last);
+      if (curve.IsNull()) {
+        g_error = "Failed to build bspline.";
+        return nullptr;
+      }
       Handle(Geom_TrimmedCurve) piece = new Geom_TrimmedCurve(curve, first, last);
       if (!builder.Add(piece, k_tolerance)) {
         g_error = "Failed to build bspline.";
@@ -967,6 +975,7 @@ void *tp_2tan_rad_arcs(const void *e1, const void *e2, double radius) {
     const void *edges[2] = {e1, e2};
     for (int j = 0; j < 2; ++j) {
       Handle(Geom_Curve) c3 = BRep_Tool::Curve(TopoDS::Edge(S(edges[j])), firsts[j], lasts[j]);
+      if (c3.IsNull()) throw Standard_Failure("the edge has no 3D curve");
       curves[j] = GeomAPI::To2d(c3, pln_xy);
       adaptors.emplace_back(curves[j], firsts[j], lasts[j]);
     }
@@ -1118,6 +1127,10 @@ int tp_convexity(const void *e, const void *parent) {
     double f, l;
     Handle(Geom2d_Curve) pcurve1 = BRep_Tool::CurveOnSurface(edge, face1, f, l);
     Handle(Geom2d_Curve) pcurve2 = BRep_Tool::CurveOnSurface(edge, face2, f, l);
+    if (pcurve1.IsNull() || pcurve2.IsNull()) {
+      g_error = "convexity: the edge has no curve on one of its faces";
+      return -1;
+    }
     bool reversed_in_face2 = false;
     bool on_face2 = false;
     for (TopExp_Explorer ex(face2, TopAbs_EDGE); ex.More(); ex.Next()) {

@@ -126,7 +126,11 @@ void *tp_make_bezier(double *points, int count, double *weights, int weight_coun
 
 void *tp_make_helix(double pitch, double height, double radius, double *axis, double angle,
                     int lefthand) {
-  return guard("make_helix", (void *)nullptr, [&] {
+  return guard("make_helix", (void *)nullptr, [&]() -> void * {
+    if (pitch == 0.0) {  // build123d divides the height by it
+      g_error = "float division by zero";
+      return nullptr;
+    }
     gp_Ax3 frame(pnt_at(axis), gp_Dir(axis[3], axis[4], axis[5]));
     Handle(Geom_Surface) surface;
     if (angle == 0.0)

@@ -39,6 +39,12 @@ pub fn MeasureUnit::name(self : MeasureUnit) -> String {
 }
 
 ///|
+/// build123d's `str()`, e.g. `Unit.MC`.
+pub fn MeasureUnit::to_str(self : MeasureUnit) -> String {
+  "Unit.\{self.name()}"
+}
+
+///|
 /// The member value, as Python's `Unit.MM.value` ("mm").
 pub fn MeasureUnit::value(self : MeasureUnit) -> String {
   match self {

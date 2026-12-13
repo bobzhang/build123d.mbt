@@ -113,6 +113,8 @@ pub fn io_read_step(path : String) -> Array[StepNode] raise OcctError {
     raise OcctError(last_error())
   }
   let nodes = []
+  // the shim holds the document's shapes until cleared, also on failure
+  errdefer raw_step_clear()
   for i in 0..<n {
     let shape = Shape::cast_raw(check(raw_step_node_shape(i)))
     let info = take_buffer(raw_step_node_info(i))

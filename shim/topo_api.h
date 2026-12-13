@@ -406,8 +406,8 @@ void *tp_edge_first_face(const void *s, const void *edge);
 int tp_tessellate(const void *s, double tolerance, double angular_tolerance);
 // buffer: count, then per edge: n, xyz * n
 int tp_edge_polylines(const void *s, double tolerance, double angular_tolerance);
-// copy the last buffer out
-void tp_buffer(double *out);
+// copy (at most length of) the last buffer out
+void tp_buffer(double *out, int length);
 int tp_export_step(const void *s, const char *path);
 int tp_export_stl(const void *s, const char *path, double tolerance, double angular_tolerance, int ascii);
 // out[4]: u min, u max, v min, v max (BRepTools::UVBounds)

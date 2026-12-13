@@ -390,6 +390,10 @@ pub fn Compound::make_text(
   // Place text on path
   if text_path is Some(path) {
     let path = Shape::of_any(path)
+    // checked here, so it is checked even with no glyphs to place
+    if !(path is Edge(_) || path is Wire(_)) {
+      raise value_error("text_path must be an Edge or a Wire")
+    }
     let glyphs = text_flat.get_top_level_shapes().to_array()
     let placed = glyphs.map(g => position_glyph(g, path, position_on_path))
     text_flat = Compound::new(placed.map(g => g.as_any()))

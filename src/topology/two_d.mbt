@@ -719,6 +719,10 @@ pub fn Face::make_bezier_surface(
   }
   let flat_weights = []
   for row in weights {
+    // every row, not just the first: the shim reads rows * cols weights
+    if row.length() != cols {
+      raise value_error("A weight must be provided for each control point")
+    }
     flat_weights.append(row)
   }
   typed(
@@ -1642,7 +1646,9 @@ pub fn Face::project_to_shape(
   let sorted = ShapeList::new(regions)
     .sort_by(@geometry.Axis::new(self.center(), direction))
     .to_array()
+  // as Python's regions[:1] and regions[-1:], empty when nothing was met
   let chosen = match hit {
+    _ if sorted.is_empty() => []
     Nearest => sorted[:1].to_owned()
     Farthest => sorted[sorted.length() - 1:].to_owned()
     _ => sorted

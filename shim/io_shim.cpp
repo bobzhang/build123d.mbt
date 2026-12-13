@@ -334,6 +334,7 @@ Handle(Geom_BSplineCurve) placed_spline(const TopoDS_Edge &edge, double &u1, dou
   u1 = adaptor.FirstParameter();
   u2 = adaptor.LastParameter();
   Handle(Geom_Curve) curve = adaptor.Curve().Curve();
+  if (curve.IsNull()) throw Standard_Failure("the edge has no 3D curve");
   Handle(Geom_BSplineCurve) spline = Handle(Geom_BSplineCurve)::DownCast(curve);
   if (spline.IsNull()) {
     // not reduced to a B-spline (e.g. an offset curve): convert it
@@ -353,12 +354,21 @@ extern "C" {
 
 int tp_read_file(const char *path) {
   return guard("read_file", -1, [&] {
+    struct stat st;
+    if (stat(path, &st) == 0 && S_ISDIR(st.st_mode)) {
+      g_error = std::string("Is a directory: '") + path + "'";
+      return -1;
+    }
     std::ifstream in(path, std::ios::binary);
     if (!in) {
       g_error = std::string("No such file or directory: '") + path + "'";
       return -1;
     }
     std::string data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    if (in.bad()) {
+      g_error = std::string("cannot read ") + path;
+      return -1;
+    }
     buffer_bytes(data);
     return int(g_buffer.size());
   });
@@ -372,7 +382,12 @@ int tp_write_file(const char *path, const char *data, int length) {
       return 0;
     }
     out.write(data, length);
-    return out.good() ? 1 : 0;
+    out.flush();
+    if (!out.good()) {
+      g_error = std::string("cannot write ") + path;
+      return 0;
+    }
+    return 1;
   });
 }
 
@@ -552,6 +567,10 @@ int tp_export_gltf_xde(const void *const *shapes, int shapes_count, double *meta
                        const char *names, const char *path, double length_unit, int binary,
                        double linear_deflection, double angular_deflection) {
   return guard("export_gltf", 0, [&]() -> int {
+    if (shapes_count <= 0) {
+      g_error = "export_gltf: nothing to export";
+      return 0;
+    }
     // OCCT's +Z up to glTF's +Y up: the root turns -90 degrees about X
     TopoDS_Shape root = S(shapes[0]);
     gp_Trsf turn;
@@ -575,7 +594,8 @@ int tp_export_gltf_xde(const void *const *shapes, int shapes_count, double *meta
 
 // --- hidden line removal -----------------------------------------------------
 
-// params[10]: eye (3), look-at (3), up (3), focus (0: orthographic).
+// params[11]: eye (3), look-at (3), up (3), focus (0: orthographic),
+// with_hidden (read in mode 0 only).
 // Drawing (exporters.py): eye is the projection direction from look-at, up
 // gives x = up ^ dir. mode 0: Drawing (with_hidden in params[10]); mode 1:
 // drawing_view (camera at eye looking at look-at, y along up).
@@ -627,6 +647,7 @@ void *tp_hlr(const void *s, double *params, int mode) {
 int tp_edge_is_subset(const void *inner, const void *outer, double tolerance, int samples) {
   return guard("is_subset_of", 0, [&]() -> int {
     if (S(inner).IsSame(S(outer))) return 1;
+    if (samples < 1) samples = 1;
     BRepAdaptor_Curve c(TopoDS::Edge(S(inner)));
     double u0 = c.FirstParameter(), u1 = c.LastParameter();
     for (int i = 0; i <= samples; ++i) {
@@ -679,6 +700,7 @@ bool extended_to(const TopoDS_Edge &base, const TopoDS_Edge &extra, double toler
     params[i] = projector.LowerDistanceParameter();
   }
   double length = GCPnts_AbscissaPoint::Length(BRepAdaptor_Curve(base));
+  if (!(length > 0)) return false;
   double slack = tolerance * (last - first) / length;
   double low, high;
   if (curve->IsPeriodic()) {
@@ -749,12 +771,15 @@ void *tp_merge_edges(const void *a, const void *b, double tolerance) {
     gp_Vec along_a;
     middle_of(ea, mid, along_a);
     BRepAdaptor_Curve cm(merged);
+    double u = (cm.FirstParameter() + cm.LastParameter()) / 2;
     double mf, ml;
-    GeomAPI_ProjectPointOnCurve on(mid, BRep_Tool::Curve(merged, mf, ml));
+    Handle(Geom_Curve) mc = BRep_Tool::Curve(merged, mf, ml);
+    if (!mc.IsNull()) {  // an edge with only pcurves keeps the middle
+      GeomAPI_ProjectPointOnCurve on(mid, mc);
+      if (on.NbPoints() > 0) u = on.LowerDistanceParameter();
+    }
     gp_Pnt p;
     gp_Vec along;
-    double u = on.NbPoints() > 0 ? on.LowerDistanceParameter()
-                                 : (cm.FirstParameter() + cm.LastParameter()) / 2;
     cm.D1(u, p, along);
     if (merged.Orientation() == TopAbs_REVERSED) along.Reverse();
     if (along.Dot(along_a) < 0) merged.Reverse();
@@ -843,7 +868,6 @@ int tp_edge_export_data(const void *s, int mode) {
 }
 
 // The edges of a shape in the order build123d's ExportSVG visits them:
-// mode 0 faces (outer wire then inner wires as compounds of wires),
 // mode 1 wires not in faces, mode 2 edges not in wires,
 // mode 3 the edges of a wire in BRepTools_WireExplorer order.
 void *tp_export_parts(const void *s, int mode) {
@@ -934,6 +958,10 @@ void *tp_shape_from_mesh(double *xyz, int vertex_count, double *ijk, int triangl
     }
     sewing.Perform();
     TopoDS_Shape sewed = sewing.SewedShape();
+    if (sewed.IsNull()) {
+      g_error = "shape_from_mesh: the mesh has no triangle with an area";
+      return nullptr;
+    }
     std::vector<TopoDS_Shape> shells;
     if (sewed.ShapeType() == TopAbs_SHELL)
       shells.push_back(sewed);
@@ -1029,7 +1057,7 @@ void *tp_affine_transform(const void *s, double *m) {
     bool similar = k > 0;
     for (int i = 1; i <= 3 && similar; ++i)
       for (int j = 1; j <= 3; ++j)
-        if (std::abs(mtm.Value(i, j) - (i == j ? k : 0.0)) > 1e-12 * std::max(1.0, k)) {
+        if (std::abs(mtm.Value(i, j) - (i == j ? k : 0.0)) > 1e-12 * k) {
           similar = false;
           break;
         }

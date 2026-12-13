@@ -135,6 +135,17 @@ int read_args(std::vector<std::unique_ptr<Arg>> &args, int n, const double *data
   return next;
 }
 
+// The solvers take the edges first and the points after them (the MoonBit
+// side orders them so); a point before an edge would leave a null curve.
+void check_args(const std::vector<std::unique_ptr<Arg>> &args, int count, int n, int e0,
+                int e1) {
+  if (n < 1 || count < 8 + 4 * n) throw Standard_Failure("too few solver arguments");
+  if (e0 < 0 || e0 >= n || e1 < 0 || e1 >= n) throw Standard_Failure("bad arc ends");
+  for (size_t i = 1; i < args.size(); ++i)
+    if (args[i]->is_edge && !args[i - 1]->is_edge)
+      throw Standard_Failure("the edges must come before the points");
+}
+
 // _edge_from_circle
 TopoDS_Edge edge_from_circle(const Handle(Geom2d_Circle) & circle, double u1, double u2,
                              bool reverse = false) {
@@ -774,14 +785,15 @@ void *tp_constrained_arcs(const void *const *edges, int edges_count, double *arg
     int e0 = int(args[3]), e1 = int(args[4]);
     double radius = args[5];
     std::vector<std::unique_ptr<Arg>> in;
+    if (n < 1 || n > 3 || count < 8 + 4 * n) throw Standard_Failure("bad solver arguments");
     int next = read_args(in, n, args + 8, edges, edges_count);
+    check_args(in, count, n, n > 1 ? e0 : 0, n > 1 ? e1 : 0);
     if (kind == 1 || kind == 4) {  // the center locus follows the tangencies
       std::unique_ptr<Arg> on(new Arg);
       if (next >= edges_count) throw Standard_Failure("missing center_on edge");
       edge_arg(*on, S(edges[next]), 0);
       in.push_back(std::move(on));
     }
-    (void)count;
     switch (kind) {
       case 0: return tan2_rad(in, radius, sagitta, e0, e1);
       case 1: return tan2_on(in, sagitta, e0, e1);
@@ -795,14 +807,14 @@ void *tp_constrained_arcs(const void *const *edges, int edges_count, double *arg
 
 void *tp_constrained_lines(const void *const *edges, int edges_count, double *args, int count) {
   return guard("make_constrained_lines", (void *)nullptr, [&]() -> void * {
-    (void)count;
     int kind = int(args[0]);
+    int n = kind == 0 ? 2 : 1;
+    if (count < 8 + 4 * n) throw Standard_Failure("bad solver arguments");
     std::vector<std::unique_ptr<Arg>> in;
-    if (kind == 0) {
-      read_args(in, 2, args + 8, edges, edges_count);
-      return lines_2tan(in);
-    }
-    read_args(in, 1, args + 8, edges, edges_count);
+    read_args(in, n, args + 8, edges, edges_count);
+    check_args(in, count, n, 0, 0);
+    if (!in[0]->is_edge) throw Standard_Failure("the first tangency must be an edge");
+    if (kind == 0) return lines_2tan(in);
     return lines_oriented(in, args + 1, args[7]);
   });
 }
@@ -810,19 +822,19 @@ void *tp_constrained_lines(const void *const *edges, int edges_count, double *ar
 
 void *tp_contour_edges(const void *face, int eye, double *view) {
   return guard("contour_edges", (void *)nullptr, [&]() -> void * {
-    return wrap(compound_of(contour_edges(TopoDS::Face(S(face)), viewer_of(eye, view))));
+    return wrap(compound_of(contour_edges(surfaced(face), viewer_of(eye, view))));
   });
 }
 
 int tp_normal_turns_through(const void *face, int eye, double *view) {
   return guard("normal_turns_through", -1, [&]() -> int {
-    return normal_turns_through(TopoDS::Face(S(face)), viewer_of(eye, view)) ? 1 : 0;
+    return normal_turns_through(surfaced(face), viewer_of(eye, view)) ? 1 : 0;
   });
 }
 
 int tp_front_facing(const void *face, int eye, double *view) {
   return guard("front_facing", -1, [&]() -> int {
-    return front_facing(TopoDS::Face(S(face)), viewer_of(eye, view)) ? 1 : 0;
+    return front_facing(surfaced(face), viewer_of(eye, view)) ? 1 : 0;
   });
 }
 
@@ -856,6 +868,7 @@ void *tp_curve_shadow(const void *e, double *plane, double *dir) {
     Handle(Geom_Plane) geom_plane = new Geom_Plane(gp_Ax3(ax2_from(plane)));
     Handle(Geom_Curve) shadow =
         GeomProjLib::ProjectOnPlane(trimmed, geom_plane, gp_Dir(dir[0], dir[1], dir[2]), true);
+    if (shadow.IsNull()) return nullptr;  // as a curve that collapsed to a point
     try {
       BRepBuilderAPI_MakeEdge mk(shadow, first, last);
       if (!mk.IsDone()) return nullptr;  // the curve collapsed to a point

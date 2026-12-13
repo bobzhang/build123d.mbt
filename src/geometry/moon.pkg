@@ -2,6 +2,8 @@ import {
   "bobzhang/build123d/enums",
   "moonbitlang/core/math",
   "moonbitlang/core/float",
+  "moonbitlang/core/bigint",
+  "moonbitlang/core/string",
 }
 
 import {

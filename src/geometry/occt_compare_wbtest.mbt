@@ -49,17 +49,37 @@ fn euler_trsf(order : Int, a : Double, b : Double, c : Double) -> Trsf {
 }
 
 ///|
+/// Near gimbal lock (the middle angle at 0, ±90° or 180°) the outer angles
+/// are ill-conditioned: a rounding difference of 1e-16 moves them by about
+/// 1e-16 / distance-to-lock, so compilers and libm differ there by ~1e-9.
+fn euler_tol(middle : Double) -> Double {
+  let pi = @math.PI
+  let mut d = 1.0
+  for lock in [0.0, pi / 2, -pi / 2, pi, -pi] {
+    let e = (middle - lock).abs()
+    if e < d {
+      d = e
+    }
+  }
+  if d < 1.0e-6 {
+    1.0e-6
+  } else {
+    1.0e-12
+  }
+}
+
+///|
 test "OCCT: Euler angles <-> quaternion, all 24 orders" {
   for r in ref_euler {
     let order = @enums.RotationOrder::from_index(r[0].to_int())
     let q = Quaternion::from_euler(order, radians(r[1]), radians(r[2]), radians(r[3]))
     check_close("quaternion \{order} \{row_str(r[1:4])}", [q.x, q.y, q.z, q.w], r[4:8], 1.0e-15)
     let (a, b, c) = q.to_euler(order)
-    check_close("euler back \{order} \{row_str(r[1:4])}", [a, b, c], r[8:11], 1.0e-12)
+    check_close("euler back \{order} \{row_str(r[1:4])}", [a, b, c], r[8:11], euler_tol(r[9]))
     let (i0, i1, i2) = Trsf::from_quaternion(q)
       .rotation_quaternion()
       .to_euler(IntrinsicXYZ)
-    check_close("intrinsic XYZ \{order} \{row_str(r[1:4])}", [i0, i1, i2], r[11:14], 1.0e-12)
+    check_close("intrinsic XYZ \{order} \{row_str(r[1:4])}", [i0, i1, i2], r[11:14], euler_tol(r[12]))
   }
 }
 

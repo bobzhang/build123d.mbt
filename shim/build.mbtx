@@ -8,9 +8,12 @@ import {
 }
 ---
 
-// Build libocc_shim.dylib against an OpenCascade install.
+// Build the shim library (lib/libocc_shim.dylib on macOS, lib/libocc_shim.so
+// on Linux) against an OpenCascade install: <prefix>/include/opencascade and
+// <prefix>/lib.
 // Usage: moonx shim/build.mbtx [occt-prefix]
-//   (default: $OCCT_PREFIX, else $(brew --prefix opencascade))
+//   (default: $OCCT_PREFIX; else on macOS $(brew --prefix opencascade), on
+//   Linux $CONDA_PREFIX, e.g. conda-forge's occt package)
 
 ///|
 /// The entries of `dir` in byte order, as ls(1) lists them.
@@ -78,14 +81,26 @@ fn non_empty(s : String?) -> String? {
 async fn main {
   let here = @fs.realpath(script_dir("shim"))
   let args = @env.args()
+  let macos = output("uname", ["-s"]) == "Darwin"
   let prefix = match non_empty(args.get(1)) {
     Some(p) => p
     None =>
       match non_empty(@env.get_env_var("OCCT_PREFIX")) {
         Some(p) => p
-        None => output("brew", ["--prefix", "opencascade"])
+        None if macos => output("brew", ["--prefix", "opencascade"])
+        None =>
+          match non_empty(@env.get_env_var("CONDA_PREFIX")) {
+            Some(p) => p
+            None => {
+              fail(
+                "no OpenCascade prefix: pass one, or set OCCT_PREFIX (or CONDA_PREFIX)",
+              )
+              ""
+            }
+          }
       }
   }
+  let ext = if macos { ".dylib" } else { ".so" }
   let inc = "\{prefix}/include/opencascade"
   let lib = "\{prefix}/lib"
   let out = "\{here}/../lib"
@@ -94,12 +109,15 @@ async fn main {
   // Link every OpenCascade toolkit; the linker drops what is unused.
   let tk_libs = []
   for file in ls(lib) {
-    if file is [.. "libTK", .. name, .. ".dylib"] && !name.contains(".") {
+    if file is [.. "libTK", .. name] &&
+      name.has_suffix(ext) &&
+      !name.exact_view(end=name.length() - ext.length()).contains(".") {
+      let name = name.exact_view(end=name.length() - ext.length())
       tk_libs.push("-lTK\{name}")
     }
   }
   if tk_libs.is_empty() {
-    fail("no OpenCascade libraries (libTK*.dylib) in \{lib}")
+    fail("no OpenCascade libraries (libTK*\{ext}) in \{lib}")
   }
   let sources = ls(here)
     .filter(f => f.has_suffix(".cpp"))
@@ -107,24 +125,20 @@ async fn main {
   if sources.is_empty() {
     fail("no shim sources (*.cpp) in \{here}")
   }
-  run(
-    "c++",
+  let target = "\{out}/libocc_shim\{ext}"
+  // keep only the toolkits the shim uses, and find them at run time in <prefix>/lib
+  let link = if macos {
     [
-      "-std=c++17",
-      "-O2",
-      "-fPIC",
-      "-shared",
-      "-I\{inc}",
-      ..sources,
-      "-L\{lib}",
-      ..tk_libs,
-      "-Wl,-dead_strip_dylibs",
-      "-Wl,-rpath,\{lib}",
-      "-install_name",
+      "-L\{lib}", ..tk_libs, "-Wl,-dead_strip_dylibs", "-Wl,-rpath,\{lib}", "-install_name",
       "@rpath/libocc_shim.dylib",
-      "-o",
-      "\{out}/libocc_shim.dylib",
-    ],
-  )
-  println("built \{out}/libocc_shim.dylib against \{prefix}")
+    ]
+  } else {
+    [
+      "-Wl,--as-needed", "-L\{lib}", ..tk_libs, "-Wl,-rpath,\{lib}", "-Wl,-soname,libocc_shim.so",
+    ]
+  }
+  run("c++", [
+    "-std=c++17", "-O2", "-fPIC", "-shared", "-I\{inc}", ..sources, ..link, "-o", target,
+  ])
+  println("built \{target} against \{prefix}")
 }

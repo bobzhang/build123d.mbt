@@ -1130,7 +1130,8 @@ impl Mixin1D with fn offset_2d(
 
 ///|
 /// Short lines across a planar curve on Plane.XY, as long as the curvature
-/// there, to the left where it bends left (build123d `curvature_comb`).
+/// there, on the outside of the bend (along tangent x +Z where it bends
+/// left, the other way where it bends right; build123d `curvature_comb`).
 impl Mixin1D with fn curvature_comb(self, count~ = 100, max_tooth_size?) {
   if ShapeLike::is_empty(self) {
     raise value_error("Can't create curvature_comb for empty curve")

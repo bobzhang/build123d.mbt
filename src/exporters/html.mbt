@@ -399,12 +399,33 @@ pub fn shape_to_html(
     Some(id) => id
     None => make_div_id(payload)
   }
-  // string.Template.substitute
-  let code = template_js
-    .replace_all(old="$div_id", new=div_id)
-    .replace_all(old="$ratio", new="0.5")
-    .replace_all(old="$data", new=payload)
+  let code = substitute(template_js, [
+    ("div_id", div_id),
+    ("ratio", "0.5"),
+    ("data", payload),
+  ])
   "<div id=\{div_id}></div><script>\{code}</script>"
+}
+
+///|
+/// string.Template.substitute: each `$name` replaced in one pass, so a
+/// value holding `$data` etc. is not expanded again.
+fn substitute(template : String, values : Array[(String, String)]) -> String {
+  let out = StringBuilder()
+  let mut rest = template.view()
+  while rest.find("$") is Some(i) {
+    out.write_view(rest.view(end_offset=i))
+    rest = rest.view(start_offset=i + 1)
+    match values.iter().find_first(kv => rest.has_prefix(kv.0)) {
+      Some((name, value)) => {
+        out.write_string(value)
+        rest = rest.view(start_offset=name.length())
+      }
+      None => out.write_char('$')
+    }
+  }
+  out.write_view(rest)
+  out.to_string()
 }
 
 ///|

@@ -280,18 +280,27 @@ fn eval_flat(
 }
 
 ///|
-/// BSplCLib::PoleIndex (non-periodic).
-fn pole_index(degree : Int, index : Int, mults : Array[Int]) -> Int {
+/// BSplCLib::PoleIndex.
+fn pole_index(
+  degree : Int,
+  index : Int,
+  mults : Array[Int],
+  periodic? : Bool = false,
+) -> Int {
   let mut pindex = 0
   for i in 0..=index {
     pindex += mults[i]
   }
-  pindex - degree - 1
+  if periodic {
+    pindex - mults[0]
+  } else {
+    pindex - degree - 1
+  }
 }
 
 ///|
-/// BSplCLib::BuildKnots (non-periodic, with multiplicities): the 2 * Degree
-/// knots around the interval `index`, written to out[offset..].
+/// BSplCLib::BuildKnots (with multiplicities): the 2 * Degree knots around
+/// the interval `index`, written to out[offset..].
 fn build_knots(
   degree : Int,
   index : Int,
@@ -299,14 +308,22 @@ fn build_knots(
   mults : Array[Int],
   out : Array[Double],
   offset : Int,
+  periodic? : Bool = false,
 ) -> Unit {
   let upper = mults.length() - 1
   let mut ilow = index
   let mut mlow = 0
   let mut iupp = index + 1
   let mut mupp = 0
+  let mut loffset = 0.0
+  let mut uoffset = 0.0
   let mut getlow = true
   let mut getupp = true
+  let dknot = if periodic { knots[upper] - knots[0] } else { 0.0 }
+  if periodic && iupp > upper {
+    iupp = 1
+    uoffset = dknot
+  }
   for i in 0..<degree {
     if getlow {
       mlow += 1
@@ -314,9 +331,14 @@ fn build_knots(
         mlow = 1
         ilow -= 1
         getlow = ilow >= 0
+        if periodic && !getlow {
+          ilow = upper - 1
+          loffset = dknot
+          getlow = true
+        }
       }
       if getlow {
-        out[offset + degree - 1 - i] = knots[ilow]
+        out[offset + degree - 1 - i] = knots[ilow] - loffset
       }
     }
     if getupp {
@@ -325,9 +347,14 @@ fn build_knots(
         mupp = 1
         iupp += 1
         getupp = iupp <= upper
+        if periodic && !getupp {
+          iupp = 1
+          uoffset = dknot
+          getupp = true
+        }
       }
       if getupp {
-        out[offset + degree + i] = knots[iupp]
+        out[offset + degree + i] = knots[iupp] + uoffset
       }
     }
   }
@@ -407,9 +434,10 @@ fn anti_boor_scheme(
 }
 
 ///|
-/// BSplCLib::RemoveKnot (non-periodic): lowers the multiplicity of knot
-/// `index` to `mult`, or returns None if the curve would move by more than
-/// `tolerance`.
+/// BSplCLib::RemoveKnot: lowers the multiplicity of knot `index` to
+/// `mult`, or returns None if the curve would move by more than
+/// `tolerance`. On a periodic curve the first and last knots are the same
+/// (the seam) and the poles wrap around.
 fn remove_knot_flat(
   index : Int,
   mult : Int,
@@ -419,18 +447,26 @@ fn remove_knot_flat(
   knots : Array[Double],
   mults : Array[Int],
   tolerance : Double,
+  periodic? : Bool = false,
 ) -> (Array[Double], Array[Double], Array[Int])? {
-  let first = first_u_knot_index(degree, mults) + 1
-  let last = last_u_knot_index(degree, mults) - 1
+  let (first, last) = if periodic {
+    (0, knots.length() - 1)
+  } else {
+    (
+      first_u_knot_index(degree, mults) + 1,
+      last_u_knot_index(degree, mults) - 1,
+    )
+  }
   if index < first || index > last {
     return None
   }
+  let index = if periodic && index == first { last } else { index }
   let depth = mults[index] - mult
   let length = degree - mult
   let lknots = Array::make(4 * degree, 0.0)
-  build_knots(degree, index - 1, knots, mults, lknots, 0)
-  let pindex = pole_index(degree, index - 1, mults) + mult
-  build_knots(degree, index, knots, mults, lknots, 2 * degree)
+  build_knots(degree, index - 1, knots, mults, lknots, 0, periodic~)
+  let pindex = pole_index(degree, index - 1, mults, periodic~) + mult
+  build_knots(degree, index, knots, mults, lknots, 2 * degree, periodic~)
   for i in 0..<(degree - mult) {
     lknots[i] = lknots[i + mult]
   }
@@ -439,7 +475,7 @@ fn remove_knot_flat(
   }
   let lpoles = Array::make((2 * degree + 1) * dim, 0.0)
   let npoles_old = poles.length() / dim
-  let mut p = pindex
+  let mut p = pindex % npoles_old
   for i in 0..=(length + depth) {
     let j = dim * boor_index(i, length, depth)
     for k in 0..<dim {
@@ -462,25 +498,52 @@ fn remove_knot_flat(
     ) {
     return None
   }
-  let new_poles = []
-  for i in 0..<((pindex + 1) * dim) {
-    new_poles.push(poles[i])
+  // the poles, written cyclically as BSplCLib's Copy and GetPole do
+  let n_old = poles.length()
+  let n_new = n_old - depth * dim
+  let new_poles = Array::make(n_new, 0.0)
+  let mut op = 0
+  let mut np = 0
+  let copy = (count : Int) => {
+    op = op % n_old
+    np = np % n_new
+    for _ in 0..<count {
+      new_poles[np] = poles[op]
+      op = (op + 1) % n_old
+      np = (np + 1) % n_new
+    }
   }
+  // unmodified poles before
+  copy((pindex + 1) * dim)
+  // modified
   for i in 1..=length {
     let b = boor_index(i, length, 0) * dim
     for k in 0..<dim {
-      new_poles.push(lpoles[b + k])
+      new_poles[np] = lpoles[b + k]
+      np += 1
+    }
+    if np >= n_new {
+      np = 0
     }
   }
-  let rest = (pindex + 1 + length + depth) * dim
-  for i in rest..<poles.length() {
-    new_poles.push(poles[i])
+  // unmodified poles after
+  op += (length + depth) * dim
+  if op != 0 {
+    copy(n_old - op)
   }
   if mult > 0 {
     let nm = mults.copy()
     nm[index] = mult
+    if periodic {
+      if index == first {
+        nm[last] = mult
+      }
+      if index == last {
+        nm[first] = mult
+      }
+    }
     Some((new_poles, knots.copy(), nm))
-  } else {
+  } else if !periodic || (index != first && index != last) {
     let nk = []
     let nm = []
     for i in 0..<knots.length() {
@@ -489,6 +552,17 @@ fn remove_knot_flat(
         nm.push(mults[i])
       }
     }
+    Some((new_poles, nk, nm))
+  } else {
+    // a periodic curve whose seam knot is removed
+    let nk = []
+    let nm = []
+    for i in first..<(last - 1) {
+      nk.push(knots[i + 1])
+      nm.push(mults[i + 1])
+    }
+    nk.push(nk[first] + knots[last] - knots[first])
+    nm.push(nm[first])
     Some((new_poles, nk, nm))
   }
 }
@@ -569,6 +643,10 @@ fn insert_knots_flat(
 ) -> (Array[Double], Array[Double], Array[Int])? {
   if add_knots.length() == 0 {
     return Some((poles.copy(), knots.copy(), mults.copy()))
+  }
+  // (OCCT reads Mults(i) for every knot: out of range if it is shorter)
+  if add_mults is Some(m) && m.length() < add_knots.length() {
+    return None
   }
   let first = first_u_knot_index(degree, mults)
   let last = last_u_knot_index(degree, mults)
@@ -665,8 +743,9 @@ fn increase_degree_count_knots(
 }
 
 ///|
-/// BSplCLib::IncreaseDegree (non-periodic): degree elevation by averaging
-/// (H. Prautzsch, "Degree elevation of B-spline curves", CAGD 1984).
+/// BSplCLib::IncreaseDegree: degree elevation by averaging (H. Prautzsch,
+/// "Degree elevation of B-spline curves", CAGD 1984). A periodic curve stays
+/// periodic (same knots, raised multiplicities).
 fn increase_degree_flat(
   degree : Int,
   new_degree : Int,
@@ -674,15 +753,49 @@ fn increase_degree_flat(
   poles : Array[Double],
   knots : Array[Double],
   mults : Array[Int],
+  periodic? : Bool = false,
 ) -> (Array[Double], Array[Double], Array[Int]) {
-  let nbwknots = knots.length()
+  let nk = knots.length()
   let f = first_u_knot_index(degree, mults)
-  let wknots = knots.copy()
-  let wmults = mults.copy()
+  let l = last_u_knot_index(degree, mults)
+  let mut pf0 = 0
+  let mut pl0 = 0
+  let wknots = []
+  let wmults = []
+  if periodic {
+    // the knots around the period are repeated to make it non-periodic
+    pf0 = -degree - 1
+    for i in 0..=f {
+      pf0 += mults[i]
+    }
+    pl0 = -degree - 1
+    for i in l..<nk {
+      pl0 += mults[i]
+    }
+    let period = knots[nk - 1] - knots[0]
+    for k in l..<(nk - 1) {
+      wknots.push(knots[k] - period)
+      wmults.push(mults[k])
+    }
+    for k in 0..<nk {
+      wknots.push(knots[k])
+      wmults.push(mults[k])
+    }
+    for k in 1..=f {
+      wknots.push(knots[k] + period)
+      wmults.push(mults[k])
+    }
+  } else {
+    for k in 0..<nk {
+      wknots.push(knots[k])
+      wmults.push(mults[k])
+    }
+  }
+  let nbwknots = wknots.length()
   // first and last multiplicities become Degree + 1, padded with null poles
-  let pf0 = degree + 1 - wmults[0]
+  pf0 += degree + 1 - wmults[0]
   wmults[0] = degree + 1
-  let pl0 = degree + 1 - wmults[nbwknots - 1]
+  pl0 += degree + 1 - wmults[nbwknots - 1]
   wmults[nbwknots - 1] = degree + 1
   let mut nbwpoles = 0
   for i in 0..<nbwknots {
@@ -765,7 +878,7 @@ fn increase_degree_flat(
     }
   }
   // drop the knots before the curve's first knot
-  let firstknot = f
+  let firstknot = if periodic { nk - l - 1 } else { f }
   let mut m = 0
   for k in 0..=firstknot {
     m += wmults[k]
@@ -782,18 +895,24 @@ fn increase_degree_flat(
     wmults[k] += m - new_degree - 1
     pf += m - new_degree - 1
   }
-  let nbknots = increase_degree_count_knots(degree, new_degree, mults)
+  // on a periodic curve the knots start with firstknot
+  if periodic {
+    k = firstknot
+  }
+  let nbknots = if periodic {
+    nk
+  } else {
+    increase_degree_count_knots(degree, new_degree, mults)
+  }
   let new_knots = []
   let new_mults = []
   for i in 0..<nbknots {
     new_knots.push(wknots[k + i])
     new_mults.push(wmults[k + i])
   }
-  let mut nbnew = 0
-  for i in 0..<nbknots {
-    nbnew += new_mults[i]
-  }
-  nbnew -= new_degree + 1
+  // Geom_BSplineCurve::IncreaseDegree's pole count
+  let nbnew = poles.length() / dim +
+    (new_degree - degree) * (if periodic { nk - 1 } else { l - f })
   let new_poles = []
   for i in 0..<(nbnew * dim) {
     new_poles.push(wpoles[pf * dim + i])
@@ -818,12 +937,16 @@ fn unperiodize_flat(
   for i in 0..<nk {
     nb_poles += mults[i]
   }
+  // (k wraps around the period when there are fewer spans than the degree)
   let mut sigma = mults[0]
   let mut k = nk - 2
   while sigma < degree + 1 {
     sigma += mults[k]
     nb_poles += mults[k]
     k -= 1
+    if k < 0 {
+      k = nk - 2
+    }
     nb_knots += 1
   }
   if sigma > degree + 1 {
@@ -835,6 +958,9 @@ fn unperiodize_flat(
     sigma += mults[k]
     nb_poles += mults[k]
     k += 1
+    if k >= nk {
+      k = 1
+    }
     nb_knots += 1
   }
   if sigma > degree + 1 {
@@ -849,6 +975,9 @@ fn unperiodize_flat(
   while sigma < degree + 1 {
     sigma += mults[k]
     k -= 1
+    if k < 0 {
+      k = nk - 2
+    }
     index += 1
   }
   let period = knots[nk - 1] - knots[0]
@@ -856,7 +985,7 @@ fn unperiodize_flat(
     new_knots[kk + index] = knots[kk - 1]
     new_mults[kk + index] = mults[kk - 1]
   }
-  for kk in 1..=index {
+  for kk = index; kk >= 1; kk = kk - 1 {
     new_knots[kk] = new_knots[kk + nk - 1] - period
     new_mults[kk] = new_mults[kk + nk - 1]
   }

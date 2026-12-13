@@ -10,6 +10,7 @@ import {
 
 import {
   "bobzhang/build123d/exporters",
+  "moonbitlang/core/string",
 } for "test"
 
 supported_targets = "-all+native"

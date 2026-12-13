@@ -78,13 +78,18 @@ fn plate(p : Array[Double]) -> @topology.Shape raise {
 /// the section square to the wire all the way round.
 fn spring(p : Array[Double]) -> @topology.Shape raise {
   let (turns, pitch, coil_radius, wire_radius) = (p[0], p[1], p[2], p[3])
-  if 2.0 * wire_radius >= pitch {
-    raise PartError(
-      "the coils would touch: the wire (\{mm(2.0 * wire_radius)} thick) needs a pitch above that",
-    )
-  }
   if wire_radius >= coil_radius {
     raise PartError("the wire is thicker than the coil is wide")
+  }
+  // the gap between turns, measured square to the wire, which leans by the
+  // helix angle: pitch * cos(angle)
+  let circ = 2.0 * @math.PI * coil_radius
+  let thick = 2.0 * wire_radius
+  if pitch * circ / (circ * circ + pitch * pitch).sqrt() <= thick {
+    let least = thick * circ / (circ * circ - thick * thick).sqrt()
+    raise PartError(
+      "the coils would touch: the wire (\{mm(thick)} thick) needs a pitch above \{mm(least)}",
+    )
   }
   let helix = @topology.Edge::make_helix(pitch, pitch * turns, coil_radius)
   // the section starts square to the helix, which leaves (R, 0, 0) rising
@@ -103,8 +108,9 @@ fn spring(p : Array[Double]) -> @topology.Shape raise {
 // model: gear
 ///|
 /// An involute gear: each tooth flank is a spline through points of the
-/// involute of the base circle. Spur gears are extruded; helical and
-/// herringbone gears are lofted through turned copies of the profile.
+/// involute of the base circle. Spur gears are extruded, helical gears
+/// extruded while turning, and herringbone gears lofted through turned
+/// copies of the profile.
 fn gear(p : Array[Double]) -> @topology.Shape raise {
   let teeth = p[0].to_int()
   let (module_, thickness, helix_angle, bore) = (p[1], p[2], p[3], p[4])
@@ -124,17 +130,29 @@ fn gear(p : Array[Double]) -> @topology.Shape raise {
   let twist = deg(thickness * @math.tan(rad(helix_angle)) / pitch_r)
   let body : @topology.Shape = match style {
     0 => Solid(@topology.Solid::extrude(@topology.Face::new(profile), v(0, 0, thickness)))
+    1 =>
+      // swept up the axis while turning: exact helical flanks
+      Solid(
+        @topology.Solid::extrude_linear_with_rotation(
+          @topology.Face::new(profile),
+          v(0, 0, 0),
+          v(0, 0, thickness),
+          twist,
+        ),
+      )
     _ => {
-      // herringbone: turn one way to the middle, then back
-      let turns = if style == 1 {
-        [(0.0, 0.0), (0.5, 0.5 * twist), (1.0, twist)]
-      } else {
-        [(0.0, 0.0), (0.5, 0.5 * twist), (1.0, 0.0)]
-      }
-      let sections : Array[&@topology.AnyShape] = turns.map(s => profile
-        .rotate(@geometry.Axis::z(), s.1)
-        .translate(v(0, 0, s.0 * thickness)))
-      Solid(@topology.Solid::loft(sections, ruled=style == 2))
+      // herringbone: turn one way to the middle, then back, through ruled
+      // sections. The loft pairs each section with the nearest turn of the
+      // next, so they turn by less than half a tooth (and 10 degrees) each.
+      let step = @cmp.minimum(10.0, 0.45 * 360.0 / teeth.to_double())
+      let count = 2 * @cmp.maximum(1, (0.5 * twist.abs() / step).ceil().to_int())
+      let sections : Array[&@topology.AnyShape] = Array::makei(count + 1, i => {
+        let t = i.to_double() / count.to_double()
+        profile
+        .rotate(@geometry.Axis::z(), @cmp.minimum(t, 1.0 - t) * twist)
+        .translate(v(0, 0, t * thickness))
+      })
+      Solid(@topology.Solid::loft(sections, ruled=true))
     }
   }
   if bore <= 0.0 {
@@ -267,12 +285,12 @@ fn tower(p : Array[Double]) -> @topology.Shape raise {
       "the wall is thicker than the tower: keep it below \{mm(thinnest)}",
     )
   }
-  // the inside follows the outside, from the floor to past the top
+  // the inside follows the outside, from the floor to past the top: levels
+  // spread over that height, each inset from the outside at its own height
   let inner : Array[&@topology.AnyShape] = []
   for i in 0..=levels {
-    let t = i.to_double() / levels.to_double()
-    let z = if i == 0 { wall } else if i == levels { height + 1.0 } else { t * height }
-    inner.push(level(t, wall, z))
+    let z = wall + (height + 1.0 - wall) * i.to_double() / levels.to_double()
+    inner.push(level(@cmp.minimum(z / height, 1.0), wall, z))
   }
   body.sub(shapes([@topology.Solid::loft(inner)]))
 }
@@ -331,12 +349,33 @@ fn knot(p : Array[Double]) -> @topology.Shape raise {
   let (wind, loop_) = (p[0].to_int(), p[1].to_int())
   let (major, minor, tube) = (p[2], p[3], p[4])
   if gcd(wind, loop_) != 1 {
+    let mut q = loop_ + 1
+    while gcd(wind, q) != 1 {
+      q += 1
+    }
     raise PartError(
-      "p and q must have no common factor, or the curve closes early: try \{wind} and \{loop_ + 1}",
+      "p and q must have no common factor, or the curve closes early: try \{wind} and \{q}",
     )
   }
   if tube >= minor {
     raise PartError("the tube is wider than the knot's loops")
+  }
+  if minor >= major {
+    raise PartError(
+      "the loops would cross the axis: keep the minor radius below the major radius (\{mm(major)})",
+    )
+  }
+  // the q passes nearest the axis lie on a circle of radius major - minor,
+  // spaced evenly round it
+  let gap = if loop_ > 1 {
+    (major - minor) * @math.sin(@math.PI / loop_.to_double())
+  } else {
+    major - minor
+  }
+  if tube >= gap {
+    raise PartError(
+      "the tube would run into itself where the loops pass the axis: keep it below \{mm(gap)}",
+    )
   }
   let at = (phi : Double) => {
     let r = major + minor * @math.cos(loop_.to_double() * phi)
@@ -358,7 +397,7 @@ fn knot(p : Array[Double]) -> @topology.Shape raise {
     for i in 0..=count {
       let phi = from + @math.PI * i.to_double() / count.to_double()
       let t = tangent(phi)
-      x = x - t.multiply(x.dot(t) / t.dot(t))
+      x = (x - t.multiply(x.dot(t) / t.dot(t))).normalized()
       let plane = @geometry.Plane::new(origin=at(phi), x_dir=x, z_dir=t)
       sections.push(@topology.Wire::make_circle(tube, plane~))
     }

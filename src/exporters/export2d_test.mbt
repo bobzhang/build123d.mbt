@@ -79,7 +79,16 @@ test "ExportSVG: sketch" {
   inspect(elements.length(), content="1")
   let d = elements[0].1[0].1
   inspect(count(d, "M "), content="3")
-  assert_true(d.contains(" 90.0 0,1 0.0,0.0 M "))
+  // the closing arc: radius 8, 90 degrees, ending at the origin; the last
+  // bit of its numbers varies by platform (89.99999999999999 on Linux)
+  guard d.find(" 8.0,8.0 A ") is Some(at) &&
+    d[at + 11:].split(" ").collect() is [rx_ry, rot, "0,1", "0.0,0.0", "M", ..] &&
+    rx_ry.split(",").collect() is [rx, ry] else {
+    fail("the outline's closing arc is missing from:\n\{d}")
+  }
+  for v in [(rx, 8.0), (ry, 8.0), (rot, 90.0)] {
+    assert_true((@string.parse_double(v.0) - v.1).abs() < 1.0e-9)
+  }
   assert_true(
     d.contains("A 2.0,2.0 0.0 0,0 9.0,4.0 A 2.0,2.0 0.0 0,0 13.0,4.0"),
   )
@@ -329,7 +338,14 @@ test "ExportDXF: sketch" {
   assert_true(
     text.contains("100\nAcDbCircle\n 10\n11.0\n 20\n4.0\n 30\n0.0\n 40\n2.0\n"),
   )
-  assert_true(text.contains("100\nAcDbArc\n 50\n90.0\n 51\n180.0\n"))
+  // start and end angles 90 and 180 (to the last bit, which varies by platform)
+  let key = "100\nAcDbArc\n 50\n"
+  guard text.find(key) is Some(at) &&
+    text[at + key.length():].split("\n").collect() is [start, " 51", end, ..] else {
+    fail("no arc in the DXF")
+  }
+  assert_true((@string.parse_double(start) - 90.0).abs() < 1.0e-9)
+  assert_true((@string.parse_double(end) - 180.0).abs() < 1.0e-9)
 }
 
 ///|

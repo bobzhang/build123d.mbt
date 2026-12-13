@@ -1,6 +1,7 @@
-# Native build and tests on every pull request and on main: the C++ shim
-# against Homebrew's OpenCascade, the generated files, and the test suite.
-# (The wasm build and the site are checked by the Pages workflow.)
+# Native build and tests on every pull request and on main, on macOS
+# (Homebrew's OpenCascade) and Linux (conda-forge's): the C++ shim, the
+# generated files, and the test suite. (The wasm build and the site are
+# checked by the Pages workflow.)
 name: CI
 
 on:
@@ -17,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  native:
+  macos:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -51,6 +52,43 @@ jobs:
           git diff --exit-code
           # a new package's interface file must be committed too
           test -z "$(git ls-files --others --exclude-standard)" || { git status --short; exit 1; }
+
+      - name: Test
+        run: moon test --target native
+
+  linux:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # a login shell activates the micromamba environment (CONDA_PREFIX)
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+          "$HOME/.moon/bin/moon" update
+
+      - name: Install OpenCascade
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: occt
+          create-args: occt=7.9
+          condarc: |
+            channels: [conda-forge]
+          init-shell: bash
+          cache-environment: true
+
+      - name: Build the C++ shim
+        run: |
+          moon version
+          ls "$CONDA_PREFIX"/lib/libTKernel*
+          moonx shim/build.mbtx
+
+      - name: Check
+        run: moon check --target native
 
       - name: Test
         run: moon test --target native

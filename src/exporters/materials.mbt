@@ -197,8 +197,11 @@ fn gltf_material(
 ///|
 /// Put the PBR materials of `node_materials` (glTF node index -> material)
 /// into a glTF document (`inject_materials`): one glTF material per distinct
-/// FinishedMaterial, written at the first material indices, and the mesh
-/// primitives of each node pointed at its material.
+/// FinishedMaterial, and the mesh primitives of each node pointed at its
+/// material. The new materials take the lowest material indices that no
+/// other primitive still uses (OCCT's materials of nodes without a PBR
+/// material are kept), and a mesh shared with a node that wants another
+/// material is copied for the node first.
 fn inject_into_document(
   gltf : Json,
   node_materials : Map[Int, @bd_materials.FinishedMaterial],
@@ -209,10 +212,22 @@ fn inject_into_document(
     Some(Array(m)) => m
     _ => []
   }
+  let mesh_of = fn(node : Json) -> Int? {
+    guard node is Object(n) && n.get("mesh") is Some(Number(m, ..)) else {
+      return None
+    }
+    let m = m.to_int()
+    if m >= 0 && m < meshes.length() {
+      Some(m)
+    } else {
+      None
+    }
+  }
+  // each node's distinct-material index (-1: none)
   let distinct : Array[@bd_materials.FinishedMaterial] = []
+  let wanted = Array::make(nodes.length(), -1)
   for i, node in nodes {
-    guard node_materials.get(i) is Some(fm) else { continue }
-    guard node is Object(n) && n.get("mesh") is Some(Number(mesh_index, ..)) else {
+    guard node_materials.get(i) is Some(fm) && mesh_of(node) is Some(_) else {
       continue
     }
     let mut index = distinct.length()
@@ -225,26 +240,78 @@ fn inject_into_document(
     if index == distinct.length() {
       distinct.push(fm)
     }
-    let mesh_index = mesh_index.to_int()
-    if mesh_index >= 0 && mesh_index < meshes.length() {
-      match meshes[mesh_index] {
-        Object(mesh) =>
-          match mesh.get("primitives") {
-            Some(Array(prims)) =>
-              for prim in prims {
-                match prim {
-                  Object(p) => p.set("material", num(index.to_double()))
-                  _ => ()
-                }
-              }
-            _ => ()
-          }
-        _ => ()
-      }
-    }
+    wanted[i] = index
   }
   if distinct.is_empty() {
     return
+  }
+  // the material each mesh's users want, -2 when they disagree
+  let mesh_wants : Map[Int, Int] = Map([])
+  for i, node in nodes {
+    guard mesh_of(node) is Some(m) else { continue }
+    match mesh_wants.get(m) {
+      None => mesh_wants.set(m, wanted[i])
+      Some(w) if w != wanted[i] => mesh_wants.set(m, -2)
+      _ => ()
+    }
+  }
+  // mesh index -> distinct material, copying shared meshes as needed
+  let retarget : Map[Int, Int] = Map([])
+  let copies : Map[String, Int] = Map([])
+  for i, node in nodes {
+    guard wanted[i] >= 0 && mesh_of(node) is Some(m) && node is Object(n) else {
+      continue
+    }
+    if mesh_wants.get(m) == Some(wanted[i]) {
+      retarget.set(m, wanted[i])
+      continue
+    }
+    let key = "\{m}:\{wanted[i]}"
+    let copy = match copies.get(key) {
+      Some(c) => c
+      None => {
+        meshes.push(@json.parse(meshes[m].stringify()))
+        let c = meshes.length() - 1
+        copies.set(key, c)
+        retarget.set(c, wanted[i])
+        c
+      }
+    }
+    n.set("mesh", num(copy.to_double()))
+  }
+  // material indices still used by the primitives left alone
+  let in_use : Map[Int, Bool] = Map([])
+  for m, mesh in meshes {
+    guard !retarget.contains(m) &&
+      mesh is Object(mesh) &&
+      mesh.get("primitives") is Some(Array(prims)) else {
+      continue
+    }
+    for prim in prims {
+      if prim is Object(p) && p.get("material") is Some(Number(x, ..)) {
+        in_use.set(x.to_int(), true)
+      }
+    }
+  }
+  let slots = []
+  let mut next = 0
+  for _ in distinct {
+    while in_use.contains(next) {
+      next += 1
+    }
+    slots.push(next)
+    next += 1
+  }
+  for m, k in retarget {
+    guard meshes[m] is Object(mesh) &&
+      mesh.get("primitives") is Some(Array(prims)) else {
+      continue
+    }
+    for prim in prims {
+      if prim is Object(p) {
+        p.set("material", num(slots[k].to_double()))
+      }
+    }
   }
   let materials = match doc.get("materials") {
     Some(Array(m)) => m
@@ -274,10 +341,11 @@ fn inject_into_document(
     }
     names.set(name, true)
     let (material, extensions) = gltf_material(name, pbr)
-    while materials.length() <= k {
+    let slot = slots[k]
+    while materials.length() <= slot {
       materials.push(Json::object(Map([])))
     }
-    materials[k] = material
+    materials[slot] = material
     for e in extensions {
       used.set(e, true)
     }
@@ -336,6 +404,9 @@ fn inject_node_materials(
     return
   }
   let json_len = le32(raw, 12)
+  if json_len < 0 || json_len > raw.length() - 20 {
+    return
+  }
   let gltf = @json.parse(@utf8.decode_lossy(raw[20:20 + json_len]))
   inject_into_document(gltf, node_materials)
   let text = @utf8.encode(gltf.stringify())

@@ -49,6 +49,37 @@ fn decimal_of(x : Double) -> Decimal {
 }
 
 ///|
+/// The exact decimal expansion of `x` (finite). Python rounds this value,
+/// not the shortest repr, in format(x, ".Nf"/".Ng") and round(x, n): 2.675
+/// is really 2.67499999999999982236431605997495353221893310546875.
+fn exact_decimal_of(x : Double) -> Decimal {
+  let negative = x < 0.0 || is_negative_zero(x)
+  let bits = x.reinterpret_as_uint64()
+  let biased = ((bits >> 52) & 0x7ffUL).to_int()
+  let mut m = bits & 0xfffffffffffffUL
+  let mut e = if biased == 0 { -1074 } else { biased - 1075 }
+  if biased != 0 {
+    m = m | 0x10000000000000UL
+  }
+  if m == 0UL {
+    return { negative, digits: "", point: 0 }
+  }
+  while m % 2UL == 0UL {
+    m = m >> 1
+    e += 1
+  }
+  // x = m * 2^e; for e < 0 that is m * 5^-e / 10^-e
+  let mm = @bigint.BigInt::from_uint64(m)
+  let (n, k) = if e >= 0 {
+    (mm << e, 0)
+  } else {
+    (mm * @bigint.BigInt::from_int(5).pow(@bigint.BigInt::from_int(-e)), -e)
+  }
+  let s = n.to_string()
+  { negative, digits: strip_trailing_zeros(s), point: s.length() - k }
+}
+
+///|
 /// Round to `n` significant digits (n >= 1), half-to-even on the digits.
 fn Decimal::round_sig(self : Decimal, n : Int) -> Decimal {
   if self.digits.length() <= n {
@@ -198,8 +229,8 @@ pub fn py_format_g(x : Double, precision : Int) -> String {
   if special(x) is Some(s) {
     return s
   }
-  let p = if precision == 0 { 1 } else { precision }
-  let d = decimal_of(x).round_sig(p)
+  let p = precision.max(1)
+  let d = exact_decimal_of(x).round_sig(p)
   let sign = if d.negative { "-" } else { "" }
   if d.digits == "" {
     return sign + "0"
@@ -233,37 +264,58 @@ pub fn py_format_f(x : Double, precision : Int) -> String {
   if special(x) is Some(s) {
     return s
   }
-  decimal_of(x).round_frac(precision).fixed(precision)
+  let precision = precision.max(0)
+  exact_decimal_of(x).round_frac(precision).fixed(precision)
 }
 
 ///|
-/// Python's round(x, digits) for a float: nearest, ties to even.
+/// 10^n for 0 <= n <= 22, all exact doubles.
+let exact_powers_of_ten : FixedArray[Double] = {
+  let p = FixedArray::make(23, 1.0)
+  for i in 1..<23 {
+    p[i] = p[i - 1] * 10.0
+  }
+  p
+}
+
+///|
+/// Python's round(x, digits) for a float: the exact value of `x` rounded to
+/// the nearest multiple of 10^-digits (ties to even), read back as a double.
 pub fn py_round(x : Double, digits : Int) -> Double {
   if x.is_nan() || x.is_inf() || x == 0.0 {
     return x
   }
-  let scale = @math.pow(10.0, digits.to_double())
-  let y = x * scale
-  if y.abs() >= 4503599627370496.0 {
-    return x // no fractional part left at this precision
+  // CPython's NDIGITS_MAX / NDIGITS_MIN
+  if digits > 323 {
+    return x
   }
-  let f = y.floor()
-  let diff = y - f
-  let r = if diff > 0.5 {
-    f + 1.0
-  } else if diff < 0.5 {
-    f
-  } else if f % 2.0 == 0.0 {
-    f
-  } else {
-    f + 1.0
+  if digits < -308 {
+    return 0.0 * x
   }
-  let result = r / scale
-  // keep the sign of x for results that round to zero, like Python
-  if result == 0.0 && x < 0.0 {
-    -0.0
-  } else {
-    result
+  // Fast path: y = x * 10^digits is within half an ulp of the exact product,
+  // so unless that is close to a tie its rounding is the exact one, and
+  // r / 10^digits is then the correctly rounded quotient Python returns.
+  if digits >= 0 && digits <= 22 {
+    let scale = exact_powers_of_ten[digits]
+    let y = x * scale
+    if y.abs() < 4503599627370496.0 {
+      let f = y.floor()
+      let diff = y - f
+      if (diff - 0.5).abs() > y.abs() * 2.3e-16 {
+        let r = if diff > 0.5 { f + 1.0 } else { f }
+        let result = r / scale
+        // keep the sign of x for results that round to zero, like Python
+        return if result == 0.0 && x < 0.0 { -0.0 } else { result }
+      }
+    }
+  }
+  let d = exact_decimal_of(x).round_frac(digits)
+  if d.digits == "" {
+    return if x < 0.0 { -0.0 } else { 0.0 }
+  }
+  let sign = if d.negative { "-" } else { "" }
+  @string.parse_double("\{sign}0.\{d.digits}e\{d.point}") catch {
+    _ => abort("unreachable: malformed decimal")
   }
 }
 

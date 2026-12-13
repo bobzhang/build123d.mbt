@@ -189,10 +189,18 @@ fn Trsf::power(self : Trsf, n : Int) -> Trsf {
   if n == 0 {
     return Trsf::identity()
   }
-  let base = if n < 0 { self.inverse() } else { self }
-  let mut result = base
-  for _ in 1..<n.abs() {
-    result = result.mul(base)
+  // by squaring, as gp_Trsf::Power; Int64 so that -min_value doesn't overflow
+  let mut base = if n < 0 { self.inverse() } else { self }
+  let mut k = n.to_int64().abs()
+  let mut result = Trsf::identity()
+  while k > 0L {
+    if k % 2L == 1L {
+      result = result.mul(base)
+    }
+    k = k / 2L
+    if k > 0L {
+      base = base.mul(base)
+    }
   }
   result
 }

@@ -1299,7 +1299,7 @@ fn take_buffer(length : Int) -> FixedArray[Double] raise OcctError {
     raise OcctError(last_error())
   }
   let out = FixedArray::make(length, 0.0)
-  raw_buffer(out)
+  raw_buffer(out, length)
   out
 }
 
