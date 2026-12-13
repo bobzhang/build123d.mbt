@@ -15,6 +15,12 @@ pub fn convexity_of(&AnyShape) -> @enums.Convexity raise
 
 pub fn curve_shadow(Edge, @geometry.Plane, @geometry.Vector) -> Array[Edge] raise
 
+pub fn deserialize_location(Bytes) -> @geometry.Location raise OcctError
+
+pub fn deserialize_shape(Bytes) -> Shape raise OcctError
+
+pub fn dumps(&AnyShape) -> Bytes raise OcctError
+
 pub fn edges_to_wires(Array[Edge], tol? : Double) -> ShapeList[Wire] raise
 
 pub fn[S : AnyShape] export_step(S, String) -> Unit raise OcctError
@@ -61,6 +67,10 @@ pub fn is_partner(&AnyShape, &AnyShape) -> Bool
 
 pub fn live_shape_count() -> Int64
 
+pub fn loads(Bytes) -> Shape raise OcctError
+
+pub fn[T : ShapeLike] loads_as(Bytes) -> T raise OcctError
+
 pub fn make_temp_dir() -> String raise OcctError
 
 pub fn merge_coplanar_faces(Array[Face], fresh? : Array[Face]) -> Array[Face] raise
@@ -74,6 +84,10 @@ pub fn path_exists(String) -> Bool
 pub fn precise_area(&AnyShape, eps? : Double) -> Double
 
 pub fn read_file(String) -> Bytes raise OcctError
+
+pub fn serialize_location(@geometry.Location) -> Bytes raise OcctError
+
+pub fn serialize_shape(&AnyShape) -> Bytes raise OcctError
 
 pub fn silhouette_edges_of(Face, Viewer) -> ShapeList[Edge] raise
 
@@ -121,8 +135,10 @@ pub(all) struct Assembly {
   children : Array[Assembly]
 }
 pub fn Assembly::color(Self) -> @geometry.Color?
+pub fn Assembly::dumps(Self) -> Bytes raise OcctError
 pub fn Assembly::label(Self) -> String
 pub fn Assembly::leaf(&AnyShape) -> Self
+pub fn Assembly::loads(Bytes) -> Self raise OcctError
 pub fn Assembly::location(Self) -> @geometry.Location
 pub fn Assembly::new(Array[Self], label? : String, color? : @geometry.Color, location? : @geometry.Location) -> Self raise OcctError
 pub fn Assembly::pre_order(Self) -> Array[(Self, Int32)]

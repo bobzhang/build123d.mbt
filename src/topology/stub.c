@@ -105,6 +105,10 @@ void *tp_split_edge_at(const void *e, double *point);
 void *tp_project_wire(const void *w, const void *target, int parallel, double *v);
 int tp_convexity(const void *e, const void *parent);
 void *tp_first_vertex(const void *e);
+int tp_brep_to_bytes(const void *s);
+void *tp_brep_from_bytes(const char *data, int length);
+int tp_location_to_bytes(double *trsf);
+int tp_location_from_bytes(const char *data, int length);
 void *tp_sheet_connected_faces(const void *edge, const void *parent);
 int tp_sheet_material_side(const void *face, const void *edge, double *out);
 int tp_sheet_is_partner(const void *a, const void *b);
@@ -812,6 +816,30 @@ MOONBIT_FFI_EXPORT int32_t mbt_tp_convexity(raw_shape *e, raw_shape *parent) {
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_first_vertex(raw_shape *e) {
   void *result = tp_first_vertex(e->shape);
   return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_brep_to_bytes(raw_shape *s) {
+  int32_t result = tp_brep_to_bytes(s->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_brep_from_bytes(moonbit_bytes_t data, int32_t length) {
+  char *data_c = to_cstr(data);
+  void *result = tp_brep_from_bytes(data_c, length);
+  free(data_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_location_to_bytes(double *trsf) {
+  int32_t result = tp_location_to_bytes(trsf);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_location_from_bytes(moonbit_bytes_t data, int32_t length) {
+  char *data_c = to_cstr(data);
+  int32_t result = tp_location_from_bytes(data_c, length);
+  free(data_c);
+  return result;
 }
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet_connected_faces(raw_shape *edge, raw_shape *parent) {

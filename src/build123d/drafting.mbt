@@ -1,7 +1,7 @@
 // build123d's drafting.py: Drafting (dimension settings), ArrowHead, Arrow,
 // DimensionLine, ExtensionLine and TechnicalDrawing, built from curves,
-// arrows and text. Their labels need fonts, so they are not available in
-// the WebAssembly build.
+// arrows and text. Their labels need fonts: in the WebAssembly build, which
+// has no system fonts, give a font file or font="singleline".
 //
 // Differences from build123d:
 // - Paths (build123d's PathDescriptor: an Edge, a Wire or a list of points)

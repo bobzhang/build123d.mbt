@@ -1,5 +1,7 @@
-// build123d's Text sketch object (objects_sketch.py). Not available in the
-// WebAssembly build, which has no fonts.
+// build123d's Text sketch object (objects_sketch.py). In the WebAssembly
+// build there are no system fonts: use font="singleline" (build123d's
+// bundled single-line font, compiled in) or a font file (`font_path`); the
+// default "Arial" fails there with an error saying so.
 
 ///|
 /// Text of `font_size` in the XY plane (build123d `Text`).

@@ -22,6 +22,11 @@
 # - No threads, so the page needs no cross-origin isolation (GitHub Pages
 #   cannot send those headers); the shim turns OpenCascade's parallel
 #   algorithms off under __EMSCRIPTEN__.
+# - Text: OpenCascade's fonts (TKService, TKV3d) use Emscripten's FreeType
+#   port (-sUSE_FREETYPE=1, downloaded and built by Emscripten on first
+#   use). An OpenCascade built here before FreeType was used is
+#   reconfigured with it once (everything is recompiled). The shim compiles
+#   build123d's single-line font into the binary; there are no system fonts.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -29,12 +34,29 @@ pkg="${1:-src/demo}"
 name="$(basename "$pkg")"
 occt="${OCCT_WASM:-$HOME/src/occt-wasm}"
 occt_tag="V7_9_3"
-toolkits="TKDESTEP TKDESTL TKBool TKFillet TKMesh TKShHealing TKBO TKPrim TKOffset TKFeat TKHLR TKRWMesh TKDEGLTF TKXCAF TKLCAF TKCAF TKXmlL TKBinL TKDE TKXSBase"
+toolkits="TKDESTEP TKDESTL TKBool TKFillet TKMesh TKShHealing TKBO TKPrim TKOffset TKFeat TKHLR TKRWMesh TKDEGLTF TKXCAF TKLCAF TKCAF TKXmlL TKBinL TKDE TKXSBase TKService TKV3d"
 out="$here/_build/wasm"
 mkdir -p "$out"
 
 # --- OpenCascade -------------------------------------------------------------
 find_occt_lib() { find "$occt/build" -name libTKDESTL.a 2>/dev/null | head -1; }
+# Emscripten's sysroot (with EGL/GLES2 headers OCCT's configure looks for,
+# and the FreeType port's headers) exists only after a first compile.
+configure_occt() {
+  echo 'int main(void){return 0;}' > "$out/probe.c"
+  emcc -sUSE_FREETYPE=1 "$out/probe.c" -o "$out/probe.js"
+  sysroot="$(em-config CACHE)/sysroot"
+  sysinc="$sysroot/include"
+  emcmake cmake -G Ninja -S "$occt/src" -B "$occt/build" \
+    -DCMAKE_BUILD_TYPE=Release -DBUILD_LIBRARY_TYPE=Static \
+    -DBUILD_MODULE_Draw=OFF -DBUILD_MODULE_DETools=OFF -DBUILD_DOC_Overview=OFF \
+    -DUSE_FREETYPE=ON -D3RDPARTY_FREETYPE_DIR="$sysroot" \
+    -D3RDPARTY_FREETYPE_INCLUDE_DIR_ft2build="$sysinc/freetype2" \
+    -D3RDPARTY_FREETYPE_INCLUDE_DIR_freetype2="$sysinc/freetype2" \
+    -DUSE_TK=OFF -DUSE_TCL=OFF -DUSE_FREEIMAGE=OFF \
+    -D3RDPARTY_EGL_INCLUDE_DIR="$sysinc" -D3RDPARTY_GLES2_INCLUDE_DIR="$sysinc" \
+    -DCMAKE_C_FLAGS="-fwasm-exceptions" -DCMAKE_CXX_FLAGS="-fwasm-exceptions"
+}
 if [ -z "$(find_occt_lib)" ]; then
   mkdir -p "$occt"
   if [ ! -f "$occt/src/CMakeLists.txt" ]; then
@@ -54,17 +76,13 @@ s = s.replace("  add_definitions(-DOCC_CONVERT_SIGNALS)\nendif()",
 open(p, "w").write(s)
 EOF
   fi
-  # Emscripten's sysroot (with EGL/GLES2 headers OCCT's configure looks for)
-  # exists only after a first compile.
-  echo 'int main(void){return 0;}' > "$out/probe.c"
-  emcc "$out/probe.c" -o "$out/probe.js"
-  sysinc="$(em-config CACHE)/sysroot/include"
-  emcmake cmake -G Ninja -S "$occt/src" -B "$occt/build" \
-    -DCMAKE_BUILD_TYPE=Release -DBUILD_LIBRARY_TYPE=Static \
-    -DBUILD_MODULE_Draw=OFF -DBUILD_MODULE_DETools=OFF -DBUILD_DOC_Overview=OFF \
-    -DUSE_FREETYPE=OFF -DUSE_TK=OFF -DUSE_TCL=OFF -DUSE_FREEIMAGE=OFF \
-    -D3RDPARTY_EGL_INCLUDE_DIR="$sysinc" -D3RDPARTY_GLES2_INCLUDE_DIR="$sysinc" \
-    -DCMAKE_C_FLAGS="-fwasm-exceptions" -DCMAKE_CXX_FLAGS="-fwasm-exceptions"
+  configure_occt
+  ninja -C "$occt/build" $toolkits
+fi
+# an OpenCascade built without FreeType (before text was supported):
+# reconfigure with it, which recompiles every toolkit
+if grep -q '^USE_FREETYPE:BOOL=OFF' "$occt/build/CMakeCache.txt"; then
+  configure_occt
   ninja -C "$occt/build" $toolkits
 fi
 # a toolkit added to the list since OCCT was built: build just that
@@ -116,6 +134,6 @@ libs=$(ls "$occt_lib"/libTK*.a | sed -E 's#.*/lib(TK[^.]*)\.a#-l\1#' | tr '\n' '
 target="${OUT:-$out/$name.js}"
 mkdir -p "$(dirname "$target")"
 em++ -O2 -fwasm-exceptions "${objs[@]}" -L"$occt_lib" $libs \
-  -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8MB ${EXTRA_LDFLAGS:-} \
+  -sUSE_FREETYPE=1 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8MB ${EXTRA_LDFLAGS:-} \
   -o "$target"
 echo "built $target ($(du -h "${target%.*}.wasm" | cut -f1) wasm)"

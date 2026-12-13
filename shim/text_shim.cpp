@@ -1,9 +1,12 @@
 // build123d's text.py (FontManager) and the glyph outlines of
-// Compound.make_text: OpenCascade's font manager and BRep text builder.
+// Compound.make_text: OpenCascade's font manager and BRep text builder
+// (TKService and TKV3d, built with FreeType).
 //
-// Fonts need FreeType and the visualisation toolkit (TKService), which the
-// WebAssembly build does not have: there every function fails with
-// "Text isn't available in the web build".
+// In the WebAssembly build OpenCascade is built against Emscripten's
+// FreeType port (wasm/build.sh). There are no system fonts there: the
+// single-line font is compiled into the binary (#embed) and written to the
+// in-memory file system on first use, and asking for any other font by name
+// fails with an error saying so, unless a font file was registered.
 //
 // Strings come back through the shim's double buffer (read with tp_buffer),
 // each as its byte count followed by its bytes. A system font is written as
@@ -15,7 +18,6 @@
 #include <string>
 #include <vector>
 
-#ifndef __EMSCRIPTEN__
 #include <Font_FontMgr.hxx>
 #include <Font_SystemFont.hxx>
 #include <Graphic3d_HorizontalTextAlignment.hxx>
@@ -29,15 +31,15 @@
 #include <TCollection_HAsciiString.hxx>
 #include <algorithm>
 #include <filesystem>
+#ifdef __EMSCRIPTEN__
+#include <fstream>
+#include <iterator>
+#include <random>
 #endif
 
 using namespace shim;
 
 namespace {
-
-[[maybe_unused]] const char *k_web = "Text isn't available in the web build";
-
-#ifndef __EMSCRIPTEN__
 
 const Font_FontAspect k_aspects[4] = {Font_FA_Regular, Font_FA_Bold, Font_FA_Italic,
                                       Font_FA_BoldItalic};
@@ -45,12 +47,49 @@ const Font_FontAspect k_aspects[4] = {Font_FA_Regular, Font_FA_Bold, Font_FA_Ita
 // build123d's FONT_ASPECT: FontStyle REGULAR, BOLD, ITALIC, BOLDITALIC.
 Font_FontAspect aspect_of(int style) { return k_aspects[style >= 0 && style < 4 ? style : 0]; }
 
+#ifdef __EMSCRIPTEN__
+// build123d's single-line font, compiled into the WebAssembly binary.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wc++26-extensions"
+const unsigned char k_singleline_otf[] = {
+#embed "fonts/ReliefSingleLineClean-Regular.otf"
+};
+#pragma clang diagnostic pop
+
+// The bundled single-line font as a file FreeType can open: written once to
+// /tmp (the in-memory file system in a browser; the real /tmp under Node
+// with NODERAWFS), replacing a file there that differs.
+std::string singleline_path() {
+  const std::string dir = "/tmp/build123d-fonts";
+  const std::string path = dir + "/ReliefSingleLineClean-Regular.otf";
+  const std::string want(reinterpret_cast<const char *>(k_singleline_otf),
+                         sizeof(k_singleline_otf));
+  {
+    std::ifstream in(path, std::ios::binary);
+    if (in) {
+      std::string have((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+      if (have == want) return path;
+    }
+  }
+  std::error_code ec;
+  std::filesystem::create_directories(dir, ec);
+  const std::string tmp = path + ".part" + std::to_string(std::random_device{}());
+  {
+    std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
+    out.write(want.data(), (std::streamsize)want.size());
+  }
+  std::filesystem::rename(tmp, path, ec);
+  return path;
+}
+#else
 // The fonts bundled with build123d, next to this file (shim/fonts).
-std::string bundled_dir() {
+std::string singleline_path() {
   std::string here = __FILE__;
   size_t slash = here.find_last_of('/');
-  return (slash == std::string::npos ? std::string(".") : here.substr(0, slash)) + "/fonts";
+  return (slash == std::string::npos ? std::string(".") : here.substr(0, slash)) +
+         "/fonts/ReliefSingleLineClean-Regular.otf";
 }
+#endif
 
 void push_string(const std::string &s) {
   g_buffer.push_back((double)s.size());
@@ -92,18 +131,31 @@ bool has_alias(const Handle(Font_FontMgr) & mgr, const char *alias) {
 Handle(Font_FontMgr) manager() {
   Handle(Font_FontMgr) mgr = Font_FontMgr::GetInstance();
   if (!has_alias(mgr, "singleline")) {
-    register_file(mgr, bundled_dir() + "/ReliefSingleLineClean-Regular.otf", false, true);
+    register_file(mgr, singleline_path(), false, true);
     mgr->AddFontAlias("singleline", "Relief SingleLine Clean");
   }
   return mgr;
 }
 
+// The registered font called `name`. Natively OpenCascade falls back to
+// another (system) font when there is none of that name; in the WebAssembly
+// build there are no system fonts to fall back on, so a font that is not
+// registered (by name or alias) is an error there.
 Handle(Font_SystemFont) find_font(const Handle(Font_FontMgr) & mgr, const char *name, int style) {
   Font_FontAspect aspect = aspect_of(style);
+#ifdef __EMSCRIPTEN__
+  Handle(Font_SystemFont) font =
+      mgr->FindFont(TCollection_AsciiString(name), Font_StrictLevel_Aliases, aspect, false);
+  if (font.IsNull())
+    g_error = std::string("Font '") + name +
+              "' isn't available in the web build: browsers have no system fonts. Use "
+              "\"singleline\" (build123d's bundled single-line font) or a font file "
+              "(font_path, or FontManager.register_font)";
+  return font;
+#else
   return mgr->FindFont(TCollection_AsciiString(name), Font_StrictLevel_Any, aspect, false);
-}
-
 #endif
+}
 
 }  // namespace
 
@@ -111,40 +163,29 @@ extern "C" {
 
 int tp_font_find(const char *name, int style) {
   return guard("font_find", -1, [&]() -> int {
-#ifdef __EMSCRIPTEN__
-    g_error = k_web;
-    return -1;
-#else
     Handle(Font_SystemFont) font = find_font(manager(), name, style);
     g_buffer.clear();
+#ifdef __EMSCRIPTEN__
+    if (font.IsNull()) return -1;  // the error says there are no system fonts
+#endif
     if (font.IsNull()) return 0;
     push_font(font);
     return (int)g_buffer.size();
-#endif
   });
 }
 
 int tp_font_check(const char *path) {
   return guard("font_check", -1, [&]() -> int {
-#ifdef __EMSCRIPTEN__
-    g_error = k_web;
-    return -1;
-#else
     Handle(Font_SystemFont) font = manager()->CheckFont(path);
     g_buffer.clear();
     if (font.IsNull()) return 0;
     push_font(font);
     return (int)g_buffer.size();
-#endif
   });
 }
 
 int tp_font_register(const char *path, int override_, int single_stroke) {
   return guard("font_register", -1, [&]() -> int {
-#ifdef __EMSCRIPTEN__
-    g_error = k_web;
-    return -1;
-#else
     if (!std::filesystem::exists(path)) {
       g_error = std::string("No such file or directory: '") + path + "'";
       return -1;
@@ -154,16 +195,11 @@ int tp_font_register(const char *path, int override_, int single_stroke) {
     g_buffer.push_back((double)names.size());
     for (const std::string &n : names) push_string(n);
     return (int)g_buffer.size();
-#endif
   });
 }
 
 int tp_font_register_folder(const char *path, int override_, int single_stroke) {
   return guard("font_register_folder", -1, [&]() -> int {
-#ifdef __EMSCRIPTEN__
-    g_error = k_web;
-    return -1;
-#else
     Handle(Font_FontMgr) mgr = manager();
     std::vector<std::string> names;
     std::error_code ec;
@@ -184,35 +220,27 @@ int tp_font_register_folder(const char *path, int override_, int single_stroke) 
     g_buffer.push_back((double)names.size());
     for (const std::string &n : names) push_string(n);
     return (int)g_buffer.size();
-#endif
   });
 }
 
 int tp_font_list() {
   return guard("font_list", -1, [&]() -> int {
-#ifdef __EMSCRIPTEN__
-    g_error = k_web;
-    return -1;
-#else
     Font_NListOfSystemFont fonts = manager()->GetAvailableFonts();
     g_buffer.clear();
     g_buffer.push_back((double)fonts.Size());
     for (Font_NListOfSystemFont::Iterator it(fonts); it.More(); it.Next()) push_font(it.Value());
     return (int)g_buffer.size();
-#endif
   });
 }
 
 void *tp_make_text(const char *txt, double size, const char *font, int style, int halign,
                    int valign) {
   return guard("make_text", (void *)nullptr, [&]() -> void * {
-#ifdef __EMSCRIPTEN__
-    g_error = k_web;
-    return nullptr;
-#else
     Handle(Font_SystemFont) system_font = find_font(manager(), font, style);
     if (system_font.IsNull()) {
+#ifndef __EMSCRIPTEN__
       g_error = std::string("make_text: font not found: ") + font;
+#endif
       return nullptr;
     }
     StdPrs_BRepTextBuilder builder;
@@ -230,7 +258,6 @@ void *tp_make_text(const char *txt, double size, const char *font, int style, in
       return wrap(empty);
     }
     return wrap(text);
-#endif
   });
 }
 
