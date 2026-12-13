@@ -107,6 +107,132 @@ extern "C" fn raw_loft(sections : FixedArray[RawShape], filled : Bool, ruled : B
 extern "C" fn raw_sweep(profile : RawShape, path : RawShape, make_solid : Bool, transition : Int, frame : Int, direction : FixedArray[Double], tolerance : Double) -> RawShape = "mbt_tp_sweep"
 
 ///|
+/// BRepAlgoAPI_Section as an operation of _bool_op
+#borrow(args, tools)
+extern "C" fn raw_section_op(args : FixedArray[RawShape], tools : FixedArray[RawShape]) -> RawShape = "mbt_tp_section_op"
+
+///|
+/// Shape._ocp_section: approximated, pcurves on both
+#borrow(a, b)
+extern "C" fn raw_ocp_section(a : RawShape, b : RawShape) -> RawShape = "mbt_tp_ocp_section"
+
+///|
+/// Face(Plane): unbounded planar face
+#borrow(ax2)
+extern "C" fn raw_infinite_face(ax2 : FixedArray[Double]) -> RawShape = "mbt_tp_infinite_face"
+
+///|
+/// faces hit by the line in hit order; buffer: per hit point, normal, distance along, squared distance
+#borrow(s, axis)
+extern "C" fn raw_line_hits(s : RawShape, axis : FixedArray[Double], tol : Double) -> RawShape = "mbt_tp_line_hits"
+
+///|
+/// BRepExtrema_DistShapeShape; buffer: value, n, (p1, p2) * n; returns its length
+#borrow(a, b)
+extern "C" fn raw_extrema(a : RawShape, b : RawShape, deflection : Double) -> Int = "mbt_tp_extrema"
+
+///|
+/// out[6]: point, normal at normalised (u, v)
+#borrow(f, out)
+extern "C" fn raw_face_point_normal(f : RawShape, u : Double, v : Double, out : FixedArray[Double]) -> Unit = "mbt_tp_face_point_normal"
+
+///|
+/// Edge.geom_equal by type and sampled points
+#borrow(a, b)
+extern "C" fn raw_edge_geom_equal(a : RawShape, b : RawShape, tol : Double) -> Bool = "mbt_tp_edge_geom_equal"
+
+///|
+/// planes: 14 values each; compound of pieces, or of (tops, bottoms)
+#borrow(s, tools, planes)
+extern "C" fn raw_split(s : RawShape, tools : FixedArray[RawShape], planes : FixedArray[Double], plane_count : Int, keep_all : Bool) -> RawShape = "mbt_tp_split"
+
+///|
+/// BRepClass3d_SolidClassifier: IN or on a face
+#borrow(s, point)
+extern "C" fn raw_is_inside(s : RawShape, point : FixedArray[Double], tolerance : Double) -> Bool = "mbt_tp_is_inside"
+
+///|
+/// kind 0 arc, 1 intersection, 2 tangent
+#borrow(s, openings)
+extern "C" fn raw_offset_3d(s : RawShape, openings : FixedArray[RawShape], thickness : Double, tolerance : Double, kind : Int) -> RawShape = "mbt_tp_offset_3d"
+
+///|
+#borrow(s, faces)
+extern "C" fn raw_hollow(s : RawShape, faces : FixedArray[RawShape], thickness : Double, tolerance : Double, kind : Int) -> RawShape = "mbt_tp_hollow"
+
+///|
+/// mode 0 thru all, 1 depth, 2 up to face
+#borrow(s, profile, basis, until)
+extern "C" fn raw_dprism(s : RawShape, profile : RawShape, basis : FixedArray[RawShape], taper : Double, additive : Bool, mode : Int, depth : Double, until : FixedArray[RawShape]) -> RawShape = "mbt_tp_dprism"
+
+///|
+/// BRepOffset_MakeOffset skin, thickening
+#borrow(s)
+extern "C" fn raw_thicken(s : RawShape, depth : Double) -> RawShape = "mbt_tp_thicken"
+
+///|
+/// plane[6]: origin, normal; on failure buffer[0]: face index or -1
+#borrow(s, faces, plane)
+extern "C" fn raw_draft(s : RawShape, faces : FixedArray[RawShape], plane : FixedArray[Double], angle : Double) -> RawShape = "mbt_tp_draft"
+
+///|
+/// null, no error, when the draft doesn't apply
+#borrow(profile, direction)
+extern "C" fn raw_taper_draft(profile : RawShape, direction : FixedArray[Double], taper : Double, flip_inner : Bool) -> RawShape = "mbt_tp_taper_draft"
+
+///|
+/// compound of the lofts, outer first
+#borrow(profile, direction)
+extern "C" fn raw_taper_loft(profile : RawShape, direction : FixedArray[Double], taper : Double, flip_inner : Bool) -> RawShape = "mbt_tp_taper_loft"
+
+///|
+/// normalised normal where the surface is nearest point
+#borrow(f, point, out)
+extern "C" fn raw_face_normal_at(f : RawShape, point : FixedArray[Double], out : FixedArray[Double]) -> Unit = "mbt_tp_face_normal_at"
+
+///|
+/// axis[6]: center, normal
+#borrow(outer, inners, axis)
+extern "C" fn raw_twist_extrude(outer : RawShape, inners : FixedArray[RawShape], axis : FixedArray[Double], angle : Double, tolerance : Double) -> RawShape = "mbt_tp_twist_extrude"
+
+///|
+#borrow(profiles, path, direction, guide)
+extern "C" fn raw_sweep_multi(profiles : FixedArray[RawShape], path : RawShape, make_solid : Bool, frame : Int, direction : FixedArray[Double], guide : FixedArray[RawShape], tolerance : Double) -> RawShape = "mbt_tp_sweep_multi"
+
+///|
+#borrow(s)
+extern "C" fn raw_has_degenerate_edge(s : RawShape) -> Bool = "mbt_tp_has_degenerate_edge"
+
+///|
+/// ShapeFix_Solid::SolidFromShell
+#borrow(shell)
+extern "C" fn raw_solid_from_shell(shell : RawShape) -> RawShape = "mbt_tp_solid_from_shell"
+
+///|
+#borrow(s)
+extern "C" fn raw_is_manifold(s : RawShape) -> Bool = "mbt_tp_is_manifold"
+
+///|
+/// BRepBuilderAPI_Sewing
+#borrow(faces)
+extern "C" fn raw_sew(faces : FixedArray[RawShape], tolerance : Double) -> RawShape = "mbt_tp_sew"
+
+///|
+/// solid of the hull's triangles
+#borrow(points)
+extern "C" fn raw_convex_hull(points : FixedArray[Double], count : Int) -> RawShape = "mbt_tp_convex_hull"
+
+///|
+/// BRepBuilderAPI_Copy
+#borrow(s)
+extern "C" fn raw_copy(s : RawShape) -> RawShape = "mbt_tp_copy"
+
+///|
+/// m[12] rows of a 3x4 matrix; transform_geometry / transform_shape
+#borrow(s, m)
+extern "C" fn raw_transform_matrix(s : RawShape, m : FixedArray[Double], geometry : Bool) -> RawShape = "mbt_tp_transform_matrix"
+
+///|
 /// TopoDS_Compound with no children
 extern "C" fn raw_empty_compound() -> RawShape = "mbt_tp_empty_compound"
 
@@ -481,11 +607,6 @@ extern "C" fn raw_sew_faces(faces : FixedArray[RawShape], tolerance : Double) ->
 /// build123d _make_topods_shell
 #borrow(faces)
 extern "C" fn raw_make_shell(faces : FixedArray[RawShape], tolerance : Double) -> RawShape = "mbt_tp_make_shell"
-
-///|
-/// Shape.is_manifold
-#borrow(s)
-extern "C" fn raw_is_manifold(s : RawShape) -> Bool = "mbt_tp_is_manifold"
 
 ///|
 /// ShapeFix_Solid::SolidFromShell volume

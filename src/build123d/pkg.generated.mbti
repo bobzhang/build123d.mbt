@@ -950,6 +950,7 @@ pub struct GridLocations {
   max : @geometry.Vector
 }
 pub fn GridLocations::GridLocations(Double, Double, Int32, Int32, align? : (@enums.Align, @enums.Align)) -> Self raise
+pub fn GridLocations::locations(Self) -> Array[@geometry.Location]
 pub impl Places for GridLocations
 
 pub struct Helix {
@@ -1046,6 +1047,7 @@ pub struct HexLocations {
   diagonal : Double
 }
 pub fn HexLocations::HexLocations(Double, Int32, Int32, major_radius? : Bool, align? : (@enums.Align, @enums.Align)) -> Self raise
+pub fn HexLocations::locations(Self) -> Array[@geometry.Location]
 pub impl Places for HexLocations
 
 pub struct Hole {
@@ -1313,6 +1315,7 @@ pub struct Locations {
   locs : Array[@geometry.Location]
 }
 pub fn[P : Placement] Locations::Locations(Array[P]) -> Self
+pub fn Locations::locations(Self) -> Array[@geometry.Location]
 pub fn[P : VectorLike] Locations::points(Array[P]) -> Self
 pub impl Places for Locations
 
@@ -1495,6 +1498,7 @@ pub struct PolarLocations {
   locs : Array[@geometry.Location]
 }
 pub fn PolarLocations::PolarLocations(Double, Int32, start_angle? : Double, angular_range? : Double, rotate? : Bool, endpoint? : Bool) -> Self raise
+pub fn PolarLocations::locations(Self) -> Array[@geometry.Location]
 pub impl Places for PolarLocations
 
 pub struct Polygon {
@@ -1842,6 +1846,86 @@ pub fn Rectangle::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
 pub impl @topology.AnyShape for Rectangle
 pub impl @topology.ShapeLike for Rectangle
 pub impl Show for Rectangle
+
+pub struct RectangleRounded {
+  // private fields
+}
+pub fn RectangleRounded::RectangleRounded(Double, Double, Double, rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
+pub fn RectangleRounded::add(Self, &@topology.AnyShape) -> Sketch raise
+pub fn RectangleRounded::area(Self) -> Double
+pub fn RectangleRounded::as_shape(Self) -> @topology.Shape
+pub fn RectangleRounded::at(Self, &Placement) -> Self raise
+pub fn[L : Places] RectangleRounded::at_each(Self, L) -> Array[Self] raise
+pub fn RectangleRounded::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn RectangleRounded::center(Self) -> @geometry.Vector raise
+pub fn RectangleRounded::class_type(Self) -> @topology.ShapeType
+pub fn RectangleRounded::clean(Self) -> Self
+pub fn RectangleRounded::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn RectangleRounded::color(Self) -> @geometry.Color?
+pub fn RectangleRounded::compound(Self) -> @topology.Compound raise
+pub fn RectangleRounded::compounds(Self) -> @topology.ShapeList[@topology.Compound] raise
+pub fn RectangleRounded::compute_volume(Self) -> Double raise
+pub fn[T : @topology.AnyShape] RectangleRounded::cut(Self, Array[T]) -> Sketch raise
+pub fn RectangleRounded::dim(Self) -> Int32?
+pub fn RectangleRounded::distance(Self, &@topology.AnyShape) -> Double raise
+pub fn RectangleRounded::distance_to(Self, &@topology.AnyShape) -> Double raise
+pub fn RectangleRounded::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn RectangleRounded::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn RectangleRounded::edge(Self) -> @topology.Edge raise
+pub fn RectangleRounded::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
+pub fn RectangleRounded::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn RectangleRounded::face(Self) -> @topology.Face raise
+pub fn RectangleRounded::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn RectangleRounded::fix(Self) -> Self raise
+pub fn[T : @topology.AnyShape] RectangleRounded::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
+pub fn RectangleRounded::geom_type(Self) -> @enums.GeomType raise
+pub fn RectangleRounded::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
+pub fn RectangleRounded::hash_code(Self) -> Int64
+pub fn RectangleRounded::is_empty(Self) -> Bool
+pub fn RectangleRounded::is_equal(Self, &@topology.AnyShape) -> Bool
+pub fn RectangleRounded::is_same(Self, &@topology.AnyShape) -> Bool
+pub fn RectangleRounded::is_valid(Self) -> Bool
+pub fn RectangleRounded::label(Self) -> String
+pub fn RectangleRounded::locate(Self, @geometry.Location) -> Self
+pub fn RectangleRounded::located(Self, @geometry.Location) -> Self raise
+pub fn RectangleRounded::location(Self) -> @geometry.Location raise
+pub fn RectangleRounded::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn RectangleRounded::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn RectangleRounded::move_by(Self, @geometry.Location) -> Self
+pub fn RectangleRounded::moved(Self, @geometry.Location) -> Self raise
+pub fn RectangleRounded::order(Self) -> Double
+pub fn RectangleRounded::orientation(Self) -> @geometry.Vector raise
+pub fn RectangleRounded::position(Self) -> @geometry.Vector raise
+pub fn RectangleRounded::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn RectangleRounded::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn RectangleRounded::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn RectangleRounded::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn RectangleRounded::set_color(Self, @geometry.Color?) -> Unit
+pub fn RectangleRounded::set_label(Self, String) -> Unit
+pub fn RectangleRounded::set_location(Self, @geometry.Location) -> Unit
+pub fn RectangleRounded::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn RectangleRounded::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn RectangleRounded::shape_data(Self) -> @topology.ShapeData
+pub fn RectangleRounded::shape_type(Self) -> @topology.ShapeType
+pub fn RectangleRounded::shell(Self) -> @topology.Shell raise
+pub fn RectangleRounded::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn RectangleRounded::sketch(Self) -> Sketch
+pub fn RectangleRounded::solid(Self) -> @topology.Solid raise
+pub fn RectangleRounded::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn RectangleRounded::static_moments(Self) -> (Double, Double, Double) raise
+pub fn RectangleRounded::sub(Self, &@topology.AnyShape) -> Sketch raise
+pub fn RectangleRounded::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn RectangleRounded::topo_owner(Self) -> @topology.Shape?
+pub fn RectangleRounded::topo_parent(Self) -> @topology.Shape?
+pub fn RectangleRounded::translate(Self, @geometry.Vector) -> Self raise
+pub fn RectangleRounded::vertex(Self) -> @topology.Vertex raise
+pub fn RectangleRounded::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn RectangleRounded::volume(Self) -> Double
+pub fn RectangleRounded::wire(Self) -> @topology.Wire raise
+pub fn RectangleRounded::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub impl @topology.AnyShape for RectangleRounded
+pub impl @topology.ShapeLike for RectangleRounded
+pub impl Show for RectangleRounded
 
 pub struct RegularPolygon {
   // private fields

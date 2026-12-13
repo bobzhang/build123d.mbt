@@ -30,13 +30,3 @@ pub(all) enum Select {
   Last
   New
 }
-
-///|
-/// How far an extrusion goes when it runs to a face.
-#derive(Eq, Hash, Show)
-pub(all) enum Until {
-  Next
-  Last
-  Previous
-  First
-}

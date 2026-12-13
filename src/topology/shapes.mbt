@@ -782,7 +782,7 @@ pub impl ShapeLike for Compound with volume(self) {
 
 ///|
 pub impl ShapeLike for Compound with compounds(self) {
-  shape_list_of(self, Compound)
+  compounds_of(self)
 }
 
 ///|

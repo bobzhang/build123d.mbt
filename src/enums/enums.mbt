@@ -331,3 +331,25 @@ pub impl Show for ContinuityLevel with output(self, logger) {
     },
   )
 }
+
+///|
+/// Where an extrusion stops on a target (build123d `Until`).
+#derive(Eq, Hash)
+pub(all) enum Until {
+  Next
+  Last
+  Previous
+  First
+}
+
+///|
+pub impl Show for Until with output(self, logger) {
+  logger.write_string(
+    match self {
+      Next => "<Until.NEXT>"
+      Last => "<Until.LAST>"
+      Previous => "<Until.PREVIOUS>"
+      First => "<Until.FIRST>"
+    },
+  )
+}

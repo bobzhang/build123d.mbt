@@ -26,7 +26,6 @@ shape tp_ruled_surface(shape a, shape b)                     # BRepFill::Face (e
 # --- sewing and shells
 shape tp_sew_faces(shapes faces, double tolerance)           # BRepBuilderAPI_Sewing SewedShape
 shape tp_make_shell(shapes faces, double tolerance)          # build123d _make_topods_shell
-bool tp_is_manifold(shape s)                                 # Shape.is_manifold
 double tp_shell_volume(shape s)                              # ShapeFix_Solid::SolidFromShell volume
 # --- offsets, fillets, chamfers
 shape tp_surface_offset(shape s, double amount, double tolerance)   # BRepOffset_MakeOffset, skin mode

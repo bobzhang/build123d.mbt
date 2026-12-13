@@ -558,31 +558,6 @@ void *tp_make_shell(const void *const *faces, int faces_count, double tolerance)
   });
 }
 
-// Shape.is_manifold.
-int tp_is_manifold(const void *s) {
-  return guard("is_manifold", 0, [&] {
-    std::vector<TopoDS_Shape> stack;
-    if (S(s).ShapeType() == TopAbs_COMPOUND) {
-      for (TopoDS_Iterator it(S(s)); it.More(); it.Next()) stack.push_back(it.Value());
-    } else {
-      stack.push_back(S(s));
-    }
-    for (const auto &shape : stack) {
-      TopTools_IndexedDataMapOfShapeListOfShape map;
-      TopExp::MapShapesAndAncestors(shape, TopAbs_EDGE, TopAbs_FACE, map);
-      for (int i = 1; i <= map.Extent(); ++i) {
-        if (BRep_Tool::Degenerated(TopoDS::Edge(map.FindKey(i)))) continue;
-        if (map.FindFromIndex(i).Extent() != 2) return 0;
-      }
-      ShapeAnalysis_Shell orientation;
-      orientation.LoadShells(shape);
-      orientation.CheckOrientedShells(shape, true, true);
-      if (orientation.HasBadEdges()) return 0;
-    }
-    return 1;
-  });
-}
-
 // Shell.volume of a manifold shell.
 double tp_shell_volume(const void *s) {
   return guard("shell_volume", 0.0, [&] {

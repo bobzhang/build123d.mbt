@@ -59,22 +59,6 @@ pub(all) enum GeomType {
 }
 pub impl Show for GeomType
 
-#derive(Eq, Hash, Show)
-pub(all) enum LengthMode {
-  Diagonal
-  Horizontal
-  Vertical
-}
-
-#derive(Eq, Hash, Show)
-pub(all) enum Mode {
-  Add
-  Subtract
-  Intersect
-  Replace
-  Private
-}
-
 #derive(Eq, Hash)
 pub(all) enum Hit {
   All
@@ -102,6 +86,22 @@ pub(all) enum Kind {
   Tangent
 }
 pub impl Show for Kind
+
+#derive(Eq, Hash, Show)
+pub(all) enum LengthMode {
+  Diagonal
+  Horizontal
+  Vertical
+}
+
+#derive(Eq, Hash, Show)
+pub(all) enum Mode {
+  Add
+  Subtract
+  Intersect
+  Replace
+  Private
+}
 
 #derive(Eq, Hash)
 pub(all) enum PositionMode {
@@ -165,13 +165,14 @@ pub(all) enum Transition {
 }
 pub impl Show for Transition
 
-#derive(Eq, Hash, Show)
+#derive(Eq, Hash)
 pub(all) enum Until {
   Next
   Last
   Previous
   First
 }
+pub impl Show for Until
 
 // Type aliases
 
