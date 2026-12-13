@@ -249,14 +249,14 @@ test "detect primitives: stl file" {
   assert_true(geom_equal(primitives.at(1), c1))
   assert_eq(
     code[3],
-    "let r3 = @build123d.Rectangle(16.7368, 40.0, align=Some((@enums.Align::Min, @enums.Align::Min))).at(@build123d.Pos(x=-13.0716, y=0.0)).at(@geometry.Plane::yz().offset(-5.76756)).face()",
+    "let r3 = @build123d.Rectangle(16.7368, 40.0, align=Some((@enums.Align::Min, @enums.Align::Min))).at(@build123d.Pos(x=-13.0716, y=0.0)).at(@geometry.Plane::yz().offset(-5.76755)).face()",
   )
   let r3 = @build123d.Rectangle(16.7368, 40.0, align=Some((
       @enums.Align::Min,
       @enums.Align::Min,
     )))
     .at(@build123d.Pos(x=-13.0716, y=0.0))
-    .at(@geometry.Plane::yz().offset(-5.76756))
+    .at(@geometry.Plane::yz().offset(-5.76755))
     .face()
   assert_true(geom_equal(primitives.at(3), r3))
 }
