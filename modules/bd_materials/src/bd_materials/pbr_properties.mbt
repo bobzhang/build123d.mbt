@@ -235,7 +235,13 @@ fn pbr_color(
       let s = s.trim(chars=" \t\n\r").to_owned()
       if s.has_prefix("#") && s.length() == 9 {
         let (r, g, b) = getrgb(s[:7].to_owned())
-        let a = hex_value(s[7:9].to_owned()).unwrap_or(255).to_double() / 255.0
+        let a = match hex_value(s[7:9].to_owned()) {
+          Some(a) => a.to_double() / 255.0
+          None =>
+            raise ValueError(
+              "invalid literal for int() with base 16: \{py_str_repr(s[7:9].to_owned())}",
+            )
+        }
         ([decode(r), decode(g), decode(b)], Some(a))
       } else {
         let (r, g, b) = getrgb(s)

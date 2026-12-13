@@ -1,4 +1,6 @@
 import {
   "moonbitlang/core/math",
   "moonbitlang/core/double",
+  "moonbitlang/core/bigint",
+  "moonbitlang/core/string",
 }

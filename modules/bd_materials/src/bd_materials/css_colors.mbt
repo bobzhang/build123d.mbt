@@ -1,6 +1,7 @@
 // The 148 CSS3 extended colour names (webcolors' CSS3 set, which bd_materials
-// resolves a colour name with; PIL's ImageColor knows the same names),
-// alphabetical, with their 24-bit sRGB values. A copy of the table in
+// resolves a colour name with, and CSS Color 4's rebeccapurple, which PIL's
+// ImageColor resolves where webcolors passes it through), alphabetical, with
+// their 24-bit sRGB values. A copy of the table in
 // build123d's geometry package: this module depends on no other package.
 
 ///|
@@ -124,6 +125,7 @@ let css3_colors : FixedArray[(String, Int)] = [
   ("plum", 0xdda0dd),
   ("powderblue", 0xb0e0e6),
   ("purple", 0x800080),
+  ("rebeccapurple", 0x663399),
   ("red", 0xff0000),
   ("rosybrown", 0xbc8f8f),
   ("royalblue", 0x4169e1),

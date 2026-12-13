@@ -33,7 +33,7 @@ pub fn ColorInput::repr(self : ColorInput) -> String {
     NamedAlpha(s, a) => "(\{py_str_repr(s)}, \{py_repr(a)})"
     Rgb(r, g, b) => py_tuple([r, g, b])
     Rgba(r, g, b, a) => py_tuple([r, g, b, a])
-    CodeAlpha(i, a) => "(\{i}, \{py_num(a)})"
+    CodeAlpha(i, a) => "(\{i}, \{py_repr(a)})"
   }
 }
 

@@ -418,6 +418,9 @@ fn BSplineSurface::remove_knot_dir(
   m : Int,
   tolerance : Double,
 ) -> Bool raise GordonError {
+  if m < 0 {
+    return true
+  }
   let (degree, knots, mults) = if along_u {
     (self.u_degree, self.u_knots, self.u_mults)
   } else {

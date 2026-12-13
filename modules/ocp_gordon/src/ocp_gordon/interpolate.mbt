@@ -169,58 +169,68 @@ pub fn project_point_on_curve(p : Pnt, curve : BSplineCurve) -> Double {
     best_u = u1
     best_d = d[n]
   }
+  // refines a local minimum in [lo, hi]
+  let refine = (lo : Double, hi : Double) => {
+    let mut a = lo
+    let mut b = hi
+    let gr = (5.0.sqrt() - 1.0) / 2.0
+    let mut c = b - gr * (b - a)
+    let mut e = a + gr * (b - a)
+    let mut fc = dist(c)
+    let mut fe = dist(e)
+    for _ in 0..<200 {
+      if (b - a).abs() <= 1.0e-15 * @cmp.maximum(1.0, b.abs()) {
+        break
+      }
+      if fc < fe {
+        b = e
+        e = c
+        fe = fc
+        c = b - gr * (b - a)
+        fc = dist(c)
+      } else {
+        a = c
+        c = e
+        fc = fe
+        e = a + gr * (b - a)
+        fe = dist(e)
+      }
+    }
+    let mut u = (a + b) / 2.0
+    // Newton on (C(u) - p) . C'(u) = 0
+    for _ in 0..<10 {
+      let (pt, d1, d2) = curve.d2(u)
+      let diff = pt - p
+      let f = diff.dot(d1)
+      let df = d1.dot(d1) + diff.dot(d2)
+      if df.abs() < 1.0e-300 {
+        break
+      }
+      let nu = u - f / df
+      if nu < lo || nu > hi {
+        break
+      }
+      if dist(nu) > dist(u) {
+        break
+      }
+      u = nu
+    }
+    let du = dist(u)
+    if du < best_d {
+      best_d = du
+      best_u = u
+    }
+  }
+  // a minimum within the first or last sample interval
+  if d[0] <= d[1] {
+    refine(samples[0], samples[1])
+  }
+  if d[n] <= d[n - 1] {
+    refine(samples[n - 1], samples[n])
+  }
   for i in 1..<n {
     if d[i] <= d[i - 1] && d[i] <= d[i + 1] {
-      // refine the local minimum in [samples[i-1], samples[i+1]]
-      let mut a = samples[i - 1]
-      let mut b = samples[i + 1]
-      let gr = (5.0.sqrt() - 1.0) / 2.0
-      let mut c = b - gr * (b - a)
-      let mut e = a + gr * (b - a)
-      let mut fc = dist(c)
-      let mut fe = dist(e)
-      for _ in 0..<200 {
-        if (b - a).abs() <= 1.0e-15 * @cmp.maximum(1.0, b.abs()) {
-          break
-        }
-        if fc < fe {
-          b = e
-          e = c
-          fe = fc
-          c = b - gr * (b - a)
-          fc = dist(c)
-        } else {
-          a = c
-          c = e
-          fc = fe
-          e = a + gr * (b - a)
-          fe = dist(e)
-        }
-      }
-      let mut u = (a + b) / 2.0
-      // Newton on (C(u) - p) . C'(u) = 0
-      for _ in 0..<10 {
-        let (pt, d1, d2) = curve.d2(u)
-        let diff = pt - p
-        let f = diff.dot(d1)
-        let df = d1.dot(d1) + diff.dot(d2)
-        if df.abs() < 1.0e-300 {
-          break
-        }
-        let nu = u - f / df
-        if nu < samples[i - 1] || nu > samples[i + 1] {
-          break
-        }
-        if dist(nu) > dist(u) {
-          break
-        }
-        u = nu
-      }
-      let du = dist(u)
-      if du < best_d {
-        best_d = du
-        best_u = u
-      }
+      refine(samples[i - 1], samples[i + 1])
     }
   }
   best_u

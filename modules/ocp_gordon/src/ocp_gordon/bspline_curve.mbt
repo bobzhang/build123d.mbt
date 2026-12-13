@@ -6,8 +6,9 @@
 //
 // Indices of knots, multiplicities, poles and weights are 1-based as in
 // OCCT (`knot(1)` is the first knot). Periodic curves evaluate as in OCCT;
-// operations that modify one first make it non-periodic (same geometry and
-// parameters, OCCT's SetNotPeriodic).
+// increase_degree and remove_knot keep them periodic as OCCT does, the
+// other operations that modify one first make it non-periodic (same
+// geometry and parameters, OCCT's SetNotPeriodic).
 
 ///|
 pub struct BSplineCurve {
@@ -411,8 +412,11 @@ pub fn BSplineCurve::is_cn(self : BSplineCurve, n : Int) -> Bool {
 }
 
 ///|
-/// Geom_BSplineCurve::IsEqual: same degree, knots and multiplicities, and
-/// poles within `preci` coordinate by coordinate.
+/// Geom_BSplineCurve::IsEqual: same degree, numbers of knots and poles,
+/// multiplicities and weights, and poles within `preci` coordinate by
+/// coordinate. Like OCCT's (whose knot loop reuses the pole index), the
+/// knot values are only compared beyond the pole count, so in practice not
+/// at all.
 pub fn BSplineCurve::is_equal(
   self : BSplineCurve,
   other : BSplineCurve,
@@ -558,7 +562,6 @@ pub fn BSplineCurve::increase_degree(
   if degree < self.degree || degree > 25 {
     raise Occt("BSpline curve: IncreaseDegree: bad degree value")
   }
-  self.set_not_periodic()
   let (h, dim) = self.homogeneous()
   let (p, k, m) = increase_degree_flat(
     self.degree,
@@ -567,6 +570,7 @@ pub fn BSplineCurve::increase_degree(
     h,
     self.knots,
     self.mults,
+    periodic=self.periodic,
   )
   self.degree = degree
   self.knots = k
@@ -586,11 +590,14 @@ pub fn BSplineCurve::remove_knot(
   if m < 0 {
     return true
   }
-  self.set_not_periodic()
-  let i1 = first_u_knot_index(self.degree, self.mults)
-  let i2 = last_u_knot_index(self.degree, self.mults)
   let idx = index - 1
-  if idx <= i1 || idx >= i2 {
+  let out_of_range = if self.periodic {
+    idx < 0 || idx >= self.knots.length()
+  } else {
+    idx <= first_u_knot_index(self.degree, self.mults) ||
+    idx >= last_u_knot_index(self.degree, self.mults)
+  }
+  if out_of_range {
     raise Occt("BSpline curve: RemoveKnot: index out of range")
   }
   if self.mults[idx] - m <= 0 {
@@ -607,6 +614,7 @@ pub fn BSplineCurve::remove_knot(
       self.knots,
       self.mults,
       tolerance,
+      periodic=self.periodic,
     ) {
     None => false
     Some((p, k, mm)) => {
