@@ -240,3 +240,116 @@ pub impl Show for Transition with output(self, logger) {
     },
   )
 }
+
+
+///|
+/// Which parts of a split to keep (build123d `Keep`).
+#derive(Eq, Hash)
+pub(all) enum Keep {
+  All
+  Bottom
+  Both
+  Inside
+  Outside
+  Top
+}
+
+///|
+pub impl Show for Keep with output(self, logger) {
+  logger.write_string(
+    match self {
+      All => "<Keep.ALL>"
+      Bottom => "<Keep.BOTTOM>"
+      Both => "<Keep.BOTH>"
+      Inside => "<Keep.INSIDE>"
+      Outside => "<Keep.OUTSIDE>"
+      Top => "<Keep.TOP>"
+    },
+  )
+}
+
+///|
+/// The corners of an offset outline (build123d `Kind`).
+#derive(Eq, Hash)
+pub(all) enum Kind {
+  Arc
+  Intersection
+  Tangent
+}
+
+///|
+pub impl Show for Kind with output(self, logger) {
+  logger.write_string(
+    match self {
+      Arc => "<Kind.ARC>"
+      Intersection => "<Kind.INTERSECTION>"
+      Tangent => "<Kind.TANGENT>"
+    },
+  )
+}
+
+///|
+/// Which of the surfaces a projection passes through to keep (build123d
+/// `Hit`).
+#derive(Eq, Hash)
+pub(all) enum Hit {
+  All
+  Nearest
+  Farthest
+  Visible
+}
+
+///|
+pub impl Show for Hit with output(self, logger) {
+  logger.write_string(
+    match self {
+      All => "<Hit.ALL>"
+      Nearest => "<Hit.NEAREST>"
+      Farthest => "<Hit.FARTHEST>"
+      Visible => "<Hit.VISIBLE>"
+    },
+  )
+}
+
+///|
+/// How smoothly geometry joins (build123d `ContinuityLevel`): C0 position,
+/// C1 tangent, C2 curvature.
+#derive(Eq, Hash)
+pub(all) enum ContinuityLevel {
+  C0
+  C1
+  C2
+}
+
+///|
+pub impl Show for ContinuityLevel with output(self, logger) {
+  logger.write_string(
+    match self {
+      C0 => "<ContinuityLevel.C0>"
+      C1 => "<ContinuityLevel.C1>"
+      C2 => "<ContinuityLevel.C2>"
+    },
+  )
+}
+
+///|
+/// Where an extrusion stops on a target (build123d `Until`).
+#derive(Eq, Hash)
+pub(all) enum Until {
+  Next
+  Last
+  Previous
+  First
+}
+
+///|
+pub impl Show for Until with output(self, logger) {
+  logger.write_string(
+    match self {
+      Next => "<Until.NEXT>"
+      Last => "<Until.LAST>"
+      Previous => "<Until.PREVIOUS>"
+      First => "<Until.FIRST>"
+    },
+  )
+}

@@ -14,7 +14,7 @@ mkdir -p "$out"
 tk_libs=$(ls "$lib"/libTK*.dylib | sed -E 's#.*/lib(TK[^.]*)\.dylib#-l\1#' | sort -u | tr '\n' ' ')
 
 c++ -std=c++17 -O2 -fPIC -shared \
-  -I"$inc" "$here/topo_shim.cpp" \
+  -I"$inc" "$here"/*.cpp \
   -L"$lib" $tk_libs -Wl,-dead_strip_dylibs \
   -Wl,-rpath,"$lib" \
   -install_name "@rpath/libocc_shim.dylib" \

@@ -12,6 +12,51 @@ const char *tp_last_error(void);
 long tp_live_shapes(void);
 void tp_shape_free(void *s);
 
+void *tp_make_line(double *points);
+void *tp_make_circle(double *ax2, double radius, double start, double end, int ccw);
+void *tp_make_ellipse(double *ax2, double x_radius, double y_radius, double start, double end, int ccw);
+void *tp_make_three_point_arc(double *points);
+void *tp_make_tangent_arc(double *points);
+void *tp_make_spline(double *points, int count, double *tangents, int tangent_count, int periodic, double *parameters, int parameter_count, int scale, double tol);
+void *tp_make_bezier(double *points, int count, double *weights, int weight_count);
+void *tp_make_helix(double pitch, double height, double radius, double *axis, double angle, int lefthand);
+int tp_edge_arc_center(const void *e, double *out);
+int tp_is_closed(const void *s);
+void *tp_make_wire(const void *const *edges, int edges_count);
+void *tp_make_polygon(double *points, int count);
+void *tp_make_face(const void *outer, const void *const *inners, int inners_count);
+void *tp_make_plane_face(double *ax2, double width, double height);
+void *tp_outer_wire(const void *face);
+void *tp_extrude(const void *s, double x, double y, double z);
+void *tp_revolve(const void *s, double *axis, double angle);
+void *tp_loft(const void *const *sections, int sections_count, int filled, int ruled);
+void *tp_sweep(const void *profile, const void *path, int make_solid, int transition, int frame, double *direction, double tolerance);
+void *tp_section_op(const void *const *args, int args_count, const void *const *tools, int tools_count);
+void *tp_ocp_section(const void *a, const void *b);
+void *tp_infinite_face(double *ax2);
+void *tp_line_hits(const void *s, double *axis, double tol);
+int tp_extrema(const void *a, const void *b, double deflection);
+void tp_face_point_normal(const void *f, double u, double v, double *out);
+int tp_edge_geom_equal(const void *a, const void *b, double tol);
+void *tp_split(const void *s, const void *const *tools, int tools_count, double *planes, int plane_count, int keep_all);
+int tp_is_inside(const void *s, double *point, double tolerance);
+void *tp_offset_3d(const void *s, const void *const *openings, int openings_count, double thickness, double tolerance, int kind);
+void *tp_hollow(const void *s, const void *const *faces, int faces_count, double thickness, double tolerance, int kind);
+void *tp_dprism(const void *s, const void *profile, const void *const *basis, int basis_count, double taper, int additive, int mode, double depth, const void *const *until, int until_count);
+void *tp_thicken(const void *s, double depth);
+void *tp_draft(const void *s, const void *const *faces, int faces_count, double *plane, double angle);
+void *tp_taper_draft(const void *profile, double *direction, double taper, int flip_inner);
+void *tp_taper_loft(const void *profile, double *direction, double taper, int flip_inner);
+void tp_face_normal_at(const void *f, double *point, double *out);
+void *tp_twist_extrude(const void *outer, const void *const *inners, int inners_count, double *axis, double angle, double tolerance);
+void *tp_sweep_multi(const void *const *profiles, int profiles_count, const void *path, int make_solid, int frame, double *direction, const void *const *guide, int guide_count, double tolerance);
+int tp_has_degenerate_edge(const void *s);
+void *tp_solid_from_shell(const void *shell);
+int tp_is_manifold(const void *s);
+void *tp_sew(const void *const *faces, int faces_count, double tolerance);
+void *tp_convex_hull(double *points, int count);
+void *tp_copy(const void *s);
+void *tp_transform_matrix(const void *s, double *m, int geometry);
 void *tp_empty_compound(void);
 void *tp_make_compound(const void *const *items, int items_count);
 int tp_nb_children(const void *s);
@@ -62,30 +107,47 @@ void *tp_make_wedge(double *ax2, double dx, double dy, double dz, double xmin, d
 void *tp_fillet(const void *s, const void *const *edges, int edges_count, double radius);
 void *tp_chamfer(const void *s, const void *const *edges, int edges_count, const void *const *faces, int faces_count, double d1, double d2);
 void *tp_edge_first_face(const void *s, const void *edge);
-void *tp_make_line(double *points);
-void *tp_make_circle(double *ax2, double radius, double start, double end, int ccw);
-void *tp_make_ellipse(double *ax2, double x_radius, double y_radius, double start, double end, int ccw);
-void *tp_make_three_point_arc(double *points);
-void *tp_make_tangent_arc(double *points);
-void *tp_make_spline(double *points, int count, double *tangents, int tangent_count, int periodic, double *parameters, int parameter_count, int scale, double tol);
-void *tp_make_bezier(double *points, int count, double *weights, int weight_count);
-void *tp_make_helix(double pitch, double height, double radius, double *axis, double angle, int lefthand);
-int tp_edge_arc_center(const void *e, double *out);
-int tp_is_closed(const void *s);
-void *tp_make_wire(const void *const *edges, int edges_count);
-void *tp_make_polygon(double *points, int count);
-void *tp_make_face(const void *outer, const void *const *inners, int inners_count);
-void *tp_make_plane_face(double *ax2, double width, double height);
-void *tp_outer_wire(const void *face);
-void *tp_extrude(const void *s, double x, double y, double z);
-void *tp_revolve(const void *s, double *axis, double angle);
-void *tp_loft(const void *const *sections, int sections_count, int filled, int ruled);
-void *tp_sweep(const void *profile, const void *path, int make_solid, int transition, int frame, double *direction, double tolerance);
 int tp_tessellate(const void *s, double tolerance, double angular_tolerance);
 int tp_edge_polylines(const void *s, double tolerance, double angular_tolerance);
 void tp_buffer(double *out);
 int tp_export_step(const void *s, const char *path);
 int tp_export_stl(const void *s, const char *path, double tolerance, double angular_tolerance, int ascii);
+void tp_face_uv_bounds(const void *f, double *out);
+int tp_face_project_uv(const void *f, double *point, double *out);
+void tp_face_normal_raw(const void *f, double u, double v, double *out);
+void tp_face_d1(const void *f, double u, double v, double *out);
+void tp_face_dn(const void *f, double u, double v, int nu, int nv, double *out);
+void tp_face_value_of_uv(const void *f, double *point, double tolerance, double *out);
+int tp_face_plane(const void *f, double tolerance, double *out);
+void tp_face_plane_dirs(const void *f, double *out);
+int tp_face_classify_uv(const void *f, double u, double v, double tolerance);
+int tp_face_point_on(const void *f, double *point, double tolerance);
+void tp_face_surface_info(const void *f, double *out);
+void tp_face_pcurve_bounds(const void *f, double *out);
+int tp_is_seam(const void *edge, const void *face);
+void *tp_plane_face(double *ax2);
+void *tp_face_add_holes(const void *f, const void *const *wires, int wires_count);
+void *tp_remove_subshapes(const void *s, const void *const *subs, int subs_count);
+void *tp_complemented(const void *s);
+void *tp_face_on_surface(const void *surface_face, const void *outer, const void *const *inners, int inners_count);
+void *tp_filling(const void *const *support_edges, int support_edges_count, const void *const *supports, int supports_count, double *orders, const void *const *edges, int edges_count, const void *const *interior, int interior_count, double *points, int point_count, int staged);
+void *tp_make_bezier_surface(double *points, int rows, int cols, double *weights, int weight_count);
+void *tp_make_points_surface(double *points, int rows, int cols, double tol, int smooth, double *smoothing, int min_deg, int max_deg);
+void *tp_ruled_surface(const void *a, const void *b);
+void *tp_sew_faces(const void *const *faces, int faces_count, double tolerance);
+void *tp_make_shell(const void *const *faces, int faces_count, double tolerance);
+double tp_shell_volume(const void *s);
+void *tp_surface_offset(const void *s, double amount, double tolerance);
+void *tp_offset_wire_2d(const void *w, double distance, int kind);
+void *tp_wire_fillet_2d(const void *w, const void *const *vertices, int vertices_count, double radius);
+void *tp_wire_chamfer_2d(const void *w, const void *const *vertices, int vertices_count, double d1, double d2, const void *reference, int has_reference);
+void *tp_split_by_perimeter(const void *s, const void *const *edges, int edges_count, double tolerance);
+int tp_axis_intersections(const void *s, double *axis, double tolerance);
+void *tp_section(const void *a, const void *b);
+int tp_contact_points(const void *a, const void *b, double tolerance);
+void *tp_project_faces(const void *profile, const void *target, double *direction);
+void *tp_sweep_profiles(const void *const *profiles, int profiles_count, const void *path, int transition, int frame, double *direction, const void *aux, double tolerance);
+void *tp_revolve_wire(const void *s, double *axis, double angle);
 
 typedef struct {
   void *shape; // TopoDS_Shape*, or NULL when the operation failed
@@ -132,6 +194,259 @@ MOONBIT_FFI_EXPORT moonbit_bytes_t mbt_tp_last_error(void) {
 }
 
 MOONBIT_FFI_EXPORT int64_t mbt_tp_live_shapes(void) { return tp_live_shapes(); }
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_line(double *points) {
+  void *result = tp_make_line(points);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_circle(double *ax2, double radius, double start, double end, int32_t ccw) {
+  void *result = tp_make_circle(ax2, radius, start, end, ccw);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_ellipse(double *ax2, double x_radius, double y_radius, double start, double end, int32_t ccw) {
+  void *result = tp_make_ellipse(ax2, x_radius, y_radius, start, end, ccw);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_three_point_arc(double *points) {
+  void *result = tp_make_three_point_arc(points);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_tangent_arc(double *points) {
+  void *result = tp_make_tangent_arc(points);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_spline(double *points, int32_t count, double *tangents, int32_t tangent_count, int32_t periodic, double *parameters, int32_t parameter_count, int32_t scale, double tol) {
+  void *result = tp_make_spline(points, count, tangents, tangent_count, periodic, parameters, parameter_count, scale, tol);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_bezier(double *points, int32_t count, double *weights, int32_t weight_count) {
+  void *result = tp_make_bezier(points, count, weights, weight_count);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_helix(double pitch, double height, double radius, double *axis, double angle, int32_t lefthand) {
+  void *result = tp_make_helix(pitch, height, radius, axis, angle, lefthand);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_edge_arc_center(raw_shape *e, double *out) {
+  int32_t result = tp_edge_arc_center(e->shape, out);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_is_closed(raw_shape *s) {
+  int32_t result = tp_is_closed(s->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_wire(raw_shape **edges) {
+  const void **edges_c = unwrap_all(edges);
+  void *result = tp_make_wire(edges_c, Moonbit_array_length(edges));
+  free((void *)edges_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_polygon(double *points, int32_t count) {
+  void *result = tp_make_polygon(points, count);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_face(raw_shape *outer, raw_shape **inners) {
+  const void **inners_c = unwrap_all(inners);
+  void *result = tp_make_face(outer->shape, inners_c, Moonbit_array_length(inners));
+  free((void *)inners_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_plane_face(double *ax2, double width, double height) {
+  void *result = tp_make_plane_face(ax2, width, height);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_outer_wire(raw_shape *face) {
+  void *result = tp_outer_wire(face->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_extrude(raw_shape *s, double x, double y, double z) {
+  void *result = tp_extrude(s->shape, x, y, z);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_revolve(raw_shape *s, double *axis, double angle) {
+  void *result = tp_revolve(s->shape, axis, angle);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_loft(raw_shape **sections, int32_t filled, int32_t ruled) {
+  const void **sections_c = unwrap_all(sections);
+  void *result = tp_loft(sections_c, Moonbit_array_length(sections), filled, ruled);
+  free((void *)sections_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sweep(raw_shape *profile, raw_shape *path, int32_t make_solid, int32_t transition, int32_t frame, double *direction, double tolerance) {
+  void *result = tp_sweep(profile->shape, path->shape, make_solid, transition, frame, direction, tolerance);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_section_op(raw_shape **args, raw_shape **tools) {
+  const void **args_c = unwrap_all(args);
+  const void **tools_c = unwrap_all(tools);
+  void *result = tp_section_op(args_c, Moonbit_array_length(args), tools_c, Moonbit_array_length(tools));
+  free((void *)args_c);
+  free((void *)tools_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_ocp_section(raw_shape *a, raw_shape *b) {
+  void *result = tp_ocp_section(a->shape, b->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_infinite_face(double *ax2) {
+  void *result = tp_infinite_face(ax2);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_line_hits(raw_shape *s, double *axis, double tol) {
+  void *result = tp_line_hits(s->shape, axis, tol);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_extrema(raw_shape *a, raw_shape *b, double deflection) {
+  int32_t result = tp_extrema(a->shape, b->shape, deflection);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_face_point_normal(raw_shape *f, double u, double v, double *out) {
+  tp_face_point_normal(f->shape, u, v, out);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_edge_geom_equal(raw_shape *a, raw_shape *b, double tol) {
+  int32_t result = tp_edge_geom_equal(a->shape, b->shape, tol);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_split(raw_shape *s, raw_shape **tools, double *planes, int32_t plane_count, int32_t keep_all) {
+  const void **tools_c = unwrap_all(tools);
+  void *result = tp_split(s->shape, tools_c, Moonbit_array_length(tools), planes, plane_count, keep_all);
+  free((void *)tools_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_is_inside(raw_shape *s, double *point, double tolerance) {
+  int32_t result = tp_is_inside(s->shape, point, tolerance);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_offset_3d(raw_shape *s, raw_shape **openings, double thickness, double tolerance, int32_t kind) {
+  const void **openings_c = unwrap_all(openings);
+  void *result = tp_offset_3d(s->shape, openings_c, Moonbit_array_length(openings), thickness, tolerance, kind);
+  free((void *)openings_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_hollow(raw_shape *s, raw_shape **faces, double thickness, double tolerance, int32_t kind) {
+  const void **faces_c = unwrap_all(faces);
+  void *result = tp_hollow(s->shape, faces_c, Moonbit_array_length(faces), thickness, tolerance, kind);
+  free((void *)faces_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_dprism(raw_shape *s, raw_shape *profile, raw_shape **basis, double taper, int32_t additive, int32_t mode, double depth, raw_shape **until) {
+  const void **basis_c = unwrap_all(basis);
+  const void **until_c = unwrap_all(until);
+  void *result = tp_dprism(s->shape, profile->shape, basis_c, Moonbit_array_length(basis), taper, additive, mode, depth, until_c, Moonbit_array_length(until));
+  free((void *)basis_c);
+  free((void *)until_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_thicken(raw_shape *s, double depth) {
+  void *result = tp_thicken(s->shape, depth);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_draft(raw_shape *s, raw_shape **faces, double *plane, double angle) {
+  const void **faces_c = unwrap_all(faces);
+  void *result = tp_draft(s->shape, faces_c, Moonbit_array_length(faces), plane, angle);
+  free((void *)faces_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_taper_draft(raw_shape *profile, double *direction, double taper, int32_t flip_inner) {
+  void *result = tp_taper_draft(profile->shape, direction, taper, flip_inner);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_taper_loft(raw_shape *profile, double *direction, double taper, int32_t flip_inner) {
+  void *result = tp_taper_loft(profile->shape, direction, taper, flip_inner);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_face_normal_at(raw_shape *f, double *point, double *out) {
+  tp_face_normal_at(f->shape, point, out);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_twist_extrude(raw_shape *outer, raw_shape **inners, double *axis, double angle, double tolerance) {
+  const void **inners_c = unwrap_all(inners);
+  void *result = tp_twist_extrude(outer->shape, inners_c, Moonbit_array_length(inners), axis, angle, tolerance);
+  free((void *)inners_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sweep_multi(raw_shape **profiles, raw_shape *path, int32_t make_solid, int32_t frame, double *direction, raw_shape **guide, double tolerance) {
+  const void **profiles_c = unwrap_all(profiles);
+  const void **guide_c = unwrap_all(guide);
+  void *result = tp_sweep_multi(profiles_c, Moonbit_array_length(profiles), path->shape, make_solid, frame, direction, guide_c, Moonbit_array_length(guide), tolerance);
+  free((void *)profiles_c);
+  free((void *)guide_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_has_degenerate_edge(raw_shape *s) {
+  int32_t result = tp_has_degenerate_edge(s->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_solid_from_shell(raw_shape *shell) {
+  void *result = tp_solid_from_shell(shell->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_is_manifold(raw_shape *s) {
+  int32_t result = tp_is_manifold(s->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sew(raw_shape **faces, double tolerance) {
+  const void **faces_c = unwrap_all(faces);
+  void *result = tp_sew(faces_c, Moonbit_array_length(faces), tolerance);
+  free((void *)faces_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_convex_hull(double *points, int32_t count) {
+  void *result = tp_convex_hull(points, count);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_copy(raw_shape *s) {
+  void *result = tp_copy(s->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_transform_matrix(raw_shape *s, double *m, int32_t geometry) {
+  void *result = tp_transform_matrix(s->shape, m, geometry);
+  return wrap(result);
+}
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_empty_compound(void) {
   void *result = tp_empty_compound();
@@ -387,107 +702,6 @@ MOONBIT_FFI_EXPORT raw_shape *mbt_tp_edge_first_face(raw_shape *s, raw_shape *ed
   return wrap(result);
 }
 
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_line(double *points) {
-  void *result = tp_make_line(points);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_circle(double *ax2, double radius, double start, double end, int32_t ccw) {
-  void *result = tp_make_circle(ax2, radius, start, end, ccw);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_ellipse(double *ax2, double x_radius, double y_radius, double start, double end, int32_t ccw) {
-  void *result = tp_make_ellipse(ax2, x_radius, y_radius, start, end, ccw);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_three_point_arc(double *points) {
-  void *result = tp_make_three_point_arc(points);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_tangent_arc(double *points) {
-  void *result = tp_make_tangent_arc(points);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_spline(double *points, int32_t count, double *tangents, int32_t tangent_count, int32_t periodic, double *parameters, int32_t parameter_count, int32_t scale, double tol) {
-  void *result = tp_make_spline(points, count, tangents, tangent_count, periodic, parameters, parameter_count, scale, tol);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_bezier(double *points, int32_t count, double *weights, int32_t weight_count) {
-  void *result = tp_make_bezier(points, count, weights, weight_count);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_helix(double pitch, double height, double radius, double *axis, double angle, int32_t lefthand) {
-  void *result = tp_make_helix(pitch, height, radius, axis, angle, lefthand);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT int32_t mbt_tp_edge_arc_center(raw_shape *e, double *out) {
-  int32_t result = tp_edge_arc_center(e->shape, out);
-  return result;
-}
-
-MOONBIT_FFI_EXPORT int32_t mbt_tp_is_closed(raw_shape *s) {
-  int32_t result = tp_is_closed(s->shape);
-  return result;
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_wire(raw_shape **edges) {
-  const void **edges_c = unwrap_all(edges);
-  void *result = tp_make_wire(edges_c, Moonbit_array_length(edges));
-  free((void *)edges_c);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_polygon(double *points, int32_t count) {
-  void *result = tp_make_polygon(points, count);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_face(raw_shape *outer, raw_shape **inners) {
-  const void **inners_c = unwrap_all(inners);
-  void *result = tp_make_face(outer->shape, inners_c, Moonbit_array_length(inners));
-  free((void *)inners_c);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_plane_face(double *ax2, double width, double height) {
-  void *result = tp_make_plane_face(ax2, width, height);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_outer_wire(raw_shape *face) {
-  void *result = tp_outer_wire(face->shape);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_extrude(raw_shape *s, double x, double y, double z) {
-  void *result = tp_extrude(s->shape, x, y, z);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_revolve(raw_shape *s, double *axis, double angle) {
-  void *result = tp_revolve(s->shape, axis, angle);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_loft(raw_shape **sections, int32_t filled, int32_t ruled) {
-  const void **sections_c = unwrap_all(sections);
-  void *result = tp_loft(sections_c, Moonbit_array_length(sections), filled, ruled);
-  free((void *)sections_c);
-  return wrap(result);
-}
-
-MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sweep(raw_shape *profile, raw_shape *path, int32_t make_solid, int32_t transition, int32_t frame, double *direction, double tolerance) {
-  void *result = tp_sweep(profile->shape, path->shape, make_solid, transition, frame, direction, tolerance);
-  return wrap(result);
-}
-
 MOONBIT_FFI_EXPORT int32_t mbt_tp_tessellate(raw_shape *s, double tolerance, double angular_tolerance) {
   int32_t result = tp_tessellate(s->shape, tolerance, angular_tolerance);
   return result;
@@ -514,4 +728,202 @@ MOONBIT_FFI_EXPORT int32_t mbt_tp_export_stl(raw_shape *s, moonbit_bytes_t path,
   int32_t result = tp_export_stl(s->shape, path_c, tolerance, angular_tolerance, ascii);
   free(path_c);
   return result;
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_face_uv_bounds(raw_shape *f, double *out) {
+  tp_face_uv_bounds(f->shape, out);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_face_project_uv(raw_shape *f, double *point, double *out) {
+  int32_t result = tp_face_project_uv(f->shape, point, out);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_face_normal_raw(raw_shape *f, double u, double v, double *out) {
+  tp_face_normal_raw(f->shape, u, v, out);
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_face_d1(raw_shape *f, double u, double v, double *out) {
+  tp_face_d1(f->shape, u, v, out);
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_face_dn(raw_shape *f, double u, double v, int32_t nu, int32_t nv, double *out) {
+  tp_face_dn(f->shape, u, v, nu, nv, out);
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_face_value_of_uv(raw_shape *f, double *point, double tolerance, double *out) {
+  tp_face_value_of_uv(f->shape, point, tolerance, out);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_face_plane(raw_shape *f, double tolerance, double *out) {
+  int32_t result = tp_face_plane(f->shape, tolerance, out);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_face_plane_dirs(raw_shape *f, double *out) {
+  tp_face_plane_dirs(f->shape, out);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_face_classify_uv(raw_shape *f, double u, double v, double tolerance) {
+  int32_t result = tp_face_classify_uv(f->shape, u, v, tolerance);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_face_point_on(raw_shape *f, double *point, double tolerance) {
+  int32_t result = tp_face_point_on(f->shape, point, tolerance);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_face_surface_info(raw_shape *f, double *out) {
+  tp_face_surface_info(f->shape, out);
+}
+
+MOONBIT_FFI_EXPORT void mbt_tp_face_pcurve_bounds(raw_shape *f, double *out) {
+  tp_face_pcurve_bounds(f->shape, out);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_is_seam(raw_shape *edge, raw_shape *face) {
+  int32_t result = tp_is_seam(edge->shape, face->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_plane_face(double *ax2) {
+  void *result = tp_plane_face(ax2);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_face_add_holes(raw_shape *f, raw_shape **wires) {
+  const void **wires_c = unwrap_all(wires);
+  void *result = tp_face_add_holes(f->shape, wires_c, Moonbit_array_length(wires));
+  free((void *)wires_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_remove_subshapes(raw_shape *s, raw_shape **subs) {
+  const void **subs_c = unwrap_all(subs);
+  void *result = tp_remove_subshapes(s->shape, subs_c, Moonbit_array_length(subs));
+  free((void *)subs_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_complemented(raw_shape *s) {
+  void *result = tp_complemented(s->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_face_on_surface(raw_shape *surface_face, raw_shape *outer, raw_shape **inners) {
+  const void **inners_c = unwrap_all(inners);
+  void *result = tp_face_on_surface(surface_face->shape, outer->shape, inners_c, Moonbit_array_length(inners));
+  free((void *)inners_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_filling(raw_shape **support_edges, raw_shape **supports, double *orders, raw_shape **edges, raw_shape **interior, double *points, int32_t point_count, int32_t staged) {
+  const void **support_edges_c = unwrap_all(support_edges);
+  const void **supports_c = unwrap_all(supports);
+  const void **edges_c = unwrap_all(edges);
+  const void **interior_c = unwrap_all(interior);
+  void *result = tp_filling(support_edges_c, Moonbit_array_length(support_edges), supports_c, Moonbit_array_length(supports), orders, edges_c, Moonbit_array_length(edges), interior_c, Moonbit_array_length(interior), points, point_count, staged);
+  free((void *)support_edges_c);
+  free((void *)supports_c);
+  free((void *)edges_c);
+  free((void *)interior_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_bezier_surface(double *points, int32_t rows, int32_t cols, double *weights, int32_t weight_count) {
+  void *result = tp_make_bezier_surface(points, rows, cols, weights, weight_count);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_points_surface(double *points, int32_t rows, int32_t cols, double tol, int32_t smooth, double *smoothing, int32_t min_deg, int32_t max_deg) {
+  void *result = tp_make_points_surface(points, rows, cols, tol, smooth, smoothing, min_deg, max_deg);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_ruled_surface(raw_shape *a, raw_shape *b) {
+  void *result = tp_ruled_surface(a->shape, b->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sew_faces(raw_shape **faces, double tolerance) {
+  const void **faces_c = unwrap_all(faces);
+  void *result = tp_sew_faces(faces_c, Moonbit_array_length(faces), tolerance);
+  free((void *)faces_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_shell(raw_shape **faces, double tolerance) {
+  const void **faces_c = unwrap_all(faces);
+  void *result = tp_make_shell(faces_c, Moonbit_array_length(faces), tolerance);
+  free((void *)faces_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT double mbt_tp_shell_volume(raw_shape *s) {
+  double result = tp_shell_volume(s->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_surface_offset(raw_shape *s, double amount, double tolerance) {
+  void *result = tp_surface_offset(s->shape, amount, tolerance);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_offset_wire_2d(raw_shape *w, double distance, int32_t kind) {
+  void *result = tp_offset_wire_2d(w->shape, distance, kind);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_wire_fillet_2d(raw_shape *w, raw_shape **vertices, double radius) {
+  const void **vertices_c = unwrap_all(vertices);
+  void *result = tp_wire_fillet_2d(w->shape, vertices_c, Moonbit_array_length(vertices), radius);
+  free((void *)vertices_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_wire_chamfer_2d(raw_shape *w, raw_shape **vertices, double d1, double d2, raw_shape *reference, int32_t has_reference) {
+  const void **vertices_c = unwrap_all(vertices);
+  void *result = tp_wire_chamfer_2d(w->shape, vertices_c, Moonbit_array_length(vertices), d1, d2, reference->shape, has_reference);
+  free((void *)vertices_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_split_by_perimeter(raw_shape *s, raw_shape **edges, double tolerance) {
+  const void **edges_c = unwrap_all(edges);
+  void *result = tp_split_by_perimeter(s->shape, edges_c, Moonbit_array_length(edges), tolerance);
+  free((void *)edges_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_axis_intersections(raw_shape *s, double *axis, double tolerance) {
+  int32_t result = tp_axis_intersections(s->shape, axis, tolerance);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_section(raw_shape *a, raw_shape *b) {
+  void *result = tp_section(a->shape, b->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_contact_points(raw_shape *a, raw_shape *b, double tolerance) {
+  int32_t result = tp_contact_points(a->shape, b->shape, tolerance);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_project_faces(raw_shape *profile, raw_shape *target, double *direction) {
+  void *result = tp_project_faces(profile->shape, target->shape, direction);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sweep_profiles(raw_shape **profiles, raw_shape *path, int32_t transition, int32_t frame, double *direction, raw_shape *aux, double tolerance) {
+  const void **profiles_c = unwrap_all(profiles);
+  void *result = tp_sweep_profiles(profiles_c, Moonbit_array_length(profiles), path->shape, transition, frame, direction, aux->shape, tolerance);
+  free((void *)profiles_c);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_revolve_wire(raw_shape *s, double *axis, double angle) {
+  void *result = tp_revolve_wire(s->shape, axis, angle);
+  return wrap(result);
 }

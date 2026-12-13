@@ -5,6 +5,89 @@
 extern "C" {
 #endif
 
+// points[6]: start, end
+void *tp_make_line(double *points);
+// start == end: full circle
+void *tp_make_circle(double *ax2, double radius, double start, double end, int ccw);
+void *tp_make_ellipse(double *ax2, double x_radius, double y_radius, double start, double end, int ccw);
+// points[9]
+void *tp_make_three_point_arc(double *points);
+// points[9]: start, tangent, end
+void *tp_make_tangent_arc(double *points);
+void *tp_make_spline(double *points, int count, double *tangents, int tangent_count, int periodic, double *parameters, int parameter_count, int scale, double tol);
+void *tp_make_bezier(double *points, int count, double *weights, int weight_count);
+// axis[6]: centre, normal
+void *tp_make_helix(double pitch, double height, double radius, double *axis, double angle, int lefthand);
+// false unless a circle or ellipse
+int tp_edge_arc_center(const void *e, double *out);
+// BRep_Tool::IsClosed
+int tp_is_closed(const void *s);
+// build123d Wire._make_wire
+void *tp_make_wire(const void *const *edges, int edges_count);
+// BRepBuilderAPI_MakePolygon
+void *tp_make_polygon(double *points, int count);
+// Face(outer_wire, inner_wires), planar
+void *tp_make_face(const void *outer, const void *const *inners, int inners_count);
+// Face.make_rect
+void *tp_make_plane_face(double *ax2, double width, double height);
+// BRepTools::OuterWire
+void *tp_outer_wire(const void *face);
+// build123d _extrude_topods_shape
+void *tp_extrude(const void *s, double x, double y, double z);
+// BRepPrimAPI_MakeRevol; axis[6], angle in degrees
+void *tp_revolve(const void *s, double *axis, double angle);
+// BRepOffsetAPI_ThruSections of vertices and wires
+void *tp_loft(const void *const *sections, int sections_count, int filled, int ruled);
+// one wire of Solid.sweep
+void *tp_sweep(const void *profile, const void *path, int make_solid, int transition, int frame, double *direction, double tolerance);
+// BRepAlgoAPI_Section as an operation of _bool_op
+void *tp_section_op(const void *const *args, int args_count, const void *const *tools, int tools_count);
+// Shape._ocp_section: approximated, pcurves on both
+void *tp_ocp_section(const void *a, const void *b);
+// Face(Plane): unbounded planar face
+void *tp_infinite_face(double *ax2);
+// faces hit by the line in hit order; buffer: per hit point, normal, distance along, squared distance
+void *tp_line_hits(const void *s, double *axis, double tol);
+// BRepExtrema_DistShapeShape; buffer: value, n, (p1, p2) * n; returns its length
+int tp_extrema(const void *a, const void *b, double deflection);
+// out[6]: point, normal at normalised (u, v)
+void tp_face_point_normal(const void *f, double u, double v, double *out);
+// Edge.geom_equal by type and sampled points
+int tp_edge_geom_equal(const void *a, const void *b, double tol);
+// planes: 14 values each; compound of pieces, or of (tops, bottoms)
+void *tp_split(const void *s, const void *const *tools, int tools_count, double *planes, int plane_count, int keep_all);
+// BRepClass3d_SolidClassifier: IN or on a face
+int tp_is_inside(const void *s, double *point, double tolerance);
+// kind 0 arc, 1 intersection, 2 tangent
+void *tp_offset_3d(const void *s, const void *const *openings, int openings_count, double thickness, double tolerance, int kind);
+void *tp_hollow(const void *s, const void *const *faces, int faces_count, double thickness, double tolerance, int kind);
+// mode 0 thru all, 1 depth, 2 up to face
+void *tp_dprism(const void *s, const void *profile, const void *const *basis, int basis_count, double taper, int additive, int mode, double depth, const void *const *until, int until_count);
+// BRepOffset_MakeOffset skin, thickening
+void *tp_thicken(const void *s, double depth);
+// plane[6]: origin, normal; on failure buffer[0]: face index or -1
+void *tp_draft(const void *s, const void *const *faces, int faces_count, double *plane, double angle);
+// null, no error, when the draft doesn't apply
+void *tp_taper_draft(const void *profile, double *direction, double taper, int flip_inner);
+// compound of the lofts, outer first
+void *tp_taper_loft(const void *profile, double *direction, double taper, int flip_inner);
+// normalised normal where the surface is nearest point
+void tp_face_normal_at(const void *f, double *point, double *out);
+// axis[6]: center, normal
+void *tp_twist_extrude(const void *outer, const void *const *inners, int inners_count, double *axis, double angle, double tolerance);
+void *tp_sweep_multi(const void *const *profiles, int profiles_count, const void *path, int make_solid, int frame, double *direction, const void *const *guide, int guide_count, double tolerance);
+int tp_has_degenerate_edge(const void *s);
+// ShapeFix_Solid::SolidFromShell
+void *tp_solid_from_shell(const void *shell);
+int tp_is_manifold(const void *s);
+// BRepBuilderAPI_Sewing
+void *tp_sew(const void *const *faces, int faces_count, double tolerance);
+// solid of the hull's triangles
+void *tp_convex_hull(double *points, int count);
+// BRepBuilderAPI_Copy
+void *tp_copy(const void *s);
+// m[12] rows of a 3x4 matrix; transform_geometry / transform_shape
+void *tp_transform_matrix(const void *s, double *m, int geometry);
 // TopoDS_Compound with no children
 void *tp_empty_compound(void);
 // TopoDS_Builder compound of items
@@ -91,41 +174,6 @@ void *tp_fillet(const void *s, const void *const *edges, int edges_count, double
 void *tp_chamfer(const void *s, const void *const *edges, int edges_count, const void *const *faces, int faces_count, double d1, double d2);
 // first face of `edge` in s's edge->face map
 void *tp_edge_first_face(const void *s, const void *edge);
-// points[6]: start, end
-void *tp_make_line(double *points);
-// start == end: full circle
-void *tp_make_circle(double *ax2, double radius, double start, double end, int ccw);
-void *tp_make_ellipse(double *ax2, double x_radius, double y_radius, double start, double end, int ccw);
-// points[9]
-void *tp_make_three_point_arc(double *points);
-// points[9]: start, tangent, end
-void *tp_make_tangent_arc(double *points);
-void *tp_make_spline(double *points, int count, double *tangents, int tangent_count, int periodic, double *parameters, int parameter_count, int scale, double tol);
-void *tp_make_bezier(double *points, int count, double *weights, int weight_count);
-// axis[6]: centre, normal
-void *tp_make_helix(double pitch, double height, double radius, double *axis, double angle, int lefthand);
-// false unless a circle or ellipse
-int tp_edge_arc_center(const void *e, double *out);
-// BRep_Tool::IsClosed
-int tp_is_closed(const void *s);
-// build123d Wire._make_wire
-void *tp_make_wire(const void *const *edges, int edges_count);
-// BRepBuilderAPI_MakePolygon
-void *tp_make_polygon(double *points, int count);
-// Face(outer_wire, inner_wires), planar
-void *tp_make_face(const void *outer, const void *const *inners, int inners_count);
-// Face.make_rect
-void *tp_make_plane_face(double *ax2, double width, double height);
-// BRepTools::OuterWire
-void *tp_outer_wire(const void *face);
-// build123d _extrude_topods_shape
-void *tp_extrude(const void *s, double x, double y, double z);
-// BRepPrimAPI_MakeRevol; axis[6], angle in degrees
-void *tp_revolve(const void *s, double *axis, double angle);
-// BRepOffsetAPI_ThruSections of vertices and wires
-void *tp_loft(const void *const *sections, int sections_count, int filled, int ruled);
-// one wire of Solid.sweep
-void *tp_sweep(const void *profile, const void *path, int make_solid, int transition, int frame, double *direction, double tolerance);
 // Shape.tessellate; buffer: nv, nt, xyz * nv, ijk * nt; returns its length
 int tp_tessellate(const void *s, double tolerance, double angular_tolerance);
 // buffer: count, then per edge: n, xyz * n
@@ -134,6 +182,75 @@ int tp_edge_polylines(const void *s, double tolerance, double angular_tolerance)
 void tp_buffer(double *out);
 int tp_export_step(const void *s, const char *path);
 int tp_export_stl(const void *s, const char *path, double tolerance, double angular_tolerance, int ascii);
+// out[4]: u min, u max, v min, v max (BRepTools::UVBounds)
+void tp_face_uv_bounds(const void *f, double *out);
+// GeomAPI_ProjectPointOnSurf: out[2] u, v
+int tp_face_project_uv(const void *f, double *point, double *out);
+// BRepGProp_Face::Normal: out[6] point, normal
+void tp_face_normal_raw(const void *f, double u, double v, double *out);
+// surface D1: out[9] point, du, dv
+void tp_face_d1(const void *f, double u, double v, double *out);
+// BRepAdaptor_Surface::DN: out[3]
+void tp_face_dn(const void *f, double u, double v, int nu, int nv, double *out);
+// ShapeAnalysis_Surface: out[5] u, v, gap, u period, v period (0: none)
+void tp_face_value_of_uv(const void *f, double *point, double tolerance, double *out);
+// GeomLib_IsPlanarSurface: out[9] origin, z, x
+int tp_face_plane(const void *f, double tolerance, double *out);
+// Plane(face) directions: out[6] x, z
+void tp_face_plane_dirs(const void *f, double *out);
+// BRepClass_FaceClassifier IN or ON
+int tp_face_classify_uv(const void *f, double u, double v, double tolerance);
+// BRepClass3d_SolidClassifier IsOnAFace
+int tp_face_point_on(const void *f, double *point, double tolerance);
+// out[8]: radius, torus radii, cone semi-angle, extrusion dir, has extrusion
+void tp_face_surface_info(const void *f, double *out);
+// uv bounds of the face's boundary pcurves: out[4]
+void tp_face_pcurve_bounds(const void *f, double *out);
+// ShapeAnalysis_Edge::IsSeam
+int tp_is_seam(const void *edge, const void *face);
+// Face(Plane): an unbounded planar face
+void *tp_plane_face(double *ax2);
+// BRepBuilderAPI_MakeFace(f) + Add(wire)
+void *tp_face_add_holes(const void *f, const void *const *wires, int wires_count);
+// BRepTools_ReShape Remove + Apply
+void *tp_remove_subshapes(const void *s, const void *const *subs, int subs_count);
+// TopoDS_Shape::Complemented
+void *tp_complemented(const void *s);
+// build123d _make_topods_face_on_surface
+void *tp_face_on_surface(const void *surface_face, const void *outer, const void *const *inners, int inners_count);
+// BRepOffsetAPI_MakeFilling
+void *tp_filling(const void *const *support_edges, int support_edges_count, const void *const *supports, int supports_count, double *orders, const void *const *edges, int edges_count, const void *const *interior, int interior_count, double *points, int point_count, int staged);
+void *tp_make_bezier_surface(double *points, int rows, int cols, double *weights, int weight_count);
+// GeomAPI_PointsToBSplineSurface
+void *tp_make_points_surface(double *points, int rows, int cols, double tol, int smooth, double *smoothing, int min_deg, int max_deg);
+// BRepFill::Face (edges) or BRepFill::Shell (wires)
+void *tp_ruled_surface(const void *a, const void *b);
+// BRepBuilderAPI_Sewing SewedShape
+void *tp_sew_faces(const void *const *faces, int faces_count, double tolerance);
+// build123d _make_topods_shell
+void *tp_make_shell(const void *const *faces, int faces_count, double tolerance);
+// ShapeFix_Solid::SolidFromShell volume
+double tp_shell_volume(const void *s);
+// BRepOffset_MakeOffset, skin mode
+void *tp_surface_offset(const void *s, double amount, double tolerance);
+// BRepOffsetAPI_MakeOffset of a closed wire; compound of wires
+void *tp_offset_wire_2d(const void *w, double distance, int kind);
+// BRepFilletAPI_MakeFillet2d on the wire's face; outer wire
+void *tp_wire_fillet_2d(const void *w, const void *const *vertices, int vertices_count, double radius);
+void *tp_wire_chamfer_2d(const void *w, const void *const *vertices, int vertices_count, double d1, double d2, const void *reference, int has_reference);
+// compound of (lefts, rights)
+void *tp_split_by_perimeter(const void *s, const void *const *edges, int edges_count, double tolerance);
+// BRepIntCurveSurface_Inter; buffer: point, normal per hit
+int tp_axis_intersections(const void *s, double *axis, double tolerance);
+// BRepAlgoAPI_Section
+void *tp_section(const void *a, const void *b);
+// BRepExtrema solutions within tolerance; buffer: xyz each
+int tp_contact_points(const void *a, const void *b, double tolerance);
+// target faces inside the profile's extrusion
+void *tp_project_faces(const void *profile, const void *target, double *direction);
+void *tp_sweep_profiles(const void *const *profiles, int profiles_count, const void *path, int transition, int frame, double *direction, const void *aux, double tolerance);
+// BRepPrimAPI_MakeRevol of a wire of s's edges
+void *tp_revolve_wire(const void *s, double *axis, double angle);
 
 #ifdef __cplusplus
 }

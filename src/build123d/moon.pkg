@@ -1,0 +1,24 @@
+import {
+  "bobzhang/build123d/topology",
+  "bobzhang/build123d/geometry",
+  "bobzhang/build123d/enums",
+  "moonbitlang/core/math",
+  "moonbitlang/core/cmp",
+  "moonbitlang/core/double",
+}
+
+import {
+  "bobzhang/build123d/topology",
+  "bobzhang/build123d/geometry",
+  "moonbitlang/core/math",
+} for "test"
+
+supported_targets = "-all+native"
+
+options(
+  link: {
+    "native": {
+      "cc-link-flags": "-L./lib -locc_shim -Wl,-rpath,./lib",
+    },
+  },
+)

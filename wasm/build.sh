@@ -29,7 +29,7 @@ pkg="${1:-src/demo}"
 name="$(basename "$pkg")"
 occt="${OCCT_WASM:-$HOME/src/occt-wasm}"
 occt_tag="V7_9_3"
-toolkits="TKDESTEP TKDESTL TKBool TKFillet TKMesh TKShHealing TKBO TKPrim TKOffset"
+toolkits="TKDESTEP TKDESTL TKBool TKFillet TKMesh TKShHealing TKBO TKPrim TKOffset TKFeat"
 out="$here/_build/wasm"
 mkdir -p "$out"
 
@@ -93,9 +93,11 @@ for src in "$gen" "$rt/runtime.c" "$rt/env.c" "$rt/backtrace.c" "$rt/utf.c" \
   emcc "${cflags[@]}" -c "$src" -o "$obj"
   objs+=("$obj")
 done
-em++ -std=c++17 -O2 -fwasm-exceptions -I"$occt_inc" -c shim/topo_shim.cpp \
-  -o "$out/topo_shim.o"
-objs+=("$out/topo_shim.o")
+for src in shim/*.cpp; do
+  obj="$out/$(basename "${src%.cpp}").o"
+  em++ -std=c++17 -O2 -fwasm-exceptions -I"$occt_inc" -c "$src" -o "$obj"
+  objs+=("$obj")
+done
 
 # --- link --------------------------------------------------------------------
 libs=$(ls "$occt_lib"/libTK*.a | sed -E 's#.*/lib(TK[^.]*)\.a#-l\1#' | tr '\n' ' ')
