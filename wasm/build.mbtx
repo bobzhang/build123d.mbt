@@ -1,0 +1,389 @@
+---
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/env",
+}
+---
+
+// Build a MoonBit program of this repository (default: src/demo) as
+// WebAssembly with Emscripten, OpenCascade included.
+//
+//   moonx wasm/build.mbtx [package-dir]   -> _build/wasm/<name>.js + .wasm
+//
+// Environment: OUT sets the output file (e.g. site/part.mjs);
+// EXTRA_LDFLAGS adds link flags (e.g. -sNODERAWFS=1 to use the real file
+// system under Node, or -sMODULARIZE=1 ... for a web page).
+//
+// Needs emcc, cmake and ninja on PATH (macOS: brew install emscripten cmake
+// ninja), and curl and tar for the first run, which downloads OpenCascade
+// 7.9.3 into $OCCT_WASM (default ~/src/occt-wasm) and builds the toolkits
+// used here as static wasm libraries (a few minutes on a laptop); later runs
+// reuse them.
+//
+// Notes:
+// - Native wasm exceptions (-fwasm-exceptions) everywhere: the shim catches
+//   OpenCascade's C++ exceptions.
+// - OpenCascade is built without OCC_CONVERT_SIGNALS: its setjmp/longjmp
+//   error handler inside C++ try blocks is miscompiled for wasm (invalid
+//   br_table in ShapeUpgrade_ShapeDivide::Perform), and there are no signals.
+// - No threads, so the page needs no cross-origin isolation (GitHub Pages
+//   cannot send those headers); the shim turns OpenCascade's parallel
+//   algorithms off under __EMSCRIPTEN__.
+// - Text: OpenCascade's fonts (TKService, TKV3d) use Emscripten's FreeType
+//   port (-sUSE_FREETYPE=1, downloaded and built by Emscripten on first
+//   use). An OpenCascade built here before FreeType was used is
+//   reconfigured with it once (everything is recompiled). The shim compiles
+//   build123d's single-line font into the binary; there are no system fonts.
+
+///|
+let occt_tag = "V7_9_3"
+
+///|
+/// The OpenCascade toolkits built for wasm (their dependencies come along).
+fn toolkits() -> Array[String] {
+  [
+    "TKDESTEP", "TKDESTL", "TKBool", "TKFillet", "TKMesh", "TKShHealing", "TKBO",
+    "TKPrim", "TKOffset", "TKFeat", "TKHLR", "TKRWMesh", "TKDEGLTF", "TKXCAF", "TKLCAF",
+    "TKCAF", "TKXmlL", "TKBinL", "TKDE", "TKXSBase", "TKService", "TKV3d",
+  ]
+}
+
+// --- helpers ------------------------------------------------------------------
+
+///|
+async fn fail(msg : String, code? : Int = 1) -> Unit {
+  @stdio.stderr.write(msg + "\n")
+  @env.exit(code)
+}
+
+///|
+/// Run a command with the terminal as its output; its exit code.
+async fn status(cmd : String, args : Array[String], cwd? : StringView) -> Int {
+  @process.run(cmd, args, cwd?) catch {
+    e => {
+      fail("\{cmd}: \{e}", code=127)
+      127
+    }
+  }
+}
+
+///|
+/// Run a command with the terminal as its output; stop like `set -e` when
+/// it fails.
+async fn run(cmd : String, args : Array[String], cwd? : StringView) -> Unit {
+  let code = status(cmd, args, cwd?)
+  if code != 0 {
+    @env.exit(code)
+  }
+}
+
+///|
+/// The standard output of a command, without its trailing line breaks.
+async fn output(cmd : String, args : Array[String]) -> String {
+  let (code, out) = @process.collect_stdout(cmd, args) catch {
+    e => {
+      fail("\{cmd}: \{e}", code=127)
+      return ""
+    }
+  }
+  if code != 0 {
+    @env.exit(code)
+  }
+  out.text().trim_end(chars="\n").to_owned()
+}
+
+///|
+fn env_or(name : String, default : String) -> String {
+  match @env.get_env_var(name) {
+    Some("") | None => default
+    Some(v) => v
+  }
+}
+
+///|
+/// The entries of `dir` in byte order, as ls(1) lists them.
+async fn ls(dir : String) -> Array[String] {
+  let files = @fs.readdir(dir)
+  files.sort_by((a, b) => a.lexical_compare(b))
+  files
+}
+
+///|
+/// The last component of `path` (as basename(1)).
+fn basename(path : String) -> String {
+  let p = path.trim_end(chars="/").to_owned()
+  match p.rev_find("/") {
+    Some(i) => p.exact_view(start=i + 1).to_owned()
+    None => if p == "" && path != "" { "/" } else { p }
+  }
+}
+
+///|
+/// The directory part of `path` (as dirname(1)).
+fn dirname(path : String) -> String {
+  let p = path.trim_end(chars="/").to_owned()
+  match p.rev_find("/") {
+    Some(0) => "/"
+    Some(i) => {
+      let d = p.exact_view(end=i).trim_end(chars="/").to_owned()
+      if d == "" {
+        "/"
+      } else {
+        d
+      }
+    }
+    None => if p == "" && path != "" { "/" } else { "." }
+  }
+}
+
+///|
+/// The lines of `text`.
+fn lines_of(text : String) -> Array[String] {
+  text.split("\n").filter_map(l => if l == "" { None } else { Some(l.to_owned()) }).collect()
+}
+
+///|
+/// The static libraries under `<occt>/build`, as find(1) lists them.
+async fn occt_libs(occt : String) -> Array[String] {
+  let (_, out, _) = @process.collect_output("find", [
+    "\{occt}/build", "-name", "lib*.a",
+  ])
+  lines_of(out.text())
+}
+
+///|
+fn find_lib(libs : Array[String], file : String) -> String? {
+  libs.iter().find_first(l => l.has_suffix("/" + file))
+}
+
+// --- OpenCascade ----------------------------------------------------------------
+
+///|
+/// Emscripten's sysroot (with EGL/GLES2 headers OCCT's configure looks for,
+/// and the FreeType port's headers) exists only after a first compile.
+async fn configure_occt(occt : String, out : String) -> Unit {
+  @fs.write_file("\{out}/probe.c", "int main(void){return 0;}\n")
+  run("emcc", ["-sUSE_FREETYPE=1", "\{out}/probe.c", "-o", "\{out}/probe.js"])
+  let sysroot = output("em-config", ["CACHE"]) + "/sysroot"
+  let sysinc = "\{sysroot}/include"
+  run("emcmake", [
+    "cmake", "-G", "Ninja", "-S", "\{occt}/src", "-B", "\{occt}/build", "-DCMAKE_BUILD_TYPE=Release",
+    "-DBUILD_LIBRARY_TYPE=Static", "-DBUILD_MODULE_Draw=OFF", "-DBUILD_MODULE_DETools=OFF",
+    "-DBUILD_DOC_Overview=OFF", "-DUSE_FREETYPE=ON", "-D3RDPARTY_FREETYPE_DIR=\{sysroot}",
+    "-D3RDPARTY_FREETYPE_INCLUDE_DIR_ft2build=\{sysinc}/freetype2", "-D3RDPARTY_FREETYPE_INCLUDE_DIR_freetype2=\{sysinc}/freetype2",
+    "-DUSE_TK=OFF", "-DUSE_TCL=OFF", "-DUSE_FREEIMAGE=OFF", "-D3RDPARTY_EGL_INCLUDE_DIR=\{sysinc}",
+    "-D3RDPARTY_GLES2_INCLUDE_DIR=\{sysinc}", "-DCMAKE_C_FLAGS=-fwasm-exceptions", "-DCMAKE_CXX_FLAGS=-fwasm-exceptions",
+  ])
+}
+
+///|
+/// No signals to convert in WebAssembly: wrap the first
+/// add_definitions(-DOCC_CONVERT_SIGNALS) of OCCT's flags in
+/// `if (NOT EMSCRIPTEN)`.
+async fn patch_flags(occt : String) -> Unit {
+  let flags = "\{occt}/src/adm/cmake/occt_defs_flags.cmake"
+  if !@fs.exists(flags) {
+    fail("wasm/build: \{flags} is missing; is \{occt}/src an OpenCascade source tree?")
+  }
+  let text = @fs.read_file(flags).text()
+  if text.contains("NOT EMSCRIPTEN") {
+    return
+  }
+  let old = "  add_definitions(-DOCC_CONVERT_SIGNALS)\nendif()"
+  let new = "  if (NOT EMSCRIPTEN)\n    add_definitions(-DOCC_CONVERT_SIGNALS)\n  endif()\nendif()"
+  if text.find(old) is Some(i) {
+    let patched = text.exact_view(end=i).to_owned() + new +
+      text.exact_view(start=i + old.length()).to_owned()
+    @fs.write_file(flags, patched)
+  } else {
+    // a silent miss would build OpenCascade with signal conversion, whose
+    // setjmp/longjmp breaks under WebAssembly at run time
+    fail("wasm/build: the add_definitions(-DOCC_CONVERT_SIGNALS) block of \{flags} has changed; update patch_flags")
+  }
+}
+
+///|
+/// Build OpenCascade's toolkits for wasm where needed; the directory of its
+/// static libraries.
+async fn build_occt(occt : String, out : String) -> String {
+  if find_lib(occt_libs(occt), "libTKDESTL.a") is None {
+    @fs.mkdir(occt, recursive=true, allow_exist=true)
+    if !@fs.exists("\{occt}/src/CMakeLists.txt") {
+      run("curl", [
+        "-sSL", "-o", "\{occt}/occt.tar.gz", "https://github.com/Open-Cascade-SAS/OCCT/archive/refs/tags/\{occt_tag}.tar.gz",
+      ])
+      @fs.mkdir("\{occt}/src", recursive=true, allow_exist=true)
+      run("tar", [
+        "-xzf", "\{occt}/occt.tar.gz", "-C", "\{occt}/src", "--strip-components=1",
+      ])
+    }
+    patch_flags(occt)
+    configure_occt(occt, out)
+    run("ninja", ["-C", "\{occt}/build", ..toolkits()])
+  }
+  // an OpenCascade built without FreeType (before text was supported):
+  // reconfigure with it, which recompiles every toolkit
+  let cache = "\{occt}/build/CMakeCache.txt"
+  if @fs.exists(cache) &&
+    lines_of(@fs.read_file(cache).text()).iter().any(l => l.has_prefix("USE_FREETYPE:BOOL=OFF")) {
+    configure_occt(occt, out)
+    run("ninja", ["-C", "\{occt}/build", ..toolkits()])
+  }
+  // a toolkit added to the list since OCCT was built: build just that
+  let libs = occt_libs(occt)
+  let missing = toolkits().filter(tk => find_lib(libs, "lib\{tk}.a") is None)
+  if missing.length() > 0 {
+    run("ninja", ["-C", "\{occt}/build", ..missing])
+  }
+  match find_lib(occt_libs(occt), "libTKDESTL.a") {
+    Some(lib) => dirname(lib)
+    None => {
+      fail("no OpenCascade libraries in \{occt}/build")
+      ""
+    }
+  }
+}
+
+// --- main -------------------------------------------------------------------------
+
+///|
+/// The directory of this script: `moonx` runs it from <dir>/_build/build.mbtx/.
+fn script_dir(fallback : String) -> String {
+  let prog = @env.args()[0]
+  match prog.rev_find("/_build/build.mbtx/") {
+    Some(i) => prog.exact_view(end=i).to_owned()
+    None => fallback
+  }
+}
+
+///|
+async fn main {
+  let here = @fs.realpath(script_dir("wasm") + "/..")
+  let args = @env.args()
+  let pkg = match args.get(1) {
+    Some("") | None => "src/demo"
+    Some(p) => p
+  }
+  let name = basename(pkg)
+  let home = env_or("HOME", "")
+  let cwd = @fs.realpath(".")
+  let absolute = (p : String) => if p.has_prefix("/") { p } else { "\{cwd}/\{p}" }
+  let occt = absolute(env_or("OCCT_WASM", "\{home}/src/occt-wasm"))
+  let out = "\{here}/_build/wasm"
+  @fs.mkdir(out, recursive=true, allow_exist=true)
+
+  // --- OpenCascade
+  let occt_lib = build_occt(occt, out)
+  let occt_inc = "\{occt}/build/include/opencascade"
+
+  // --- MoonBit -> C (from here on, relative paths are from the repository root)
+  let at_root = (p : String) => if p.has_prefix("/") { p } else { "\{here}/\{p}" }
+  // In the moon.work workspace the output sits under the module's full name.
+  let mod_name = lines_of(@fs.read_file("\{here}/moon.mod").text())
+    .iter()
+    .find_first(l => l.has_prefix("name = \"") && l.has_suffix("\"") && l.length() > 8)
+    .map(l => l.exact_view(start=8, end=l.length() - 1).to_owned())
+    .unwrap_or("")
+  let gens = [
+    "_build/native/release/build/\{mod_name}/\{name}/\{name}.c", "_build/native/release/build/\{name}/\{name}.c",
+  ]
+  for g in gens {
+    @fs.remove(at_root(g), allow_missing=true)
+  }
+  // Only the generated C is needed here. Where the native shim is not built
+  // (as in CI) the native link fails after the C is written; carry on then.
+  let built = status("moon", ["build", "--target", "native", "--release", pkg], cwd=here) ==
+    0
+  let mut gen = ""
+  for g in gens {
+    if @fs.exists(at_root(g)) {
+      gen = g
+      break
+    }
+  }
+  if gen == "" {
+    fail("moon build failed before generating \{gens[0]}")
+  }
+  if !built {
+    println("(native link failed; using the generated C)")
+  }
+  let moon_home = absolute(env_or("MOON_HOME", "\{home}/.moon"))
+  let rt = "\{moon_home}/lib/runtime"
+  let cflags = [
+    "-O2", "-fwasm-exceptions", "-fwrapv", "-fno-strict-aliasing", "-ffp-contract=off", "-Wno-unused-value",
+    "-DMOONBIT_ALLOCATOR=MOONBIT_ALLOCATOR_SYSTEM", "-I\{moon_home}/include",
+  ]
+  let pkg_c = if @fs.exists(at_root(pkg)) {
+    ls(at_root(pkg))
+    .filter(f => f.has_suffix(".c"))
+    .map(f => "\{pkg.trim_end(chars="/")}/\{f}")
+  } else {
+    []
+  }
+  let objs = []
+  for src in [
+    gen,
+    "\{rt}/runtime.c",
+    "\{rt}/env.c",
+    "\{rt}/backtrace.c",
+    "\{rt}/utf.c",
+    "src/topology/stub.c",
+    ..pkg_c,
+  ] {
+    let base = basename(src)
+    let obj = "\{out}/\{base.strip_suffix(".c").map(s => s.to_owned()).unwrap_or(base)}.o"
+    run("emcc", [..cflags, "-c", src, "-o", obj], cwd=here)
+    objs.push(obj)
+  }
+  for file in ls("\{here}/shim") {
+    if file is [.. name, .. ".cpp"] {
+      let obj = "\{out}/\{name}.o"
+      run(
+        "em++",
+        ["-std=c++17", "-O2", "-fwasm-exceptions", "-I\{occt_inc}", "-c", "shim/\{file}", "-o", obj],
+        cwd=here,
+      )
+      objs.push(obj)
+    }
+  }
+
+  // --- link
+  let libs = []
+  for file in ls(occt_lib) {
+    if file is [.. "libTK", .. tk, .. ".a"] && !tk.contains(".") {
+      libs.push("-lTK\{tk}")
+    }
+  }
+  let target = env_or("OUT", "\{out}/\{name}.js")
+  @fs.mkdir(dirname(at_root(target)), recursive=true, allow_exist=true)
+  let extra = env_or("EXTRA_LDFLAGS", "")
+    .split(" ")
+    .flat_map(w => w.split("\t"))
+    .flat_map(w => w.split("\n"))
+    .filter_map(w => if w == "" { None } else { Some(w.to_owned()) })
+    .collect()
+  run(
+    "em++",
+    [
+      "-O2", "-fwasm-exceptions", ..objs, "-L\{occt_lib}", ..libs, "-sUSE_FREETYPE=1", "-sALLOW_MEMORY_GROWTH=1",
+      "-sSTACK_SIZE=8MB", ..extra, "-o", target,
+    ],
+    cwd=here,
+  )
+  // the extension is a dot in the file name, not in a directory
+  let slash = target.rev_find("/").unwrap_or(-1)
+  let wasm = match target.rev_find(".") {
+    Some(i) if i > slash + 1 => target.exact_view(end=i).to_owned() + ".wasm"
+    _ => target + ".wasm"
+  }
+  let (du_code, du_out) = @process.collect_stdout("du", ["-h", wasm], cwd=here)
+  if du_code == 0 {
+    let size = du_out.text().split("\t").next().map(s => s.to_owned()).unwrap_or("")
+    println("built \{target} (\{size} wasm)")
+  } else {
+    println("built \{target}")
+  }
+}

@@ -1,0 +1,121 @@
+---
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/x@0.5.10/fs",
+}
+---
+
+// Write models.json for the browser gallery (web/build.mbtx): the code
+// between "// model: <id>" and "// end model" in the given sources, by id,
+// as a JSON object (blocks of the same id joined by a blank line).
+//
+// Usage: moonx tools/web_models.mbtx <out.json> <source.mbt>...
+
+///|
+fn read_text(path : String) -> String {
+  let text = @fs.read_file_to_string(path) catch {
+    _ => abort("cannot read \{path}")
+  }
+  // CRLF and CR line ends read as LF
+  text.replace_all(old="\r\n", new="\n").replace_all(old="\r", new="\n")
+}
+
+///|
+/// The lines of `text`, without their line breaks (LF, VT, FF, FS, GS, RS,
+/// NEL, LS, PS end a line).
+fn lines(text : String) -> Array[String] {
+  let out = []
+  let mut start = 0
+  for i in 0..<text.length() {
+    match text.code_unit_at(i) {
+      '\n' | '\u{0B}' | '\u{0C}' | '\u{1C}' | '\u{1D}' | '\u{1E}' | '\u{85}' | '\u{2028}'
+      | '\u{2029}' => {
+        out.push(text.exact_view(start~, end=i).to_owned())
+        start = i + 1
+      }
+      _ => ()
+    }
+  }
+  if start < text.length() {
+    out.push(text.exact_view(start~).to_owned())
+  }
+  out
+}
+
+///|
+/// `s` as a JSON string, with every character outside printable ASCII
+/// escaped (\uXXXX, UTF-16).
+fn json_string(s : String) -> String {
+  let out = StringBuilder()
+  out.write_char('"')
+  for i in 0..<s.length() {
+    let c = s.code_unit_at(i)
+    match c {
+      '"' => out.write_string("\\\"")
+      '\\' => out.write_string("\\\\")
+      '\n' => out.write_string("\\n")
+      '\r' => out.write_string("\\r")
+      '\t' => out.write_string("\\t")
+      '\u{08}' => out.write_string("\\b")
+      '\u{0C}' => out.write_string("\\f")
+      _ =>
+        if c >= ' ' && c <= '~' {
+          out.write_char(c.to_int().unsafe_to_char())
+        } else {
+          let hex = "0123456789abcdef"
+          let n = c.to_int()
+          out.write_string("\\u")
+          for shift in [12, 8, 4, 0] {
+            out.write_char(hex.code_unit_at((n >> shift) & 15).to_int().unsafe_to_char())
+          }
+        }
+    }
+  }
+  out.write_char('"')
+  out.to_string()
+}
+
+///|
+fn main {
+  let args = @env.args()
+  guard args.length() >= 2 else {
+    abort("usage: moonx tools/web_models.mbtx <out.json> <source.mbt>...")
+  }
+  let all = []
+  for f in args[2:] {
+    all.push_iter(lines(read_text(f)).iter())
+  }
+  let ids : Array[String] = []
+  let models : Map[String, String] = Map([])
+  let mut current : String? = None
+  let block = []
+  for line in all {
+    let stripped = line.trim().to_owned()
+    if line.strip_prefix("// model: ") is Some(id) {
+      current = Some(id.trim().to_owned())
+      block.clear()
+    } else if stripped == "// end model" && current is Some(id) && id != "" {
+      let text = block.join("\n").trim(chars="\n").to_owned()
+      match models.get(id) {
+        Some(before) => models[id] = before + "\n\n" + text
+        None => {
+          ids.push(id)
+          models[id] = text
+        }
+      }
+      current = None
+    } else if current is Some(_) && stripped != "///|" {
+      block.push(line)
+    }
+  }
+  let json = if ids.is_empty() {
+    "{}"
+  } else {
+    let items = ids.map(id => " \{json_string(id)}: \{json_string(models[id])}")
+    "{\n" + items.join(",\n") + "\n}"
+  }
+  @fs.write_string_to_file(args[1], json) catch {
+    _ => abort("cannot write \{args[1]}")
+  }
+  println("models.json: \{ids.join(", ")}")
+}

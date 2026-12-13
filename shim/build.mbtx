@@ -1,0 +1,130 @@
+---
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/env",
+}
+---
+
+// Build libocc_shim.dylib against an OpenCascade install.
+// Usage: moonx shim/build.mbtx [occt-prefix]
+//   (default: $OCCT_PREFIX, else $(brew --prefix opencascade))
+
+///|
+/// The entries of `dir` in byte order, as ls(1) lists them.
+async fn ls(dir : String) -> Array[String] {
+  let files = @fs.readdir(dir)
+  files.sort_by((a, b) => a.lexical_compare(b))
+  files
+}
+
+///|
+async fn fail(msg : String, code? : Int = 1) -> Unit {
+  @stdio.stderr.write(msg + "\n")
+  @env.exit(code)
+}
+
+///|
+/// Run a command with the terminal as its output; stop like `set -e` when
+/// it fails.
+async fn run(cmd : String, args : Array[String]) -> Unit {
+  let code = @process.run(cmd, args) catch {
+    e => {
+      fail("\{cmd}: \{e}", code=127)
+      return
+    }
+  }
+  if code != 0 {
+    @env.exit(code)
+  }
+}
+
+///|
+/// The standard output of a command, without its trailing line breaks.
+async fn output(cmd : String, args : Array[String]) -> String {
+  let (code, out) = @process.collect_stdout(cmd, args) catch {
+    e => {
+      fail("\{cmd}: \{e}", code=127)
+      return ""
+    }
+  }
+  if code != 0 {
+    @env.exit(code)
+  }
+  out.text().trim_end(chars="\n").to_owned()
+}
+
+///|
+/// The directory of this script: `moonx` runs it from <dir>/_build/build.mbtx/.
+fn script_dir(fallback : String) -> String {
+  let prog = @env.args()[0]
+  match prog.rev_find("/_build/build.mbtx/") {
+    Some(i) => prog.exact_view(end=i).to_owned()
+    None => fallback
+  }
+}
+
+///|
+fn non_empty(s : String?) -> String? {
+  match s {
+    Some("") | None => None
+    s => s
+  }
+}
+
+///|
+async fn main {
+  let here = @fs.realpath(script_dir("shim"))
+  let args = @env.args()
+  let prefix = match non_empty(args.get(1)) {
+    Some(p) => p
+    None =>
+      match non_empty(@env.get_env_var("OCCT_PREFIX")) {
+        Some(p) => p
+        None => output("brew", ["--prefix", "opencascade"])
+      }
+  }
+  let inc = "\{prefix}/include/opencascade"
+  let lib = "\{prefix}/lib"
+  let out = "\{here}/../lib"
+  @fs.mkdir(out, recursive=true, allow_exist=true)
+
+  // Link every OpenCascade toolkit; the linker drops what is unused.
+  let tk_libs = []
+  for file in ls(lib) {
+    if file is [.. "libTK", .. name, .. ".dylib"] && !name.contains(".") {
+      tk_libs.push("-lTK\{name}")
+    }
+  }
+  if tk_libs.is_empty() {
+    fail("no OpenCascade libraries (libTK*.dylib) in \{lib}")
+  }
+  let sources = ls(here)
+    .filter(f => f.has_suffix(".cpp"))
+    .map(f => "\{here}/\{f}")
+  if sources.is_empty() {
+    fail("no shim sources (*.cpp) in \{here}")
+  }
+  run(
+    "c++",
+    [
+      "-std=c++17",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "-I\{inc}",
+      ..sources,
+      "-L\{lib}",
+      ..tk_libs,
+      "-Wl,-dead_strip_dylibs",
+      "-Wl,-rpath,\{lib}",
+      "-install_name",
+      "@rpath/libocc_shim.dylib",
+      "-o",
+      "\{out}/libocc_shim.dylib",
+    ],
+  )
+  println("built \{out}/libocc_shim.dylib against \{prefix}")
+}

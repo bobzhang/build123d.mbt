@@ -1,0 +1,2924 @@
+---
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
+  "moonbitlang/x@0.5.10/fs",
+}
+---
+
+// Generate the bd_materials catalog and the bundled three.js looks as MoonBit.
+//
+//     moonx modules/bd_materials/tools/gen_catalog.mbtx \
+//         <path to bd_materials checkout> [<path to threejs-materials src/threejs_materials>]
+//
+// Run from the repository root (`moon test modules/bd_materials/tools/gen_catalog.mbtx`
+// runs the script's own tests). The three.js factories come from
+// https://github.com/build123d/threejs-materials (src/threejs_materials; the
+// version bd_materials' pyproject.toml pins); they are not part of this repo.
+// Writes, in modules/bd_materials/src/bd_materials/:
+// - metals.mbt, plastics.mbt, resins.mbt, glass.mbt, wood.mbt, paper.mbt,
+//   textile.mbt: per catalog module, its grade enums, one shared Material per
+//   grade, the `<x>_materials()` tables, the family / species functions, the
+//   `custom_<category>` function and `all_<category>()`;
+// - catalog.mbt: `all_materials()` and the name registry entries;
+// - pbr_bundled.mbt (only with the second path): the bundled factories of
+//   threejs_materials (coats, glass, metal, paper, plastic, textile, wood).
+//
+// Nothing Python is run: the catalog modules (bd_materials/materials/*.py) and
+// the three.js factories (threejs_materials/pbr_properties/*.py) are read as
+// text by a small parser for the subset of Python they use (module-level enum
+// classes with auto(), dataclass ClassVars and fields with their defaults,
+// including those inherited from base dataclasses imported from the same
+// package, dict / tuple / call literals, numbers, strings, function
+// signatures, defaults and docstrings). Only the top-level assignments the
+// generator reads (`*_MATERIALS`, the first `ALL_*`) are parsed as
+// expressions. Numbers are printed as Python's repr(float) prints them.
+
+///|
+let self_path = "modules/bd_materials/tools/gen_catalog.mbtx"
+
+///|
+let out_dir = "modules/bd_materials/src/bd_materials"
+
+///|
+let modules : Array[String] = [
+  "metals", "plastics", "resins", "glass", "wood", "paper", "textile",
+]
+
+///|
+fn all_name(m : String) -> String {
+  match m {
+    "metals" => "all_metals"
+    "plastics" => "all_plastics"
+    "resins" => "all_resins"
+    "glass" => "all_glasses"
+    "wood" => "all_woods"
+    "paper" => "all_papers"
+    "textile" => "all_textiles"
+    _ => die("unknown module " + m)
+  }
+}
+
+///|
+fn category_name(c : String) -> String {
+  match c {
+    "metal" => "Metal"
+    "plastic" => "Plastic"
+    "resin" => "Resin"
+    "glass" => "Glass"
+    "wood" => "Wood"
+    "paper" => "Paper"
+    "textile" => "Textile"
+    _ => die("unknown category " + c)
+  }
+}
+
+///|
+let props : Array[String] = [
+  "areal_density", "compressive_strength_parallel", "elongation_at_break", "hardness",
+  "janka_hardness", "modulus_of_elasticity", "modulus_of_rupture", "poisson_ratio",
+  "shear_modulus", "shear_strength", "tensile_strength", "thickness", "yield_strength",
+  "glass_transition_temperature", "heat_deflection_temperature", "max_service_temp",
+  "melting_temperature", "specific_heat_capacity", "thermal_conductivity", "thermal_expansion",
+]
+
+///|
+fn[T] die(msg : String) -> T {
+  println("gen_catalog: error: " + msg)
+  panic()
+}
+
+// ---------------------------------------------------------------------------
+// string helpers (on code points, like Python's str)
+
+///|
+fn sub(cs : Array[Char], i : Int, j : Int) -> String {
+  let b = StringBuilder()
+  for k in i..<j {
+    b.write_char(cs[k])
+  }
+  b.to_string()
+}
+
+///|
+fn starts_at(cs : Array[Char], i : Int, pat : Array[Char]) -> Bool {
+  if i + pat.length() > cs.length() {
+    return false
+  }
+  for k in 0..<pat.length() {
+    if cs[i + k] != pat[k] {
+      return false
+    }
+  }
+  true
+}
+
+///|
+/// Python's str.replace (every non-overlapping occurrence, left to right).
+fn replace_all(s : String, old : String, new : String) -> String {
+  let cs = s.to_array()
+  let pat = old.to_array()
+  let b = StringBuilder()
+  let mut i = 0
+  while i < cs.length() {
+    if starts_at(cs, i, pat) {
+      b.write_string(new)
+      i += pat.length()
+    } else {
+      b.write_char(cs[i])
+      i += 1
+    }
+  }
+  b.to_string()
+}
+
+///|
+/// Python's str.split(sep).
+fn split_on(s : String, sep : String) -> Array[String] {
+  let cs = s.to_array()
+  let pat = sep.to_array()
+  let out = []
+  let mut start = 0
+  let mut i = 0
+  while i < cs.length() {
+    if starts_at(cs, i, pat) {
+      out.push(sub(cs, start, i))
+      i += pat.length()
+      start = i
+    } else {
+      i += 1
+    }
+  }
+  out.push(sub(cs, start, cs.length()))
+  out
+}
+
+///|
+fn is_space(c : Char) -> Bool {
+  c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\u{0b}' || c == '\u{0c}'
+}
+
+///|
+/// Python's str.strip().
+fn strip(s : String) -> String {
+  let cs = s.to_array()
+  let mut i = 0
+  let mut j = cs.length()
+  while i < j && is_space(cs[i]) {
+    i += 1
+  }
+  while j > i && is_space(cs[j - 1]) {
+    j -= 1
+  }
+  sub(cs, i, j)
+}
+
+///|
+/// Python's str.split() (on runs of whitespace).
+fn split_ws(s : String) -> Array[String] {
+  let out = []
+  let b = StringBuilder()
+  let mut have = false
+  for c in s {
+    if is_space(c) {
+      if have {
+        out.push(b.to_string())
+        b.reset()
+        have = false
+      }
+    } else {
+      b.write_char(c)
+      have = true
+    }
+  }
+  if have {
+    out.push(b.to_string())
+  }
+  out
+}
+
+///|
+fn char_len(s : String) -> Int {
+  let mut n = 0
+  for _ in s {
+    n += 1
+  }
+  n
+}
+
+///|
+fn ascii_lower(s : String) -> String {
+  let b = StringBuilder()
+  for c in s {
+    if c >= 'A' && c <= 'Z' {
+      b.write_char(Int::unsafe_to_char(c.to_int() + 32))
+    } else {
+      b.write_char(c)
+    }
+  }
+  b.to_string()
+}
+
+///|
+fn remove_suffix(s : String, suffix : String) -> String {
+  if s.has_suffix(suffix) {
+    let cs = s.to_array()
+    sub(cs, 0, cs.length() - char_len(suffix))
+  } else {
+    s
+  }
+}
+
+///|
+fn mbt_str(s : String) -> String {
+  "\"" + replace_all(replace_all(s, "\\", "\\\\"), "\"", "\\\"") + "\""
+}
+
+// ---------------------------------------------------------------------------
+// Python's repr(float)
+
+///|
+/// A finite double as decimal digits: value = 0.d1d2d3... * 10^point.
+priv struct Decimal {
+  negative : Bool
+  digits : String // no leading or trailing zeros; "" for zero
+  point : Int
+}
+
+///|
+fn parse_small_int(s : String) -> Int {
+  let mut v = 0
+  let mut sign = 1
+  for i, c in s {
+    match c {
+      '-' if i == 0 => sign = -1
+      '+' if i == 0 => ()
+      '0'..='9' => v = v * 10 + (c.to_int() - '0'.to_int())
+      _ => die("bad exponent " + s)
+    }
+  }
+  sign * v
+}
+
+///|
+/// Shortest round-trip digits of `x` (finite), from MoonBit's formatter.
+fn decimal_of(x : Double) -> Decimal {
+  let negative = x < 0.0 || (x == 0.0 && 1.0 / x < 0.0)
+  let s = x.abs().to_string().to_array()
+  let mut e_at = -1
+  for i, c in s {
+    if c == 'e' || c == 'E' {
+      e_at = i
+    }
+  }
+  let (mantissa, exp) = if e_at >= 0 {
+    (sub(s, 0, e_at), parse_small_int(sub(s, e_at + 1, s.length())))
+  } else {
+    (sub(s, 0, s.length()), 0)
+  }
+  let m = mantissa.to_array()
+  let mut dot = -1
+  for i, c in m {
+    if c == '.' {
+      dot = i
+    }
+  }
+  let (int_part, frac_part) = if dot >= 0 {
+    (sub(m, 0, dot), sub(m, dot + 1, m.length()))
+  } else {
+    (mantissa, "")
+  }
+  let all = (int_part + frac_part).to_array()
+  let mut point = char_len(int_part) + exp
+  let mut start = 0
+  while start < all.length() && all[start] == '0' {
+    start += 1
+    point -= 1
+  }
+  let mut stop = all.length()
+  while stop > start && all[stop - 1] == '0' {
+    stop -= 1
+  }
+  if start == stop {
+    return { negative, digits: "", point: 0 }
+  }
+  { negative, digits: sub(all, start, stop), point }
+}
+
+///|
+fn zeros(n : Int) -> String {
+  let b = StringBuilder()
+  for _ in 0..<n {
+    b.write_char('0')
+  }
+  b.to_string()
+}
+
+///|
+/// Python's repr(float): shortest round-trip digits, e.g. "1.0", "1e-07".
+fn py_repr(x : Double) -> String {
+  if x.is_nan() {
+    return "nan"
+  }
+  if x.is_inf() {
+    return if x > 0.0 { "inf" } else { "-inf" }
+  }
+  let d = decimal_of(x)
+  let sign = if d.negative { "-" } else { "" }
+  if d.digits == "" {
+    return sign + "0.0"
+  }
+  let ds = d.digits.to_array()
+  let n = ds.length()
+  let e = d.point - 1
+  if e >= -4 && e < 16 {
+    let int_digits = if d.point <= 0 {
+      "0"
+    } else if d.point >= n {
+      d.digits + zeros(d.point - n)
+    } else {
+      sub(ds, 0, d.point)
+    }
+    let frac = if d.point >= n {
+      "0"
+    } else if d.point <= 0 {
+      zeros(-d.point) + d.digits
+    } else {
+      sub(ds, d.point, n)
+    }
+    sign + int_digits + "." + frac
+  } else {
+    let m = if n > 1 { sub(ds, 0, 1) + "." + sub(ds, 1, n) } else { d.digits }
+    let a = e.abs()
+    let es = (if e < 0 { "-" } else { "+" }) +
+      (if a < 10 { "0" } else { "" }) +
+      a.to_string()
+    sign + m + "e" + es
+  }
+}
+
+///|
+/// A MoonBit Double literal for a Python number (gen_catalog.py's `num`).
+fn num(x : Double) -> String {
+  if x.is_nan() {
+    die("nan literal")
+  }
+  let r = py_repr(x)
+  match r.find("e") {
+    Some(_) => {
+      let parts = split_on(r, "e")
+      if parts[0].find(".") is None {
+        return parts[0] + ".0e" + parts[1]
+      }
+      r
+    }
+    None => r
+  }
+}
+
+// ---------------------------------------------------------------------------
+// tokenizer
+
+///|
+priv enum Tok {
+  Name(String)
+  Num(Double)
+  Str(String)
+  Op(String)
+}
+
+///|
+priv struct Token {
+  tok : Tok
+  col : Int // column on its physical line
+  first : Bool // first token of a logical line
+  depth : Int // bracket depth before the token
+}
+
+///|
+fn is_ident_start(c : Char) -> Bool {
+  (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || c.to_int() > 127
+}
+
+///|
+fn is_digit(c : Char) -> Bool {
+  c >= '0' && c <= '9'
+}
+
+///|
+fn is_ident_char(c : Char) -> Bool {
+  is_ident_start(c) || is_digit(c)
+}
+
+///|
+fn is_string_prefix(w : String) -> Bool {
+  let l = ascii_lower(w)
+  [
+    "r", "u", "b", "f", "br", "rb", "fr", "rf", "t", "tr", "rt",
+  ].contains(l)
+}
+
+///|
+fn hex_value(cs : Array[Char], i : Int, n : Int) -> Int {
+  let mut v = 0
+  for k in i..<(i + n) {
+    if k >= cs.length() {
+      die("truncated escape")
+    }
+    let c = cs[k]
+    let d = if is_digit(c) {
+      c.to_int() - '0'.to_int()
+    } else if c >= 'a' && c <= 'f' {
+      c.to_int() - 'a'.to_int() + 10
+    } else if c >= 'A' && c <= 'F' {
+      c.to_int() - 'A'.to_int() + 10
+    } else {
+      die("bad hex escape")
+    }
+    v = v * 16 + d
+  }
+  v
+}
+
+///|
+/// Read the string literal whose opening quote is at `i`; returns its value
+/// and the index after the closing quote.
+fn read_string(cs : Array[Char], i : Int, raw : Bool) -> (String, Int) {
+  let q = cs[i]
+  let n = cs.length()
+  let triple = i + 2 < n && cs[i + 1] == q && cs[i + 2] == q
+  let mut k = if triple { i + 3 } else { i + 1 }
+  let b = StringBuilder()
+  while true {
+    if k >= n {
+      die("unterminated string")
+    }
+    let c = cs[k]
+    if c == q {
+      if !triple {
+        return (b.to_string(), k + 1)
+      }
+      if k + 2 < n && cs[k + 1] == q && cs[k + 2] == q {
+        return (b.to_string(), k + 3)
+      }
+      b.write_char(c)
+      k += 1
+    } else if c == '\\' && k + 1 < n {
+      let e = cs[k + 1]
+      if raw {
+        b.write_char(c)
+        b.write_char(e)
+        k += 2
+        continue
+      }
+      k += 2
+      match e {
+        '\n' => ()
+        '\\' | '\'' | '"' => b.write_char(e)
+        'n' => b.write_char('\n')
+        't' => b.write_char('\t')
+        'r' => b.write_char('\r')
+        'a' => b.write_char(Int::unsafe_to_char(7))
+        'b' => b.write_char(Int::unsafe_to_char(8))
+        'f' => b.write_char(Int::unsafe_to_char(12))
+        'v' => b.write_char(Int::unsafe_to_char(11))
+        'x' => {
+          b.write_char(Int::unsafe_to_char(hex_value(cs, k, 2)))
+          k += 2
+        }
+        'u' => {
+          b.write_char(Int::unsafe_to_char(hex_value(cs, k, 4)))
+          k += 4
+        }
+        'U' => {
+          b.write_char(Int::unsafe_to_char(hex_value(cs, k, 8)))
+          k += 8
+        }
+        '0'..='7' => {
+          let mut v = e.to_int() - '0'.to_int()
+          let mut count = 1
+          while count < 3 && k < n && cs[k] >= '0' && cs[k] <= '7' {
+            v = v * 8 + (cs[k].to_int() - '0'.to_int())
+            k += 1
+            count += 1
+          }
+          b.write_char(Int::unsafe_to_char(v))
+        }
+        _ => {
+          b.write_char(c)
+          b.write_char(e)
+        }
+      }
+    } else {
+      if c == '\n' && !triple {
+        die("newline in string")
+      }
+      b.write_char(c)
+      k += 1
+    }
+  }
+  panic()
+}
+
+///|
+let ops3 : Array[String] = ["**=", "//=", ">>=", "<<=", "..."]
+
+///|
+let ops2 : Array[String] = [
+  "**", "//", "->", "==", "!=", "<=", ">=", ":=", "+=", "-=", "*=", "/=", "%=",
+  "&=", "|=", "^=", "@=", "<<", ">>",
+]
+
+///|
+fn tokenize(src : String) -> Array[Token] {
+  let cs = src.to_array()
+  let n = cs.length()
+  let toks : Array[Token] = []
+  let mut i = 0
+  let mut line_start = 0
+  let mut line_has_tok = false
+  let mut depth = 0
+  while i < n {
+    let c = cs[i]
+    if c == '\n' {
+      i += 1
+      line_start = i
+      // a newline inside brackets does not end the logical line
+      if depth == 0 {
+        line_has_tok = false
+      }
+      continue
+    }
+    if c == ' ' || c == '\t' || c == '\r' || c == '\u{0c}' {
+      i += 1
+      continue
+    }
+    if c == '#' {
+      while i < n && cs[i] != '\n' {
+        i += 1
+      }
+      continue
+    }
+    if c == '\\' && i + 1 < n && cs[i + 1] == '\n' {
+      i += 2 // explicit line continuation: same logical line
+      continue
+    }
+    let col = i - line_start
+    let first = !line_has_tok
+    line_has_tok = true
+    let d = depth
+    let tok = if is_ident_start(c) {
+      let mut j = i
+      while j < n && is_ident_char(cs[j]) {
+        j += 1
+      }
+      let word = sub(cs, i, j)
+      if j < n && (cs[j] == '"' || cs[j] == '\'') && is_string_prefix(word) {
+        let (s, k) = read_string(cs, j, ascii_lower(word).contains("r"))
+        i = k
+        Str(s)
+      } else {
+        i = j
+        Name(word)
+      }
+    } else if is_digit(c) || (c == '.' && i + 1 < n && is_digit(cs[i + 1])) {
+      let b = StringBuilder()
+      let mut j = i
+      while j < n {
+        let cj = cs[j]
+        if is_digit(cj) || cj == '.' {
+          b.write_char(cj)
+          j += 1
+        } else if cj == '_' {
+          j += 1
+        } else if (cj == 'e' || cj == 'E') && j + 1 < n {
+          b.write_char(cj)
+          j += 1
+          if cs[j] == '+' || cs[j] == '-' {
+            b.write_char(cs[j])
+            j += 1
+          }
+        } else if is_ident_char(cj) {
+          die("unsupported number literal at " + sub(cs, i, j + 1))
+        } else {
+          break
+        }
+      }
+      i = j
+      let text = b.to_string()
+      Num(@string.parse_double(text) catch { _ => die("bad number " + text) })
+    } else if c == '"' || c == '\'' {
+      let (s, k) = read_string(cs, i, false)
+      i = k
+      Str(s)
+    } else {
+      let mut op = ""
+      for o in ops3 {
+        if op == "" && starts_at(cs, i, o.to_array()) {
+          op = o
+        }
+      }
+      for o in ops2 {
+        if op == "" && starts_at(cs, i, o.to_array()) {
+          op = o
+        }
+      }
+      if op == "" {
+        op = c.to_string()
+      }
+      i += char_len(op)
+      match op {
+        "(" | "[" | "{" => depth += 1
+        ")" | "]" | "}" => depth -= 1
+        _ => ()
+      }
+      Op(op)
+    }
+    toks.push({ tok, col, first, depth: d })
+  }
+  toks
+}
+
+// ---------------------------------------------------------------------------
+// expressions
+
+///|
+priv enum Expr {
+  ENum(Double)
+  EStr(String)
+  EName(String)
+  EAttr(Expr, String)
+  ECall(Expr, Array[Arg])
+  ESub(Expr, Expr)
+  ETuple(Array[Expr])
+  EList(Array[Expr])
+  EDict(Array[(Expr?, Expr)]) // None key: `**value`
+  EStar(Expr)
+  EBin(String, Expr, Expr)
+  EUnary(String, Expr)
+}
+
+///|
+/// A call argument: kw is "" (positional), "*", "**" or the keyword.
+priv struct Arg {
+  kw : String
+  value : Expr
+}
+
+///|
+priv struct Parser {
+  toks : Array[Token]
+  end : Int // the statement ends before this token
+  mut pos : Int
+}
+
+///|
+fn Parser::at_op(self : Parser, op : String) -> Bool {
+  self.pos < self.end && self.toks[self.pos].tok is Op(o) && o == op
+}
+
+///|
+fn Parser::describe(self : Parser) -> String {
+  if self.pos >= self.end {
+    return if self.end < self.toks.length() {
+      "end of statement"
+    } else {
+      "end of file"
+    }
+  }
+  match self.toks[self.pos].tok {
+    Name(s) => "name " + s
+    Num(x) => "number " + py_repr(x)
+    Str(s) => "string " + mbt_str(s)
+    Op(s) => "'" + s + "'"
+  }
+}
+
+///|
+fn Parser::expect_op(self : Parser, op : String) -> Unit {
+  if !self.at_op(op) {
+    die("expected '" + op + "', found " + self.describe())
+  }
+  self.pos += 1
+}
+
+///|
+fn Parser::name(self : Parser) -> String {
+  if self.pos < self.end && self.toks[self.pos].tok is Name(s) {
+    self.pos += 1
+    return s
+  }
+  die("expected a name, found " + self.describe())
+}
+
+///|
+fn Parser::expr(self : Parser) -> Expr {
+  let mut left = self.arith()
+  while self.at_op("|") || self.at_op("&") || self.at_op("^") {
+    let op = match self.toks[self.pos].tok {
+      Op(o) => o
+      _ => panic()
+    }
+    self.pos += 1
+    left = EBin(op, left, self.arith())
+  }
+  left
+}
+
+///|
+fn Parser::arith(self : Parser) -> Expr {
+  let mut left = self.term()
+  while self.at_op("+") || self.at_op("-") {
+    let op = if self.at_op("+") { "+" } else { "-" }
+    self.pos += 1
+    left = EBin(op, left, self.term())
+  }
+  left
+}
+
+///|
+fn Parser::term(self : Parser) -> Expr {
+  let mut left = self.unary()
+  while self.at_op("*") ||
+        self.at_op("/") ||
+        self.at_op("//") ||
+        self.at_op("%") ||
+        self.at_op("@") {
+    let op = match self.toks[self.pos].tok {
+      Op(o) => o
+      _ => panic()
+    }
+    self.pos += 1
+    left = EBin(op, left, self.unary())
+  }
+  left
+}
+
+///|
+fn Parser::unary(self : Parser) -> Expr {
+  if self.at_op("-") || self.at_op("+") || self.at_op("~") {
+    let op = match self.toks[self.pos].tok {
+      Op(o) => o
+      _ => panic()
+    }
+    self.pos += 1
+    return EUnary(op, self.unary())
+  }
+  let base = self.postfix()
+  if self.at_op("**") {
+    self.pos += 1
+    return EBin("**", base, self.unary())
+  }
+  base
+}
+
+///|
+fn Parser::postfix(self : Parser) -> Expr {
+  let mut e = self.atom()
+  while true {
+    if self.at_op(".") {
+      self.pos += 1
+      e = EAttr(e, self.name())
+    } else if self.at_op("(") {
+      self.pos += 1
+      e = ECall(e, self.args())
+    } else if self.at_op("[") {
+      self.pos += 1
+      let items = self.items("]")
+      e = ESub(e, if items.length() == 1 { items[0] } else { ETuple(items) })
+    } else {
+      break
+    }
+  }
+  e
+}
+
+///|
+/// A star-able element.
+fn Parser::element(self : Parser) -> Expr {
+  if self.at_op("*") {
+    self.pos += 1
+    return EStar(self.expr())
+  }
+  self.expr()
+}
+
+///|
+/// Comma-separated elements up to `close` (consumed); a trailing comma is allowed.
+fn Parser::items(self : Parser, close : String) -> Array[Expr] {
+  let out = []
+  while !self.at_op(close) {
+    out.push(self.element())
+    if !self.at_op(close) {
+      self.expect_op(",")
+    }
+  }
+  self.pos += 1
+  out
+}
+
+///|
+/// Call arguments after `(`, up to `)` (consumed).
+fn Parser::args(self : Parser) -> Array[Arg] {
+  let out = []
+  while !self.at_op(")") {
+    if self.at_op("**") {
+      self.pos += 1
+      out.push({ kw: "**", value: self.expr() })
+    } else if self.at_op("*") {
+      self.pos += 1
+      out.push({ kw: "*", value: self.expr() })
+    } else if self.pos + 1 < self.end &&
+      self.toks[self.pos].tok is Name(kw) &&
+      self.toks[self.pos + 1].tok is Op("=") {
+      self.pos += 2
+      out.push({ kw, value: self.expr() })
+    } else {
+      out.push({ kw: "", value: self.expr() })
+    }
+    if !self.at_op(")") {
+      self.expect_op(",")
+    }
+  }
+  self.pos += 1
+  out
+}
+
+///|
+fn Parser::atom(self : Parser) -> Expr {
+  if self.pos >= self.end {
+    die("unexpected " + self.describe())
+  }
+  match self.toks[self.pos].tok {
+    Name(s) => {
+      self.pos += 1
+      EName(s)
+    }
+    Num(x) => {
+      self.pos += 1
+      ENum(x)
+    }
+    Str(s) => {
+      // adjacent literals on the same logical line concatenate (a string
+      // starting the next logical line is a new statement)
+      let b = StringBuilder()
+      b.write_string(s)
+      self.pos += 1
+      while self.pos < self.end &&
+            !self.toks[self.pos].first &&
+            self.toks[self.pos].tok is Str(t) {
+        b.write_string(t)
+        self.pos += 1
+      }
+      EStr(b.to_string())
+    }
+    Op("(") => {
+      self.pos += 1
+      if self.at_op(")") {
+        self.pos += 1
+        return ETuple([])
+      }
+      let first = self.element()
+      if self.at_op(")") {
+        self.pos += 1
+        return match first {
+          EStar(_) => ETuple([first])
+          _ => first
+        }
+      }
+      self.expect_op(",")
+      let rest = self.items(")")
+      ETuple([first, ..rest])
+    }
+    Op("[") => {
+      self.pos += 1
+      EList(self.items("]"))
+    }
+    Op("{") => {
+      self.pos += 1
+      let out = []
+      while !self.at_op("}") {
+        if self.at_op("**") {
+          self.pos += 1
+          out.push((None, self.expr()))
+        } else {
+          let k = self.expr()
+          self.expect_op(":")
+          out.push((Some(k), self.expr()))
+        }
+        if !self.at_op("}") {
+          self.expect_op(",")
+        }
+      }
+      self.pos += 1
+      EDict(out)
+    }
+    Op("...") => {
+      self.pos += 1
+      EName("...")
+    }
+    _ => die("unexpected " + self.describe())
+  }
+}
+
+// ---------------------------------------------------------------------------
+// module-level statements
+
+///|
+priv struct Param {
+  name : String
+  default : Expr?
+  kind : Int // 0 positional-or-keyword, 1 keyword-only, 2 *args, 3 **kwargs, 4 positional-only
+}
+
+///|
+priv struct FuncDef {
+  name : String
+  params : Array[Param]
+  doc : String?
+  body_start : Int
+  body_end : Int
+}
+
+///|
+priv struct ClassDef {
+  name : String
+  bases : Array[Arg]
+  dataclass : Bool
+  body_start : Int
+  body_end : Int
+}
+
+///|
+priv enum Item {
+  IClass(ClassDef)
+  IFunc(FuncDef)
+  IAssign(Assign)
+}
+
+///|
+/// An assignment statement `NAME = value` or `NAME: annotation [= value]`:
+/// the token indexes of its annotation and value and of the statement's end.
+/// Nothing is parsed until the value is asked for (`Module::value`).
+priv struct Assign {
+  name : String
+  ann : Int?
+  value : Int?
+  end : Int
+}
+
+///|
+priv struct Module {
+  file : String
+  doc : String?
+  items : Array[Item]
+  toks : Array[Token]
+}
+
+///|
+/// Python's hard keywords: a statement starting with one (`try:`, `else:`,
+/// `finally:`, ...) is never an assignment.
+let keywords : Array[String] = [
+  "False", "None", "True", "and", "as", "assert", "async", "await", "break", "class",
+  "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global",
+  "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return",
+  "try", "while", "with", "yield",
+]
+
+
+///|
+fn statement_starts(toks : Array[Token], start : Int, end : Int, col : Int) -> Array[Int] {
+  let out = []
+  for k in start..<end {
+    let t = toks[k]
+    if t.first && t.col == col && t.depth == toks[start].depth {
+      out.push(k)
+    }
+  }
+  out
+}
+
+///|
+fn parse_params(p : Parser) -> Array[Param] {
+  let out : Array[Param] = []
+  let mut kwonly = false
+  while !p.at_op(")") {
+    if p.at_op("/") {
+      p.pos += 1
+      for i in 0..<out.length() {
+        out[i] = { ..out[i], kind: 4 }
+      }
+    } else if p.at_op("**") {
+      p.pos += 1
+      let name = p.name()
+      if p.at_op(":") {
+        p.pos += 1
+        ignore(p.expr())
+      }
+      out.push({ name, default: None, kind: 3 })
+    } else if p.at_op("*") {
+      p.pos += 1
+      kwonly = true
+      if !p.at_op(",") && !p.at_op(")") {
+        let name = p.name()
+        if p.at_op(":") {
+          p.pos += 1
+          ignore(p.expr())
+        }
+        out.push({ name, default: None, kind: 2 })
+      }
+    } else {
+      let name = p.name()
+      if p.at_op(":") {
+        p.pos += 1
+        ignore(p.expr())
+      }
+      let default = if p.at_op("=") {
+        p.pos += 1
+        Some(p.expr())
+      } else {
+        None
+      }
+      out.push({ name, default, kind: if kwonly { 1 } else { 0 } })
+    }
+    if !p.at_op(")") {
+      p.expect_op(",")
+    }
+  }
+  p.pos += 1
+  out
+}
+
+///|
+/// The assignment statement from token `k` (a statement start) to `end`, if
+/// it is one.
+fn assign_at(toks : Array[Token], k : Int, end : Int) -> Assign? {
+  guard k + 1 < end && toks[k].tok is Name(name) && !keywords.contains(name) else {
+    return None
+  }
+  match toks[k + 1].tok {
+    Op("=") => Some({ name, ann: None, value: Some(k + 2), end })
+    Op(":") => {
+      // the annotation runs to the `=` at the statement's bracket depth
+      let depth = toks[k].depth
+      let mut value = None
+      for j in (k + 2)..<end {
+        if toks[j].depth == depth && toks[j].tok is Op("=") {
+          value = Some(j + 1)
+          break
+        }
+      }
+      Some({ name, ann: Some(k + 2), value, end })
+    }
+    _ => None
+  }
+}
+
+///|
+/// The value of an assignment, which must be a single expression.
+fn Module::value(self : Module, a : Assign) -> Expr {
+  guard a.value is Some(pos) else { die(a.name + " has no value") }
+  let p : Parser = { toks: self.toks, end: a.end, pos }
+  let e = p.element()
+  if p.pos != a.end {
+    die(self.file + ": " + a.name + ": unsupported syntax at " + p.describe())
+  }
+  e
+}
+
+///|
+/// The source text of a Python file, with CRLF and CR line ends read as LF.
+fn read_source(file : String) -> String {
+  let src = @fs.read_file_to_string(file) catch {
+    _ => die("cannot read " + file)
+  }
+  replace_all(replace_all(src, "\r\n", "\n"), "\r", "\n")
+}
+
+///|
+let module_cache : Map[String, Module] = Map([])
+
+///|
+fn parse_module(file : String) -> Module {
+  match module_cache.get(file) {
+    Some(m) => m
+    None => {
+      let m = parse_source(file, read_source(file))
+      module_cache[file] = m
+      m
+    }
+  }
+}
+
+///|
+/// The top-level classes, functions and assignments of `src` (the text of
+/// `file`, with LF line ends).
+fn parse_source(file : String, src : String) -> Module {
+  let toks = tokenize(src)
+  let starts = statement_starts(toks, 0, toks.length(), 0)
+  let items = []
+  let mut doc = None
+  let mut dataclass_pending = false
+  for si, k in starts {
+    let end = if si + 1 < starts.length() { starts[si + 1] } else { toks.length() }
+    let p = { toks, end, pos: k }
+    match toks[k].tok {
+      Str(_) if si == 0 =>
+        doc = match p.atom() {
+          EStr(s) => Some(s)
+          _ => None
+        }
+      Op("@") => {
+        for j in k..<end {
+          if toks[j].tok is Name("dataclass") {
+            dataclass_pending = true
+          }
+        }
+        continue
+      }
+      Name("class") => {
+        p.pos += 1
+        let name = p.name()
+        let bases = if p.at_op("(") {
+          p.pos += 1
+          p.args()
+        } else {
+          []
+        }
+        p.expect_op(":")
+        items.push(
+          IClass({
+            name,
+            bases,
+            dataclass: dataclass_pending,
+            body_start: p.pos,
+            body_end: end,
+          }),
+        )
+      }
+      Name("def") => {
+        p.pos += 1
+        let name = p.name()
+        p.expect_op("(")
+        let params = parse_params(p)
+        if p.at_op("->") {
+          p.pos += 1
+          ignore(p.expr())
+        }
+        p.expect_op(":")
+        let body_start = p.pos
+        let fdoc = if p.pos < end && toks[p.pos].tok is Str(_) {
+          match p.atom() {
+            EStr(s) => Some(s)
+            _ => None
+          }
+        } else {
+          None
+        }
+        items.push(IFunc({ name, params, doc: fdoc, body_start, body_end: end }))
+      }
+      Name(_) =>
+        if assign_at(toks, k, end) is Some(a) {
+          items.push(IAssign(a))
+        }
+      _ => ()
+    }
+    dataclass_pending = false
+  }
+  { file, doc, items, toks }
+}
+
+///|
+/// The class body's assignments `NAME = value` / `NAME: ann [= value]`, in
+/// order.
+fn class_assigns(m : Module, c : ClassDef) -> Array[Assign] {
+  let out = []
+  if c.body_start >= c.body_end {
+    return out
+  }
+  let toks = m.toks
+  // a one-line body is not used by these sources
+  if !toks[c.body_start].first {
+    die("class " + c.name + ": one-line body")
+  }
+  let col = toks[c.body_start].col
+  let starts = statement_starts(toks, c.body_start, c.body_end, col)
+  for si, k in starts {
+    let end = if si + 1 < starts.length() { starts[si + 1] } else { c.body_end }
+    if assign_at(toks, k, end) is Some(a) {
+      out.push(a)
+    }
+  }
+  out
+}
+
+///|
+/// The class `name` as seen from module `m`: defined there (the last
+/// definition) or imported into it from the same package (`from .x import
+/// name`, `from ..x import y as name`). `user` names the lookup in errors.
+fn find_class(m : Module, name : String, user : String) -> (Module, ClassDef) {
+  let mut found = None
+  for it in m.items {
+    if it is IClass(c) && c.name == name {
+      found = Some((m, c))
+    }
+  }
+  if found is Some(x) {
+    return x
+  }
+  match imported_from(m, name) {
+    Some((file, orig)) => find_class(parse_module(file), orig, user)
+    None =>
+      die(
+        user + ": class " + name + " is neither defined in " + m.file +
+        " nor imported there from its package",
+      )
+  }
+}
+
+///|
+/// The file and original name of `name` if a top-level relative import of `m`
+/// binds it.
+fn imported_from(m : Module, name : String) -> (String, String)? {
+  let toks = m.toks
+  let starts = statement_starts(toks, 0, toks.length(), 0)
+  for si, k in starts {
+    guard toks[k].tok is Name("from") else { continue }
+    let end = if si + 1 < starts.length() { starts[si + 1] } else { toks.length() }
+    let mut j = k + 1
+    let mut dots = 0
+    while j < end {
+      match toks[j].tok {
+        Op(".") => dots += 1
+        Op("...") => dots += 3
+        _ => break
+      }
+      j += 1
+    }
+    if dots == 0 {
+      continue // an absolute import: not this package
+    }
+    let parts = []
+    while j < end && toks[j].tok is Name(part) && part != "import" {
+      parts.push(part)
+      j += 1
+      if j < end && toks[j].tok is Op(".") {
+        j += 1
+      }
+    }
+    guard j < end && toks[j].tok is Name("import") else {
+      die(m.file + ": unsupported import statement")
+    }
+    j += 1
+    if parts.length() == 0 {
+      continue // `from . import module`
+    }
+    while j < end {
+      match toks[j].tok {
+        Op("(") | Op(")") | Op(",") => j += 1
+        Name(orig) => {
+          j += 1
+          let mut bound = orig
+          if j + 1 < end && toks[j].tok is Name("as") && toks[j + 1].tok is Name(as_name) {
+            bound = as_name
+            j += 2
+          }
+          if bound == name {
+            return Some((module_path(m.file, dots, parts), orig))
+          }
+        }
+        _ => die(m.file + ": unsupported import statement (star import?)")
+      }
+    }
+  }
+  None
+}
+
+///|
+fn dirname(path : String) -> String {
+  let parts = split_on(path, "/")
+  if parts.length() <= 1 {
+    return "."
+  }
+  ignore(parts.pop())
+  parts.join("/")
+}
+
+///|
+/// The file of the module `from <dots><parts> import` names, seen from `file`.
+fn module_path(file : String, dots : Int, parts : Array[String]) -> String {
+  let mut dir = dirname(file)
+  for _ in 1..<dots {
+    dir = dirname(dir)
+  }
+  let base = dir + "/" + parts.join("/")
+  if @fs.path_exists(base + ".py") {
+    base + ".py"
+  } else if @fs.path_exists(base + "/__init__.py") {
+    base + "/__init__.py"
+  } else {
+    die(file + ": cannot find the module " + base)
+  }
+}
+
+///|
+/// A dataclass field and its default (None: required).
+priv struct Field {
+  name : String
+  default : Expr?
+}
+
+///|
+/// Whether the annotation at token `pos` is `what[...]`, `x.what[...]` or a
+/// string annotation of either.
+fn annotation_is(toks : Array[Token], pos : Int, what : String) -> Bool {
+  match toks[pos].tok {
+    Name(n) if n == what => true
+    Name(_) =>
+      pos + 2 < toks.length() &&
+      toks[pos + 1].tok is Op(".") &&
+      toks[pos + 2].tok is Name(n) &&
+      n == what
+    Str(s) => s.has_prefix(what) || s.has_prefix("typing." + what)
+    _ => false
+  }
+}
+
+///|
+/// A field's default from its `= value`: the value, or `field(default=...)`'s.
+fn field_default(what : String, e : Expr) -> Expr? {
+  match e {
+    ECall(EName("field") | EAttr(_, "field"), args) => {
+      let mut default = None
+      for a in args {
+        match a.kw {
+          "default" => default = Some(a.value)
+          "repr" | "hash" | "compare" | "metadata" | "kw_only" | "doc" => ()
+          kw => die(what + ": field(" + kw + "=...) is not supported")
+        }
+      }
+      default
+    }
+    _ => Some(e)
+  }
+}
+
+///|
+/// The fields of dataclass `c` of module `m` in definition order, with the
+/// fields of its base dataclasses first (a redefinition keeps its place and
+/// takes the new default), like dataclasses.fields.
+fn dataclass_fields(m : Module, c : ClassDef) -> Array[Field] {
+  let out : Array[Field] = []
+  let add = (f : Field) => {
+    let mut replaced = false
+    for i in 0..<out.length() {
+      if out[i].name == f.name {
+        out[i] = f
+        replaced = true
+      }
+    }
+    if !replaced {
+      out.push(f)
+    }
+  }
+  if c.bases.length() > 1 {
+    die(c.name + ": multiple inheritance is not supported")
+  }
+  for b in c.bases {
+    guard b.kw == "" && b.value is EName(base) else {
+      die(c.name + ": unsupported base " + describe_expr(b.value))
+    }
+    let (bm, bc) = find_class(m, base, "base of " + c.name)
+    for f in dataclass_fields(bm, bc) {
+      add(f)
+    }
+  }
+  if c.dataclass {
+    for a in class_assigns(m, c) {
+      guard a.ann is Some(ann) else { continue }
+      if annotation_is(m.toks, ann, "ClassVar") || annotation_is(m.toks, ann, "KW_ONLY") {
+        continue
+      }
+      let what = c.name + "." + a.name
+      if annotation_is(m.toks, ann, "InitVar") {
+        die(what + ": InitVar is not supported")
+      }
+      add({
+        name: a.name,
+        default: if a.value is Some(_) { field_default(what, m.value(a)) } else { None },
+      })
+    }
+  }
+  out
+}
+
+///|
+/// inspect.cleandoc.
+fn cleandoc(doc : String) -> String {
+  let lines = split_on(replace_all(doc, "\t", "        "), "\n")
+  let mut margin = 1 << 30
+  for i in 1..<lines.length() {
+    let line = lines[i].to_array()
+    let mut j = 0
+    while j < line.length() && line[j] == ' ' {
+      j += 1
+    }
+    if j < line.length() && j < margin {
+      margin = j
+    }
+  }
+  let first = lines[0].to_array()
+  let mut j = 0
+  while j < first.length() && first[j] == ' ' {
+    j += 1
+  }
+  lines[0] = sub(first, j, first.length())
+  if margin < 1 << 30 {
+    for i in 1..<lines.length() {
+      let line = lines[i].to_array()
+      lines[i] = if line.length() > margin {
+        sub(line, margin, line.length())
+      } else {
+        ""
+      }
+    }
+  }
+  while lines.length() > 0 && lines[lines.length() - 1] == "" {
+    ignore(lines.pop())
+  }
+  while lines.length() > 0 && lines[0] == "" {
+    ignore(lines.remove(0))
+  }
+  lines.join("\n")
+}
+
+///|
+fn getdoc(doc : String?) -> String {
+  match doc {
+    Some(d) => cleandoc(d)
+    None => ""
+  }
+}
+
+///|
+/// gen_catalog.py's doc_first_line: the docstring's first paragraph on one
+/// line, with ``x`` and :func:`x` / :class:`x` / :data:`x` as `x`.
+fn doc_first_line(doc : String?) -> String {
+  let para = strip(replace_all(split_on(getdoc(doc), "\n\n")[0], "\n", " "))
+  let cs = replace_all(para, "``", "`").to_array()
+  let b = StringBuilder()
+  let roles = [":func:`".to_array(), ":class:`".to_array(), ":data:`".to_array()]
+  let mut i = 0
+  while i < cs.length() {
+    let mut done = false
+    for role in roles {
+      if !done && starts_at(cs, i, role) {
+        let mut j = i + role.length()
+        while j < cs.length() && cs[j] != '`' {
+          j += 1
+        }
+        if j < cs.length() {
+          b.write_char('`')
+          b.write_string(sub(cs, i + role.length(), j))
+          b.write_char('`')
+          i = j + 1
+          done = true
+        }
+      }
+    }
+    if !done {
+      b.write_char(cs[i])
+      i += 1
+    }
+  }
+  b.to_string()
+}
+
+///|
+fn wrap_doc(text : String, indent? : String = "") -> Array[String] {
+  let lines = []
+  let mut cur = ""
+  for w in split_ws(text) {
+    if char_len(cur) + char_len(w) + 1 > 74 && cur != "" {
+      lines.push(cur)
+      cur = w
+    } else {
+      cur = if cur != "" { cur + " " + w } else { w }
+    }
+  }
+  if cur != "" {
+    lines.push(cur)
+  }
+  lines.map(line => indent + "/// " + line)
+}
+
+// ---------------------------------------------------------------------------
+// literal values
+
+///|
+/// An expression in Python syntax, for error messages.
+fn describe_expr(e : Expr) -> String {
+  let list = (xs : Array[Expr]) => xs.map(describe_expr).join(", ")
+  match e {
+    ENum(x) => py_repr(x)
+    EStr(s) => mbt_str(s)
+    EName(n) => n
+    EAttr(x, n) => describe_expr(x) + "." + n
+    ECall(f, args) =>
+      describe_expr(f) +
+      "(" +
+      args
+      .map(a => match a.kw {
+        "" => describe_expr(a.value)
+        "*" | "**" => a.kw + describe_expr(a.value)
+        kw => kw + "=" + describe_expr(a.value)
+      })
+      .join(", ") +
+      ")"
+    ESub(x, i) => describe_expr(x) + "[" + describe_expr(i) + "]"
+    ETuple(xs) => "(" + list(xs) + ")"
+    EList(xs) => "[" + list(xs) + "]"
+    EDict(kvs) =>
+      "{" +
+      kvs
+      .map(kv => match kv {
+        (Some(k), v) => describe_expr(k) + ": " + describe_expr(v)
+        (None, v) => "**" + describe_expr(v)
+      })
+      .join(", ") +
+      "}"
+    EStar(x) => "*" + describe_expr(x)
+    EBin(op, a, b) => describe_expr(a) + " " + op + " " + describe_expr(b)
+    EUnary(op, x) => op + describe_expr(x)
+  }
+}
+
+///|
+fn eval_num(e : Expr) -> Double {
+  match e {
+    ENum(x) => x
+    EUnary("-", x) => -eval_num(x)
+    EUnary("+", x) => eval_num(x)
+    EName("True") => 1.0
+    EName("False") => 0.0
+    _ => die("not a number literal: " + describe_expr(e))
+  }
+}
+
+///|
+fn eval_str(e : Expr) -> String {
+  match e {
+    EStr(s) => s
+    _ => die("not a string literal: " + describe_expr(e))
+  }
+}
+
+///|
+fn is_none(e : Expr) -> Bool {
+  e is EName("None")
+}
+
+///|
+fn is_true(e : Expr) -> Bool {
+  match e {
+    EName("True") => true
+    EName("False") => false
+    _ => die("not a bool literal: " + describe_expr(e))
+  }
+}
+
+///|
+/// A value as ast.literal_eval reads it.
+priv enum Val {
+  VNum(Double)
+  VStr(String)
+  VBool(Bool)
+  VNone
+  VList(Array[Val])
+  VDict(Array[(Val, Val)])
+}
+
+///|
+fn literal_eval(e : Expr) -> Val {
+  match e {
+    ENum(_) | EUnary(_, _) => VNum(eval_num(e))
+    EStr(s) => VStr(s)
+    EName("True") => VBool(true)
+    EName("False") => VBool(false)
+    EName("None") => VNone
+    EList(xs) | ETuple(xs) => VList(xs.map(literal_eval))
+    EDict(kvs) =>
+      VDict(
+        kvs.map(kv => match kv {
+          (Some(k), v) => (literal_eval(k), literal_eval(v))
+          (None, _) => die("malformed literal: ** in a dict")
+        }),
+      )
+    _ => die("malformed literal: " + describe_expr(e))
+  }
+}
+
+///|
+fn Val::get(self : Val, key : String) -> Val? {
+  match self {
+    VDict(kvs) => {
+      let mut found = None
+      for kv in kvs {
+        if kv.0 is VStr(k) && k == key {
+          found = Some(kv.1) // the last duplicate wins, like a dict
+        }
+      }
+      found
+    }
+    _ => die("not a dict")
+  }
+}
+
+///|
+fn Val::items(self : Val) -> Array[(String, Val)] {
+  match self {
+    VDict(kvs) => {
+      let out : Array[(String, Val)] = []
+      for kv in kvs {
+        let k = match kv.0 {
+          VStr(k) => k
+          _ => die("non-string key")
+        }
+        let mut replaced = false
+        for i in 0..<out.length() {
+          if out[i].0 == k {
+            out[i] = (k, kv.1)
+            replaced = true
+          }
+        }
+        if !replaced {
+          out.push((k, kv.1))
+        }
+      }
+      out
+    }
+    _ => die("not a dict")
+  }
+}
+
+///|
+fn Val::num(self : Val) -> Double {
+  match self {
+    VNum(x) => x
+    VBool(b) => if b { 1.0 } else { 0.0 }
+    _ => die("not a number")
+  }
+}
+
+///|
+fn Val::str(self : Val) -> String {
+  match self {
+    VStr(s) => s
+    _ => die("not a string")
+  }
+}
+
+// ---------------------------------------------------------------------------
+// the catalog
+
+///|
+priv enum RangeV {
+  RNone
+  RNotSuitable
+  RRange(Double, Double)
+}
+
+///|
+priv struct Material {
+  category : String
+  name : String
+  density : Double
+  family : String?
+  transparent : Bool
+  hardness_scale : String?
+  values : Map[String, RangeV]
+}
+
+///|
+priv struct EnumDef {
+  name : String
+  members : Array[(String, Int)]
+}
+
+///|
+priv struct Table {
+  attr : String
+  entries : Array[(String, Material)] // dict order
+}
+
+///|
+fn Table::get(self : Table, key : String) -> Material {
+  let mut found = None
+  for e in self.entries {
+    if e.0 == key {
+      found = Some(e.1)
+    }
+  }
+  match found {
+    Some(m) => m
+    None => die(self.attr + ": no entry for " + key)
+  }
+}
+
+///|
+fn range_value(e : Expr) -> RangeV {
+  match e {
+    EName("None") => RNone
+    EName("NOT_SUITABLE") => RNotSuitable
+    ECall(EName("Range"), args) => {
+      let mut lo = None
+      let mut hi = None
+      for i, a in args {
+        match a.kw {
+          "" => if i == 0 { lo = Some(eval_num(a.value)) } else { hi = Some(eval_num(a.value)) }
+          "min" => lo = Some(eval_num(a.value))
+          "max" => hi = Some(eval_num(a.value))
+          _ => die("Range: unexpected argument " + a.kw)
+        }
+      }
+      match (lo, hi) {
+        (Some(a), Some(b)) => {
+          if a > b {
+            die("Range min > max")
+          }
+          RRange(a, b)
+        }
+        _ => die("Range needs min and max")
+      }
+    }
+    _ => die("unsupported property value: " + describe_expr(e))
+  }
+}
+
+///|
+fn range_expr(v : RangeV) -> String {
+  match v {
+    RNotSuitable => "not_suitable_range"
+    RRange(a, b) => "{ min: " + num(a) + ", max: " + num(b) + " }"
+    RNone => die("None range")
+  }
+}
+
+///|
+fn let_name(m : Material) -> String {
+  let b = StringBuilder()
+  b.write_string("m_")
+  let mut in_run = false
+  for c in ascii_lower(m.name) {
+    if (c >= 'a' && c <= 'z') || is_digit(c) {
+      b.write_char(c)
+      in_run = false
+    } else if !in_run {
+      b.write_char('_')
+      in_run = true
+    }
+  }
+  b.to_string()
+}
+
+///|
+fn material_expr(m : Material) -> Array[String] {
+  let args = [category_name(m.category), mbt_str(m.name), num(m.density)]
+  if m.family is Some(f) {
+    args.push("family=" + mbt_str(f))
+  }
+  if m.transparent {
+    args.push("transparent=true")
+  }
+  if m.hardness_scale is Some(h) {
+    args.push("hardness_scale=" + mbt_str(h))
+  }
+  for p in props {
+    match m.values.get(p) {
+      Some(RNone) | None => ()
+      Some(v) => args.push(p + "=" + range_expr(v))
+    }
+  }
+  let lines = ["let " + let_name(m) + " : Material = Material::make("]
+  for a in args {
+    lines.push("  " + a + ",")
+  }
+  lines.push(")")
+  lines
+}
+
+///|
+priv struct FamilyEntry {
+  key : String
+  fname : String
+  call : String
+  accepted : Array[String]
+}
+
+///|
+priv struct GradeEntry {
+  name : String
+  fname : String
+  call : String
+  accepted : Array[String]
+}
+
+///|
+priv struct Catalog {
+  repo : String
+  family_entries : Array[FamilyEntry]
+  grade_entries : Array[GradeEntry]
+  all_names : Array[String]
+}
+
+///|
+fn is_enum_class(c : ClassDef) -> Bool {
+  c.bases.iter().any(a => a.value is EName("Enum") || a.value is EAttr(_, "Enum"))
+}
+
+///|
+fn module_classes(m : Module) -> (Array[EnumDef], Map[String, String]) {
+  // enums, and the category of each (dataclass) class by name
+  let enums = []
+  let categories : Map[String, String] = Map([])
+  for it in m.items {
+    guard it is IClass(c) else { continue }
+    if is_enum_class(c) {
+      let members = []
+      let mut last = 0
+      for a in class_assigns(m, c) {
+        guard a.value is Some(_) else { continue }
+        let v = match m.value(a) {
+          ECall(EName("auto"), []) => last + 1
+          ENum(x) => x.to_int()
+          _ => die(c.name + "." + a.name + ": unsupported enum value")
+        }
+        last = v
+        members.push((a.name, v))
+      }
+      enums.push({ name: c.name, members })
+    } else if c.dataclass {
+      for a in class_assigns(m, c) {
+        if a.name == "category" && a.value is Some(_) {
+          categories[c.name] = eval_str(m.value(a))
+        }
+      }
+      if !categories.contains(c.name) {
+        // inherited from a base defined in the module
+        for b in c.bases {
+          if b.value is EName(base) && categories.get(base) is Some(cat) {
+            categories[c.name] = cat
+          }
+        }
+      }
+    }
+  }
+  (enums, categories)
+}
+
+///|
+/// The catalog material of a table entry `Cls(field=value, ...)`: every field
+/// of the dataclass `Cls` (its own and inherited) from the entry's keyword or
+/// else the field's default, as instantiating the dataclass would.
+fn read_material(
+  call : Expr,
+  m : Module,
+  categories : Map[String, String],
+  field_cache : Map[String, Array[Field]],
+) -> Material {
+  guard call is ECall(EName(cls), args) else { die("table value is not a call") }
+  let category = match categories.get(cls) {
+    Some(c) => c
+    None => die(cls + ": unknown material class")
+  }
+  let fields = match field_cache.get(cls) {
+    Some(fs) => fs
+    None => {
+      let (cm, c) = find_class(m, cls, "table entry")
+      let fs = dataclass_fields(cm, c)
+      field_cache[cls] = fs
+      fs
+    }
+  }
+  let given : Map[String, Expr] = Map([])
+  for a in args {
+    if a.kw == "" || a.kw == "*" || a.kw == "**" {
+      die(cls + ": only keyword arguments are supported")
+    }
+    if !fields.iter().any(f => f.name == a.kw) {
+      die(cls + ": unexpected argument " + a.kw)
+    }
+    given[a.kw] = a.value
+  }
+  let entry = match given.get("name") {
+    Some(n) => cls + "(name=" + describe_expr(n) + ")"
+    None => cls
+  }
+  let mut name = None
+  let mut density = None
+  let mut family = None
+  let mut transparent = false
+  let mut hardness_scale = None
+  let values : Map[String, RangeV] = Map([])
+  for f in fields {
+    let value = match given.get(f.name) {
+      Some(v) => v
+      None =>
+        match f.default {
+          Some(d) => d
+          None => die(entry + ": missing required field " + f.name)
+        }
+    }
+    match f.name {
+      "name" => name = Some(eval_str(value))
+      "density" => density = Some(eval_num(value))
+      "family" => family = if is_none(value) { None } else { Some(eval_str(value)) }
+      "transparent" => transparent = is_true(value)
+      "hardness_scale" =>
+        hardness_scale = if is_none(value) { None } else { Some(eval_str(value)) }
+      n =>
+        if props.contains(n) {
+          values[n] = range_value(value)
+        } else {
+          die(entry + ": field " + n + " is not supported by the generator")
+        }
+    }
+  }
+  match (name, density) {
+    (Some(name), Some(density)) =>
+      { category, name, density, family, transparent, hardness_scale, values }
+    _ => die(entry + ": needs name and density")
+  }
+}
+
+///|
+fn family_signature(
+  fname : String,
+  f : FuncDef,
+  enum_name : String,
+) -> (Array[String], Array[String], String?) {
+  let params = []
+  let accepted = []
+  let mut color_default = None
+  for p in f.params {
+    if p.kind >= 2 && p.kind != 4 {
+      die(fname + ": unexpected parameter " + p.name)
+    }
+    match p.name {
+      "grade" => {
+        guard p.default is Some(EAttr(_, mem)) else {
+          die(fname + ": grade needs an enum default")
+        }
+        params.push("  grade? : " + enum_name + " = " + mem + ",")
+      }
+      "color" => {
+        params.push("  color? : &IntoColor,")
+        accepted.push("color")
+        match p.default {
+          Some(EName("None")) => ()
+          Some(EStr(s)) => color_default = Some(s)
+          _ => die(fname + ": unsupported color default")
+        }
+      }
+      "thickness_mm" | "opacity" | "roughness" | "density" => {
+        params.push("  " + p.name + "? : Double,")
+        accepted.push(p.name)
+      }
+      "finish" => {
+        params.push("  finish? : &IntoFinish,")
+        accepted.push("finish")
+      }
+      "process" => {
+        params.push("  process? : &IntoProcess,")
+        accepted.push("process")
+      }
+      "scale" => {
+        guard p.default is Some(ETuple([a, b])) &&
+          eval_num(a) == 1.0 &&
+          eval_num(b) == 1.0 else {
+          die(fname + ": scale default must be (1.0, 1.0)")
+        }
+        params.push("  scale? : (Double, Double) = (1.0, 1.0),")
+        accepted.push("scale")
+      }
+      "rotation" => {
+        guard p.default is Some(d) && eval_num(d) == 0.0 else {
+          die(fname + ": rotation default must be 0.0")
+        }
+        params.push("  rotation? : Double = 0.0,")
+        accepted.push("rotation")
+      }
+      _ => die(fname + ": unexpected parameter " + p.name)
+    }
+  }
+  (params, accepted, color_default)
+}
+
+///|
+/// FinishedMaterial::make keyword arguments for the accepted params, read
+/// from the local variables (local) or the FactoryArgs `a`.
+fn make_args(
+  accepted : Array[String],
+  color_default : String?,
+  from_locals : Bool,
+) -> Array[String] {
+  let out = []
+  for p in accepted {
+    if p == "density" {
+      continue
+    }
+    if from_locals {
+      match p {
+        "color" =>
+          match color_default {
+            Some(c) =>
+              out.push("color=into_color(color).unwrap_or(Named(" + mbt_str(c) + "))")
+            None => out.push("color?=into_color(color)")
+          }
+        "finish" => out.push("finish?=into_finish(finish)")
+        "process" => out.push("process?=into_process(process)")
+        "scale" | "rotation" => out.push(p + "~")
+        _ => out.push(p + "?")
+      }
+    } else {
+      match (p, color_default) {
+        ("color", Some(c)) =>
+          out.push("color=a.color.unwrap_or(Named(" + mbt_str(c) + "))")
+        ("scale", _) => out.push("scale=a.scale.unwrap_or((1.0, 1.0))")
+        ("rotation", _) => out.push("rotation=a.rotation.unwrap_or(0.0)")
+        _ => out.push(p + "?=a." + p)
+      }
+    }
+  }
+  out
+}
+
+///|
+/// The `return target(Enum.MEMBER` of a species function (the regex
+/// `return (\w+)\(\s*(\w+)\.(\w+)` over its source).
+fn alias_target(m : Module, f : FuncDef) -> (String, String, String) {
+  let t = m.toks
+  for k in f.body_start..<(f.body_end - 5) {
+    if t[k].tok is Name("return") &&
+      t[k + 1].tok is Name(target) &&
+      t[k + 2].tok is Op("(") &&
+      t[k + 3].tok is Name(ename) &&
+      t[k + 4].tok is Op(".") &&
+      t[k + 5].tok is Name(mem) {
+      return (target, ename, mem)
+    }
+  }
+  die(f.name + ": no `return family(Enum.MEMBER, ...)`")
+}
+
+///|
+fn Catalog::gen_module(self : Catalog, modname : String) -> String {
+  let modfile = modname + ".py"
+  let m = parse_module(self.repo + "/bd_materials/materials/" + modfile)
+  let (enums, categories) = module_classes(m)
+  // the module's material dataclass: the last one defined
+  let mut material_cls = None
+  for it in m.items {
+    if it is IClass(c) && c.dataclass && !is_enum_class(c) {
+      material_cls = Some(c.name)
+    }
+  }
+  let material_category = match material_cls {
+    Some(c) =>
+      match categories.get(c) {
+        Some(cat) => cat
+        None => die(c + ": no category")
+      }
+    None => die(modfile + ": no material dataclass")
+  }
+  let doc = replace_all(split_on(getdoc(m.doc), "\n\n")[0], "\n", " ")
+  let out = [
+    "// Generated by " + self_path + " from", "// bd_materials/materials/" + modfile +
+    ": do not edit.", "//",
+  ]
+  for line in wrap_doc(doc) {
+    let cs = line.to_array()
+    out.push("// " + sub(cs, 4, cs.length()))
+  }
+  out.push("")
+  // tables, by the enum of their first key; only the assignments read here
+  // are parsed
+  let table_by_enum : Map[String, Table] = Map([])
+  let field_cache : Map[String, Array[Field]] = Map([])
+  let mut all_attr = None
+  for it in m.items {
+    guard it is IAssign(a) && a.value is Some(_) else { continue }
+    let attr = a.name
+    if attr.has_prefix("ALL_") && all_attr is None {
+      all_attr = Some(a)
+    }
+    guard attr.has_suffix("_MATERIALS") && m.value(a) is EDict(kvs) else { continue }
+    let entries : Array[(String, Material)] = []
+    let mut enum_name = None
+    for kv in kvs {
+      guard kv.0 is Some(EAttr(EName(en), mem)) else {
+        die(attr + ": keys must be Enum.MEMBER")
+      }
+      match enum_name {
+        None => enum_name = Some(en)
+        Some(first) =>
+          if en != first {
+            die(attr + ": keys mix the enums " + first + " and " + en)
+          }
+      }
+      let mat = read_material(kv.1, m, categories, field_cache)
+      let mut replaced = false
+      for i in 0..<entries.length() {
+        if entries[i].0 == mem {
+          entries[i] = (mem, mat)
+          replaced = true
+        }
+      }
+      if !replaced {
+        entries.push((mem, mat))
+      }
+    }
+    match enum_name {
+      Some(en) => table_by_enum[en] = { attr, entries }
+      None => die(attr + ": empty table")
+    }
+  }
+  for e in enums {
+    let table = match table_by_enum.get(e.name) {
+      Some(t) => t
+      None => die(e.name + ": no table")
+    }
+    let ename = e.name
+    let names = e.members.map(mv => mv.0)
+    out.append([
+      "///|",
+      "/// The " + ename + " grades (Python's `" + ename + "` enum).",
+      "#derive(Eq, Debug)",
+      "pub(all) enum " + ename + " {",
+    ])
+    for n in names {
+      out.push("  " + n)
+    }
+    out.append(["}", ""])
+    out.append([
+      "///|",
+      "/// The member name.",
+      "pub fn " + ename + "::name(self : " + ename + ") -> String {",
+      "  match self {",
+    ])
+    for n in names {
+      out.push("    " + n + " => " + mbt_str(n))
+    }
+    out.append(["  }", "}", ""])
+    out.append([
+      "///|",
+      "pub impl Show for " + ename + " with fn output(self, logger) {",
+      "  let value = match self {",
+    ])
+    for mv in e.members {
+      out.push("    " + mv.0 + " => " + mv.1.to_string())
+    }
+    out.append([
+      "  }",
+      "  logger.write_string(\"<" + ename + ".\\{self.name()}: \\{value}>\")",
+      "}",
+      "",
+    ])
+    out.append([
+      "///|",
+      "/// Every member, in declaration order.",
+      "pub fn " + ename + "::all() -> Array[" + ename + "] {",
+      "  [" + names.join(", ") + "]",
+      "}",
+      "",
+    ])
+    for n in names {
+      out.push("///|")
+      out.append(material_expr(table.get(n)))
+      out.push("")
+    }
+    out.append([
+      "///|",
+      "/// The grade's catalog material (shared; never copied).",
+      "pub fn " + ename + "::material(self : " + ename + ") -> Material {",
+      "  match self {",
+    ])
+    for n in names {
+      out.push("    " + n + " => " + let_name(table.get(n)))
+    }
+    out.append(["  }", "}", ""])
+    let tname = ascii_lower(table.attr)
+    out.append([
+      "///|",
+      "/// Python's `" + table.attr + "`: each grade with its material.",
+      "pub fn " + tname + "() -> Array[(" + ename + ", Material)] {",
+      "  " + ename + "::all().map(g => (g, g.material()))",
+      "}",
+      "",
+    ])
+  }
+  let enum_by_name : Map[String, EnumDef] = Map([])
+  for e in enums {
+    enum_by_name[e.name] = e
+  }
+  let funcs = []
+  let customs = []
+  for it in m.items {
+    guard it is IFunc(f) else { continue }
+    if f.name.has_prefix("custom_") {
+      customs.push(f)
+    } else if !f.name.has_prefix("_") {
+      funcs.push(f)
+    }
+  }
+  for f in funcs {
+    let fname = f.name
+    let key = remove_suffix(fname, "_")
+    let grade = f.params.filter(p => p.name == "grade")
+    if grade.length() > 0 {
+      guard grade[0].default is Some(EAttr(EName(ename), default_member)) else {
+        die(fname + ": grade needs an Enum.MEMBER default")
+      }
+      let e = match enum_by_name.get(ename) {
+        Some(e) => e
+        None => die(fname + ": grade enum " + ename + " is not in the module")
+      }
+      let (params, accepted, color_default) = family_signature(fname, f, ename)
+      let args = ["with_density(grade.material(), density)"]
+      args.append(make_args(accepted, color_default, true))
+      out.push("///|")
+      out.append(wrap_doc(doc_first_line(f.doc)))
+      out.push("pub fn " + fname + "(")
+      out.append(params)
+      out.push(") -> FinishedMaterial raise MaterialError {")
+      out.push("  FinishedMaterial::make(")
+      for a in args {
+        out.push("    " + a + ",")
+      }
+      out.append(["  )", "}", ""])
+      // the factory helper the registry calls
+      let fargs = ["with_density(grade.material(), a.density)"]
+      fargs.append(make_args(accepted, color_default, false))
+      out.append([
+        "///|",
+        "fn call_" + key + "(",
+        "  grade : " + ename + ",",
+        "  a : FactoryArgs,",
+        ") -> FinishedMaterial raise MaterialError {",
+        "  FinishedMaterial::make(",
+      ])
+      for a in fargs {
+        out.push("    " + a + ",")
+      }
+      out.append(["  )", "}", ""])
+      self.family_entries.push({
+        key,
+        fname,
+        call: "call_" + key + "(" + ename + "::" + default_member + ", a)",
+        accepted: ["grade", ..accepted],
+      })
+      let table = table_by_enum.get(ename).unwrap()
+      for mv in e.members {
+        self.grade_entries.push({
+          name: table.get(mv.0).name,
+          fname,
+          call: "call_" + key + "(" + ename + "::" + mv.0 + ", a)",
+          accepted,
+        })
+      }
+    } else {
+      let (target, ename, mem) = alias_target(m, f)
+      let (params, accepted, _) = family_signature(fname, f, "None")
+      let fwd = accepted.map(p => if p == "scale" || p == "rotation" {
+        p + "~"
+      } else {
+        p + "?"
+      })
+      out.push("///|")
+      out.append(wrap_doc(doc_first_line(f.doc)))
+      out.push("pub fn " + fname + "(")
+      out.append(params)
+      out.push(") -> FinishedMaterial raise MaterialError {")
+      out.append([
+        "  " + target + "(grade=" + ename + "::" + mem + ", " + fwd.join(", ") +
+        ")",
+        "}",
+        "",
+      ])
+      let tkey = remove_suffix(target, "_")
+      self.family_entries.push({
+        key,
+        fname,
+        call: "call_" + tkey + "(" + ename + "::" + mem + ", a)",
+        accepted,
+      })
+    }
+  }
+  for f in customs {
+    let fname = f.name
+    let cat = category_name(material_category)
+    let params = ["  name : String,", "  density : Double,"]
+    let mat_args = [cat, "name", "density"]
+    let fm_args = []
+    let ps = f.params
+    for p in ps {
+      if p.kind == 2 || p.kind == 3 {
+        die(fname + ": unexpected parameter " + p.name)
+      }
+    }
+    guard ps.length() >= 2 && ps[0].name == "name" && ps[1].name == "density" else {
+      die(fname + ": the first parameters must be name and density")
+    }
+    for i in 2..<ps.length() {
+      let p = ps[i]
+      let n = p.name
+      match n {
+        "family" => {
+          params.push("  family? : String = " + mbt_str(eval_str(p.default.unwrap())) + ",")
+          mat_args.push("family~")
+        }
+        "transparent" => {
+          let t = if is_true(p.default.unwrap()) { "true" } else { "false" }
+          params.push("  transparent? : Bool = " + t + ",")
+          mat_args.push("transparent~")
+        }
+        "hardness_scale" => {
+          params.push("  hardness_scale? : String = " + mbt_str(eval_str(p.default.unwrap())) +
+            ",")
+          mat_args.push("hardness_scale~")
+        }
+        _ if props.contains(n) => {
+          params.push("  " + n + "? : &RangeInput,")
+          mat_args.push(n + "?=as_range(" + n + ")")
+        }
+        "color" => {
+          params.push("  color? : &IntoColor,")
+          fm_args.push("color?=into_color(color)")
+        }
+        "thickness_mm" | "opacity" | "roughness" => {
+          params.push("  " + n + "? : Double,")
+          fm_args.push(n + "?")
+        }
+        "scale" => {
+          params.push("  scale? : (Double, Double) = (1.0, 1.0),")
+          fm_args.push("scale~")
+        }
+        "rotation" => {
+          params.push("  rotation? : Double = 0.0,")
+          fm_args.push("rotation~")
+        }
+        "finish" => {
+          params.push("  finish? : &IntoFinish,")
+          fm_args.push("finish?=into_finish(finish)")
+        }
+        "process" => {
+          params.push("  process? : &IntoProcess,")
+          fm_args.push("process?=into_process(process)")
+        }
+        "pbr" => {
+          params.push("  pbr? : PbrProperties,")
+          fm_args.push("pbr?")
+        }
+        _ => die(fname + ": unexpected parameter " + n)
+      }
+    }
+    out.push("///|")
+    out.append(wrap_doc(doc_first_line(f.doc)))
+    out.append([
+      "/// Each property is a `Range`, a bare number (an exact value, min ==",
+      "/// max), `not_suitable()` or omitted (missing).",
+    ])
+    out.push("pub fn " + fname + "(")
+    out.append(params)
+    out.push(") -> FinishedMaterial raise MaterialError {")
+    out.append(["  FinishedMaterial::make(", "    Material::make("])
+    for a in mat_args {
+      out.push("      " + a + ",")
+    }
+    out.push("    ),")
+    for a in fm_args {
+      out.push("    " + a + ",")
+    }
+    out.append(["  )", "}", ""])
+  }
+  let (allattr, all_value) = match all_attr {
+    Some(a) => (a.name, m.value(a))
+    None => die(modfile + ": no ALL_ tuple")
+  }
+  out.append([
+    "///|",
+    "/// Every " + modname + " catalog material (Python's `" + allattr + "`).",
+    "pub fn " + all_name(modname) + "() -> Array[Material] {",
+    "  [",
+  ])
+  guard all_value is ETuple(elems) else { die(allattr + ": not a tuple") }
+  for el in elems {
+    guard el is EStar(ECall(EAttr(EName(tattr), "values"), [])) else {
+      die(allattr + ": elements must be *X_MATERIALS.values()")
+    }
+    let mut table = None
+    table_by_enum.each((_, t) => if t.attr == tattr { table = Some(t) })
+    match table {
+      Some(t) =>
+        for e in t.entries {
+          out.push("    " + let_name(e.1) + ",")
+          self.all_names.push(e.1.name)
+        }
+      None => die(allattr + ": unknown table " + tattr)
+    }
+  }
+  out.append(["  ]", "}", ""])
+  out.join("\n")
+}
+
+///|
+fn norm(s : String) -> String {
+  replace_all(replace_all(ascii_lower(strip(s)), " ", "_"), "-", "_")
+}
+
+///|
+fn Catalog::gen_catalog(self : Catalog) -> String {
+  let out = [
+    "// Generated by " + self_path + ": do not edit.",
+    "//",
+    "// The whole catalog (bd_materials/materials/__init__.py ALL_MATERIALS)",
+    "// and the name registry's entries (registry.py): every family / species",
+    "// function by name (its default grade; abs_ is keyed abs), and every",
+    "// material by its own name (its family function with the grade bound).",
+    "",
+    "///|",
+    "/// Every catalog material: metals, plastics, resins, glasses, woods,",
+    "/// papers, textiles (Python's `materials.ALL_MATERIALS`).",
+    "pub fn all_materials() -> Array[Material] {",
+    "  [",
+  ]
+  for m in modules {
+    out.push("    .." + all_name(m) + "(),")
+  }
+  out.append(["  ]", "}", ""])
+  // registry entries: family names in module order, then grade names
+  let seen : Map[String, Bool] = Map([])
+  for e in self.family_entries {
+    let k = norm(e.key)
+    if seen.contains(k) {
+      die("duplicate family key " + k)
+    }
+    seen[k] = true
+  }
+  let grade_keys : Map[String, Bool] = Map([])
+  for e in self.grade_entries {
+    let k = norm(e.name)
+    if seen.contains(k) {
+      die("duplicate registry key " + k)
+    }
+    seen[k] = true
+    grade_keys[k] = true
+  }
+  for n in self.all_names {
+    if !grade_keys.contains(norm(n)) {
+      die("catalog material without a registry entry: " + n)
+    }
+  }
+  out.append([
+    "///|",
+    "/// The registry entries: (key, family function name, accepted per-part",
+    "/// arguments, the call).",
+    "fn registry_entries() -> Array[(String, String, Array[String], (FactoryArgs) -> FinishedMaterial raise MaterialError)] {",
+    "  [",
+  ])
+  for e in self.family_entries {
+    let acc = e.accepted.map(mbt_str).join(", ")
+    out.push(
+      "    (" + mbt_str(norm(e.key)) + ", " + mbt_str(e.fname) + ", [" + acc + "], a => " +
+      e.call + "),",
+    )
+  }
+  for e in self.grade_entries {
+    let acc = e.accepted.map(mbt_str).join(", ")
+    out.push(
+      "    (" + mbt_str(norm(e.name)) + ", " + mbt_str(e.fname) + ", [" + acc + "], a => " +
+      e.call + "),",
+    )
+  }
+  out.append(["  ]", "}", ""])
+  out.join("\n")
+}
+
+// ---------------------------------------------------------------------------
+// threejs_materials bundled factories
+
+///|
+let tj_modules : Array[String] = [
+  "coats", "glass", "metal", "paper", "plastic", "textile", "wood",
+]
+
+///|
+fn value_key(k : String) -> String {
+  match k {
+    "color" => "color"
+    "metalness" => "metalness"
+    "roughness" => "roughness"
+    "ior" => "ior"
+    "transmission" => "transmission"
+    "thickness" => "thickness"
+    "attenuationColor" => "attenuation_color"
+    "attenuationDistance" => "attenuation_distance"
+    "dispersion" => "dispersion"
+    "specularIntensity" => "specular_intensity"
+    "specularColor" => "specular_color"
+    "clearcoat" => "clearcoat"
+    "clearcoatRoughness" => "clearcoat_roughness"
+    "sheen" => "sheen"
+    "sheenColor" => "sheen_color"
+    "sheenRoughness" => "sheen_roughness"
+    "opacity" => "opacity"
+    "normalScale" => "normal_scale"
+    _ => die("unknown value key " + k)
+  }
+}
+
+///|
+fn map_key(k : String) -> String {
+  match k {
+    "color" => "color"
+    "normal" => "normal"
+    "roughness" => "roughness"
+    "metalness" => "metalness"
+    "ao" => "ao"
+    "opacity" => "opacity"
+    "displacement" => "displacement"
+    "metallicRoughness" => "metallic_roughness"
+    _ => die("unknown map key " + k)
+  }
+}
+
+///|
+fn mbt_value(v : Val) -> String {
+  match v {
+    VList(xs) => "Some([" + xs.map(x => num(x.num())).join(", ") + "])"
+    _ => "Some(" + num(v.num()) + ")"
+  }
+}
+
+///|
+priv struct Bundled {
+  group : String
+  name : String
+  data : Val
+  maps_dir : String?
+  argnames : Array[String]
+}
+
+///|
+fn gen_bundled(src_dir : String) -> String {
+  let out = [
+    "// Generated by " + self_path + " from",
+    "// threejs_materials/pbr_properties/*.py (themselves generated by that",
+    "// package's build_bundle.py): do not edit.",
+    "//",
+    "// The bundled three.js looks bd_materials resolves to, by module and",
+    "// factory name (`metal.aluminum_brushed`). Each factory returns a fresh",
+    "// PbrProperties; `color` is accepted by the colorable ones (raw metals omit",
+    "// it), `thickness` by the transmissive ones. Texture maps are references",
+    "// relative to `maps_dir` (the image assets are not shipped here).",
+    "",
+  ]
+  let entries : Array[Bundled] = []
+  for modname in tj_modules {
+    let m = parse_module(src_dir + "/pbr_properties/" + modname + ".py")
+    for it in m.items {
+      guard it is IFunc(f) && !f.name.has_prefix("_") else { continue }
+      let argnames = f.params.filter(p => p.kind == 0).map(p => p.name)
+      if argnames.length() == 0 && f.params.iter().any(p => p.kind == 2) {
+        continue // deprecated alias
+      }
+      let t = m.toks
+      let mut call = None
+      for k in f.body_start..<(f.body_end - 1) {
+        if call is None &&
+          k > 0 &&
+          t[k - 1].tok is Op(".") &&
+          t[k].tok is Name("from_dict") &&
+          t[k + 1].tok is Op("(") {
+          let p = { toks: t, end: f.body_end, pos: k + 2 }
+          call = Some(p.args())
+        }
+      }
+      guard call is Some(args) else { continue }
+      guard args.length() > 0 && args[0].kw == "" else {
+        die(f.name + ": from_dict needs a positional argument")
+      }
+      let arg = args[0].value
+      let mut maps_dir = None
+      let data = match arg {
+        EDict(kvs) if kvs.iter().any(kv => kv.0 is None) => {
+          let mut inner = None
+          for kv in kvs {
+            match kv {
+              (None, v) => inner = Some(v)
+              (Some(EStr("maps_dir")), v) =>
+                // str(_ASSETS / '<dir>')
+                match v {
+                  ECall(_, [{ value: EBin(_, _, EStr(d)), .. }, ..]) =>
+                    maps_dir = Some("_assets/" + d)
+                  _ => die(f.name + ": unsupported maps_dir")
+                }
+              _ => ()
+            }
+          }
+          literal_eval(inner.unwrap())
+        }
+        _ => literal_eval(arg)
+      }
+      entries.push({ group: modname, name: f.name, data, maps_dir, argnames })
+    }
+  }
+  out.append([
+    "///|",
+    "/// The (module, factory) names of every bundled look.",
+    "pub fn bundled_names() -> Array[(String, String)] {",
+    "  [",
+  ])
+  for e in entries {
+    out.push("    (" + mbt_str(e.group) + ", " + mbt_str(e.name) + "),")
+  }
+  out.append(["  ]", "}", ""])
+  out.append([
+    "///|",
+    "/// A bundled look as authored, with whether its factory takes `color` and",
+    "/// `thickness`; None for an unknown name.",
+    "fn bundled_base(group : String, name : String) -> (PbrProperties, Bool, Bool)? {",
+    "  match (group, name) {",
+  ])
+  for e in entries {
+    let data = e.data
+    let vals = []
+    if data.get("values") is Some(values) {
+      for kv in values.items() {
+        vals.push(value_key(kv.0) + ": " + mbt_value(kv.1))
+      }
+    }
+    let maps = []
+    if data.get("textures") is Some(textures) {
+      for kv in textures.items() {
+        maps.push(map_key(kv.0) + ": Some(" + mbt_str(kv.1.str()) + ")")
+      }
+    }
+    let get_str = (k : String, default : String?) => match data.get(k) {
+      Some(v) => v.str()
+      None =>
+        match default {
+          Some(d) => d
+          None => die(e.name + ": no " + k)
+        }
+    }
+    let args = [
+      mbt_str(get_str("id", None)),
+      "name=" + mbt_str(get_str("name", None)),
+    ]
+    args.push("source=" + mbt_str(get_str("source", None)))
+    args.push("url=" + mbt_str(get_str("url", Some(""))))
+    args.push("license=" + mbt_str(get_str("license", Some(""))))
+    args.push("values={ ..PbrValues::empty(), " + vals.join(", ") + " }")
+    if maps.length() > 0 {
+      args.push("maps={ ..PbrMaps::empty(), " + maps.join(", ") + " }")
+    }
+    match data.get("texture_repeat") {
+      Some(VList(r)) =>
+        args.push("texture_repeat=(" + num(r[0].num()) + ", " + num(r[1].num()) + ")")
+      Some(VNone) | None => ()
+      _ => die(e.name + ": unsupported texture_repeat")
+    }
+    match data.get("texture_rotation") {
+      Some(VNone) | None => ()
+      Some(v) => args.push("texture_rotation=" + num(v.num()))
+    }
+    if data.get("normalize_uvs") is Some(VBool(false)) {
+      args.push("normalize_uvs=false")
+    }
+    if e.maps_dir is Some(d) {
+      args.push("maps_dir=" + mbt_str(d))
+    }
+    let colorable = if e.argnames.contains("color") { "true" } else { "false" }
+    let thick = if e.argnames.contains("thickness") { "true" } else { "false" }
+    out.push("    (" + mbt_str(e.group) + ", " + mbt_str(e.name) + ") =>")
+    out.push("      Some(")
+    out.push("        (")
+    out.push("          PbrProperties::new(")
+    for a in args {
+      out.push("            " + a + ",")
+    }
+    out.push("          ),")
+    out.push("          " + colorable + ",")
+    out.push("          " + thick + ",")
+    out.push("        ),")
+    out.push("      )")
+  }
+  out.append(["    _ => None", "  }", "}", ""])
+  out.join("\n")
+}
+
+///|
+fn write(name : String, text : String) -> Unit {
+  let path = out_dir + "/" + name
+  @fs.write_string_to_file(path, text) catch {
+    _ => die("cannot write " + path)
+  }
+}
+
+///|
+fn main {
+  let argv = @env.args()
+  if argv.length() < 2 {
+    die(
+      "usage: moonx " + self_path +
+      " <bd_materials checkout> [<threejs_materials src dir>]",
+    )
+  }
+  let cat : Catalog = {
+    repo: argv[1],
+    family_entries: [],
+    grade_entries: [],
+    all_names: [],
+  }
+  for m in modules {
+    write(m + ".mbt", cat.gen_module(m))
+  }
+  write("catalog.mbt", cat.gen_catalog())
+  if argv.length() > 2 {
+    write("pbr_bundled.mbt", gen_bundled(argv[2]))
+  }
+  println("catalog written")
+}
+
+///|
+test "num prints Python's repr(float)" {
+  let cases : Array[(String, String)] = [
+    ("2.2e-05", "2.2e-05"),
+    ("22e-6", "2.2e-05"),
+    ("0.1", "0.1"),
+    ("1e16", "1.0e+16"),
+    ("1e-05", "1.0e-05"),
+    ("123456789012345680.0", "1.2345678901234568e+17"),
+    ("0.0001", "0.0001"),
+    ("1e22", "1.0e+22"),
+    ("470", "470.0"),
+    ("9.5e-6", "9.5e-06"),
+    ("0.962127915014933", "0.962127915014933"),
+    ("1e15", "1000000000000000.0"),
+    ("123456789012345.6", "123456789012345.6"),
+    ("-0.5", "-0.5"),
+    ("5e-324", "5.0e-324"),
+    ("1.7976931348623157e308", "1.7976931348623157e+308"),
+    ("0.30000000000000004", "0.30000000000000004"),
+  ]
+  for c in cases {
+    let x = @string.parse_double(c.0)
+    assert_eq(num(x), c.1)
+  }
+}
+
+///|
+test "parse a catalog-style table and a docstring" {
+  let src =
+    #|"""Module doc."""
+    #|class Grade(Enum):
+    #|    A = auto()  # first
+    #|    B = auto()
+    #|
+    #|
+    #|TABLE: dict[Grade, X] = {
+    #|    Grade.A: X(name="a", density=1_000, r=Range(1, 22e-6), s=NOT_SUITABLE),
+    #|}
+    #|
+    #|
+    #|def f(grade: Grade = Grade.B, scale: tuple[float, float] = (1.0, 1.0)) -> Y:
+    #|    """First line with ``code`` and :func:`g`.
+    #|
+    #|    More.
+    #|    """
+    #|    return g(Grade.A, scale)
+  let toks = tokenize(src)
+  let starts = statement_starts(toks, 0, toks.length(), 0)
+  assert_eq(starts.length(), 4)
+  let p = { toks, end: starts[3], pos: starts[2] + 9 } // after `TABLE: dict[Grade, X] =`
+  assert_eq(
+    describe_expr(p.expr()),
+    "{Grade.A: X(name=\"a\", density=1000.0, r=Range(1.0, 2.2e-05), s=NOT_SUITABLE)}",
+  )
+  assert_eq(
+    doc_first_line(Some("First line with ``code`` and :func:`g`.\n\n    More.\n    ")),
+    "First line with `code` and `g`.",
+  )
+}
+
+///|
+fn assigned(m : Module) -> Array[String] {
+  m.items.filter_map(it => if it is IAssign(a) { Some(a.name) } else { None })
+}
+
+///|
+fn assigned_value(m : Module, name : String) -> String {
+  for it in m.items {
+    if it is IAssign(a) && a.name == name {
+      return describe_expr(m.value(a))
+    }
+  }
+  die("no assignment " + name)
+}
+
+///|
+test "adjacent strings concatenate only within a logical line" {
+  let m = parse_source(
+    "t.py",
+    (
+      #|A = "a"
+      #|"b"
+      #|B = ("c"
+      #|     "d")
+      #|C = "e" 'f' \
+      #|    "g"
+    ),
+  )
+  assert_eq(assigned_value(m, "A"), "\"a\"")
+  assert_eq(assigned_value(m, "B"), "\"cd\"")
+  assert_eq(assigned_value(m, "C"), "\"efg\"")
+}
+
+///|
+test "CRLF and CR line ends read as LF" {
+  let path = "_gen_catalog_crlf_test.py"
+  @fs.write_string_to_file(
+    path, "\"\"\"Doc\r\n\r\nmore.\"\"\"\r\nA = (1,\r\n     2)\rB = 3 \\\r\n  + 4\r\n",
+  )
+  let src = read_source(path)
+  @fs.remove_file(path)
+  let m = parse_source(path, src)
+  assert_eq(m.doc, Some("Doc\n\nmore."))
+  assert_eq(assigned(m), ["A", "B"])
+  assert_eq(assigned_value(m, "A"), "(1.0, 2.0)")
+  assert_eq(assigned_value(m, "B"), "3.0 + 4.0")
+}
+
+///|
+test "block keywords are not assignments; values are parsed on demand" {
+  let m = parse_source(
+    "t.py",
+    (
+      #|try:
+      #|    import x
+      #|except ImportError:
+      #|    pass
+      #|else:
+      #|    y = 1
+      #|finally:
+      #|    z = 2
+      #|SEEN = {1, 2}
+      #|SQUARES = [i * i for i in range(3)]
+      #|TAIL = xs[1:]
+      #|class K:
+      #|    try:
+      #|        pass
+      #|    finally:
+      #|        pass
+      #|    X: int = 1
+      #|A_MATERIALS: dict[E, M] = {E.A: M(name="a")}
+    ),
+  )
+  assert_eq(assigned(m), ["SEEN", "SQUARES", "TAIL", "A_MATERIALS"])
+  assert_eq(assigned_value(m, "A_MATERIALS"), "{E.A: M(name=\"a\")}")
+  guard m.items[3] is IClass(k) else { fail("no class") }
+  assert_eq(class_assigns(m, k).map(a => a.name), ["X"])
+}
+
+///|
+test "dataclass fields with inherited defaults" {
+  let m = parse_source(
+    "t.py",
+    (
+      #|@dataclass(frozen=True, kw_only=True)
+      #|class Base:
+      #|    name: str
+      #|    category: ClassVar[str] = "generic"
+      #|    family: str | None = None
+      #|    transparent: bool = False
+      #|
+      #|@dataclass(frozen=True, kw_only=True)
+      #|class Glass(Base):
+      #|    category: ClassVar[str] = "glass"
+      #|    hardness: Range | None = field(default=Range(1, 2))
+      #|    transparent: bool = True
+      #|
+      #|T_MATERIALS = {E.A: Glass(name="a", density=1)}
+    ),
+  )
+  let (cm, c) = find_class(m, "Glass", "test")
+  assert_eq(
+    dataclass_fields(cm, c).map(f => f.name + "=" +
+      (match f.default {
+        Some(d) => describe_expr(d)
+        None => "required"
+      })),
+    ["name=required", "family=None", "transparent=True", "hardness=Range(1.0, 2.0)"],
+  )
+}

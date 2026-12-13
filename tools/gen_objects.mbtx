@@ -1,0 +1,721 @@
+---
+import {
+  "moonbitlang/core/env",
+  "moonbitlang/x@0.5.10/fs",
+}
+---
+
+// Generate src/build123d/objects_gen.mbt: the trait plumbing of the
+// algebra types and objects.
+//
+// In build123d, Box is a Part, Circle a Sketch, Line an Edge and Polyline a
+// Wire, by inheritance. Here each object is its own struct holding its base
+// (`priv base : Part` etc.); this script writes, for every one of them, the
+// AnyShape / ShapeLike / Mixin1D / Mixin3D implementations that delegate to
+// the base, the `pub extend` lines that make the trait methods callable with
+// dot syntax, booleans that return the base algebra type (Box.sub(...) is a
+// Part, as in build123d), and Show.
+//
+// Edit `objects` below when adding an object, then run (from the
+// repository root)
+//     moonx tools/gen_objects.mbtx
+
+///|
+/// The algebra types, holding a Compound: name -> kind.
+let algebra : Array[(String, String)] = [
+  ("Part", "part"),
+  ("Sketch", "sketch"),
+  ("Curve", "curve"),
+]
+
+///|
+/// Objects: name -> base (an algebra type, Edge or Wire).
+let objects : Array[(String, String)] = [
+  // objects_part.py
+  ("Box", "Part"),
+  ("Cone", "Part"),
+  ("Cylinder", "Part"),
+  ("Sphere", "Part"),
+  ("Torus", "Part"),
+  ("Wedge", "Part"),
+  ("Hole", "Part"),
+  ("CounterBoreHole", "Part"),
+  ("CounterSinkHole", "Part"),
+  ("ConvexPolyhedron", "Part"),
+  // objects_sketch.py
+  ("Circle", "Sketch"),
+  ("Ellipse", "Sketch"),
+  ("Polygon", "Sketch"),
+  ("Rectangle", "Sketch"),
+  ("RectangleRounded", "Sketch"),
+  ("RegularPolygon", "Sketch"),
+  ("Trapezoid", "Sketch"),
+  ("Triangle", "Sketch"),
+  ("SlotCenterToCenter", "Sketch"),
+  ("SlotOverall", "Sketch"),
+  ("SlotCenterPoint", "Sketch"),
+  ("SlotCurve", "Sketch"),
+  ("SlotArc", "Sketch"),
+  ("Superellipse", "Sketch"),
+  // objects_curve.py: edges
+  ("Line", "Edge"),
+  ("Spline", "Edge"),
+  ("Bezier", "Edge"),
+  ("ThreePointArc", "Edge"),
+  ("CenterArc", "Edge"),
+  ("RadiusArc", "Edge"),
+  ("SagittaArc", "Edge"),
+  ("TangentArc", "Edge"),
+  ("JernArc", "Edge"),
+  ("PolarLine", "Edge"),
+  ("Helix", "Edge"),
+  ("EllipticalCenterArc", "Edge"),
+  ("BSpline", "Edge"),
+  ("ParabolicCenterArc", "Edge"),
+  ("HyperbolicCenterArc", "Edge"),
+  // objects_curve.py: wires
+  ("Polyline", "Wire"),
+  ("FilletPolyline", "Wire"),
+  // objects_sketch.py: text; drafting.py
+  ("Text", "Sketch"),
+  ("ArrowHead", "Sketch"),
+  ("Arrow", "Sketch"),
+  ("DimensionLine", "Sketch"),
+  ("ExtensionLine", "Sketch"),
+  ("TechnicalDrawing", "Sketch"),
+  // objects_curve.py, the rest (objects_curve2.mbt)
+  ("ConstrainedArcs", "Curve"),
+  ("ConstrainedLines", "Curve"),
+  ("DoubleTangentArc", "Edge"),
+  ("EllipticalStartArc", "Edge"),
+  ("BlendCurve", "Edge"),
+  ("IntersectingLine", "Edge"),
+  ("Airfoil", "Wire"),
+]
+
+///|
+/// Read-only attributes some objects keep (build123d's `self.x = ...` in
+/// __init__): name -> [(field, type, default)]. The constructor sets them;
+/// a copy made from shape data alone (moved, located, ...) gets the default.
+let extra : Map[String, Array[(String, String, String)]] = {
+  "Text": [
+    ("txt", "String", "\"\""),
+    ("font_size", "Double", "0.0"),
+    ("font", "String", "\"\""),
+    ("font_path", "String", "\"\""),
+    ("font_style", "@enums.FontStyle", "Regular"),
+    ("text_align", "(@enums.TextAlign, @enums.TextAlign)", "(Center, Center)"),
+    ("position_on_path", "Double", "0.0"),
+    ("single_line_width", "Double", "0.0"),
+    ("rotation", "Double", "0.0"),
+  ],
+  "DimensionLine": [
+    ("dimension", "Double", "0.0"),
+    ("label_str", "String", "\"\""),
+  ],
+  "ExtensionLine": [
+    ("dimension", "Double", "0.0"),
+    ("label_str", "String", "\"\""),
+  ],
+}
+
+///|
+/// What each base contributes.
+struct Base {
+  cls : String
+  dim : String
+  order : String
+  mixins : Array[String]
+  booleans : String? // the algebra type booleans return
+  inner : String
+}
+
+///|
+fn base_of(kind : String) -> Base {
+  match kind {
+    "part" =>
+      {
+        cls: "Compound",
+        dim: "Some(3)",
+        order: "4.0",
+        mixins: ["Mixin3D"],
+        booleans: Some("Part"),
+        inner: "@topology.Compound",
+      }
+    "sketch" =>
+      {
+        cls: "Compound",
+        dim: "Some(2)",
+        order: "4.0",
+        mixins: [],
+        booleans: Some("Sketch"),
+        inner: "@topology.Compound",
+      }
+    "curve" =>
+      {
+        cls: "Compound",
+        dim: "Some(1)",
+        order: "4.0",
+        mixins: [],
+        booleans: Some("Curve"),
+        inner: "@topology.Compound",
+      }
+    "Part" =>
+      {
+        cls: "Compound",
+        dim: "Some(3)",
+        order: "4.0",
+        mixins: ["Mixin3D"],
+        booleans: Some("Part"),
+        inner: "Part",
+      }
+    "Sketch" =>
+      {
+        cls: "Compound",
+        dim: "Some(2)",
+        order: "4.0",
+        mixins: [],
+        booleans: Some("Sketch"),
+        inner: "Sketch",
+      }
+    "Curve" =>
+      {
+        cls: "Compound",
+        dim: "Some(1)",
+        order: "4.0",
+        mixins: [],
+        booleans: Some("Curve"),
+        inner: "Curve",
+      }
+    "Edge" =>
+      {
+        cls: "Edge",
+        dim: "Some(1)",
+        order: "1.0",
+        mixins: ["Mixin1D"],
+        booleans: None,
+        inner: "@topology.Edge",
+      }
+    "Wire" =>
+      {
+        cls: "Wire",
+        dim: "Some(1)",
+        order: "1.5",
+        mixins: ["Mixin1D"],
+        booleans: None,
+        inner: "@topology.Wire",
+      }
+    _ => abort("unknown base \{kind}")
+  }
+}
+
+// --- reading the sources
+
+///|
+fn read_text(path : String) -> String {
+  let text = @fs.read_file_to_string(path) catch {
+    _ => abort("cannot read \{path}")
+  }
+  // CRLF and CR line ends read as LF
+  text.replace_all(old="\r\n", new="\n").replace_all(old="\r", new="\n")
+}
+
+///|
+fn write_text(path : String, text : String) -> Unit {
+  @fs.write_string_to_file(path, text) catch {
+    _ => abort("cannot write \{path}")
+  }
+}
+
+///|
+/// Plain lexicographic order (String::compare puts shorter strings first).
+fn lex_less(a : String, b : String) -> Bool {
+  let n = if a.length() < b.length() { a.length() } else { b.length() }
+  for i in 0..<n {
+    if a.code_unit_at(i) != b.code_unit_at(i) {
+      return a.code_unit_at(i) < b.code_unit_at(i)
+    }
+  }
+  a.length() < b.length()
+}
+
+///|
+/// The concatenated `.mbt` files of `dir`, sorted by name, except
+/// `_test.mbt` files and `skip`.
+fn sources(dir : String, skip : String) -> String {
+  let names = @fs.read_dir(dir) catch { _ => abort("cannot list \{dir}") }
+  let files = []
+  for name in names {
+    if name.has_suffix(".mbt") &&
+      !name.has_suffix("_test.mbt") &&
+      name != skip &&
+      !(@fs.is_dir("\{dir}/\{name}") catch { _ => false }) {
+      files.push(name)
+    }
+  }
+  files.sort_by((a, b) => if lex_less(a, b) { -1 } else if a == b { 0 } else { 1 })
+  let out = StringBuilder()
+  for name in files {
+    out.write_string(read_text("\{dir}/\{name}"))
+  }
+  out.to_string()
+}
+
+///|
+fn is_space(c : UInt16) -> Bool {
+  c == ' ' || (c >= '\t' && c <= '\r')
+}
+
+///|
+fn is_name(c : UInt16) -> Bool {
+  (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'
+}
+
+///|
+/// The text between `pub(open) trait <name>[ : supertraits] {` (a
+/// declaration starting at column 0, all on one line) and the first following
+/// line that is just `}`.
+fn trait_body(src : String, name : String) -> String {
+  let head = "pub(open) trait \{name}"
+  let n = src.length()
+  let mut from = 0
+  while src.exact_view(start=from).find(head) is Some(k) {
+    let at = from + k
+    from = at + 1
+    if at > 0 && src.code_unit_at(at - 1) != '\n' {
+      continue
+    }
+    let eol = match src.exact_view(start=at).find("\n") {
+      Some(len) => at + len
+      None => n
+    }
+    // optional spaces, optional `: supertraits`, then `{` on the same line
+    let mut j = at + head.length()
+    while j < eol && src.code_unit_at(j) == ' ' {
+      j += 1
+    }
+    if j < eol && src.code_unit_at(j) == ':' {
+      while j < eol && src.code_unit_at(j) != '{' {
+        j += 1
+      }
+    }
+    if j >= eol || src.code_unit_at(j) != '{' {
+      continue
+    }
+    let start = j + 1
+    guard src.exact_view(start~).find("\n}") is Some(len) else { continue }
+    return src.exact_view(start~, end=start + len).to_owned()
+  }
+  abort("trait \{name} not found")
+}
+
+///|
+/// The method names declared in a trait: lines `  name(`.
+fn methods(src : String, trait_name : String) -> Array[String] {
+  let body = trait_body(src, trait_name)
+  let out = []
+  let n = body.length()
+  let mut pos = 0
+  while pos < n {
+    if pos == 0 || body.code_unit_at(pos - 1) == '\n' {
+      // at least one space, a name, then `(`
+      let mut q = pos
+      while q < n && is_space(body.code_unit_at(q)) {
+        q += 1
+      }
+      let s = q
+      while q < n && is_name(body.code_unit_at(q)) {
+        q += 1
+      }
+      if s > pos && q > s && q < n && body.code_unit_at(q) == '(' {
+        out.push(body.exact_view(start=s, end=q).to_owned())
+        pos = q + 1
+        continue
+      }
+    }
+    pos += 1
+  }
+  out
+}
+
+///|
+/// The names `x` of every `pub fn[...] <ty>::x` in `src` (type parameters
+/// optional).
+fn inherent(src : String, ty : String) -> Map[String, Bool] {
+  let out : Map[String, Bool] = Map([])
+  let tail = " \{ty}::"
+  let mut from = 0
+  while src.exact_view(start=from).find("pub fn") is Some(k) {
+    let at = from + k
+    from = at + 1
+    let mut i = at + "pub fn".length()
+    if i < src.length() && src.code_unit_at(i) == '[' {
+      while i < src.length() && src.code_unit_at(i) != ']' {
+        i += 1
+      }
+      if i >= src.length() {
+        continue
+      }
+      i += 1
+    }
+    if !src.exact_view(start=i).has_prefix(tail) {
+      continue
+    }
+    let s = i + tail.length()
+    let mut q = s
+    while q < src.length() && is_name(src.code_unit_at(q)) {
+      q += 1
+    }
+    if q > s {
+      out[src.exact_view(start=s, end=q).to_owned()] = true
+    }
+  }
+  out
+}
+
+// --- writing
+
+///|
+/// `template` with `%NAME%` and `%RESULT%` filled in.
+fn fill(template : String, name : String, result : String) -> String {
+  template
+  .replace_all(old="%NAME%", new=name)
+  .replace_all(old="%RESULT%", new=result)
+}
+
+///|
+let booleans_template : Array[String] = [
+  (
+    #|///|
+    #|/// Fuse with `other` (build123d `+`).
+    #|pub fn %NAME%::add(self : %NAME%, other : &@topology.AnyShape) -> %RESULT% raise {
+    #|  %RESULT%::from_shape(@topology.ShapeLike::add(self, [other]))
+    #|}
+    #|
+  ),
+  (
+    #|///|
+    #|/// Cut `other` away (build123d `-`).
+    #|pub fn %NAME%::sub(self : %NAME%, other : &@topology.AnyShape) -> %RESULT% raise {
+    #|  %RESULT%::from_shape(@topology.ShapeLike::sub(self, [other]))
+    #|}
+    #|
+  ),
+  (
+    #|///|
+    #|/// Keep what is common with `other` (build123d `&`).
+    #|pub fn %NAME%::intersect(self : %NAME%, other : &@topology.AnyShape) -> %RESULT% raise {
+    #|  %RESULT%::from_shape(self.as_shape().common([other]))
+    #|}
+    #|
+  ),
+  (
+    #|///|
+    #|/// Fuse with all of `others` at once (build123d `fuse`).
+    #|pub fn[T : @topology.AnyShape] %NAME%::fuse(
+    #|  self : %NAME%,
+    #|  others : Array[T],
+    #|  glue? : Bool = false,
+    #|  tol? : Double,
+    #|) -> %RESULT% raise {
+    #|  let others = others.map(o => (o : &@topology.AnyShape))
+    #|  %RESULT%::from_shape(@topology.ShapeLike::fuse(self, others, glue~, tol?=tol))
+    #|}
+    #|
+  ),
+  (
+    #|///|
+    #|/// Cut all of `others` away at once (build123d `cut`).
+    #|pub fn[T : @topology.AnyShape] %NAME%::cut(self : %NAME%, others : Array[T]) -> %RESULT% raise {
+    #|  let others = others.map(o => (o : &@topology.AnyShape))
+    #|  %RESULT%::from_shape(@topology.ShapeLike::cut(self, others))
+    #|}
+    #|
+  ),
+]
+
+///|
+let sketch_template : Array[String] = [
+  (
+    #|///|
+    #|/// Extrude into a Part (build123d `extrude(sketch, amount)`).
+    #|pub fn %NAME%::extrude(
+    #|  self : %NAME%,
+    #|  amount? : Double,
+    #|  dir? : @geometry.Vector,
+    #|  until? : @enums.Until,
+    #|  target? : &@topology.AnyShape,
+    #|  both? : Bool = false,
+    #|  taper? : Double = 0.0,
+    #|) -> Part raise {
+    #|  extrude(self, amount?, dir?, until?, target?, both~, taper~)
+    #|}
+    #|
+  ),
+  (
+    #|///|
+    #|/// Revolve into a Part (build123d `revolve(sketch, axis, revolution_arc)`).
+    #|pub fn %NAME%::revolve(
+    #|  self : %NAME%,
+    #|  axis? : @geometry.Axis = @geometry.Axis::z(),
+    #|  revolution_arc? : Double = 360.0,
+    #|) -> Part raise {
+    #|  revolve(self, axis~, revolution_arc~)
+    #|}
+    #|
+  ),
+  (
+    #|///|
+    #|/// Round the given corners (build123d's 2D `fillet`).
+    #|pub fn %NAME%::fillet(
+    #|  self : %NAME%,
+    #|  radius : Double,
+    #|  vertices : Array[@topology.Vertex],
+    #|) -> Sketch raise {
+    #|  fillet_vertices(self, radius, vertices)
+    #|}
+    #|
+  ),
+  (
+    #|///|
+    #|/// Chamfer the given corners (build123d's 2D `chamfer`).
+    #|pub fn %NAME%::chamfer(
+    #|  self : %NAME%,
+    #|  length : Double,
+    #|  vertices : Array[@topology.Vertex],
+    #|  length2? : Double,
+    #|  angle? : Double,
+    #|) -> Sketch raise {
+    #|  chamfer_vertices(self, length, vertices, length2?, angle?)
+    #|}
+    #|
+  ),
+  (
+    #|///|
+    #|/// Offset in its plane (build123d `offset(sketch, amount)`).
+    #|pub fn %NAME%::offset(
+    #|  self : %NAME%,
+    #|  amount : Double,
+    #|  kind? : @enums.Kind = Arc,
+    #|) -> Sketch raise {
+    #|  offset([self], amount, kind~).sketch()
+    #|}
+    #|
+  ),
+]
+
+///|
+let mixin1d_template : Array[String] = [
+  (
+    #|///|
+    #|pub impl @topology.Mixin1D for %NAME% with position_at(
+    #|  self,
+    #|  position,
+    #|  position_mode? = Parameter,
+    #|) {
+    #|  self.base.position_at(position, position_mode~)
+    #|}
+    #|
+  ),
+  (
+    #|///|
+    #|pub impl @topology.Mixin1D for %NAME% with param_at(self, position) {
+    #|  self.base.param_at(position)
+    #|}
+    #|
+  ),
+  (
+    #|///|
+    #|pub impl @topology.Mixin1D for %NAME% with param_at_point(self, point, normalize? = true) {
+    #|  self.base.param_at_point(point, normalize~)
+    #|}
+    #|
+  ),
+  (
+    #|///|
+    #|pub impl @topology.Mixin1D for %NAME% with trim(self, start, end) {
+    #|  { base: self.base.trim(start, end) }
+    #|}
+    #|
+  ),
+  (
+    #|///|
+    #|pub impl @topology.Mixin1D for %NAME% with geom_equal(
+    #|  self,
+    #|  other,
+    #|  tol? = 1.0e-6,
+    #|  num_interpolation_points? = 5,
+    #|) {
+    #|  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+    #|}
+    #|
+  ),
+]
+
+///|
+struct Traits {
+  any_shape : Array[String]
+  shape_like : Array[String]
+  mixin1d : Array[String]
+  mixin3d : Array[String]
+}
+
+///|
+/// Booleans are redefined to return the algebra type.
+let redefined : Array[String] = ["add", "sub", "fuse", "cut", "intersect"]
+
+///|
+fn gen(name : String, kind : String, traits : Traits, pkg : String) -> String {
+  let b = base_of(kind)
+  let out = []
+  out.push("// --- \{name}\n")
+  let extra = extra.get(name).unwrap_or([])
+  let fields = extra.map(e => "  \{e.0} : \{e.1}\n").join("")
+  let defaults = extra.map(e => ", \{e.0}: \{e.2}").join("")
+  // moving keeps the attributes, as build123d's moved copy does
+  let (moved_at, moved_each) = if extra.is_empty() {
+    (
+      "self.moved(place.location())", "places.locations().map(loc => self.moved(loc))",
+    )
+  } else {
+    (
+      "{ ..self, base: self.moved(place.location()).base }", "places.locations().map(loc => { ..self, base: self.moved(loc).base })",
+    )
+  }
+  out.push("///|\npub struct \{name} {\n  priv base : \{b.inner}\n\{fields}}\n")
+  out.push(
+    "///|\npub impl @topology.AnyShape for \{name} with shape_data(self) {\n  self.base.shape_data()\n}\n",
+  )
+  out.push(
+    "///|\npub impl @topology.AnyShape for \{name} with class_type(_) {\n  \{b.cls}\n}\n",
+  )
+  out.push(
+    "///|\npub impl @topology.ShapeLike for \{name} with from_data(data) {\n  { base: @topology.ShapeLike::from_data(data)\{defaults} }\n}\n",
+  )
+  out.push(
+    "///|\npub impl @topology.ShapeLike for \{name} with dim(_) {\n  \{b.dim}\n}\n",
+  )
+  out.push(
+    "///|\npub impl @topology.ShapeLike for \{name} with order(_) {\n  \{b.order}\n}\n",
+  )
+  out.push(
+    "///|\npub impl @topology.ShapeLike for \{name} with center(self) {\n  self.base.center()\n}\n",
+  )
+  out.push(
+    "///|\npub impl @topology.ShapeLike for \{name} with volume(self) {\n  self.base.volume()\n}\n",
+  )
+  if kind == "Wire" {
+    out.push(
+      "///|\npub impl @topology.ShapeLike for \{name} with edges(self, select? = All) {\n  self.base.edges(select~)\n}\n",
+    )
+  }
+  for trait_name in b.mixins {
+    if trait_name == "Mixin1D" {
+      for t in mixin1d_template {
+        out.push(fill(t, name, ""))
+      }
+    } else {
+      out.push("///|\npub impl @topology.\{trait_name} for \{name}\n")
+    }
+  }
+  let own = inherent(pkg, name)
+  own["as_\{kind.to_lower()}"] = true
+  let shape_like = traits.shape_like.filter(m => m != "from_data" &&
+    !own.contains(m) &&
+    (b.booleans is None || !redefined.contains(m)))
+  out.push(
+    "///|\npub extend \{name} with @topology.AnyShape::{\{traits.any_shape.join(", ")}}\n",
+  )
+  out.push(
+    "///|\npub extend \{name} with @topology.ShapeLike::{\{shape_like.join(", ")}}\n",
+  )
+  for trait_name in b.mixins {
+    let ms = if trait_name == "Mixin1D" { traits.mixin1d } else { traits.mixin3d }
+    out.push(
+      "///|\npub extend \{name} with @topology.\{trait_name}::{\{ms.join(", ")}}\n",
+    )
+  }
+  match b.booleans {
+    Some(result) => {
+      for t in booleans_template {
+        out.push(fill(t, name, result))
+      }
+      if result == "Sketch" {
+        for t in sketch_template {
+          out.push(fill(t, name, result))
+        }
+      }
+      if name != result {
+        let conv = result.to_lower()
+        out.push(
+          "///|\n/// The object as a plain \{result}.\npub fn \{name}::\{conv}(self : \{name}) -> \{result} {\n  (@topology.ShapeLike::from_data(self.shape_data()) : \{result})\n}\n",
+        )
+      }
+    }
+    None => {
+      let acc = kind.to_lower()
+      out.push(
+        "///|\n/// The object as a plain \{kind}.\npub fn \{name}::as_\{acc}(self : \{name}) -> @topology.\{kind} {\n  self.base\n}\n",
+      )
+    }
+  }
+  out.push(
+    "///|\n/// The object moved to `place` (build123d `Pos(...) * obj`).\npub fn \{name}::at(self : \{name}, place : &Placement) -> \{name} raise {\n  \{moved_at}\n}\n",
+  )
+  out.push(
+    "///|\n/// A copy at each of `places` (build123d `Locations(...) * obj`).\npub fn[L : Places] \{name}::at_each(self : \{name}, places : L) -> Array[\{name}] raise {\n  \{moved_each}\n}\n",
+  )
+  out.push(
+    "///|\npub impl Show for \{name} with output(self, logger) {\n  logger.write_string(describe(\"\{name}\", self))\n}\n",
+  )
+  out.join("\n")
+}
+
+///|
+fn main {
+  let src = sources("src/topology", "")
+  let traits = {
+    any_shape: methods(src, "AnyShape"),
+    shape_like: methods(src, "ShapeLike"),
+    mixin1d: methods(src, "Mixin1D"),
+    mixin3d: methods(src, "Mixin3D"),
+  }
+  let pkg = sources("src/build123d", "objects_gen.mbt")
+  let parts = ["// Generated by tools/gen_objects.mbtx: do not edit.\n"]
+  for entry in algebra {
+    parts.push(gen(entry.0, entry.1, traits, pkg))
+  }
+  for entry in objects {
+    parts.push(gen(entry.0, entry.1, traits, pkg))
+  }
+  write_text("src/build123d/objects_gen.mbt", parts.join("\n"))
+  println(
+    "objects_gen.mbt: \{algebra.length() + objects.length()} types",
+  )
+}
+
+///|
+test "trait_body finds the declaration at column 0 on one line" {
+  let src =
+    #|// see `pub(open) trait A: B {` below
+    #|  pub(open) trait A {
+    #|  x(Self) -> Int
+    #|}
+    #|pub(open) trait A: B
+    #|{
+    #|  y(Self) -> Int
+    #|}
+    #|pub(open) trait AB {
+    #|  z(Self) -> Int
+    #|}
+    #|pub(open) trait A : B + C {
+    #|  w(Self) -> Int
+    #|  v(Self) -> Int
+    #|}
+  assert_eq(methods(src, "A"), ["w", "v"])
+  assert_eq(methods(src, "AB"), ["z"])
+  assert_eq(
+    methods("pub(open) trait T: S {\n  a(Self) -> Unit\n}\n", "T"),
+    ["a"],
+  )
+}

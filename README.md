@@ -89,14 +89,17 @@ confirms no OpenCascade shapes leak (MoonBit's reference counting frees them).
 ## Building
 
 Requires macOS with [Homebrew](https://brew.sh) (Linux support for the shim
-build script is still to do).
+build script is still to do) and the MoonBit toolchain, whose `moonx` runs the
+build scripts (`*.mbtx`, MoonBit scripts; on a new machine run `moon update`
+once first: they import `moonbitlang/async` and `moonbitlang/x` from the
+registry).
 
 ```bash
 brew install opencascade
 ```
 
 ```bash
-shim/build.sh
+moonx shim/build.mbtx
 ```
 
 ```bash
@@ -108,18 +111,18 @@ moon run --target native src/demo
 ```
 
 Run `moon` from the repository root: the link flags point at `./lib`, where
-`shim/build.sh` puts `libocc_shim.dylib`.
+`shim/build.mbtx` puts `libocc_shim.dylib`.
 
 ## WebAssembly
 
 The library, OpenCascade included, also compiles to WebAssembly with
 Emscripten: MoonBit's native backend emits C, which `emcc` builds together
 with the MoonBit runtime, the C++ shim and a static wasm build of
-OpenCascade. `wasm/build.sh` does all of it (the first run fetches and builds
+OpenCascade. `wasm/build.mbtx` does all of it (the first run fetches and builds
 OpenCascade, a few minutes):
 
 ```bash
-EXTRA_LDFLAGS=-sNODERAWFS=1 wasm/build.sh src/demo
+EXTRA_LDFLAGS=-sNODERAWFS=1 moonx wasm/build.mbtx src/demo
 ```
 
 ```bash
@@ -138,11 +141,11 @@ and the page shows each model's MoonBit source, extracted from
 folder:
 
 ```bash
-web/build.sh
+moonx web/build.mbtx
 ```
 
 ```bash
-python3 -m http.server --directory _build/site
+npx http-server _build/site
 ```
 
 `.github/workflows/pages.yml` builds and publishes it on every push to
@@ -190,12 +193,15 @@ some of build123d's API changes shape:
 - `src/geometry`, `src/enums`, `src/topology`: the library's lower layers;
   `src/build123d`: the algebra objects, operations and builders;
   `src/importers`, `src/exporters`: file formats.
-  `tools/gen_objects.py` generates the trait plumbing each object shares.
+  `tools/gen_objects.mbtx` generates the trait plumbing each object shares.
 - `shim/`: the C++ side, one `*_shim.cpp` per area (`make`, `one_d`,
   `two_d`, `three_d`, `io`, ...) with one function per OpenCascade
-  operation; `tools/gen_ffi.py` generates the C header, the MoonBit externs
+  operation; `tools/gen_ffi.mbtx` generates the C header, the MoonBit externs
   (`src/topology/ffi.mbt`) and the C glue (`src/topology/stub.c`) from the
-  `shim/*.spec` files. `tools/gen_extends.py` generates `src/topology/extends.mbt`.
+  `shim/*.spec` files. `tools/gen_extends.mbtx` generates `src/topology/extends.mbt`.
+  The generators are MoonBit scripts: run them from the repository root with
+  `moonx tools/<name>.mbtx`. `tools/gen_reference.mbtx` regenerates the
+  OpenCascade reference tables of the geometry tests.
 
 ## License
 

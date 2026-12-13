@@ -1,20 +1,22 @@
 # Build the browser demo (src/web + web/) with Emscripten and publish it to
-# GitHub Pages. OpenCascade's wasm build is cached between runs.
+# GitHub Pages. OpenCascade's wasm build is cached between runs. Pull
+# requests build the site without deploying it.
 name: Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Pull requests cancel their own stale builds; deploys share one group and
+# are never cancelled mid-flight.
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('pages-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   EMSCRIPTEN_VERSION: 7.0.5
@@ -31,6 +33,8 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+          # the *.mbtx scripts import moonbitlang/x and async from the registry
+          "$HOME/.moon/bin/moon" update
 
       - name: Install Emscripten
         uses: mymindstorm/setup-emsdk@v14
@@ -47,20 +51,25 @@ jobs:
             ${{ env.OCCT_WASM }}/src
             ${{ env.OCCT_WASM }}/build/include
             ${{ env.OCCT_WASM }}/build/lin32
-          key: occt-wasm-V7_9_3-emsdk-${{ env.EMSCRIPTEN_VERSION }}-${{ hashFiles('wasm/build.sh') }}
+          key: occt-wasm-V7_9_3-emsdk-${{ env.EMSCRIPTEN_VERSION }}-${{ hashFiles('wasm/build.mbtx') }}
 
       - name: Build the site
         run: |
           moon version
-          web/build.sh
+          moonx web/build.mbtx
 
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _build/site
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
