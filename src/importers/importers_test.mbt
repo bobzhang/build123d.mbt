@@ -7,7 +7,7 @@ fn v(x : Double, y : Double, z : Double) -> @geometry.Vector {
 }
 
 ///|
-fn near(a : Double, b : Double, tol? : Double = 1.0e-5) -> Bool {
+fn near(a : Double, b : Double, tol~ : Double = 1.0e-5) -> Bool {
   (a - b).abs() <= tol
 }
 
@@ -37,7 +37,10 @@ fn label_color(s : @topology.Shape) -> (String, Array[Double]?) {
 
 ///|
 test "import_brep: bad file name" {
-  assert_eq(failure(() => @importers.import_brep("test.brep")), "Could not import test.brep")
+  assert_eq(
+    failure(() => @importers.import_brep("test.brep")),
+    "Could not import test.brep",
+  )
   assert_eq(
     failure(() => @importers.import_brep("test.brep", binary=true)),
     "Could not import test.brep",
@@ -49,7 +52,7 @@ test "import_brep: text and binary round trips of every version" {
   let file = tmp("box.brep")
   let box = @topology.Solid::make_box(1, 2, 3)
   for binary in [false, true] {
-    let versions : Array[Int?] = if binary {
+    let versions : Array[Int32?] = if binary {
       [None, Some(1), Some(2), Some(3), Some(4)]
     } else {
       [None, Some(1), Some(2), Some(3)]
@@ -67,7 +70,11 @@ test "import_brep: text and binary round trips of every version" {
 test "export_brep: version headers, unsupported versions, triangulation" {
   let file = tmp("v1.brep")
   let box = @topology.Solid::make_box(1, 1, 1)
-  for case in [(false, "\nCASCADE Topology V1,"), (true, "\nOpen CASCADE Topology V1 ")] {
+  for
+    case in [
+      (false, "\nCASCADE Topology V1,"),
+      (true, "\nOpen CASCADE Topology V1 "),
+    ] {
     let (binary, header) = case
     ignore(@exporters.export_brep(box, file, binary~, version=1))
     let data = @topology.read_file(file)
@@ -156,7 +163,9 @@ test "import_step: assembly labels and colours" {
   // the box keeps its location
   let p = imported.children[1].shape.location().position()
   assert_true(near(p.x, -1.0) && near(p.y, -2.0) && near(p.z, -3.0))
-  assert_true(near(imported.shape.volume(), 1.0 + 4.0 / 3.0 * @math.PI, tol=1.0e-3))
+  assert_true(
+    near(imported.shape.volume(), 1.0 + 4.0 / 3.0 * @math.PI, tol=1.0e-3),
+  )
 }
 
 ///|
@@ -187,7 +196,9 @@ test "import_step: nested labels and colours" {
   assert_eq(imported.children[0].label(), "subasm")
   let kids = imported.children[0].children
   assert_eq(kids.length(), 2)
-  let by_label = Map::from_array(kids.map(k => (k.label(), k.color().map(c => c.to_array()))))
+  let by_label = Map::from_array(
+    kids.map(k => (k.label(), k.color().map(c => c.to_array()))),
+  )
   assert_eq(by_label.get("sphere"), Some(Some([1.0, 0.0, 0.0, 1.0])))
   assert_eq(by_label.get("box"), Some(Some([0.0, 0.0, 1.0, 1.0])))
 }
@@ -201,7 +212,10 @@ test "import_step: label punctuation kept, path separator replaced" {
   b.set_label("Hylle - test")
   ignore(
     @exporters.export_step_assembly(
-      @topology.Assembly::new([@topology.Assembly::leaf(a), @topology.Assembly::leaf(b)]),
+      @topology.Assembly::new([
+        @topology.Assembly::leaf(a),
+        @topology.Assembly::leaf(b),
+      ]),
       file,
     ),
   )
@@ -275,17 +289,26 @@ test "import_step: a located shape comes back as the shape" {
     assert_true((got.position() - want.position()).length() < 1.0e-5)
     assert_true((got.orientation() - want.orientation()).length() < 1.0e-5)
     let c = imported.color().unwrap().to_array()
-    assert_true(near(c[0], 0) && near(c[1], 0) && near(c[2], 1) && near(c[3], 1))
+    assert_true(
+      near(c[0], 0) && near(c[1], 0) && near(c[2], 1) && near(c[3], 1),
+    )
   }
   // a shape without a label is unwrapped as well
-  ignore(@exporters.export_step(@topology.Solid::make_box(1, 2, 3).moved(placement), file))
+  ignore(
+    @exporters.export_step(
+      @topology.Solid::make_box(1, 2, 3).moved(placement),
+      file,
+    ),
+  )
   let imported = @importers.import_step(file)
   assert_true(imported is Solid(_))
   assert_true((imported.location().position() - v(-10, 0, 0)).length() < 1.0e-5)
   // while an unlabeled assembly of one part stays an assembly
   ignore(
     @exporters.export_step_assembly(
-      @topology.Assembly::new([@topology.Assembly::leaf(@topology.Solid::make_box(1, 1, 1))]),
+      @topology.Assembly::new([
+        @topology.Assembly::leaf(@topology.Solid::make_box(1, 1, 1)),
+      ]),
       file,
     ),
   )
@@ -293,11 +316,16 @@ test "import_step: a located shape comes back as the shape" {
   assert_true(imported.shape is Compound(_))
   assert_eq(imported.children.length(), 1)
   // an assembly with one part of another name is still an assembly
-  let part = @topology.Solid::make_box(1, 1, 1).moved(@geometry.Location::pos(x=5))
+  let part = @topology.Solid::make_box(1, 1, 1).moved(
+    @geometry.Location::pos(x=5),
+  )
   part.set_label("part")
   ignore(
     @exporters.export_step_assembly(
-      @topology.Assembly::new([@topology.Assembly::leaf(part)], label="assembly"),
+      @topology.Assembly::new(
+        [@topology.Assembly::leaf(part)],
+        label="assembly",
+      ),
       file,
     ),
   )
@@ -332,14 +360,15 @@ test "import_step: an imported assembly exports again" {
 test "import_stl: rescaled units" {
   let file = "src/importers/testdata/cyl_w_rect_hole.stl"
   let mm_diagonal = 69.28203925644141
-  for unit in [
-    @enums.MeasureUnit::MM,
-    @enums.MeasureUnit::MC,
-    @enums.MeasureUnit::CM,
-    @enums.MeasureUnit::M,
-    @enums.MeasureUnit::IN,
-    @enums.MeasureUnit::FT,
-  ] {
+  for
+    unit in [
+      @enums.MeasureUnit::MM,
+      @enums.MeasureUnit::MC,
+      @enums.MeasureUnit::CM,
+      @enums.MeasureUnit::M,
+      @enums.MeasureUnit::IN,
+      @enums.MeasureUnit::FT,
+    ] {
     let face = @importers.import_stl(file, model_unit=unit)
     let expected = mm_diagonal / unit.units_per_meter().unwrap() * 1000.0
     let got = face.bounding_box().size.length()

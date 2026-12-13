@@ -12,9 +12,9 @@
 ///|
 priv struct DxfLayer {
   name : String
-  mut true_color : Int?
-  mut transparency : Int? // the raw AcCmTransparency value
-  mut line_weight : Int // 1/100 mm, -3 is the default
+  mut true_color : Int32?
+  mut transparency : Int32? // the raw AcCmTransparency value
+  mut line_weight : Int32 // 1/100 mm, -3 is the default
   mut line_type : String
 }
 
@@ -24,7 +24,7 @@ priv enum DxfEntity {
   Circle(String, Double, Double, Double)
   Arc(String, Double, Double, Double, Double, Double)
   Ellipse(String, Double, Double, Double, Double, Double, Double, Double)
-  Spline(String, Int, Array[(Double, Double)], Array[Double], Array[Double])
+  Spline(String, Int32, Array[(Double, Double)], Array[Double], Array[Double])
 }
 
 ///|
@@ -35,13 +35,13 @@ pub struct ExportDXF {
   priv layers : Array[DxfLayer]
   priv linetypes : Array[(String, String, Array[Double])]
   priv entities : Array[DxfEntity]
-  priv mut non_planar_point_count : Int
+  priv mut non_planar_point_count : Int32
   priv mut bounds : @geometry.BoundBox?
 }
 
 ///|
 /// `$INSUNITS` of a unit (ezdxf's units; µm is 13).
-fn dxf_units(unit : @enums.MeasureUnit) -> Int? {
+fn dxf_units(unit : @enums.MeasureUnit) -> Int32? {
   match unit {
     MC => Some(13)
     MM => Some(4)
@@ -62,7 +62,7 @@ fn is_metric(unit : @enums.MeasureUnit) -> Bool {
 /// `ExportDXF(unit, color, line_weight, line_type)`: the defaults of the
 /// layer "0". `line_weight` is in millimetres.
 pub fn ExportDXF::new(
-  unit? : @enums.MeasureUnit = MM,
+  unit~ : @enums.MeasureUnit = MM,
   color? : @geometry.Color,
   line_weight? : Double,
   line_type? : LineType,
@@ -72,7 +72,11 @@ pub fn ExportDXF::new(
   }
   let dxf = {
     unit,
-    linetype_scale: if is_metric(unit) { 2.54 } else { 1.0 },
+    linetype_scale: if is_metric(unit) {
+      2.54
+    } else {
+      1.0
+    },
     layers: [],
     linetypes: [],
     entities: [],
@@ -84,7 +88,7 @@ pub fn ExportDXF::new(
 
 ///|
 /// Points found off the XY plane since the exporter was made.
-pub fn ExportDXF::non_planar_point_count(self : ExportDXF) -> Int {
+pub fn ExportDXF::non_planar_point_count(self : ExportDXF) -> Int32 {
   self.non_planar_point_count
 }
 
@@ -117,14 +121,10 @@ pub fn ExportDXF::add_layer(
   if color is Some(c) {
     let v = c.to_array()
     let byte = fn(x : Double) { @geometry.py_round(x * 255.0, 0).to_int() }
-    layer.true_color = Some(
-      (byte(v[0]) << 16) | (byte(v[1]) << 8) | byte(v[2]),
-    )
+    layer.true_color = Some((byte(v[0]) << 16) | (byte(v[1]) << 8) | byte(v[2]))
     if v[3] < 1.0 {
       // ezdxf's float2transparency of 1 - alpha
-      layer.transparency = Some(
-        ((v[3] * 255.0).to_int() & 0xFF) | 0x02000000,
-      )
+      layer.transparency = Some(((v[3] * 255.0).to_int() & 0xFF) | 0x02000000)
     }
   }
   self.layers.push(layer)
@@ -136,7 +136,7 @@ pub fn ExportDXF::add_layer(
 pub fn ExportDXF::layer_color(
   self : ExportDXF,
   name : String,
-) -> (Int?, Double?) raise {
+) -> (Int32?, Double?) raise {
   for l in self.layers {
     if l.name == name {
       let t = match l.transparency {
@@ -168,7 +168,7 @@ fn ExportDXF::linetype(self : ExportDXF, line_type : LineType) -> String {
 pub fn ExportDXF::add_shape(
   self : ExportDXF,
   shape : &@topology.AnyShape,
-  layer? : String = "",
+  layer~ : String = "",
 ) -> ExportDXF raise {
   self.add_single_shape(@topology.Shape::from_any(shape), layer)
   self
@@ -179,7 +179,7 @@ pub fn ExportDXF::add_shape(
 pub fn ExportDXF::add_shapes(
   self : ExportDXF,
   shapes : Array[&@topology.AnyShape],
-  layer? : String = "",
+  layer~ : String = "",
 ) -> ExportDXF raise {
   for s in shapes {
     self.add_single_shape(@topology.Shape::from_any(s), layer)
@@ -210,10 +210,7 @@ fn ExportDXF::add_single_shape(
 }
 
 ///|
-fn ExportDXF::point(
-  self : ExportDXF,
-  p : @geometry.Vector,
-) -> (Double, Double) {
+fn ExportDXF::point(self : ExportDXF, p : @geometry.Vector) -> (Double, Double) {
   if p.z.abs() > 1.0e-6 {
     self.non_planar_point_count += 1
   }
@@ -275,7 +272,11 @@ fn ExportDXF::convert_edge(
       for i in 0..<n {
         poles.push(
           self.point(
-            @geometry.Vector::new(x[k + 3 * i], x[k + 3 * i + 1], x[k + 3 * i + 2]),
+            @geometry.Vector::new(
+              x[k + 3 * i],
+              x[k + 3 * i + 1],
+              x[k + 3 * i + 2],
+            ),
           ),
         )
       }
@@ -305,27 +306,27 @@ fn ExportDXF::convert_edge(
 ///|
 priv struct DxfOut {
   buf : StringBuilder
-  mut next_handle : Int
+  mut next_handle : Int32
 }
 
 ///|
-fn DxfOut::tag(self : DxfOut, code : Int, value : String) -> Unit {
+fn DxfOut::tag(self : DxfOut, code : Int32, value : String) -> Unit {
   let c = code.to_string()
   self.buf.write_string(" ".repeat(3 - c.length()) + c + "\n" + value + "\n")
 }
 
 ///|
-fn DxfOut::num(self : DxfOut, code : Int, value : Double) -> Unit {
+fn DxfOut::num(self : DxfOut, code : Int32, value : Double) -> Unit {
   self.tag(code, @geometry.py_repr(value))
 }
 
 ///|
-fn DxfOut::int(self : DxfOut, code : Int, value : Int) -> Unit {
+fn DxfOut::int(self : DxfOut, code : Int32, value : Int32) -> Unit {
   self.tag(code, value.to_string())
 }
 
 ///|
-fn hex(n : Int) -> String {
+fn hex(n : Int32) -> String {
   let digits = "0123456789ABCDEF"
   if n == 0 {
     return "0"
@@ -349,7 +350,7 @@ fn DxfOut::handle(self : DxfOut) -> String {
 
 ///|
 /// Start a symbol table; gives its handle.
-fn DxfOut::table(self : DxfOut, name : String, count : Int) -> String {
+fn DxfOut::table(self : DxfOut, name : String, count : Int32) -> String {
   let h = self.handle()
   self.tag(0, "TABLE")
   self.tag(2, name)
@@ -382,10 +383,10 @@ fn DxfOut::record(
 ///|
 fn DxfOut::point(
   self : DxfOut,
-  code : Int,
+  code : Int32,
   x : Double,
   y : Double,
-  z? : Double = 0.0,
+  z~ : Double = 0.0,
 ) -> Unit {
   self.num(code, x)
   self.num(code + 10, y)
@@ -395,7 +396,7 @@ fn DxfOut::point(
 ///|
 /// The DXF document (what `write` writes).
 pub fn ExportDXF::to_dxf(self : ExportDXF) -> String raise {
-  let out = { buf: StringBuilder(), next_handle: 0x20 }
+  let out = { buf: StringBuilder(), next_handle: 0x20, }
   let (min, max) = match self.bounds {
     Some(b) => ((b.min.x, b.min.y), (b.max.x, b.max.y))
     None => ((1.0e20, 1.0e20), (-1.0e20, -1.0e20))

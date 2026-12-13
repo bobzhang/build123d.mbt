@@ -12,7 +12,7 @@ pub(all) suberror RuntimeError {
 }
 
 ///|
-pub impl Show for RuntimeError with output(self, logger) {
+pub impl Show for RuntimeError with fn output(self, logger) {
   match self {
     RuntimeError(msg) => logger.write_string("RuntimeError: " + msg)
   }
@@ -49,9 +49,9 @@ fn length_unit_m(unit : @enums.MeasureUnit) -> Double raise {
 pub fn export_brep(
   to_export : &@topology.AnyShape,
   file_path : String,
-  binary? : Bool = false,
-  version? : Int,
-  triangulation? : Bool = true,
+  binary~ : Bool = false,
+  version? : Int32,
+  triangulation~ : Bool = true,
 ) -> Bool raise {
   nothing_to_export(to_export)
   let v = match version {
@@ -69,7 +69,7 @@ pub fn export_brep(
 }
 
 ///|
-fn has_any(count : () -> Int raise) -> Bool {
+fn has_any(count : () -> Int32 raise) -> Bool {
   (count() > 0) catch {
     _ => false
   }
@@ -89,7 +89,7 @@ fn xde_nodes(
   // the labeled nodes whose names unlabeled descendants inherit
   let shared = Array::make(n, false)
   if auto_naming {
-    let source : Array[Int?] = Array::make(n, None)
+    let source : Array[Int32?] = Array::make(n, None)
     for i, entry in nodes {
       let (node, parent) = entry
       let above = if parent >= 0 { source[parent] } else { None }
@@ -113,7 +113,7 @@ fn xde_nodes(
     }
   }
   let name_map = Array::make(n, "")
-  let numbered : Map[String, Int] = Map([])
+  let numbered : Map[String, Int32] = Map([])
   let out = []
   for i, entry in nodes {
     let (node, parent) = entry
@@ -142,9 +142,7 @@ fn xde_nodes(
         }
       _ => 0
     }
-    out.push(
-      @topology.XdeNode::new(node.shape, parent, name, colors[i], kind),
-    )
+    out.push(@topology.XdeNode::new(node.shape, parent, name, colors[i], kind))
   }
   out
 }
@@ -156,9 +154,9 @@ fn xde_nodes(
 pub fn export_step(
   to_export : &@topology.AnyShape,
   file_path : String,
-  unit? : @enums.MeasureUnit = MM,
-  write_pcurves? : Bool = true,
-  precision_mode? : @enums.PrecisionMode = Average,
+  unit~ : @enums.MeasureUnit = MM,
+  write_pcurves~ : Bool = true,
+  precision_mode~ : @enums.PrecisionMode = Average,
   timestamp? : String,
 ) -> Bool raise {
   export_step_assembly(
@@ -179,9 +177,9 @@ pub fn export_step(
 pub fn export_step_assembly(
   to_export : @topology.Assembly,
   file_path : String,
-  unit? : @enums.MeasureUnit = MM,
-  write_pcurves? : Bool = true,
-  precision_mode? : @enums.PrecisionMode = Average,
+  unit~ : @enums.MeasureUnit = MM,
+  write_pcurves~ : Bool = true,
+  precision_mode~ : @enums.PrecisionMode = Average,
   timestamp? : String,
 ) -> Bool raise {
   nothing_to_export(to_export.shape)
@@ -219,9 +217,9 @@ fn parent_dir(path : String) -> String {
 pub fn export_stl(
   to_export : &@topology.AnyShape,
   file_path : String,
-  tolerance? : Double = 1.0e-3,
-  angular_tolerance? : Double = 0.1,
-  ascii_format? : Bool = false,
+  tolerance~ : Double = 1.0e-3,
+  angular_tolerance~ : Double = 0.1,
+  ascii_format~ : Bool = false,
 ) -> Bool raise {
   nothing_to_export(to_export)
   let parent = parent_dir(file_path)
@@ -245,10 +243,10 @@ pub fn export_stl(
 pub fn export_gltf(
   to_export : &@topology.AnyShape,
   file_path : String,
-  unit? : @enums.MeasureUnit = MM,
-  binary? : Bool = false,
-  linear_deflection? : Double = 0.001,
-  angular_deflection? : Double = 0.1,
+  unit~ : @enums.MeasureUnit = MM,
+  binary~ : Bool = false,
+  linear_deflection~ : Double = 0.001,
+  angular_deflection~ : Double = 0.1,
 ) -> Bool raise {
   export_gltf_assembly(
     @topology.Assembly::leaf(to_export),
@@ -265,10 +263,10 @@ pub fn export_gltf(
 pub fn export_gltf_assembly(
   to_export : @topology.Assembly,
   file_path : String,
-  unit? : @enums.MeasureUnit = MM,
-  binary? : Bool = false,
-  linear_deflection? : Double = 0.001,
-  angular_deflection? : Double = 0.1,
+  unit~ : @enums.MeasureUnit = MM,
+  binary~ : Bool = false,
+  linear_deflection~ : Double = 0.001,
+  angular_deflection~ : Double = 0.1,
 ) -> Bool raise {
   nothing_to_export(to_export.shape)
   @topology.io_export_gltf_xde(
@@ -294,8 +292,8 @@ fn g9(x : Double) -> String {
 pub fn export_obj(
   to_export : &@topology.AnyShape,
   file_path : String,
-  linear_deflection? : Double = 0.001,
-  angular_deflection? : Double = 0.1,
+  linear_deflection~ : Double = 0.001,
+  angular_deflection~ : Double = 0.1,
 ) -> Bool raise {
   nothing_to_export(to_export)
   let (vertices, triangles) = @topology.Shape::from_any(to_export).tessellate(

@@ -7,7 +7,7 @@ fn v(x : Double, y : Double, z : Double) -> @geometry.Vector {
 }
 
 ///|
-fn near(a : Double, b : Double, tol? : Double = 1.0e-5) -> Bool {
+fn near(a : Double, b : Double, tol~ : Double = 1.0e-5) -> Bool {
   (a - b).abs() <= tol
 }
 
@@ -38,7 +38,7 @@ fn text_of(path : String) -> String raise {
 
 ///|
 /// Number of non-overlapping occurrences of `part` in `s`.
-fn count(s : String, part : String) -> Int {
+fn count(s : String, part : String) -> Int32 {
   let mut n = 0
   let mut rest = s.view()
   while rest.find(part) is Some(i) {
@@ -121,8 +121,12 @@ test "export_step: timestamp, unwritable file, empty shape" {
   let file = tmp("box.step")
   let b = @topology.Solid::make_box(1, 1, 1)
   assert_true(@exporters.export_step(b, file, timestamp="0000-00-00T00:00:00"))
-  assert_true(text_of(file).contains("FILE_NAME('','0000-00-00T00:00:00'") ||
-    text_of(file).contains("FILE_NAME('Open CASCADE Shape Model','0000-00-00T00:00:00'"))
+  assert_true(
+    text_of(file).contains("FILE_NAME('','0000-00-00T00:00:00'") ||
+    text_of(file).contains(
+      "FILE_NAME('Open CASCADE Shape Model','0000-00-00T00:00:00'",
+    ),
+  )
   assert_eq(
     failure(() => @exporters.export_step(b, "/no/such/dir/box.step")),
     "RuntimeError: Failed to write STEP file",
@@ -142,14 +146,19 @@ test "export_step: nested assembly labels and colours" {
   let a = @topology.Solid::make_sphere(1.0)
   a.set_label("sphere_a")
   a.set_color(Some(@geometry.Color::from_name("red")))
-  let b = @topology.Solid::make_box(1, 2, 3).locate(@geometry.Location::pos(x=10))
+  let b = @topology.Solid::make_box(1, 2, 3).locate(
+    @geometry.Location::pos(x=10),
+  )
   b.set_label("box_b")
   b.set_color(Some(@geometry.Color::from_name("blue")))
   let sub = @topology.Assembly::new(
     [@topology.Assembly::leaf(a), @topology.Assembly::leaf(b)],
     label="subasm",
   )
-  let assy = @topology.Assembly::new([@topology.Assembly::leaf(root), sub], label="assy")
+  let assy = @topology.Assembly::new(
+    [@topology.Assembly::leaf(root), sub],
+    label="assy",
+  )
   assert_true(@exporters.export_step_assembly(assy, file))
   let data = text_of(file)
   for name in ["assy", "level1", "subasm", "sphere_a", "box_b"] {
@@ -197,7 +206,12 @@ test "export_gltf: names of the node and mesh" {
   box.set_label("box")
   assert_true(@exporters.export_gltf(box, file, binary=false))
   let json = @json.parse(text_of(file))
-  guard json is { "meshes": [{ "name": String(mesh), .. }, ..], "nodes": [{ "name": String(node), .. }, ..], .. } else {
+  guard json
+    is {
+      "meshes": [{ "name": String(mesh), .. }, ..],
+      "nodes": [{ "name": String(node), .. }, ..],
+      ..
+    } else {
     fail("unexpected glTF: \{json}")
   }
   assert_eq(mesh, "box")
@@ -219,7 +233,12 @@ test "export_gltf and export_step: unicode labels" {
     (raw[14].to_int() << 16) |
     (raw[15].to_int() << 24)
   let json = @json.parse(@utf8.decode_lossy(raw[20:20 + json_len]))
-  guard json is { "meshes": [{ "name": String(mesh), .. }, ..], "nodes": [{ "name": String(node), .. }, ..], .. } else {
+  guard json
+    is {
+      "meshes": [{ "name": String(mesh), .. }, ..],
+      "nodes": [{ "name": String(node), .. }, ..],
+      ..
+    } else {
     fail("unexpected glTF: \{json}")
   }
   assert_eq(mesh, text)

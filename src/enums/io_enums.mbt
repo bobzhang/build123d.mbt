@@ -18,7 +18,7 @@ pub(all) enum MeasureUnit {
 }
 
 ///|
-pub impl Show for MeasureUnit with output(self, logger) {
+pub impl Show for MeasureUnit with fn output(self, logger) {
   logger.write_string("<Unit.\{self.name()}>")
 }
 
@@ -102,7 +102,7 @@ pub(all) enum PrecisionMode {
 
 ///|
 /// OpenCascade's `write.precision.mode` value.
-pub fn PrecisionMode::value(self : PrecisionMode) -> Int {
+pub fn PrecisionMode::value(self : PrecisionMode) -> Int32 {
   match self {
     Least => -1
     Average => 0
@@ -112,7 +112,7 @@ pub fn PrecisionMode::value(self : PrecisionMode) -> Int {
 }
 
 ///|
-pub impl Show for PrecisionMode with output(self, logger) {
+pub impl Show for PrecisionMode with fn output(self, logger) {
   logger.write_string(
     match self {
       Least => "<PrecisionMode.LEAST>"
@@ -134,7 +134,7 @@ pub(all) enum MeshType {
 }
 
 ///|
-pub impl Show for MeshType with output(self, logger) {
+pub impl Show for MeshType with fn output(self, logger) {
   logger.write_string("<MeshType.\{self.name()}>")
 }
 

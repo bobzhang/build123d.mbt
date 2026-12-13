@@ -10,7 +10,7 @@
 
 ///|
 priv struct DxfTag {
-  code : Int
+  code : Int32
   value : String
 }
 
@@ -35,7 +35,7 @@ priv struct DxfDoc {
 }
 
 ///|
-fn DxfEntity::first(self : DxfEntity, code : Int) -> String? {
+fn DxfEntity::first(self : DxfEntity, code : Int32) -> String? {
   for t in self.tags {
     if t.code == code {
       return Some(t.value)
@@ -52,14 +52,18 @@ fn parse_double(s : String) -> Double {
 }
 
 ///|
-fn parse_int(s : String) -> Int {
+fn parse_int(s : String) -> Int32 {
   @string.parse_int(s.trim(chars=" \t\r")) catch {
     _ => parse_double(s).to_int()
   }
 }
 
 ///|
-fn DxfEntity::num(self : DxfEntity, code : Int, default? : Double = 0.0) -> Double {
+fn DxfEntity::num(
+  self : DxfEntity,
+  code : Int32,
+  default~ : Double = 0.0,
+) -> Double {
   match self.first(code) {
     Some(v) => parse_double(v)
     None => default
@@ -67,7 +71,11 @@ fn DxfEntity::num(self : DxfEntity, code : Int, default? : Double = 0.0) -> Doub
 }
 
 ///|
-fn DxfEntity::int(self : DxfEntity, code : Int, default? : Int = 0) -> Int {
+fn DxfEntity::int(
+  self : DxfEntity,
+  code : Int32,
+  default~ : Int32 = 0,
+) -> Int32 {
   match self.first(code) {
     Some(v) => parse_int(v)
     None => default
@@ -78,8 +86,8 @@ fn DxfEntity::int(self : DxfEntity, code : Int, default? : Int = 0) -> Int {
 /// The point of group codes `code`, `code + 10`, `code + 20`.
 fn DxfEntity::point(
   self : DxfEntity,
-  code : Int,
-  default? : @geometry.Vector = @geometry.Vector::new(0, 0, 0),
+  code : Int32,
+  default~ : @geometry.Vector = @geometry.Vector::new(0, 0, 0),
 ) -> @geometry.Vector {
   match self.first(code) {
     Some(_) =>
@@ -94,7 +102,10 @@ fn DxfEntity::point(
 
 ///|
 fn read_dxf_tags(text : String) -> Array[DxfTag] raise {
-  let lines = text.split("\n").map(l => l.trim_end(chars="\r").to_string()).collect()
+  let lines = text
+    .split("\n")
+    .map(l => l.trim_end(chars="\r").to_string())
+    .collect()
   let tags = []
   let mut i = 0
   while i + 1 < lines.length() {
@@ -105,7 +116,7 @@ fn read_dxf_tags(text : String) -> Array[DxfTag] raise {
     let code = @string.parse_int(code_text.to_string()) catch {
       _ => raise value_error("not a group code")
     }
-    tags.push({ code, value: lines[i + 1] })
+    tags.push({ code, value: lines[i + 1], })
     i += 2
   }
   tags
@@ -116,9 +127,9 @@ fn read_dxf_tags(text : String) -> Array[DxfTag] raise {
 /// each POLYLINE's VERTEX entities gathered into it.
 fn read_entities(
   tags : Array[DxfTag],
-  start : Int,
+  start : Int32,
   stop_kinds : Array[String],
-) -> (Array[DxfEntity], Int) {
+) -> (Array[DxfEntity], Int32) {
   let out : Array[DxfEntity] = []
   let mut i = start
   let mut open_polyline : DxfEntity? = None
@@ -138,7 +149,7 @@ fn read_entities(
       body.push(tags[i])
       i += 1
     }
-    let entity = { kind, tags: body, vertices: [] }
+    let entity = { kind, tags: body, vertices: [], }
     match (kind, open_polyline) {
       ("VERTEX", Some(p)) => p.vertices.push(entity)
       ("SEQEND", _) => open_polyline = None
@@ -160,11 +171,13 @@ fn parse_dxf(text : String) -> DxfDoc raise {
   if !tags.iter().any(t => t.code == 0 && t.value.trim(chars=" ") == "SECTION") {
     raise value_error("no sections")
   }
-  let doc = { entities: [], blocks: Map([]) }
+  let doc = { entities: [], blocks: Map([]), }
   let mut i = 0
   while i < tags.length() {
     let t = tags[i]
-    if t.code == 0 && t.value.trim(chars=" ") == "SECTION" && i + 1 < tags.length() {
+    if t.code == 0 &&
+      t.value.trim(chars=" ") == "SECTION" &&
+      i + 1 < tags.length() {
       let name = tags[i + 1].value.trim(chars=" ").to_string()
       if name == "ENTITIES" {
         let (entities, next) = read_entities(tags, i + 2, ["ENDSEC"])
@@ -182,7 +195,7 @@ fn parse_dxf(text : String) -> DxfDoc raise {
               head.push(tags[j])
               j += 1
             }
-            let header = { kind: "BLOCK", tags: head, vertices: [] }
+            let header = { kind: "BLOCK", tags: head, vertices: [], }
             let (entities, next) = read_entities(tags, j, ["ENDBLK"])
             let name = header.first(2).unwrap_or("")
             doc.blocks[name.to_upper()] = {
@@ -366,7 +379,9 @@ fn filled_vertices(entity : DxfEntity) -> Array[@geometry.Vector] raise {
     corners
   } else {
     let extrusion = entity.point(210, default=@geometry.Vector::new(0, 0, 1))
-    corners.map(p => ocs_to_wcs(extrusion, p)) catch { _ => corners }
+    corners.map(p => ocs_to_wcs(extrusion, p)) catch {
+      _ => corners
+    }
   }
 }
 
@@ -384,7 +399,11 @@ fn process_spline(entity : DxfEntity) -> @topology.Edge raise {
     let xyz = fn() {
       @geometry.Vector::new(
         parse_double(t.value),
-        if i + 1 < tags.length() { parse_double(tags[i + 1].value) } else { 0.0 },
+        if i + 1 < tags.length() {
+          parse_double(tags[i + 1].value)
+        } else {
+          0.0
+        },
         if i + 2 < tags.length() && tags[i + 2].code == t.code + 20 {
           parse_double(tags[i + 2].value)
         } else {
@@ -419,7 +438,9 @@ fn process_spline(entity : DxfEntity) -> @topology.Edge raise {
     }
     return @topology.Edge::make_spline(fit_points, tangents~)
   }
-  raise value_error("Unsupported SPLINE entity: missing control points and knots")
+  raise value_error(
+    "Unsupported SPLINE entity: missing control points and knots",
+  )
 }
 
 ///|
@@ -442,9 +463,9 @@ fn process_hatch(
   }
   let path_count = parse_int(tags[i].value)
   i += 1
-  let num = fn(k : Int) { parse_double(tags[k].value) }
+  let num = fn(k : Int32) { parse_double(tags[k].value) }
   // the value of the next tag with `code`, from i on
-  let next = fn(code : Int) -> Double {
+  let next = fn(code : Int32) -> Double {
     while i < tags.length() && tags[i].code != code {
       i += 1
     }
@@ -465,9 +486,7 @@ fn process_hatch(
       for _ in 0..<n {
         let x = next(10)
         let y = next(20)
-        let b = if has_bulge &&
-          i < tags.length() &&
-          tags[i].code == 42 {
+        let b = if has_bulge && i < tags.length() && tags[i].code == 42 {
           let v = num(i)
           i += 1
           v
@@ -497,7 +516,9 @@ fn process_hatch(
             let (s, e) = (next(50), next(51))
             let ccw = next(73) != 0.0
             let size = if ccw { e - s } else { -(e - s) }
-            edges.push(center_arc(@geometry.Vector::new(cx, cy, z_value), r, s, size))
+            edges.push(
+              center_arc(@geometry.Vector::new(cx, cy, z_value), r, s, size),
+            )
           }
           3 => {
             let (cx, cy, mx, my) = (next(10), next(20), next(11), next(21))
@@ -536,7 +557,13 @@ fn process_hatch(
               }
             }
             edges.push(
-              @topology.io_make_bspline(points, knots, degree, weights~, periodic~),
+              @topology.io_make_bspline(
+                points,
+                knots,
+                degree,
+                weights~,
+                periodic~,
+              ),
             )
           }
           _ => raise value_error("Unsupported HATCH edge type: \{kind}")
@@ -642,7 +669,17 @@ fn process_entity(
         return []
       }
       let closed = (entity.int(70) & 1) != 0
-      match convert_bulge_polyline(points, closed, entity.num(38), "LWPOLYLINE", warnings) { Some(s) => [s]; None => [] }
+      match
+        convert_bulge_polyline(
+          points,
+          closed,
+          entity.num(38),
+          "LWPOLYLINE",
+          warnings,
+        ) {
+        Some(s) => [s]
+        None => []
+      }
     }
     "POLYLINE" => {
       let flags = entity.int(70)
@@ -662,7 +699,17 @@ fn process_entity(
         (p.x, p.y, v.num(42))
       })
       let z_value = entity.vertices[0].num(30)
-      match convert_bulge_polyline(points, (flags & 1) != 0, z_value, "POLYLINE", warnings) { Some(s) => [s]; None => [] }
+      match
+        convert_bulge_polyline(
+          points,
+          (flags & 1) != 0,
+          z_value,
+          "POLYLINE",
+          warnings,
+        ) {
+        Some(s) => [s]
+        None => []
+      }
     }
     "POINT" => {
       let p = entity.point(10)
@@ -672,7 +719,9 @@ fn process_entity(
     "SOLID" | "TRACE" | "3DFACE" =>
       [
         as_shape(
-          @topology.Face::new(@topology.Wire::make_polygon(filled_vertices(entity))),
+          @topology.Face::new(
+            @topology.Wire::make_polygon(filled_vertices(entity)),
+          ),
         ),
       ]
     "HATCH" => process_hatch(entity, warnings)
@@ -703,7 +752,11 @@ fn process_insert(
   let sy = entity.num(42, default=1.0)
   let sz = {
     let z = entity.num(43, default=1.0)
-    if z == 0.0 { 1.0 } else { z }
+    if z == 0.0 {
+      1.0
+    } else {
+      z
+    }
   }
   let angle = entity.num(50) * @math.PI / 180.0
   let (c, s) = (@math.cos(angle), @math.sin(angle))
@@ -757,14 +810,15 @@ fn process_insert(
 /// What could not be converted is reported in `warnings`, if given.
 pub fn import_dxf(
   dxf_file : String,
-  warnings? : Array[String] = [],
+  warnings~ : Array[String] = [],
 ) -> Array[@topology.Shape] raise {
   if !@topology.path_exists(dxf_file) {
     raise @topology.FileNotFoundError(dxf_file)
   }
   let bytes = @topology.read_file(dxf_file)
   import_dxf_text(latin1(bytes), warnings~) catch {
-    @geometry.ValueError(m) if m.has_prefix("Unsupported") => raise value_error(m)
+    @geometry.ValueError(m) if m.has_prefix("Unsupported") =>
+      raise value_error(m)
     @geometry.ValueError(_) => raise value_error("Failed to read \{dxf_file}")
     e => raise e
   }
@@ -774,7 +828,7 @@ pub fn import_dxf(
 /// `import_dxf` of the text of a DXF file.
 pub fn import_dxf_text(
   text : String,
-  warnings? : Array[String] = [],
+  warnings~ : Array[String] = [],
 ) -> Array[@topology.Shape] raise {
   let doc = parse_dxf(text) catch {
     _ => raise value_error("Failed to read DXF text")

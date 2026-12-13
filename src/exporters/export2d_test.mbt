@@ -33,7 +33,7 @@ fn test_sketch() -> @topology.Face raise {
 }
 
 ///|
-fn red(alpha? : Double = 1.0) -> @geometry.Color raise {
+fn red(alpha~ : Double = 1.0) -> @geometry.Color raise {
   @geometry.Color::from_name("red", alpha~)
 }
 
@@ -45,7 +45,10 @@ test "line types and patterns" {
   inspect(desc, content="Hidden __ __ __ __ __ __ __ __ __ __ __ __ __ __")
   inspect(pattern, content="[3.75, 2.5, -1.25]")
   inspect(@exporters.LineType::Continuous.definition().1, content="[0]")
-  inspect(@exporters.ansi_pattern([0.5, -0.25, 0, -0.25]), content="[10, 5, -2.5, 0, -2.5]")
+  inspect(
+    @exporters.ansi_pattern([0.5, -0.25, 0, -0.25]),
+    content="[10, 5, -2.5, 0, -2.5]",
+  )
   assert_true(near(@exporters.iso_pattern([12, -3])[0], 15.0 / 2.54))
   inspect(@exporters.ColorIndex::Blue.value(), content="5")
   inspect(@exporters.DotLength::QcadImperial.value(), content="0.2")
@@ -77,7 +80,9 @@ test "ExportSVG: sketch" {
   let d = elements[0].1[0].1
   inspect(count(d, "M "), content="3")
   assert_true(d.contains(" 90.0 0,1 0.0,0.0 M "))
-  assert_true(d.contains("A 2.0,2.0 0.0 0,0 9.0,4.0 A 2.0,2.0 0.0 0,0 13.0,4.0"))
+  assert_true(
+    d.contains("A 2.0,2.0 0.0 0,0 9.0,4.0 A 2.0,2.0 0.0 0,0 13.0,4.0"),
+  )
   assert_true(text.has_suffix("    </g>\n  </g>\n</svg>"))
   // reversed wires
   let svg = @exporters.ExportSVG::new()
@@ -102,7 +107,6 @@ test "ExportSVG: primitives" {
     e,
     content=(
       #|[(line, [(x1, 0.0), (y1, 0.0), (x2, 1.0), (y2, 2.0)]), (circle, [(cx, 0.0), (cy, 0.0), (r, 1.5)]), (circle, [(cx, 0.0), (cy, 0.0), (r, 2.0)]), (path, [(d, M 1.0,0.0 A 1.0,1.0 0.0 0,1 0.0,1.0)]), (path, [(d, M 2.0,0.0 A 2.0,1.0 0.0 0,1 -2.0,0.0 A 2.0,1.0 0.0 0,1 2.0,-0.0)])]
-
     ),
   )
 }
@@ -127,7 +131,7 @@ test "ExportSVG: colours" {
   let svg = @exporters.ExportSVG::new()
   svg.add_shapes([face, wire, edge])
   let e = svg.layer_elements("")
-  let get = fn(i : Int, name : String) -> String? {
+  let get = fn(i : Int32, name : String) -> String? {
     for a in e[i].1 {
       if a.0 == name {
         return Some(a.1)
@@ -135,18 +139,30 @@ test "ExportSVG: colours" {
     }
     None
   }
-  inspect(get(0, "fill"), content=(
-    #|Some(rgb(255,0,0))
-  ))
-  inspect(get(0, "fill-opacity"), content=(
-    #|Some(0.5)
-  ))
-  inspect(get(1, "stroke"), content=(
-    #|Some(rgb(0,128,0))
-  ))
-  inspect(get(2, "stroke"), content=(
-    #|Some(rgb(0,0,255))
-  ))
+  inspect(
+    get(0, "fill"),
+    content=(
+      #|Some(rgb(255,0,0))
+    ),
+  )
+  inspect(
+    get(0, "fill-opacity"),
+    content=(
+      #|Some(0.5)
+    ),
+  )
+  inspect(
+    get(1, "stroke"),
+    content=(
+      #|Some(rgb(0,128,0))
+    ),
+  )
+  inspect(
+    get(2, "stroke"),
+    content=(
+      #|Some(rgb(0,0,255))
+    ),
+  )
   // test_svg_layer_colors_override_shape_colors
   let face = @topology.Face::make_rect(2, 2)
   face.set_color(Some(red()))
@@ -159,7 +175,11 @@ test "ExportSVG: colours" {
   assert_false(e[0].1.iter().any(a => a.0 == "fill"))
   assert_false(e[1].1.iter().any(a => a.0 == "stroke"))
   let text = svg.to_svg()
-  assert_true(text.contains("<g fill=\"rgb(255,255,0)\" stroke=\"none\" stroke-width=\"0.09\">"))
+  assert_true(
+    text.contains(
+      "<g fill=\"rgb(255,255,0)\" stroke=\"none\" stroke-width=\"0.09\">",
+    ),
+  )
   // test_color: alpha transparency of the layer
   let svg = @exporters.ExportSVG::new(
     line_weight=0.13,
@@ -183,8 +203,10 @@ test "ExportSVG: layers, units and scale" {
   let svg = @exporters.ExportSVG::new(unit=IN, scale=2, margin=1)
   let black = @geometry.Color::from_name("black")
   let white = @geometry.Color::from_name("white")
-  svg.add_layer("exterior", line_color=Some(black), fill_color=Some(black)) |> ignore
-  svg.add_layer("interior", line_color=Some(black), fill_color=Some(white)) |> ignore
+  svg.add_layer("exterior", line_color=Some(black), fill_color=Some(black))
+  |> ignore
+  svg.add_layer("interior", line_color=Some(black), fill_color=Some(white))
+  |> ignore
   svg.add_shape(sketch.outer_wire(), layer="exterior")
   for w in sketch.inner_wires() {
     svg.add_shape(w, layer="interior")
@@ -196,7 +218,9 @@ test "ExportSVG: layers, units and scale" {
       "<svg width=\"34.09in\" height=\"18.09in\" viewBox=\"-0.5225 -8.5225 17.045 9.045\"",
     ),
   )
-  assert_true(text.contains("stroke-width=\"0.0017716535433070866\" id=\"exterior\""))
+  assert_true(
+    text.contains("stroke-width=\"0.0017716535433070866\" id=\"exterior\""),
+  )
   inspect(svg.layer_elements("interior").length(), content="2")
   // the default layer has nothing and is left out
   inspect(count(text, "<g "), content="3")
@@ -222,7 +246,11 @@ test "ExportSVG: drawing with hidden lines" {
   // a dotted line type: dots get the dot length
   let svg = @exporters.ExportSVG::new(line_type=DashDot)
   svg.add_shape(drawing.visible_lines)
-  assert_true(svg.to_svg().contains("stroke-dasharray=\"1.143 0.572643 0.002286 0.572643\""))
+  assert_true(
+    svg
+    .to_svg()
+    .contains("stroke-dasharray=\"1.143 0.572643 0.002286 0.572643\""),
+  )
   // the drawing without hidden lines
   let drawing = @exporters.Drawing::new(
     @topology.Solid::make_box(1, 1, 1),
@@ -258,9 +286,12 @@ test "ExportSVG: validation" {
     plane=@geometry.Plane::new(origin=v(0, 0, 5), z_dir=v(0, -0.5, 0.75.sqrt())),
   )
   svg.add_shape(tilted)
-  inspect(svg.non_planar_point_count(), content=(
-    #|8
-  ))
+  inspect(
+    svg.non_planar_point_count(),
+    content=(
+      #|8
+    ),
+  )
   let dxf = @exporters.ExportDXF::new()
   dxf.add_shape(tilted) |> ignore
   inspect(dxf.non_planar_point_count(), content="8")
@@ -273,8 +304,12 @@ test "ExportDXF: sketch" {
   let file = tmp("test-sketch.dxf")
   dxf.write(file)
   let text = text_of(file)
-  assert_true(text.has_prefix("  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1018\n"))
-  assert_true(text.contains("  9\n$INSUNITS\n 70\n4\n  9\n$MEASUREMENT\n 70\n1\n"))
+  assert_true(
+    text.has_prefix("  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1018\n"),
+  )
+  assert_true(
+    text.contains("  9\n$INSUNITS\n 70\n4\n  9\n$MEASUREMENT\n 70\n1\n"),
+  )
   assert_true(text.has_suffix("  0\nENDSEC\n  0\nEOF\n"))
   inspect(count(text, "  0\nLINE\n"), content="5")
   inspect(count(text, "  0\nARC\n"), content="1")
@@ -292,9 +327,7 @@ test "ExportDXF: sketch" {
     ),
   )
   assert_true(
-    text.contains(
-      "100\nAcDbCircle\n 10\n11.0\n 20\n4.0\n 30\n0.0\n 40\n2.0\n",
-    ),
+    text.contains("100\nAcDbCircle\n 10\n11.0\n 20\n4.0\n 30\n0.0\n 40\n2.0\n"),
   )
   assert_true(text.contains("100\nAcDbArc\n 50\n90.0\n 51\n180.0\n"))
 }
@@ -307,10 +340,15 @@ test "ExportDXF: layers, line types and colours" {
   // test_dxf_color_like / test_dxf_color_like_alpha
   inspect(dxf.layer_color("0"), content="(Some(16711680), None)")
   inspect(dxf.layer_color("blue"), content="(Some(255), None)")
-  let alpha = @exporters.ExportDXF::new(color=@geometry.Color::from_code(0xff0000, alpha=0x80))
-  alpha.add_layer("green", color=@geometry.Color::new(0, 1, 0, alpha=0.25)) |> ignore
+  let alpha = @exporters.ExportDXF::new(
+    color=@geometry.Color::from_code(0xff0000, alpha=0x80),
+  )
+  alpha.add_layer("green", color=@geometry.Color::new(0, 1, 0, alpha=0.25))
+  |> ignore
   assert_true(near(alpha.layer_color("0").1.unwrap(), 1.0 - 128.0 / 255.0))
-  assert_true(near(alpha.layer_color("green").1.unwrap(), 0.75, tol=1.0 / 255.0))
+  assert_true(
+    near(alpha.layer_color("green").1.unwrap(), 0.75, tol=1.0 / 255.0),
+  )
   let drawing = @exporters.Drawing::new(@topology.Solid::make_box(1, 1, 1))
   dxf.add_shape(drawing.visible_lines) |> ignore
   dxf.add_shape(drawing.hidden_lines, layer="hidden") |> ignore
@@ -321,15 +359,23 @@ test "ExportDXF: layers, line types and colours" {
       "  2\nHIDDEN\n 70\n0\n  3\nHidden __ __ __ __ __ __ __ __ __ __ __ __ __ __\n 72\n65\n 73\n2\n 40\n9.525\n 49\n6.35\n 74\n0\n 49\n-3.175\n 74\n0\n",
     ),
   )
-  assert_true(text.contains("  2\n0\n 70\n0\n 62\n7\n420\n16711680\n  6\nContinuous\n370\n13\n"))
-  assert_true(text.contains("  2\nhidden\n 70\n0\n 62\n7\n  6\nHIDDEN\n370\n9\n"))
+  assert_true(
+    text.contains(
+      "  2\n0\n 70\n0\n 62\n7\n420\n16711680\n  6\nContinuous\n370\n13\n",
+    ),
+  )
+  assert_true(
+    text.contains("  2\nhidden\n 70\n0\n 62\n7\n  6\nHIDDEN\n370\n9\n"),
+  )
   inspect(count(text, "  8\nhidden\n"), content="3")
   inspect(count(text, "  0\nLINE\n"), content="12")
   // inches: line types are not scaled
   let dxf = @exporters.ExportDXF::new(unit=IN, line_type=Hidden)
   let text = dxf.to_dxf()
   assert_true(text.contains(" 40\n3.75\n 49\n2.5\n"))
-  assert_true(text.contains("  9\n$INSUNITS\n 70\n1\n  9\n$MEASUREMENT\n 70\n0\n"))
+  assert_true(
+    text.contains("  9\n$INSUNITS\n 70\n1\n  9\n$MEASUREMENT\n 70\n0\n"),
+  )
 }
 
 ///|
@@ -360,7 +406,10 @@ test "ExportDXF: arcs, ellipses and splines" {
     failure(() => @exporters.ExportDXF::new(unit=G)),
     content="unit `G` not supported.",
   )
-  inspect(failure(() => dxf.add_layer("0")), content="Duplicate layer name '0'.")
+  inspect(
+    failure(() => dxf.add_layer("0")),
+    content="Duplicate layer name '0'.",
+  )
 }
 
 ///|
@@ -387,5 +436,8 @@ test "drawing_view" {
   let edge = box.edges()[0]
   inspect(edge.drawing_view(v(-20, 20, 20)).visible.length(), content="1")
   let compound = @topology.Compound::new([box])
-  inspect(compound.project_to_viewport(v(-20, 20, 20)).hidden.length(), content="3")
+  inspect(
+    compound.project_to_viewport(v(-20, 20, 20)).hidden.length(),
+    content="3",
+  )
 }

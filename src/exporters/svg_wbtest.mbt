@@ -31,7 +31,9 @@ test "ExportSVG: B-spline segments" {
   let segments = svg.bspline_segments(edge_data(spline, 0), false)
   assert_true(segments.length() >= 1)
   // reduced to degree 3 (or less) Béziers
-  assert_true(segments.iter().all(s => s is (Cubic(_) | Quadratic(_) | Line(_))))
+  assert_true(
+    segments.iter().all(s => s is (Cubic(_) | Quadratic(_) | Line(_))),
+  )
   inspect(segments[0].start(), content="(0, 0)")
   inspect(segments[segments.length() - 1].end(), content="(10, 1)")
   let reversed = svg.bspline_segments(edge_data(spline, 0), true)

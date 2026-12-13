@@ -16,7 +16,7 @@ fn value_error(msg : String) -> Error {
 /// the binary format.
 pub fn import_brep(
   file_name : String,
-  binary? : Bool = false,
+  binary~ : Bool = false,
 ) -> @topology.Shape raise {
   @topology.io_import_brep(file_name, binary) catch {
     @topology.OcctError(_) => raise value_error("Could not import \{file_name}")
@@ -62,7 +62,7 @@ pub fn import_step_assembly(filename : String) -> @topology.Assembly raise {
     raise @topology.FileNotFoundError(filename)
   }
   let nodes = @topology.io_read_step(filename)
-  let kids : Array[Array[Int]] = Array::makei(nodes.length(), _ => [])
+  let kids : Array[Array[Int32]] = Array::makei(nodes.length(), _ => [])
   let top = []
   for i, n in nodes {
     if n.parent < 0 {
@@ -71,12 +71,12 @@ pub fn import_step_assembly(filename : String) -> @topology.Assembly raise {
       kids[n.parent].push(i)
     }
   }
-  fn make(i : Int) -> StepTree {
+  fn make(i : Int32) -> StepTree {
     let n = nodes[i]
     n.shape.set_label(clean_label(n.name))
     n.shape.set_color(n.color)
     {
-      node: { shape: n.shape, children: kids[i].map(k => make(k).node) },
+      node: { shape: n.shape, children: kids[i].map(k => make(k).node), },
       identity: n.identity_location,
     }
   }
@@ -85,10 +85,7 @@ pub fn import_step_assembly(filename : String) -> @topology.Assembly raise {
   let mut root = if roots.length() == 1 {
     roots[0]
   } else {
-    {
-      node: @topology.Assembly::new(roots.map(r => r.node)),
-      identity: true,
-    }
+    { node: @topology.Assembly::new(roots.map(r => r.node)), identity: true, }
   }
   // A shape exported with a location is written as an assembly holding one
   // instance of it, both with the shape's name (or OCCT's "=>[...]" for the
@@ -96,13 +93,15 @@ pub fn import_step_assembly(filename : String) -> @topology.Assembly raise {
   if root.node.shape is Compound(_) && root.node.children.length() == 1 {
     let placed = root.node.children[0]
     if placed.children.is_empty() &&
-      (placed.label() == root.node.label() ||
-      root.node.label().has_prefix("=>[")) &&
+      (
+        placed.label() == root.node.label() ||
+        root.node.label().has_prefix("=>[")
+      ) &&
       root.identity {
       if placed.color() is None {
         placed.set_color(root.node.color())
       }
-      root = { node: placed, identity: true }
+      root = { node: placed, identity: true, }
     }
   }
   root.node
@@ -122,15 +121,13 @@ pub fn import_step(filename : String) -> @topology.Shape raise {
 /// scaled to millimetres.
 pub fn import_stl(
   file_name : String,
-  model_unit? : @enums.MeasureUnit = MM,
+  model_unit~ : @enums.MeasureUnit = MM,
 ) -> @topology.Face raise {
   let scale = match model_unit.in_mm() {
     Some(s) => s
     None => {
       let names = @enums.MeasureUnit::all().map(u => "'\{u.name()}'")
-      raise value_error(
-        "model_scale must be one of: [\{names.join(", ")}]",
-      )
+      raise value_error("model_scale must be one of: [\{names.join(", ")}]")
     }
   }
   @topology.io_import_stl(file_name, scale)

@@ -10,13 +10,13 @@
 // Files (MoonBit's core library has no file system access)
 
 ///|
-fn buffer_bytes(length : Int) -> Bytes raise OcctError {
+fn buffer_bytes(length : Int32) -> Bytes raise OcctError {
   let buf = take_buffer(length)
   Bytes::makei(buf.length(), i => buf[i].to_int().to_byte())
 }
 
 ///|
-fn buffer_text(length : Int) -> String raise OcctError {
+fn buffer_text(length : Int32) -> String raise OcctError {
   @utf8.decode_lossy(buffer_bytes(length))
 }
 
@@ -68,10 +68,16 @@ pub fn io_export_brep(
   shape : &AnyShape,
   path : String,
   binary : Bool,
-  version : Int,
+  version : Int32,
   triangulation : Bool,
 ) -> Bool raise OcctError {
-  let ok = raw_export_brep(any_raw(shape), c_path(path), binary, version, triangulation)
+  let ok = raw_export_brep(
+    any_raw(shape),
+    c_path(path),
+    binary,
+    version,
+    triangulation,
+  )
   check_ok()
   ok
 }
@@ -79,7 +85,7 @@ pub fn io_export_brep(
 ///|
 /// `RWStl::ReadFile` as one triangulated face, scaled by `scale`.
 pub fn io_import_stl(path : String, scale : Double) -> Face raise OcctError {
-  { data: ShapeData::new(check(raw_import_stl(c_path(path), scale))) }
+  { data: ShapeData::new(check(raw_import_stl(c_path(path), scale))), }
 }
 
 // ---------------------------------------------------------------------------
@@ -92,7 +98,7 @@ pub fn io_import_stl(path : String, scale : Double) -> Face raise OcctError {
 /// location; an assembly's shape is the compound of its children.
 pub struct StepNode {
   shape : Shape
-  parent : Int
+  parent : Int32
   color : @geometry.Color?
   name : String
   identity_location : Bool
@@ -143,21 +149,21 @@ pub fn io_read_step(path : String) -> Array[StepNode] raise OcctError {
 /// build123d does for its Part, Sketch and Curve.
 pub struct XdeNode {
   shape : &AnyShape
-  parent : Int
+  parent : Int32
   name : String
   color : @geometry.Color?
-  sub_shape_colors : Int
+  sub_shape_colors : Int32
 }
 
 ///|
 pub fn XdeNode::new(
   shape : &AnyShape,
-  parent : Int,
+  parent : Int32,
   name : String,
   color : @geometry.Color?,
-  sub_shape_colors : Int,
+  sub_shape_colors : Int32,
 ) -> XdeNode {
-  { shape, parent, name, color, sub_shape_colors }
+  { shape, parent, name, color, sub_shape_colors, }
 }
 
 ///|
@@ -165,10 +171,12 @@ fn xde_arrays(
   nodes : Array[XdeNode],
 ) -> (FixedArray[RawShape], FixedArray[Double], Bytes) {
   let raws = FixedArray::from_array(
-    nodes.map(n => if any_is_empty(n.shape) {
-      empty_compound_raw()
-    } else {
-      any_raw(n.shape)
+    nodes.map(n => {
+      if any_is_empty(n.shape) {
+        empty_compound_raw()
+      } else {
+        any_raw(n.shape)
+      }
     }),
   )
   let meta = FixedArray::make(7 * nodes.length(), 0.0)
@@ -200,7 +208,7 @@ pub fn io_export_step_xde(
   path : String,
   length_unit : Double,
   write_pcurves : Bool,
-  precision_mode : Int,
+  precision_mode : Int32,
   header_name : String,
   timestamp : String,
 ) -> Bool raise OcctError {
@@ -211,7 +219,11 @@ pub fn io_export_step_xde(
     names,
     c_path(path),
     length_unit,
-    if write_pcurves { 1 } else { 0 },
+    if write_pcurves {
+      1
+    } else {
+      0
+    },
     precision_mode,
     @utf8.encode(header_name),
     @utf8.encode(timestamp),
@@ -251,7 +263,7 @@ pub fn io_export_gltf_xde(
 ///|
 /// What the SVG (mode 0) or DXF (mode 1) exporter needs to know about an
 /// edge; the layout is documented at tp_edge_export_data in io_shim.cpp.
-pub fn Edge::io_export_data(self : Edge, mode : Int) -> Array[Double] raise {
+pub fn Edge::io_export_data(self : Edge, mode : Int32) -> Array[Double] raise {
   needs_geometry(self, "export data")
   let buf = take_buffer(raw_edge_export_data(raw_of(self), mode))
   Array::makei(buf.length(), i => buf[i])
@@ -261,8 +273,13 @@ pub fn Edge::io_export_data(self : Edge, mode : Int) -> Array[Double] raise {
 /// The parts of a shape the SVG exporter visits: mode 1 the wires not in
 /// faces, 2 the edges not in wires, 3 a wire's edges in
 /// BRepTools_WireExplorer order.
-pub fn io_export_parts(shape : &AnyShape, mode : Int) -> Array[Shape] raise OcctError {
-  raw_children(check(raw_export_parts(any_raw(shape), mode))).map(Shape::cast_raw)
+pub fn io_export_parts(
+  shape : &AnyShape,
+  mode : Int32,
+) -> Array[Shape] raise OcctError {
+  raw_children(check(raw_export_parts(any_raw(shape), mode))).map(
+    Shape::cast_raw,
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -277,7 +294,7 @@ pub fn io_mesh_shape(
   placement : @geometry.Location,
   linear_deflection : Double,
   angular_deflection : Double,
-) -> (Array[@geometry.Vector], Array[(Int, Int, Int)], Int) raise OcctError {
+) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Int32) raise OcctError {
   let buf = take_buffer(
     raw_mesh_shape(
       any_raw(shape),
@@ -288,17 +305,17 @@ pub fn io_mesh_shape(
   )
   let nv = buf[0].to_int()
   let nt = buf[1].to_int()
-  let vertices = Array::makei(nv, i => @geometry.Vector::new(
-    buf[3 + 3 * i],
-    buf[4 + 3 * i],
-    buf[5 + 3 * i],
-  ))
+  let vertices = Array::makei(nv, i => {
+    @geometry.Vector::new(buf[3 + 3 * i], buf[4 + 3 * i], buf[5 + 3 * i])
+  })
   let base = 3 + 3 * nv
-  let triangles = Array::makei(nt, i => (
-    buf[base + 3 * i].to_int(),
-    buf[base + 3 * i + 1].to_int(),
-    buf[base + 3 * i + 2].to_int(),
-  ))
+  let triangles = Array::makei(nt, i => {
+    (
+      buf[base + 3 * i].to_int(),
+      buf[base + 3 * i + 1].to_int(),
+      buf[base + 3 * i + 2].to_int(),
+    )
+  })
   (vertices, triangles, buf[2].to_int())
 }
 
@@ -307,7 +324,7 @@ pub fn io_mesh_shape(
 /// when it is manifold.
 pub fn io_shape_from_mesh(
   vertices : Array[@geometry.Vector],
-  triangles : Array[(Int, Int, Int)],
+  triangles : Array[(Int32, Int32, Int32)],
 ) -> Shape raise OcctError {
   let ijk = FixedArray::make(3 * triangles.length(), 0.0)
   for i, t in triangles {
@@ -334,9 +351,9 @@ pub fn io_shape_from_mesh(
 pub fn io_make_bspline(
   control_points : Array[@geometry.Vector],
   knots : Array[Double],
-  degree : Int,
-  weights? : Array[Double] = [],
-  periodic? : Bool = false,
+  degree : Int32,
+  weights~ : Array[Double] = [],
+  periodic~ : Bool = false,
 ) -> Edge raise {
   typed(
     raw_make_bspline(
@@ -371,13 +388,13 @@ pub struct DrawingViewOutput {
 pub fn io_hlr(
   shape : &AnyShape,
   params : Array[Double],
-  mode : Int,
+  mode : Int32,
 ) -> (Array[Edge], Array[Edge]) raise OcctError {
   let both = raw_children(
     check(raw_hlr(any_raw(shape), FixedArray::from_array(params), mode)),
   )
   let edges = fn(raw : RawShape) -> Array[Edge] {
-    raw_children(raw).map(r => { data: ShapeData::new(r) })
+    raw_children(raw).map(r => { data: ShapeData::new(r), })
   }
   (edges(both[0]), edges(both[1]))
 }
@@ -388,7 +405,7 @@ pub fn io_hlr(
 pub fn Edge::is_subset_of(
   self : Edge,
   other : Edge,
-  tolerance? : Double = @geometry.tolerance,
+  tolerance~ : Double = @geometry.tolerance,
 ) -> Bool raise {
   if self.is_empty() || other.is_empty() {
     raise value_error("Can't compare empty edges")
@@ -407,7 +424,7 @@ fn merge_two(a : Edge, b : Edge, tolerance : Double) -> Edge? {
   if raw_is_null(raw) {
     None
   } else {
-    Some({ data: ShapeData::new(raw) })
+    Some({ data: ShapeData::new(raw), })
   }
 }
 
@@ -425,7 +442,7 @@ fn drop_subset_edges(
       let order = Array::makei(edges.length(), i => i)
       let lengths = edges.map(e => e.length())
       order.sort_by((a, b) => lengths[b].compare(lengths[a]))
-      let kept : Array[Int] = []
+      let kept : Array[Int32] = []
       for i in order {
         let mut inside = false
         for k in kept {
@@ -527,7 +544,7 @@ fn drawing_view_of(
   let tol = @geometry.tolerance
   let visible = merge_edges(drop_subset_edges(visible, None, tol), tol)
   let hidden = merge_edges(drop_subset_edges(hidden, Some(visible), tol), tol)
-  { visible: ShapeList::new(visible), hidden: ShapeList::new(hidden) }
+  { visible: ShapeList::new(visible), hidden: ShapeList::new(hidden), }
 }
 
 ///|
@@ -540,7 +557,7 @@ fn drawing_view_of(
 pub fn Shape::drawing_view(
   self : Shape,
   viewpoint : @geometry.Vector,
-  up? : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
+  up~ : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
   look_at? : @geometry.Vector,
   focus? : Double,
 ) -> DrawingViewOutput raise {
@@ -552,7 +569,7 @@ pub fn Shape::drawing_view(
 pub fn Shape::project_to_viewport(
   self : Shape,
   viewport_origin : @geometry.Vector,
-  viewport_up? : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
+  viewport_up~ : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
   look_at? : @geometry.Vector,
   focus? : Double,
 ) -> DrawingViewOutput raise {
@@ -564,7 +581,7 @@ pub fn Shape::project_to_viewport(
 pub fn Solid::drawing_view(
   self : Solid,
   viewpoint : @geometry.Vector,
-  up? : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
+  up~ : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
   look_at? : @geometry.Vector,
   focus? : Double,
 ) -> DrawingViewOutput raise {
@@ -576,7 +593,7 @@ pub fn Solid::drawing_view(
 pub fn Solid::project_to_viewport(
   self : Solid,
   viewport_origin : @geometry.Vector,
-  viewport_up? : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
+  viewport_up~ : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
   look_at? : @geometry.Vector,
   focus? : Double,
 ) -> DrawingViewOutput raise {
@@ -588,7 +605,7 @@ pub fn Solid::project_to_viewport(
 pub fn Compound::drawing_view(
   self : Compound,
   viewpoint : @geometry.Vector,
-  up? : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
+  up~ : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
   look_at? : @geometry.Vector,
   focus? : Double,
 ) -> DrawingViewOutput raise {
@@ -600,7 +617,7 @@ pub fn Compound::drawing_view(
 pub fn Compound::project_to_viewport(
   self : Compound,
   viewport_origin : @geometry.Vector,
-  viewport_up? : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
+  viewport_up~ : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
   look_at? : @geometry.Vector,
   focus? : Double,
 ) -> DrawingViewOutput raise {
@@ -612,7 +629,7 @@ pub fn Compound::project_to_viewport(
 pub fn Face::drawing_view(
   self : Face,
   viewpoint : @geometry.Vector,
-  up? : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
+  up~ : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
   look_at? : @geometry.Vector,
   focus? : Double,
 ) -> DrawingViewOutput raise {
@@ -624,7 +641,7 @@ pub fn Face::drawing_view(
 pub fn Shell::drawing_view(
   self : Shell,
   viewpoint : @geometry.Vector,
-  up? : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
+  up~ : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
   look_at? : @geometry.Vector,
   focus? : Double,
 ) -> DrawingViewOutput raise {
@@ -636,7 +653,7 @@ pub fn Shell::drawing_view(
 pub fn Edge::drawing_view(
   self : Edge,
   viewpoint : @geometry.Vector,
-  up? : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
+  up~ : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
   look_at? : @geometry.Vector,
   focus? : Double,
 ) -> DrawingViewOutput raise {
@@ -648,7 +665,7 @@ pub fn Edge::drawing_view(
 pub fn Wire::drawing_view(
   self : Wire,
   viewpoint : @geometry.Vector,
-  up? : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
+  up~ : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
   look_at? : @geometry.Vector,
   focus? : Double,
 ) -> DrawingViewOutput raise {
@@ -666,7 +683,7 @@ pub(all) suberror FileNotFoundError {
 }
 
 ///|
-pub impl Show for FileNotFoundError with output(self, logger) {
+pub impl Show for FileNotFoundError with fn output(self, logger) {
   match self {
     FileNotFoundError(path) => logger.write_string("FileNotFoundError: " + path)
   }
@@ -686,7 +703,7 @@ pub(all) struct Assembly {
 ///|
 /// A leaf: one shape with no assembly children.
 pub fn Assembly::leaf(shape : &AnyShape) -> Assembly {
-  { shape: Shape::from_any(shape), children: [] }
+  { shape: Shape::from_any(shape), children: [], }
 }
 
 ///|
@@ -694,7 +711,7 @@ pub fn Assembly::leaf(shape : &AnyShape) -> Assembly {
 /// color=...)`), placed at `location`.
 pub fn Assembly::new(
   children : Array[Assembly],
-  label? : String = "",
+  label~ : String = "",
   color? : @geometry.Color,
   location? : @geometry.Location,
 ) -> Assembly raise OcctError {
@@ -707,10 +724,10 @@ pub fn Assembly::new(
     Some(loc) => check(raw_located(raw, loc_parts(loc)))
     None => raw
   }
-  let compound : Compound = { data: ShapeData::new(raw) }
+  let compound : Compound = { data: ShapeData::new(raw), }
   compound.set_label(label)
   compound.set_color(color)
-  { shape: Compound(compound), children }
+  { shape: Compound(compound), children, }
 }
 
 ///|
@@ -742,9 +759,9 @@ pub fn Assembly::location(self : Assembly) -> @geometry.Location {
 ///|
 /// The nodes in pre-order with the index of each one's parent (-1 for the
 /// first), as build123d's `PreOrderIter`.
-pub fn Assembly::pre_order(self : Assembly) -> Array[(Assembly, Int)] {
+pub fn Assembly::pre_order(self : Assembly) -> Array[(Assembly, Int32)] {
   let out = []
-  fn walk(node : Assembly, parent : Int) {
+  fn walk(node : Assembly, parent : Int32) {
     let index = out.length()
     out.push((node, parent))
     for child in node.children {
@@ -766,7 +783,10 @@ pub fn Shape::from_any(shape : &AnyShape) -> Shape {
 /// The shape mapped by the affine transformation `matrix` (three rows of
 /// four: the linear part, then the translation). Similarities keep the
 /// curve types; non-uniform scales go through BRepBuilderAPI_GTransform.
-pub fn io_affine_transform(shape : &AnyShape, matrix : Array[Double]) -> Shape raise {
+pub fn io_affine_transform(
+  shape : &AnyShape,
+  matrix : Array[Double],
+) -> Shape raise {
   if matrix.length() != 12 {
     raise @geometry.ValueError("affine_transform: 12 values expected")
   }

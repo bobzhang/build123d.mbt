@@ -142,6 +142,28 @@ pub fn LineType::definition(Self) -> (String, Array[Double])
 pub fn LineType::value(Self) -> String
 pub impl Show for LineType
 
+pub struct Mesher {
+  // private fields
+}
+pub fn Mesher::add_assembly(Self, @topology.Assembly, linear_deflection? : Double, angular_deflection? : Double, mesh_type? : @enums.MeshType, part_number? : String, uuid_value? : String) -> Unit raise
+pub fn Mesher::add_code_to_metadata(Self, String, String) -> Unit
+pub fn Mesher::add_meta_data(Self, String, String, String, String, Bool) -> Unit
+pub fn Mesher::add_shape(Self, &@topology.AnyShape, linear_deflection? : Double, angular_deflection? : Double, mesh_type? : @enums.MeshType, part_number? : String, uuid_value? : String) -> Unit raise
+pub fn Mesher::add_shapes(Self, Array[&@topology.AnyShape], linear_deflection? : Double, angular_deflection? : Double, mesh_type? : @enums.MeshType, part_number? : String, uuid_value? : String) -> Unit raise
+pub fn Mesher::get_mesh_properties(Self) -> Array[Map[String, String]]
+pub fn Mesher::get_meta_data(Self) -> Array[Map[String, String]]
+pub fn Mesher::get_meta_data_by_key(Self, String, String) -> Map[String, String] raise
+pub fn Mesher::library_version(Self) -> String
+pub fn Mesher::mesh_count(Self) -> Int32
+pub fn Mesher::mesh_vertices(Self) -> Array[Array[@geometry.Vector]]
+pub fn Mesher::model_unit(Self) -> @enums.MeasureUnit
+pub fn Mesher::new(unit? : @enums.MeasureUnit) -> Self
+pub fn Mesher::read(Self, String) -> Array[@topology.Shape] raise
+pub fn Mesher::triangle_counts(Self) -> Array[Int32]
+pub fn Mesher::vertex_counts(Self) -> Array[Int32]
+pub fn Mesher::warnings(Self) -> Array[String]
+pub fn Mesher::write(Self, String) -> Unit raise
+
 // Type aliases
 
 // Traits

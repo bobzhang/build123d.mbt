@@ -95,7 +95,7 @@ pub fn LineType::value(self : LineType) -> String {
 }
 
 ///|
-pub impl Show for LineType with output(self, logger) {
+pub impl Show for LineType with fn output(self, logger) {
   logger.write_string("<LineType.\{self.value()}>")
 }
 
@@ -115,7 +115,7 @@ pub(all) enum ColorIndex {
 }
 
 ///|
-pub fn ColorIndex::value(self : ColorIndex) -> Int {
+pub fn ColorIndex::value(self : ColorIndex) -> Int32 {
   match self {
     Red => 1
     Yellow => 2
@@ -299,10 +299,7 @@ pub fn LineType::definition(self : LineType) -> (String, Array[Double]) {
         ansi_pattern([2.5, -0.5, 0.5, -0.5, 0.5, -0.5]),
       )
     IsoDash =>
-      (
-        "ISO dash __ __ __ __ __ __ __ __ __ __ __ __ __",
-        iso_pattern([12, -3]),
-      )
+      ("ISO dash __ __ __ __ __ __ __ __ __ __ __ __ __", iso_pattern([12, -3]))
     IsoDashSpace =>
       (
         "ISO dash space __    __    __    __    __    __",
@@ -324,10 +321,7 @@ pub fn LineType::definition(self : LineType) -> (String, Array[Double]) {
         iso_pattern([24, -3, 0, -3, 0, -3, 0, -3]),
       )
     IsoDot =>
-      (
-        "ISO dot . . . . . . . . . . . . . . . . . . . . ",
-        iso_pattern([0, -3]),
-      )
+      ("ISO dot . . . . . . . . . . . . . . . . . . . . ", iso_pattern([0, -3]))
     IsoLongDashShortDash =>
       (
         "ISO long-dash short-dash ____ __ ____ __ ____ _",
@@ -406,7 +400,7 @@ pub let default_line_weight : Double = 0.09
 
 ///|
 priv struct EdgeData {
-  kind : Int // GeomAbs_CurveType: 0 line, 1 circle, 2 ellipse, else spline
+  kind : Int32 // GeomAbs_CurveType: 0 line, 1 circle, 2 ellipse, else spline
   reversed : Bool
   length : Double
   closed : Bool // the curve's IsClosed
@@ -424,9 +418,9 @@ priv struct EdgeData {
 }
 
 ///|
-fn edge_data(edge : @topology.Edge, mode : Int) -> EdgeData raise {
+fn edge_data(edge : @topology.Edge, mode : Int32) -> EdgeData raise {
   let d = edge.io_export_data(mode)
-  let vec = fn(i : Int) { @geometry.Vector::new(d[i], d[i + 1], d[i + 2]) }
+  let vec = fn(i : Int32) { @geometry.Vector::new(d[i], d[i + 1], d[i + 2]) }
   {
     kind: d[0].to_int(),
     reversed: d[1] != 0.0,
@@ -489,9 +483,9 @@ pub struct Drawing {
 pub fn Drawing::new(
   shape : &@topology.AnyShape,
   look_at? : @geometry.Vector,
-  look_from? : @geometry.Vector = @geometry.Vector::new(1, -1, 1),
-  look_up? : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
-  with_hidden? : Bool = true,
+  look_from~ : @geometry.Vector = @geometry.Vector::new(1, -1, 1),
+  look_up~ : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
+  with_hidden~ : Bool = true,
   focus? : Double,
 ) -> Drawing raise {
   let shape = @topology.Shape::from_any(shape)
@@ -518,7 +512,11 @@ pub fn Drawing::new(
   ]
   let (visible, hidden) = @topology.io_hlr(shape, params, 0)
   {
-    visible_lines: @topology.Compound::new(visible.map(e => (e : &@topology.AnyShape))),
-    hidden_lines: @topology.Compound::new(hidden.map(e => (e : &@topology.AnyShape))),
+    visible_lines: @topology.Compound::new(
+      visible.map(e => (e : &@topology.AnyShape)),
+    ),
+    hidden_lines: @topology.Compound::new(
+      hidden.map(e => (e : &@topology.AnyShape)),
+    ),
   }
 }

@@ -20,7 +20,7 @@ priv struct XmlElement {
 
 ///|
 fn XmlElement::new(tag : String, attrs : Array[(String, String)]) -> XmlElement {
-  { tag, attrs, children: [] }
+  { tag, attrs, children: [], }
 }
 
 ///|
@@ -68,7 +68,7 @@ fn escape_attrib(s : String) -> String {
 fn XmlElement::write_to(
   self : XmlElement,
   out : StringBuilder,
-  level : Int,
+  level : Int32,
 ) -> Unit {
   out.write_string("<" + self.tag)
   for a in self.attrs {
@@ -205,9 +205,9 @@ pub struct ExportSVG {
   scale : Double
   margin : Double
   fit_to_stroke : Bool
-  precision : Int
+  precision : Int32
   dot_length : Double
-  priv mut non_planar_point_count : Int
+  priv mut non_planar_point_count : Int32
   priv layers : Array[SvgLayer]
   priv mut bounds : @geometry.BoundBox?
 }
@@ -217,16 +217,16 @@ pub struct ExportSVG {
 /// line_color, line_weight, line_type, dot_length)`. `unit` must be MM, CM
 /// or IN; `dot_length` is in tenths of an inch (see DotLength).
 pub fn ExportSVG::new(
-  unit? : @enums.MeasureUnit = MM,
-  scale? : Double = 1.0,
-  margin? : Double = 0.0,
-  fit_to_stroke? : Bool = true,
-  precision? : Int = 6,
+  unit~ : @enums.MeasureUnit = MM,
+  scale~ : Double = 1.0,
+  margin~ : Double = 0.0,
+  fit_to_stroke~ : Bool = true,
+  precision~ : Int32 = 6,
   fill_color? : @geometry.Color?,
   line_color? : @geometry.Color?,
-  line_weight? : Double = default_line_weight,
-  line_type? : LineType = Continuous,
-  dot_length? : Double = DotLength::InkscapeCompat.value(),
+  line_weight~ : Double = default_line_weight,
+  line_type~ : LineType = Continuous,
+  dot_length~ : Double = DotLength::InkscapeCompat.value(),
 ) -> ExportSVG raise {
   if unit_string(unit) is None {
     raise value_error("Invalid unit.  Supported units are mm, cm, in.")
@@ -257,7 +257,7 @@ fn unit_string(unit : @enums.MeasureUnit) -> String? {
 
 ///|
 /// Points found off the XY plane by the last `add_shape`.
-pub fn ExportSVG::non_planar_point_count(self : ExportSVG) -> Int {
+pub fn ExportSVG::non_planar_point_count(self : ExportSVG) -> Int32 {
   self.non_planar_point_count
 }
 
@@ -270,8 +270,8 @@ pub fn ExportSVG::add_layer(
   name : String,
   fill_color? : @geometry.Color?,
   line_color? : @geometry.Color?,
-  line_weight? : Double = default_line_weight,
-  line_type? : LineType = Continuous,
+  line_weight~ : Double = default_line_weight,
+  line_type~ : LineType = Continuous,
 ) -> ExportSVG raise {
   if self.layers.iter().any(l => l.name == name) {
     raise value_error("Duplicate layer name '\{name}'.")
@@ -309,8 +309,8 @@ fn ExportSVG::layer(self : ExportSVG, name : String) -> SvgLayer raise {
 pub fn ExportSVG::add_shape(
   self : ExportSVG,
   shape : &@topology.AnyShape,
-  layer? : String = "",
-  reverse_wires? : Bool = false,
+  layer~ : String = "",
+  reverse_wires~ : Bool = false,
 ) -> Unit raise {
   let l = self.layer(layer)
   self.add_single_shape(@topology.Shape::from_any(shape), l, reverse_wires)
@@ -321,8 +321,8 @@ pub fn ExportSVG::add_shape(
 pub fn ExportSVG::add_shapes(
   self : ExportSVG,
   shapes : Array[&@topology.AnyShape],
-  layer? : String = "",
-  reverse_wires? : Bool = false,
+  layer~ : String = "",
+  reverse_wires~ : Bool = false,
 ) -> Unit raise {
   let l = self.layer(layer)
   for s in shapes {
@@ -363,7 +363,8 @@ fn ExportSVG::add_single_shape(
       XmlElement::new("path", [("d", path_d(segments))])
     }
     match shape_color {
-      Some(c) if !layer.fill_color_override => set_element_color(element, "fill", c)
+      Some(c) if !layer.fill_color_override =>
+        set_element_color(element, "fill", c)
       _ => ()
     }
     elements.push(element)
@@ -372,7 +373,8 @@ fn ExportSVG::add_single_shape(
     guard w is Wire(wire) else { continue }
     let element = self.wire_element(wire, reverse_wires)
     match shape_color {
-      Some(c) if !layer.line_color_override => set_element_color(element, "stroke", c)
+      Some(c) if !layer.line_color_override =>
+        set_element_color(element, "stroke", c)
       _ => ()
     }
     elements.push(element)
@@ -381,7 +383,8 @@ fn ExportSVG::add_single_shape(
     guard e is Edge(edge) else { continue }
     let element = self.edge_element(edge)
     match shape_color {
-      Some(c) if !layer.line_color_override => set_element_color(element, "stroke", c)
+      Some(c) if !layer.line_color_override =>
+        set_element_color(element, "stroke", c)
       _ => ()
     }
     elements.push(element)
@@ -391,7 +394,10 @@ fn ExportSVG::add_single_shape(
 
 ///|
 /// A wire's edges in BRepTools_WireExplorer order, reversed if asked.
-fn wire_edges(wire : @topology.Wire, reverse : Bool) -> Array[@topology.Edge] raise {
+fn wire_edges(
+  wire : @topology.Wire,
+  reverse : Bool,
+) -> Array[@topology.Edge] raise {
   let edges = []
   for s in @topology.io_export_parts(wire, 3) {
     if s is Edge(e) {
@@ -595,7 +601,10 @@ fn ExportSVG::edge_element(
 
 ///|
 /// The dash pattern of a layer's line type, in the document's units.
-fn ExportSVG::stroke_dasharray(self : ExportSVG, layer : SvgLayer) -> Array[String] {
+fn ExportSVG::stroke_dasharray(
+  self : ExportSVG,
+  layer : SvgLayer,
+) -> Array[String] {
   let (_, pattern) = layer.line_type.definition()
   let d = self.dot_length
   let pattern = pattern.copy()
@@ -705,10 +714,7 @@ pub fn ExportSVG::to_svg(self : ExportSVG) -> String raise {
   let svg = XmlElement::new("svg", [
     ("width", "\{r(doc_width)}\{unit}"),
     ("height", "\{r(doc_height)}\{unit}"),
-    (
-      "viewBox",
-      [view_left, view_top, view_width, view_height].map(r).join(" "),
-    ),
+    ("viewBox", [view_left, view_top, view_width, view_height].map(r).join(" ")),
     ("version", "1.1"),
     ("xmlns", "http://www.w3.org/2000/svg"),
   ])
