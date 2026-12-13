@@ -9,20 +9,57 @@ parametric part modelled in MoonBit, with OpenCascade compiled to WebAssembly.
 Like build123d it is built on [OpenCascade](https://dev.opencascade.org) (OCCT), reached through a small C++
 shim. It runs on MoonBit's native target.
 
-**Status: early.** Ported so far:
+**Status:** most of build123d is ported; the rest is in progress.
 
 | build123d | here | state |
 |---|---|---|
 | `geometry.py` (Vector, Axis, Location, Plane, Matrix, BoundBox, Color, ...) | `src/geometry` | complete, checked against OCCT and build123d's tests |
-| `build_enums.py` | `src/enums` | the enums used so far |
-| `topology/` | `src/topology` | all shape types, ShapeList/GroupBy selectors, booleans, placement, measures, solid primitives, fillet, `max_fillet`, chamfer, tessellation, STEP/STL export |
-| `topology/` constructors | `src/topology/make.mbt` | lines, circles, ellipses, arcs, splines, Béziers, helices; wires, polygons, rectangles; faces from wires (with holes); extrude, revolve, loft, sweep |
+| `build_enums.py` | `src/enums` | the enums used by the ported modules |
+| `topology/` (shape_core, zero_d, one_d, two_d, three_d, composite) | `src/topology` | all shape types and their methods: selectors, booleans, split, intersect, offsets, fillets and chamfers (2D and 3D), trimming, projection, surfaces, sweeps, lofts, drafts, tapers, hulls, tessellation |
+| algebra mode: `objects_part.py`, `objects_sketch.py`, `objects_curve.py`, Part/Sketch/Curve, `Pos`/`Rot`, location lists | `src/build123d` | the objects with build123d's names, arguments and defaults; operators `+ - &` |
+| `operations_part.py`, `operations_generic.py`, `operations_sketch.py` | `src/build123d` | extrude (amount, taper, until), revolve, loft, sweep, section, thicken, draft, mirror, offset, split, scale, project, bounding_box, make_face, make_hull, trace |
+| builder mode: `build_part.py`, `build_sketch.py`, `build_line.py` | `src/build123d/builders.mbt` | BuildPart, BuildSketch, BuildLine with modes, locations, workplanes, pending faces/edges and `Select.LAST`/`NEW` selectors |
 
-Still to come: the rest of Edge/Wire/Face/Shell/Solid/Compound operations
-(offset, trim, project, split, ...), the builders (BuildPart, ...),
-algebra-mode objects (Box, Cylinder, ...), joints, importers and drawing.
+Still to come: joints, packing, drafting and text, sheet metal, importers
+and exporters beyond STEP/STL, silhouettes and UV wrapping, constrained
+arcs and lines, and the few objects that depend on them.
 
 ## Example
+
+In algebra mode:
+
+```moonbit
+let hole = Cylinder(5, 10)
+let plate = Box(60, 40, 10)
+  .sub(hole.at(Pos(x=15)))
+  .sub(hole.at(Pos(x=-15)))
+let part = plate
+  .fillet(1.5, plate.edges().group_by(axis=@geometry.Axis::z())[-1].to_array())
+  .add(Cylinder(8, 10).at(Pos(z=10)))
+let bracket = Rectangle(30, 10).extrude(amount=5)
+let holes = Cylinder(1, 20).at_each(GridLocations(10, 10, 2, 2))
+let drilled = Box(30, 30, 5).cut(holes)
+```
+
+In builder mode, the same plate as build123d's `with BuildPart() as p:`:
+
+```moonbit
+let p = BuildPart(b => {
+  b.add(Box(60, 40, 10))
+  b.locate(Locations::points([(15.0, 0.0), (-15.0, 0.0)]), () => {
+    b.sub(Cylinder(5, 10))
+  })
+  ignore(b.fillet(b.edges().group_by(axis=@geometry.Axis::z())[-1].to_array(), 1.5))
+  let top = b.faces().sort_by(@geometry.Axis::z())[-1]
+  ignore(b.sketch(s => s.add(Circle(8)), on=[top.to_plane()]))
+  ignore(b.extrude(amount=10))
+})
+@topology.export_step(p.part(), "part.step")
+```
+
+(inside another package, prefix the names with `@build123d.`.)
+
+The topology layer underneath can be used directly:
 
 ```moonbit
 let plate = @topology.Solid::make_box(60.0, 40.0, 10.0)
@@ -31,18 +68,6 @@ let hole = @topology.Solid::make_cylinder(5.0, 10.0)
 let part = plate.sub([hole]).to_solid().unwrap()
 let top_edges = part.edges().group_by(axis=@geometry.Axis::z())[-1]
 let rounded = part.fillet(1.5, top_edges.to_array())
-@topology.export_step(rounded, "part.step")
-```
-
-From a sketch:
-
-```moonbit
-let v = @geometry.Vector::new
-let outline = @topology.Wire::make_polygon([v(0, 0, 0), v(30, 0, 0), v(30, 10, 0), v(10, 10, 0), v(10, 30, 0), v(0, 30, 0)])
-let bracket = @topology.Solid::extrude(@topology.Face::new(outline), v(0, 0, 5))
-let ring = @topology.Face::new(@topology.Wire::make_circle(3.0), inner_wires=[@topology.Wire::make_circle(2.0)])
-let path = @topology.Wire::new([@topology.Edge::make_line(v(0, 0, 0), v(0, 0, 20))])
-let pipe = @topology.Solid::sweep(ring, path)
 ```
 
 `src/demo/main.mbt` is a longer example that checks its results and
@@ -126,12 +151,28 @@ some of build123d's API changes shape:
   sections are an `Array[&AnyShape]` of wires and vertices. `Edge.close`
   always returns a `Wire`. `sweep` supports `frame`, `normal` and
   `binormal`, not yet `support` or `guide`.
+- Each object (`Box`, `Circle`, `Line`, ...) is its own type, built with
+  build123d's name and labelled arguments: `Box(60, 40, 10, align=Some((Min,
+  Min, Min)))`. Its booleans return the algebra type, so `Box(...).sub(...)`
+  is a `Part`; `+`, `-` and `&` work between two `Part`s (or `Sketch`es),
+  aborting on a kernel failure, while the `add`/`sub`/`intersect` methods
+  raise. `Pos(x=15) * obj` is `obj.at(Pos(x=15))`, and
+  `GridLocations(...) * obj` is `obj.at_each(GridLocations(...))`.
+- Builders take their body as a function, `BuildPart(b => { ... })`, and
+  their operations are methods (`b.extrude(amount=5)`, `b.fillet(edges,
+  r)`); `with Locations(...):` is `b.locate(places, () => { ... })`,
+  `with BuildSketch(plane):` is `b.sketch(s => { ... }, on=[plane])`, and
+  `mode=Mode.SUBTRACT` is `b.sub(obj)` or `b.add(obj, mode=Subtract)`.
+- Operations that find their target through a shape's parent in build123d
+  (`draft`, 2D `fillet`/`chamfer`) take it explicitly.
 - Errors are raised: `ValueError` as in build123d, `OcctError` for failures
   inside OpenCascade.
 
 ## Layout
 
-- `src/geometry`, `src/enums`, `src/topology`: the library.
+- `src/geometry`, `src/enums`, `src/topology`: the library's lower layers;
+  `src/build123d`: the algebra objects, operations and builders.
+  `tools/gen_objects.py` generates the trait plumbing each object shares.
 - `shim/`: the C++ side. `topo_shim.cpp` holds one function per OpenCascade
   operation; `tools/gen_ffi.py` generates its C header, the MoonBit externs
   (`src/topology/ffi.mbt`) and the C glue (`src/topology/stub.c`) from one
