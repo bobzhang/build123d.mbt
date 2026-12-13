@@ -275,3 +275,19 @@ pub fn CounterSinkHole::CounterSinkHole(
   )
   { base: part_object(fused, (0, 0, 0), None) }
 }
+
+///|
+/// The convex hull of `points` as a solid.
+pub fn[P : VectorLike] ConvexPolyhedron::ConvexPolyhedron(
+  points : Array[P],
+  rotation? : (Double, Double, Double) = (0, 0, 0),
+  align? : (@enums.Align, @enums.Align, @enums.Align)? = None,
+) -> ConvexPolyhedron raise {
+  {
+    base: part_object(
+      @topology.Solid::make_convex_hull(vectors(points)),
+      rotation,
+      align,
+    ),
+  }
+}

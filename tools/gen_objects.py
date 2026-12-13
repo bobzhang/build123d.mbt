@@ -26,7 +26,7 @@ OBJECTS = {
     # objects_part.py
     "Box": "Part", "Cone": "Part", "Cylinder": "Part", "Sphere": "Part",
     "Torus": "Part", "Wedge": "Part", "Hole": "Part",
-    "CounterBoreHole": "Part", "CounterSinkHole": "Part",
+    "CounterBoreHole": "Part", "CounterSinkHole": "Part", "ConvexPolyhedron": "Part",
     # objects_sketch.py
     "Circle": "Sketch", "Ellipse": "Sketch", "Polygon": "Sketch",
     "Rectangle": "Sketch", "RectangleRounded": "Sketch", "RegularPolygon": "Sketch", "Trapezoid": "Sketch",
@@ -38,8 +38,9 @@ OBJECTS = {
     "ThreePointArc": "Edge", "CenterArc": "Edge", "RadiusArc": "Edge",
     "SagittaArc": "Edge", "TangentArc": "Edge", "JernArc": "Edge",
     "PolarLine": "Edge", "Helix": "Edge", "EllipticalCenterArc": "Edge",
+    "BSpline": "Edge", "ParabolicCenterArc": "Edge", "HyperbolicCenterArc": "Edge",
     # objects_curve.py: wires
-    "Polyline": "Wire",
+    "Polyline": "Wire", "FilletPolyline": "Wire",
 }
 
 # What each base contributes.

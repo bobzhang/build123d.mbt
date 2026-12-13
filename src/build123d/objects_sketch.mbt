@@ -325,3 +325,104 @@ pub fn RectangleRounded::RectangleRounded(
   let face = face.fillet_2d(radius, face.vertices().to_array())
   { base: sketch_object(face, rotation, align) }
 }
+
+///|
+/// A slot around `curve` (an Edge or Wire), `height` wide.
+pub fn SlotCurve::SlotCurve(
+  curve : &@topology.AnyShape,
+  height : Double,
+  rotation? : Double = 0.0,
+) -> SlotCurve raise {
+  let wire = match shape(curve) {
+    Wire(w) => w
+    other => @topology.Wire::new(other.edges().to_array())
+  }
+  let outline = wire.offset_2d(height / 2.0)
+  let face = @topology.Face::new(outline.wires()[0])
+  { base: sketch_object(face, rotation, None) }
+}
+
+///|
+/// build123d's deprecated `SlotArc`: a SlotCurve round an arc.
+pub fn SlotArc::SlotArc(
+  arc : &@topology.AnyShape,
+  height : Double,
+  rotation? : Double = 0.0,
+) -> SlotArc raise {
+  { base: SlotCurve::SlotCurve(arc, height, rotation~).sketch() }
+}
+
+///|
+/// A slot centred on `center` reaching to `point` at one end.
+pub fn[P : VectorLike] SlotCenterPoint::SlotCenterPoint(
+  center : P,
+  point : P,
+  height : Double,
+  rotation? : Double = 0.0,
+) -> SlotCenterPoint raise {
+  let c = center.to_vector()
+  let p = point.to_vector()
+  let half = p - c
+  if half.length() <= 0.0 {
+    raise @geometry.ValueError(
+      "Distance between center and point must be greater than 0 Got: distance = \{half.length()} (computed)",
+    )
+  }
+  let wire = @topology.Wire::new([
+    @topology.Edge::make_line(p, c),
+    @topology.Edge::make_line(c, c - half),
+  ])
+  let face = @topology.Face::new(wire.offset_2d(height / 2.0).wires()[0])
+  { base: sketch_object(face, rotation, None) }
+}
+
+///|
+/// A slot whose end centres are `center_separation` apart.
+pub fn SlotCenterToCenter::SlotCenterToCenter(
+  center_separation : Double,
+  height : Double,
+  rotation? : Double = 0.0,
+) -> SlotCenterToCenter raise {
+  if center_separation < 0.0 {
+    raise @geometry.ValueError(
+      "Requires center_separation > 0. Got: center_separation=\{center_separation}",
+    )
+  }
+  let face = if center_separation > 0.0 {
+    slot_face(center_separation / 2.0, height)
+  } else {
+    Circle::Circle(height / 2.0).faces()[0]
+  }
+  { base: sketch_object(face, rotation, None) }
+}
+
+///|
+/// A slot `width` long overall and `height` wide.
+pub fn SlotOverall::SlotOverall(
+  width : Double,
+  height : Double,
+  rotation? : Double = 0.0,
+  align? : (@enums.Align, @enums.Align)? = Some(center2),
+) -> SlotOverall raise {
+  if width < height {
+    raise @geometry.ValueError(
+      "Slot requires that width > height. Got: width=\{width}, height=\{height}",
+    )
+  }
+  let face = if width > height {
+    slot_face(width / 2.0 - height / 2.0, height)
+  } else {
+    Circle::Circle(width / 2.0).faces()[0]
+  }
+  { base: sketch_object(face, rotation, align) }
+}
+
+///|
+/// A slot round the line from -half to +half along x.
+fn slot_face(half : Double, height : Double) -> @topology.Face raise {
+  let wire = @topology.Wire::new([
+    @topology.Edge::make_line(v3(-half, 0, 0), v3(0, 0, 0)),
+    @topology.Edge::make_line(v3(0, 0, 0), v3(half, 0, 0)),
+  ])
+  @topology.Face::new(wire.offset_2d(height / 2.0).wires()[0])
+}

@@ -43,6 +43,115 @@ pub fn trace(Array[&@topology.AnyShape], line_width? : Double) -> Sketch raise
 // Errors
 
 // Types and methods
+pub struct BSpline {
+  // private fields
+}
+pub fn[P : VectorLike] BSpline::BSpline(Array[P], Array[Double], Int32, weights? : Array[Double], periodic? : Bool) -> Self raise
+pub fn BSpline::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
+pub fn BSpline::area(Self) -> Double
+pub fn BSpline::as_edge(Self) -> @topology.Edge
+pub fn BSpline::as_shape(Self) -> @topology.Shape
+pub fn BSpline::at(Self, &Placement) -> Self raise
+pub fn[L : Places] BSpline::at_each(Self, L) -> Array[Self] raise
+pub fn BSpline::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn BSpline::center(Self) -> @geometry.Vector raise
+pub fn BSpline::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
+pub fn BSpline::class_type(Self) -> @topology.ShapeType
+pub fn BSpline::clean(Self) -> Self
+pub fn BSpline::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn BSpline::color(Self) -> @geometry.Color?
+pub fn BSpline::common_plane(Self, lines? : Array[&@topology.AnyShape], tolerance? : Double) -> @geometry.Plane? raise
+pub fn BSpline::compound(Self) -> @topology.Compound raise
+pub fn BSpline::compounds(Self) -> @topology.ShapeList[@topology.Compound] raise
+pub fn BSpline::compute_volume(Self) -> Double raise
+pub fn BSpline::convexity(Self) -> @enums.Convexity raise
+pub fn BSpline::curvature_comb(Self, count? : Int32, max_tooth_size? : Double) -> @topology.ShapeList[@topology.Edge] raise
+pub fn BSpline::cut(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
+pub fn BSpline::derivative_at(Self, Double, order? : Int32, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn BSpline::derivative_at_point(Self, @geometry.Vector, order? : Int32) -> @geometry.Vector raise
+pub fn BSpline::dim(Self) -> Int32?
+pub fn BSpline::distance(Self, &@topology.AnyShape) -> Double raise
+pub fn BSpline::distance_to(Self, &@topology.AnyShape) -> Double raise
+pub fn BSpline::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn BSpline::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn BSpline::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
+pub fn BSpline::edge(Self) -> @topology.Edge raise
+pub fn BSpline::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
+pub fn BSpline::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn BSpline::end_point(Self) -> @geometry.Vector raise
+pub fn BSpline::face(Self) -> @topology.Face raise
+pub fn BSpline::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn BSpline::fix(Self) -> Self raise
+pub fn BSpline::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
+pub fn BSpline::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
+pub fn BSpline::geom_type(Self) -> @enums.GeomType raise
+pub fn BSpline::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
+pub fn BSpline::hash_code(Self) -> Int64
+pub fn BSpline::is_closed(Self) -> Bool raise
+pub fn BSpline::is_empty(Self) -> Bool
+pub fn BSpline::is_equal(Self, &@topology.AnyShape) -> Bool
+pub fn BSpline::is_forward(Self) -> Bool raise
+pub fn BSpline::is_interior(Self) -> Bool raise
+pub fn BSpline::is_same(Self, &@topology.AnyShape) -> Bool
+pub fn BSpline::is_valid(Self) -> Bool
+pub fn BSpline::label(Self) -> String
+pub fn BSpline::length(Self) -> Double
+pub fn BSpline::locate(Self, @geometry.Location) -> Self
+pub fn BSpline::located(Self, @geometry.Location) -> Self raise
+pub fn BSpline::location(Self) -> @geometry.Location raise
+pub fn BSpline::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
+pub fn BSpline::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn BSpline::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn BSpline::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn BSpline::move_by(Self, @geometry.Location) -> Self
+pub fn BSpline::moved(Self, @geometry.Location) -> Self raise
+pub fn BSpline::normal(Self) -> @geometry.Vector raise
+pub fn BSpline::offset_2d(Self, Double, kind? : @enums.Kind, side? : @enums.Side, closed? : Bool, plane? : @geometry.Plane, as_bspline? : Bool) -> @topology.Shape raise
+pub fn BSpline::order(Self) -> Double
+pub fn BSpline::orientation(Self) -> @geometry.Vector raise
+pub fn BSpline::param_at(Self, Double) -> Double raise
+pub fn BSpline::param_at_point(Self, @geometry.Vector, normalize? : Bool) -> Double raise
+pub fn BSpline::perpendicular_line(Self, Double, Double, plane? : @geometry.Plane) -> @topology.Edge raise
+pub fn BSpline::position(Self) -> @geometry.Vector raise
+pub fn BSpline::position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn BSpline::positions(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, deflection? : Double) -> Array[@geometry.Vector] raise
+pub fn BSpline::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn BSpline::radius(Self) -> Double raise
+pub fn BSpline::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn BSpline::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn BSpline::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn BSpline::set_color(Self, @geometry.Color?) -> Unit
+pub fn BSpline::set_label(Self, String) -> Unit
+pub fn BSpline::set_location(Self, @geometry.Location) -> Unit
+pub fn BSpline::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn BSpline::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn BSpline::shape_data(Self) -> @topology.ShapeData
+pub fn BSpline::shape_type(Self) -> @topology.ShapeType
+pub fn BSpline::shell(Self) -> @topology.Shell raise
+pub fn BSpline::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn BSpline::solid(Self) -> @topology.Solid raise
+pub fn BSpline::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn BSpline::start_point(Self) -> @geometry.Vector raise
+pub fn BSpline::static_moments(Self) -> (Double, Double, Double) raise
+pub fn BSpline::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
+pub fn BSpline::tangent_angle_at(Self, location_param? : Double, position_mode? : @enums.PositionMode, plane? : @geometry.Plane) -> Double raise
+pub fn BSpline::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn BSpline::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
+pub fn BSpline::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn BSpline::topo_owner(Self) -> @topology.Shape?
+pub fn BSpline::topo_parent(Self) -> @topology.Shape?
+pub fn BSpline::translate(Self, @geometry.Vector) -> Self raise
+pub fn BSpline::trim(Self, Double, Double) -> Self raise
+pub fn BSpline::vertex(Self) -> @topology.Vertex raise
+pub fn BSpline::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn BSpline::volume(Self) -> Double
+pub fn BSpline::wire(Self) -> @topology.Wire raise
+pub fn BSpline::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub impl @topology.AnyShape for BSpline
+pub impl @topology.Mixin1D for BSpline
+pub impl @topology.ShapeLike for BSpline
+pub impl Show for BSpline
+
 pub struct Bezier {
   // private fields
 }
@@ -592,6 +701,92 @@ pub impl @topology.Mixin3D for Cone
 pub impl @topology.ShapeLike for Cone
 pub impl Show for Cone
 
+pub struct ConvexPolyhedron {
+  // private fields
+}
+pub fn[P : VectorLike] ConvexPolyhedron::ConvexPolyhedron(Array[P], rotation? : (Double, Double, Double), align? : (@enums.Align, @enums.Align, @enums.Align)?) -> Self raise
+pub fn ConvexPolyhedron::add(Self, &@topology.AnyShape) -> Part raise
+pub fn ConvexPolyhedron::area(Self) -> Double
+pub fn ConvexPolyhedron::as_shape(Self) -> @topology.Shape
+pub fn ConvexPolyhedron::at(Self, &Placement) -> Self raise
+pub fn[L : Places] ConvexPolyhedron::at_each(Self, L) -> Array[Self] raise
+pub fn ConvexPolyhedron::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn ConvexPolyhedron::center(Self) -> @geometry.Vector raise
+pub fn ConvexPolyhedron::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
+pub fn ConvexPolyhedron::chamfer(Self, Double, Array[@topology.Edge], length2? : Double, face? : @topology.Face) -> Self raise
+pub fn ConvexPolyhedron::class_type(Self) -> @topology.ShapeType
+pub fn ConvexPolyhedron::clean(Self) -> Self
+pub fn ConvexPolyhedron::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn ConvexPolyhedron::color(Self) -> @geometry.Color?
+pub fn ConvexPolyhedron::compound(Self) -> @topology.Compound raise
+pub fn ConvexPolyhedron::compounds(Self) -> @topology.ShapeList[@topology.Compound] raise
+pub fn ConvexPolyhedron::compute_volume(Self) -> Double raise
+pub fn[T : @topology.AnyShape] ConvexPolyhedron::cut(Self, Array[T]) -> Part raise
+pub fn ConvexPolyhedron::dim(Self) -> Int32?
+pub fn ConvexPolyhedron::distance(Self, &@topology.AnyShape) -> Double raise
+pub fn ConvexPolyhedron::distance_to(Self, &@topology.AnyShape) -> Double raise
+pub fn ConvexPolyhedron::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn ConvexPolyhedron::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn ConvexPolyhedron::edge(Self) -> @topology.Edge raise
+pub fn ConvexPolyhedron::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
+pub fn ConvexPolyhedron::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn ConvexPolyhedron::face(Self) -> @topology.Face raise
+pub fn ConvexPolyhedron::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn ConvexPolyhedron::fillet(Self, Double, Array[@topology.Edge]) -> Self raise
+pub fn ConvexPolyhedron::fix(Self) -> Self raise
+pub fn[T : @topology.AnyShape] ConvexPolyhedron::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Part raise
+pub fn ConvexPolyhedron::geom_type(Self) -> @enums.GeomType raise
+pub fn ConvexPolyhedron::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
+pub fn ConvexPolyhedron::hash_code(Self) -> Int64
+pub fn ConvexPolyhedron::intersect(Self, &@topology.AnyShape) -> Part raise
+pub fn ConvexPolyhedron::is_empty(Self) -> Bool
+pub fn ConvexPolyhedron::is_equal(Self, &@topology.AnyShape) -> Bool
+pub fn ConvexPolyhedron::is_same(Self, &@topology.AnyShape) -> Bool
+pub fn ConvexPolyhedron::is_valid(Self) -> Bool
+pub fn ConvexPolyhedron::label(Self) -> String
+pub fn ConvexPolyhedron::locate(Self, @geometry.Location) -> Self
+pub fn ConvexPolyhedron::located(Self, @geometry.Location) -> Self raise
+pub fn ConvexPolyhedron::location(Self) -> @geometry.Location raise
+pub fn ConvexPolyhedron::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn ConvexPolyhedron::max_fillet(Self, Array[@topology.Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
+pub fn ConvexPolyhedron::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn ConvexPolyhedron::move_by(Self, @geometry.Location) -> Self
+pub fn ConvexPolyhedron::moved(Self, @geometry.Location) -> Self raise
+pub fn ConvexPolyhedron::order(Self) -> Double
+pub fn ConvexPolyhedron::orientation(Self) -> @geometry.Vector raise
+pub fn ConvexPolyhedron::part(Self) -> Part
+pub fn ConvexPolyhedron::position(Self) -> @geometry.Vector raise
+pub fn ConvexPolyhedron::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn ConvexPolyhedron::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn ConvexPolyhedron::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn ConvexPolyhedron::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn ConvexPolyhedron::set_color(Self, @geometry.Color?) -> Unit
+pub fn ConvexPolyhedron::set_label(Self, String) -> Unit
+pub fn ConvexPolyhedron::set_location(Self, @geometry.Location) -> Unit
+pub fn ConvexPolyhedron::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn ConvexPolyhedron::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn ConvexPolyhedron::shape_data(Self) -> @topology.ShapeData
+pub fn ConvexPolyhedron::shape_type(Self) -> @topology.ShapeType
+pub fn ConvexPolyhedron::shell(Self) -> @topology.Shell raise
+pub fn ConvexPolyhedron::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn ConvexPolyhedron::solid(Self) -> @topology.Solid raise
+pub fn ConvexPolyhedron::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn ConvexPolyhedron::static_moments(Self) -> (Double, Double, Double) raise
+pub fn ConvexPolyhedron::sub(Self, &@topology.AnyShape) -> Part raise
+pub fn ConvexPolyhedron::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn ConvexPolyhedron::topo_owner(Self) -> @topology.Shape?
+pub fn ConvexPolyhedron::topo_parent(Self) -> @topology.Shape?
+pub fn ConvexPolyhedron::translate(Self, @geometry.Vector) -> Self raise
+pub fn ConvexPolyhedron::vertex(Self) -> @topology.Vertex raise
+pub fn ConvexPolyhedron::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn ConvexPolyhedron::volume(Self) -> Double
+pub fn ConvexPolyhedron::wire(Self) -> @topology.Wire raise
+pub fn ConvexPolyhedron::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub impl @topology.AnyShape for ConvexPolyhedron
+pub impl @topology.Mixin3D for ConvexPolyhedron
+pub impl @topology.ShapeLike for ConvexPolyhedron
+pub impl Show for ConvexPolyhedron
+
 pub struct CounterBoreHole {
   // private fields
 }
@@ -805,6 +1000,7 @@ pub fn Curve::is_equal(Self, &@topology.AnyShape) -> Bool
 pub fn Curve::is_same(Self, &@topology.AnyShape) -> Bool
 pub fn Curve::is_valid(Self) -> Bool
 pub fn Curve::label(Self) -> String
+pub fn Curve::length(Self) -> Double raise
 pub fn Curve::locate(Self, @geometry.Location) -> Self
 pub fn Curve::located(Self, @geometry.Location) -> Self raise
 pub fn Curve::location(Self) -> @geometry.Location raise
@@ -1127,6 +1323,115 @@ pub impl @topology.Mixin1D for EllipticalCenterArc
 pub impl @topology.ShapeLike for EllipticalCenterArc
 pub impl Show for EllipticalCenterArc
 
+pub struct FilletPolyline {
+  // private fields
+}
+pub fn[P : VectorLike] FilletPolyline::FilletPolyline(Array[P], Array[Double], close? : Bool) -> Self raise
+pub fn FilletPolyline::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
+pub fn FilletPolyline::area(Self) -> Double
+pub fn FilletPolyline::as_shape(Self) -> @topology.Shape
+pub fn FilletPolyline::as_wire(Self) -> @topology.Wire
+pub fn FilletPolyline::at(Self, &Placement) -> Self raise
+pub fn[L : Places] FilletPolyline::at_each(Self, L) -> Array[Self] raise
+pub fn FilletPolyline::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn FilletPolyline::center(Self) -> @geometry.Vector raise
+pub fn FilletPolyline::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
+pub fn FilletPolyline::class_type(Self) -> @topology.ShapeType
+pub fn FilletPolyline::clean(Self) -> Self
+pub fn FilletPolyline::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn FilletPolyline::color(Self) -> @geometry.Color?
+pub fn FilletPolyline::common_plane(Self, lines? : Array[&@topology.AnyShape], tolerance? : Double) -> @geometry.Plane? raise
+pub fn FilletPolyline::compound(Self) -> @topology.Compound raise
+pub fn FilletPolyline::compounds(Self) -> @topology.ShapeList[@topology.Compound] raise
+pub fn FilletPolyline::compute_volume(Self) -> Double raise
+pub fn FilletPolyline::convexity(Self) -> @enums.Convexity raise
+pub fn FilletPolyline::curvature_comb(Self, count? : Int32, max_tooth_size? : Double) -> @topology.ShapeList[@topology.Edge] raise
+pub fn FilletPolyline::cut(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
+pub fn FilletPolyline::derivative_at(Self, Double, order? : Int32, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn FilletPolyline::derivative_at_point(Self, @geometry.Vector, order? : Int32) -> @geometry.Vector raise
+pub fn FilletPolyline::dim(Self) -> Int32?
+pub fn FilletPolyline::distance(Self, &@topology.AnyShape) -> Double raise
+pub fn FilletPolyline::distance_to(Self, &@topology.AnyShape) -> Double raise
+pub fn FilletPolyline::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn FilletPolyline::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn FilletPolyline::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
+pub fn FilletPolyline::edge(Self) -> @topology.Edge raise
+pub fn FilletPolyline::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
+pub fn FilletPolyline::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn FilletPolyline::end_point(Self) -> @geometry.Vector raise
+pub fn FilletPolyline::face(Self) -> @topology.Face raise
+pub fn FilletPolyline::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn FilletPolyline::fix(Self) -> Self raise
+pub fn FilletPolyline::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
+pub fn FilletPolyline::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
+pub fn FilletPolyline::geom_type(Self) -> @enums.GeomType raise
+pub fn FilletPolyline::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
+pub fn FilletPolyline::hash_code(Self) -> Int64
+pub fn FilletPolyline::is_closed(Self) -> Bool raise
+pub fn FilletPolyline::is_empty(Self) -> Bool
+pub fn FilletPolyline::is_equal(Self, &@topology.AnyShape) -> Bool
+pub fn FilletPolyline::is_forward(Self) -> Bool raise
+pub fn FilletPolyline::is_interior(Self) -> Bool raise
+pub fn FilletPolyline::is_same(Self, &@topology.AnyShape) -> Bool
+pub fn FilletPolyline::is_valid(Self) -> Bool
+pub fn FilletPolyline::label(Self) -> String
+pub fn FilletPolyline::length(Self) -> Double
+pub fn FilletPolyline::locate(Self, @geometry.Location) -> Self
+pub fn FilletPolyline::located(Self, @geometry.Location) -> Self raise
+pub fn FilletPolyline::location(Self) -> @geometry.Location raise
+pub fn FilletPolyline::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
+pub fn FilletPolyline::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn FilletPolyline::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn FilletPolyline::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn FilletPolyline::move_by(Self, @geometry.Location) -> Self
+pub fn FilletPolyline::moved(Self, @geometry.Location) -> Self raise
+pub fn FilletPolyline::normal(Self) -> @geometry.Vector raise
+pub fn FilletPolyline::offset_2d(Self, Double, kind? : @enums.Kind, side? : @enums.Side, closed? : Bool, plane? : @geometry.Plane, as_bspline? : Bool) -> @topology.Shape raise
+pub fn FilletPolyline::order(Self) -> Double
+pub fn FilletPolyline::orientation(Self) -> @geometry.Vector raise
+pub fn FilletPolyline::param_at(Self, Double) -> Double raise
+pub fn FilletPolyline::param_at_point(Self, @geometry.Vector, normalize? : Bool) -> Double raise
+pub fn FilletPolyline::perpendicular_line(Self, Double, Double, plane? : @geometry.Plane) -> @topology.Edge raise
+pub fn FilletPolyline::position(Self) -> @geometry.Vector raise
+pub fn FilletPolyline::position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn FilletPolyline::positions(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, deflection? : Double) -> Array[@geometry.Vector] raise
+pub fn FilletPolyline::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn FilletPolyline::radius(Self) -> Double raise
+pub fn FilletPolyline::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn FilletPolyline::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn FilletPolyline::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn FilletPolyline::set_color(Self, @geometry.Color?) -> Unit
+pub fn FilletPolyline::set_label(Self, String) -> Unit
+pub fn FilletPolyline::set_location(Self, @geometry.Location) -> Unit
+pub fn FilletPolyline::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn FilletPolyline::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn FilletPolyline::shape_data(Self) -> @topology.ShapeData
+pub fn FilletPolyline::shape_type(Self) -> @topology.ShapeType
+pub fn FilletPolyline::shell(Self) -> @topology.Shell raise
+pub fn FilletPolyline::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn FilletPolyline::solid(Self) -> @topology.Solid raise
+pub fn FilletPolyline::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn FilletPolyline::start_point(Self) -> @geometry.Vector raise
+pub fn FilletPolyline::static_moments(Self) -> (Double, Double, Double) raise
+pub fn FilletPolyline::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
+pub fn FilletPolyline::tangent_angle_at(Self, location_param? : Double, position_mode? : @enums.PositionMode, plane? : @geometry.Plane) -> Double raise
+pub fn FilletPolyline::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn FilletPolyline::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
+pub fn FilletPolyline::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn FilletPolyline::topo_owner(Self) -> @topology.Shape?
+pub fn FilletPolyline::topo_parent(Self) -> @topology.Shape?
+pub fn FilletPolyline::translate(Self, @geometry.Vector) -> Self raise
+pub fn FilletPolyline::trim(Self, Double, Double) -> Self raise
+pub fn FilletPolyline::vertex(Self) -> @topology.Vertex raise
+pub fn FilletPolyline::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn FilletPolyline::volume(Self) -> Double
+pub fn FilletPolyline::wire(Self) -> @topology.Wire raise
+pub fn FilletPolyline::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub impl @topology.AnyShape for FilletPolyline
+pub impl @topology.Mixin1D for FilletPolyline
+pub impl @topology.ShapeLike for FilletPolyline
+pub impl Show for FilletPolyline
+
 pub struct GridLocations {
   locs : Array[@geometry.Location]
   size : @geometry.Vector
@@ -1340,6 +1645,115 @@ pub impl @topology.AnyShape for Hole
 pub impl @topology.Mixin3D for Hole
 pub impl @topology.ShapeLike for Hole
 pub impl Show for Hole
+
+pub struct HyperbolicCenterArc {
+  // private fields
+}
+pub fn[P : VectorLike] HyperbolicCenterArc::HyperbolicCenterArc(P, Double, Double, start_angle? : Double, arc_size? : Double, rotation? : Double) -> Self raise
+pub fn HyperbolicCenterArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
+pub fn HyperbolicCenterArc::area(Self) -> Double
+pub fn HyperbolicCenterArc::as_edge(Self) -> @topology.Edge
+pub fn HyperbolicCenterArc::as_shape(Self) -> @topology.Shape
+pub fn HyperbolicCenterArc::at(Self, &Placement) -> Self raise
+pub fn[L : Places] HyperbolicCenterArc::at_each(Self, L) -> Array[Self] raise
+pub fn HyperbolicCenterArc::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn HyperbolicCenterArc::center(Self) -> @geometry.Vector raise
+pub fn HyperbolicCenterArc::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
+pub fn HyperbolicCenterArc::class_type(Self) -> @topology.ShapeType
+pub fn HyperbolicCenterArc::clean(Self) -> Self
+pub fn HyperbolicCenterArc::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn HyperbolicCenterArc::color(Self) -> @geometry.Color?
+pub fn HyperbolicCenterArc::common_plane(Self, lines? : Array[&@topology.AnyShape], tolerance? : Double) -> @geometry.Plane? raise
+pub fn HyperbolicCenterArc::compound(Self) -> @topology.Compound raise
+pub fn HyperbolicCenterArc::compounds(Self) -> @topology.ShapeList[@topology.Compound] raise
+pub fn HyperbolicCenterArc::compute_volume(Self) -> Double raise
+pub fn HyperbolicCenterArc::convexity(Self) -> @enums.Convexity raise
+pub fn HyperbolicCenterArc::curvature_comb(Self, count? : Int32, max_tooth_size? : Double) -> @topology.ShapeList[@topology.Edge] raise
+pub fn HyperbolicCenterArc::cut(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
+pub fn HyperbolicCenterArc::derivative_at(Self, Double, order? : Int32, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn HyperbolicCenterArc::derivative_at_point(Self, @geometry.Vector, order? : Int32) -> @geometry.Vector raise
+pub fn HyperbolicCenterArc::dim(Self) -> Int32?
+pub fn HyperbolicCenterArc::distance(Self, &@topology.AnyShape) -> Double raise
+pub fn HyperbolicCenterArc::distance_to(Self, &@topology.AnyShape) -> Double raise
+pub fn HyperbolicCenterArc::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn HyperbolicCenterArc::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn HyperbolicCenterArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
+pub fn HyperbolicCenterArc::edge(Self) -> @topology.Edge raise
+pub fn HyperbolicCenterArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
+pub fn HyperbolicCenterArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn HyperbolicCenterArc::end_point(Self) -> @geometry.Vector raise
+pub fn HyperbolicCenterArc::face(Self) -> @topology.Face raise
+pub fn HyperbolicCenterArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn HyperbolicCenterArc::fix(Self) -> Self raise
+pub fn HyperbolicCenterArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
+pub fn HyperbolicCenterArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
+pub fn HyperbolicCenterArc::geom_type(Self) -> @enums.GeomType raise
+pub fn HyperbolicCenterArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
+pub fn HyperbolicCenterArc::hash_code(Self) -> Int64
+pub fn HyperbolicCenterArc::is_closed(Self) -> Bool raise
+pub fn HyperbolicCenterArc::is_empty(Self) -> Bool
+pub fn HyperbolicCenterArc::is_equal(Self, &@topology.AnyShape) -> Bool
+pub fn HyperbolicCenterArc::is_forward(Self) -> Bool raise
+pub fn HyperbolicCenterArc::is_interior(Self) -> Bool raise
+pub fn HyperbolicCenterArc::is_same(Self, &@topology.AnyShape) -> Bool
+pub fn HyperbolicCenterArc::is_valid(Self) -> Bool
+pub fn HyperbolicCenterArc::label(Self) -> String
+pub fn HyperbolicCenterArc::length(Self) -> Double
+pub fn HyperbolicCenterArc::locate(Self, @geometry.Location) -> Self
+pub fn HyperbolicCenterArc::located(Self, @geometry.Location) -> Self raise
+pub fn HyperbolicCenterArc::location(Self) -> @geometry.Location raise
+pub fn HyperbolicCenterArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
+pub fn HyperbolicCenterArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn HyperbolicCenterArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn HyperbolicCenterArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn HyperbolicCenterArc::move_by(Self, @geometry.Location) -> Self
+pub fn HyperbolicCenterArc::moved(Self, @geometry.Location) -> Self raise
+pub fn HyperbolicCenterArc::normal(Self) -> @geometry.Vector raise
+pub fn HyperbolicCenterArc::offset_2d(Self, Double, kind? : @enums.Kind, side? : @enums.Side, closed? : Bool, plane? : @geometry.Plane, as_bspline? : Bool) -> @topology.Shape raise
+pub fn HyperbolicCenterArc::order(Self) -> Double
+pub fn HyperbolicCenterArc::orientation(Self) -> @geometry.Vector raise
+pub fn HyperbolicCenterArc::param_at(Self, Double) -> Double raise
+pub fn HyperbolicCenterArc::param_at_point(Self, @geometry.Vector, normalize? : Bool) -> Double raise
+pub fn HyperbolicCenterArc::perpendicular_line(Self, Double, Double, plane? : @geometry.Plane) -> @topology.Edge raise
+pub fn HyperbolicCenterArc::position(Self) -> @geometry.Vector raise
+pub fn HyperbolicCenterArc::position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn HyperbolicCenterArc::positions(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, deflection? : Double) -> Array[@geometry.Vector] raise
+pub fn HyperbolicCenterArc::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn HyperbolicCenterArc::radius(Self) -> Double raise
+pub fn HyperbolicCenterArc::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn HyperbolicCenterArc::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn HyperbolicCenterArc::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn HyperbolicCenterArc::set_color(Self, @geometry.Color?) -> Unit
+pub fn HyperbolicCenterArc::set_label(Self, String) -> Unit
+pub fn HyperbolicCenterArc::set_location(Self, @geometry.Location) -> Unit
+pub fn HyperbolicCenterArc::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn HyperbolicCenterArc::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn HyperbolicCenterArc::shape_data(Self) -> @topology.ShapeData
+pub fn HyperbolicCenterArc::shape_type(Self) -> @topology.ShapeType
+pub fn HyperbolicCenterArc::shell(Self) -> @topology.Shell raise
+pub fn HyperbolicCenterArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn HyperbolicCenterArc::solid(Self) -> @topology.Solid raise
+pub fn HyperbolicCenterArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn HyperbolicCenterArc::start_point(Self) -> @geometry.Vector raise
+pub fn HyperbolicCenterArc::static_moments(Self) -> (Double, Double, Double) raise
+pub fn HyperbolicCenterArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
+pub fn HyperbolicCenterArc::tangent_angle_at(Self, location_param? : Double, position_mode? : @enums.PositionMode, plane? : @geometry.Plane) -> Double raise
+pub fn HyperbolicCenterArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn HyperbolicCenterArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
+pub fn HyperbolicCenterArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn HyperbolicCenterArc::topo_owner(Self) -> @topology.Shape?
+pub fn HyperbolicCenterArc::topo_parent(Self) -> @topology.Shape?
+pub fn HyperbolicCenterArc::translate(Self, @geometry.Vector) -> Self raise
+pub fn HyperbolicCenterArc::trim(Self, Double, Double) -> Self raise
+pub fn HyperbolicCenterArc::vertex(Self) -> @topology.Vertex raise
+pub fn HyperbolicCenterArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn HyperbolicCenterArc::volume(Self) -> Double
+pub fn HyperbolicCenterArc::wire(Self) -> @topology.Wire raise
+pub fn HyperbolicCenterArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub impl @topology.AnyShape for HyperbolicCenterArc
+pub impl @topology.Mixin1D for HyperbolicCenterArc
+pub impl @topology.ShapeLike for HyperbolicCenterArc
+pub impl Show for HyperbolicCenterArc
 
 pub struct JernArc {
   // private fields
@@ -1566,6 +1980,115 @@ pub fn[P : Placement] Locations::Locations(Array[P]) -> Self
 pub fn Locations::locations(Self) -> Array[@geometry.Location]
 pub fn[P : VectorLike] Locations::points(Array[P]) -> Self
 pub impl Places for Locations
+
+pub struct ParabolicCenterArc {
+  // private fields
+}
+pub fn[P : VectorLike] ParabolicCenterArc::ParabolicCenterArc(P, Double, start_angle? : Double, arc_size? : Double, rotation? : Double) -> Self raise
+pub fn ParabolicCenterArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
+pub fn ParabolicCenterArc::area(Self) -> Double
+pub fn ParabolicCenterArc::as_edge(Self) -> @topology.Edge
+pub fn ParabolicCenterArc::as_shape(Self) -> @topology.Shape
+pub fn ParabolicCenterArc::at(Self, &Placement) -> Self raise
+pub fn[L : Places] ParabolicCenterArc::at_each(Self, L) -> Array[Self] raise
+pub fn ParabolicCenterArc::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn ParabolicCenterArc::center(Self) -> @geometry.Vector raise
+pub fn ParabolicCenterArc::center_of(Self, @enums.CenterOf) -> @geometry.Vector raise
+pub fn ParabolicCenterArc::class_type(Self) -> @topology.ShapeType
+pub fn ParabolicCenterArc::clean(Self) -> Self
+pub fn ParabolicCenterArc::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn ParabolicCenterArc::color(Self) -> @geometry.Color?
+pub fn ParabolicCenterArc::common_plane(Self, lines? : Array[&@topology.AnyShape], tolerance? : Double) -> @geometry.Plane? raise
+pub fn ParabolicCenterArc::compound(Self) -> @topology.Compound raise
+pub fn ParabolicCenterArc::compounds(Self) -> @topology.ShapeList[@topology.Compound] raise
+pub fn ParabolicCenterArc::compute_volume(Self) -> Double raise
+pub fn ParabolicCenterArc::convexity(Self) -> @enums.Convexity raise
+pub fn ParabolicCenterArc::curvature_comb(Self, count? : Int32, max_tooth_size? : Double) -> @topology.ShapeList[@topology.Edge] raise
+pub fn ParabolicCenterArc::cut(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
+pub fn ParabolicCenterArc::derivative_at(Self, Double, order? : Int32, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn ParabolicCenterArc::derivative_at_point(Self, @geometry.Vector, order? : Int32) -> @geometry.Vector raise
+pub fn ParabolicCenterArc::dim(Self) -> Int32?
+pub fn ParabolicCenterArc::distance(Self, &@topology.AnyShape) -> Double raise
+pub fn ParabolicCenterArc::distance_to(Self, &@topology.AnyShape) -> Double raise
+pub fn ParabolicCenterArc::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn ParabolicCenterArc::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn ParabolicCenterArc::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
+pub fn ParabolicCenterArc::edge(Self) -> @topology.Edge raise
+pub fn ParabolicCenterArc::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
+pub fn ParabolicCenterArc::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn ParabolicCenterArc::end_point(Self) -> @geometry.Vector raise
+pub fn ParabolicCenterArc::face(Self) -> @topology.Face raise
+pub fn ParabolicCenterArc::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn ParabolicCenterArc::fix(Self) -> Self raise
+pub fn ParabolicCenterArc::fuse(Self, Array[&@topology.AnyShape], glue? : Bool, tol? : Double) -> @topology.Shape raise
+pub fn ParabolicCenterArc::geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
+pub fn ParabolicCenterArc::geom_type(Self) -> @enums.GeomType raise
+pub fn ParabolicCenterArc::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
+pub fn ParabolicCenterArc::hash_code(Self) -> Int64
+pub fn ParabolicCenterArc::is_closed(Self) -> Bool raise
+pub fn ParabolicCenterArc::is_empty(Self) -> Bool
+pub fn ParabolicCenterArc::is_equal(Self, &@topology.AnyShape) -> Bool
+pub fn ParabolicCenterArc::is_forward(Self) -> Bool raise
+pub fn ParabolicCenterArc::is_interior(Self) -> Bool raise
+pub fn ParabolicCenterArc::is_same(Self, &@topology.AnyShape) -> Bool
+pub fn ParabolicCenterArc::is_valid(Self) -> Bool
+pub fn ParabolicCenterArc::label(Self) -> String
+pub fn ParabolicCenterArc::length(Self) -> Double
+pub fn ParabolicCenterArc::locate(Self, @geometry.Location) -> Self
+pub fn ParabolicCenterArc::located(Self, @geometry.Location) -> Self raise
+pub fn ParabolicCenterArc::location(Self) -> @geometry.Location raise
+pub fn ParabolicCenterArc::location_at(Self, Double, position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector) -> @geometry.Location raise
+pub fn ParabolicCenterArc::locations(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, frame_method? : @enums.FrameMethod, x_dir? : @geometry.Vector, deflection? : Double) -> Array[@geometry.Location] raise
+pub fn ParabolicCenterArc::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn ParabolicCenterArc::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn ParabolicCenterArc::move_by(Self, @geometry.Location) -> Self
+pub fn ParabolicCenterArc::moved(Self, @geometry.Location) -> Self raise
+pub fn ParabolicCenterArc::normal(Self) -> @geometry.Vector raise
+pub fn ParabolicCenterArc::offset_2d(Self, Double, kind? : @enums.Kind, side? : @enums.Side, closed? : Bool, plane? : @geometry.Plane, as_bspline? : Bool) -> @topology.Shape raise
+pub fn ParabolicCenterArc::order(Self) -> Double
+pub fn ParabolicCenterArc::orientation(Self) -> @geometry.Vector raise
+pub fn ParabolicCenterArc::param_at(Self, Double) -> Double raise
+pub fn ParabolicCenterArc::param_at_point(Self, @geometry.Vector, normalize? : Bool) -> Double raise
+pub fn ParabolicCenterArc::perpendicular_line(Self, Double, Double, plane? : @geometry.Plane) -> @topology.Edge raise
+pub fn ParabolicCenterArc::position(Self) -> @geometry.Vector raise
+pub fn ParabolicCenterArc::position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn ParabolicCenterArc::positions(Self, distances? : Array[Double], position_mode? : @enums.PositionMode, deflection? : Double) -> Array[@geometry.Vector] raise
+pub fn ParabolicCenterArc::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn ParabolicCenterArc::radius(Self) -> Double raise
+pub fn ParabolicCenterArc::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn ParabolicCenterArc::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn ParabolicCenterArc::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn ParabolicCenterArc::set_color(Self, @geometry.Color?) -> Unit
+pub fn ParabolicCenterArc::set_label(Self, String) -> Unit
+pub fn ParabolicCenterArc::set_location(Self, @geometry.Location) -> Unit
+pub fn ParabolicCenterArc::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn ParabolicCenterArc::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn ParabolicCenterArc::shape_data(Self) -> @topology.ShapeData
+pub fn ParabolicCenterArc::shape_type(Self) -> @topology.ShapeType
+pub fn ParabolicCenterArc::shell(Self) -> @topology.Shell raise
+pub fn ParabolicCenterArc::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn ParabolicCenterArc::solid(Self) -> @topology.Solid raise
+pub fn ParabolicCenterArc::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn ParabolicCenterArc::start_point(Self) -> @geometry.Vector raise
+pub fn ParabolicCenterArc::static_moments(Self) -> (Double, Double, Double) raise
+pub fn ParabolicCenterArc::sub(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
+pub fn ParabolicCenterArc::tangent_angle_at(Self, location_param? : Double, position_mode? : @enums.PositionMode, plane? : @geometry.Plane) -> Double raise
+pub fn ParabolicCenterArc::tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+pub fn ParabolicCenterArc::tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise
+pub fn ParabolicCenterArc::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn ParabolicCenterArc::topo_owner(Self) -> @topology.Shape?
+pub fn ParabolicCenterArc::topo_parent(Self) -> @topology.Shape?
+pub fn ParabolicCenterArc::translate(Self, @geometry.Vector) -> Self raise
+pub fn ParabolicCenterArc::trim(Self, Double, Double) -> Self raise
+pub fn ParabolicCenterArc::vertex(Self) -> @topology.Vertex raise
+pub fn ParabolicCenterArc::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn ParabolicCenterArc::volume(Self) -> Double
+pub fn ParabolicCenterArc::wire(Self) -> @topology.Wire raise
+pub fn ParabolicCenterArc::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub impl @topology.AnyShape for ParabolicCenterArc
+pub impl @topology.Mixin1D for ParabolicCenterArc
+pub impl @topology.ShapeLike for ParabolicCenterArc
+pub impl Show for ParabolicCenterArc
 
 pub struct Part {
   // private fields
@@ -2554,6 +3077,7 @@ pub impl Sub for Sketch
 pub struct SlotArc {
   // private fields
 }
+pub fn SlotArc::SlotArc(&@topology.AnyShape, Double, rotation? : Double) -> Self raise
 pub fn SlotArc::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotArc::area(Self) -> Double
 pub fn SlotArc::as_shape(Self) -> @topology.Shape
@@ -2639,6 +3163,7 @@ pub impl Show for SlotArc
 pub struct SlotCenterPoint {
   // private fields
 }
+pub fn[P : VectorLike] SlotCenterPoint::SlotCenterPoint(P, P, Double, rotation? : Double) -> Self raise
 pub fn SlotCenterPoint::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterPoint::area(Self) -> Double
 pub fn SlotCenterPoint::as_shape(Self) -> @topology.Shape
@@ -2724,6 +3249,7 @@ pub impl Show for SlotCenterPoint
 pub struct SlotCenterToCenter {
   // private fields
 }
+pub fn SlotCenterToCenter::SlotCenterToCenter(Double, Double, rotation? : Double) -> Self raise
 pub fn SlotCenterToCenter::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterToCenter::area(Self) -> Double
 pub fn SlotCenterToCenter::as_shape(Self) -> @topology.Shape
@@ -2809,6 +3335,7 @@ pub impl Show for SlotCenterToCenter
 pub struct SlotCurve {
   // private fields
 }
+pub fn SlotCurve::SlotCurve(&@topology.AnyShape, Double, rotation? : Double) -> Self raise
 pub fn SlotCurve::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCurve::area(Self) -> Double
 pub fn SlotCurve::as_shape(Self) -> @topology.Shape
@@ -2894,6 +3421,7 @@ pub impl Show for SlotCurve
 pub struct SlotOverall {
   // private fields
 }
+pub fn SlotOverall::SlotOverall(Double, Double, rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn SlotOverall::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotOverall::area(Self) -> Double
 pub fn SlotOverall::as_shape(Self) -> @topology.Shape
