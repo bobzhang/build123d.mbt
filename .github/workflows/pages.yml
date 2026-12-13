@@ -1,6 +1,7 @@
-# Build the browser demo (src/web + web/) with Emscripten and publish it to
-# GitHub Pages. OpenCascade's wasm build is cached between runs. Pull
-# requests build the site without deploying it.
+# Build the browser demo (src/web + web/) with Emscripten, run src/demo's
+# checks as WebAssembly, and publish the site to GitHub Pages. OpenCascade's
+# wasm build is cached between runs. Pull requests build and check without
+# deploying.
 name: Pages
 
 on:
@@ -57,6 +58,22 @@ jobs:
         run: |
           moon version
           moonx web/build.mbtx
+
+      - name: Run the demo as WebAssembly
+        # src/demo's checks (booleans, fillets, exports, text, no leaked
+        # shapes) under Node, on the real file system; it prints [FAIL]
+        # rather than exiting non-zero, so look at what it printed
+        run: |
+          EXTRA_LDFLAGS=-sNODERAWFS=1 moonx wasm/build.mbtx src/demo
+          mkdir -p _build/wasmrun/out
+          cd _build/wasmrun
+          node ../wasm/demo.js > run.txt 2>&1 || { cat run.txt; exit 1; }
+          cat run.txt
+          ok=$(grep -c '\[ok\]' run.txt || true)
+          if grep -q '\[FAIL\]' run.txt || [ "$ok" -eq 0 ]; then
+            echo "wasm demo: $ok ok, failures above"; exit 1
+          fi
+          echo "wasm demo: $ok checks ok"
 
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
