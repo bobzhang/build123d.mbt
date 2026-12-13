@@ -116,6 +116,18 @@ void *tp_project_wire(const void *w, const void *target, int parallel, double *v
 int tp_convexity(const void *e, const void *parent);
 // TopExp::FirstVertex (the curve's first, ignoring orientation)
 void *tp_first_vertex(const void *e);
+// FontManager.find_font; buffer: one font; 0 when none
+int tp_font_find(const char *name, int style);
+// FontManager.check_font; buffer: one font; 0 when not a font
+int tp_font_check(const char *path);
+// FontManager.register_font; buffer: count, names
+int tp_font_register(const char *path, int override_, int single_stroke);
+// FontManager.register_folder; buffer: count, names
+int tp_font_register_folder(const char *path, int override_, int single_stroke);
+// every registered font; buffer: count, fonts
+int tp_font_list(void);
+// Font_BRepTextBuilder; align as Graphic3d_HTA_* / Graphic3d_VTA_*
+void *tp_make_text(const char *txt, double size, const char *font, int style, int halign, int valign);
 // BRepAlgoAPI_Section as an operation of _bool_op
 void *tp_section_op(const void *const *args, int args_count, const void *const *tools, int tools_count);
 // Shape._ocp_section: approximated, pcurves on both

@@ -72,6 +72,12 @@ void *tp_split_edge_at(const void *e, double *point);
 void *tp_project_wire(const void *w, const void *target, int parallel, double *v);
 int tp_convexity(const void *e, const void *parent);
 void *tp_first_vertex(const void *e);
+int tp_font_find(const char *name, int style);
+int tp_font_check(const char *path);
+int tp_font_register(const char *path, int override_, int single_stroke);
+int tp_font_register_folder(const char *path, int override_, int single_stroke);
+int tp_font_list(void);
+void *tp_make_text(const char *txt, double size, const char *font, int style, int halign, int valign);
 void *tp_section_op(const void *const *args, int args_count, const void *const *tools, int tools_count);
 void *tp_ocp_section(const void *a, const void *b);
 void *tp_infinite_face(double *ax2);
@@ -542,6 +548,48 @@ MOONBIT_FFI_EXPORT int32_t mbt_tp_convexity(raw_shape *e, raw_shape *parent) {
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_first_vertex(raw_shape *e) {
   void *result = tp_first_vertex(e->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_font_find(moonbit_bytes_t name, int32_t style) {
+  char *name_c = to_cstr(name);
+  int32_t result = tp_font_find(name_c, style);
+  free(name_c);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_font_check(moonbit_bytes_t path) {
+  char *path_c = to_cstr(path);
+  int32_t result = tp_font_check(path_c);
+  free(path_c);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_font_register(moonbit_bytes_t path, int32_t override_, int32_t single_stroke) {
+  char *path_c = to_cstr(path);
+  int32_t result = tp_font_register(path_c, override_, single_stroke);
+  free(path_c);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_font_register_folder(moonbit_bytes_t path, int32_t override_, int32_t single_stroke) {
+  char *path_c = to_cstr(path);
+  int32_t result = tp_font_register_folder(path_c, override_, single_stroke);
+  free(path_c);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_font_list(void) {
+  int32_t result = tp_font_list();
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_make_text(moonbit_bytes_t txt, double size, moonbit_bytes_t font, int32_t style, int32_t halign, int32_t valign) {
+  char *txt_c = to_cstr(txt);
+  char *font_c = to_cstr(font);
+  void *result = tp_make_text(txt_c, size, font_c, style, halign, valign);
+  free(txt_c);
+  free(font_c);
   return wrap(result);
 }
 

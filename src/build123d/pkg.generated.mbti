@@ -5,12 +5,16 @@ import {
   "bobzhang/build123d/enums",
   "bobzhang/build123d/geometry",
   "bobzhang/build123d/topology",
+  "moonbitlang/core/debug",
 }
 
 // Values
 pub fn bounding_box(Array[&@topology.AnyShape]) -> Compound3 raise
 
 pub fn chamfer_vertices(&@topology.AnyShape, Double, Array[@topology.Vertex], length2? : Double, angle? : Double, reference? : @topology.Edge) -> Sketch raise
+
+#deprecated
+pub fn draft(font_size? : Double, font? : String, font_style? : @enums.FontStyle, head_type? : @enums.HeadType, arrow_length? : Double, line_width? : Double, pad_around_text? : Double, unit? : @enums.Units, number_display? : @enums.NumberDisplay, display_units? : Bool, decimal_precision? : Int32, fractional_precision? : Int32, extension_gap? : Double) -> Drafting raise
 
 pub fn extrude(&@topology.AnyShape, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double, clean? : Bool) -> Part raise
 
@@ -25,6 +29,8 @@ pub fn make_hull(Array[&@topology.AnyShape]) -> Sketch raise
 pub fn mirror(Array[&@topology.AnyShape], about? : @geometry.Plane) -> Compound3 raise
 
 pub fn offset(Array[&@topology.AnyShape], Double, openings? : Array[@topology.Face], kind? : @enums.Kind, side? : @enums.Side, closed? : Bool) -> Compound3 raise
+
+pub fn page_dimensions(@enums.PageSize) -> (Double, Double)
 
 pub fn revolve(&@topology.AnyShape, axis? : @geometry.Axis, revolution_arc? : Double, clean? : Bool) -> Part raise
 
@@ -43,6 +49,178 @@ pub fn trace(Array[&@topology.AnyShape], line_width? : Double) -> Sketch raise
 // Errors
 
 // Types and methods
+pub struct Arrow {
+  // private fields
+}
+pub fn[P : PathDescriptor] Arrow::Arrow(Double, P, Double, head_at_start? : Bool, head_type? : @enums.HeadType) -> Self raise
+pub fn Arrow::add(Self, &@topology.AnyShape) -> Sketch raise
+pub fn Arrow::area(Self) -> Double
+pub fn Arrow::as_shape(Self) -> @topology.Shape
+pub fn Arrow::at(Self, &Placement) -> Self raise
+pub fn[L : Places] Arrow::at_each(Self, L) -> Array[Self] raise
+pub fn Arrow::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn Arrow::center(Self) -> @geometry.Vector raise
+pub fn Arrow::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
+pub fn Arrow::class_type(Self) -> @topology.ShapeType
+pub fn Arrow::clean(Self) -> Self
+pub fn Arrow::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn Arrow::color(Self) -> @geometry.Color?
+pub fn Arrow::compound(Self) -> @topology.Compound raise
+pub fn Arrow::compounds(Self) -> @topology.ShapeList[@topology.Compound] raise
+pub fn Arrow::compute_volume(Self) -> Double raise
+pub fn[T : @topology.AnyShape] Arrow::cut(Self, Array[T]) -> Sketch raise
+pub fn Arrow::dim(Self) -> Int32?
+pub fn Arrow::distance(Self, &@topology.AnyShape) -> Double raise
+pub fn Arrow::distance_to(Self, &@topology.AnyShape) -> Double raise
+pub fn Arrow::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn Arrow::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Arrow::edge(Self) -> @topology.Edge raise
+pub fn Arrow::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
+pub fn Arrow::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Arrow::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
+pub fn Arrow::face(Self) -> @topology.Face raise
+pub fn Arrow::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Arrow::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
+pub fn Arrow::fix(Self) -> Self raise
+pub fn[T : @topology.AnyShape] Arrow::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
+pub fn Arrow::geom_type(Self) -> @enums.GeomType raise
+pub fn Arrow::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
+pub fn Arrow::hash_code(Self) -> Int64
+pub fn Arrow::intersect(Self, &@topology.AnyShape) -> Sketch raise
+pub fn Arrow::is_empty(Self) -> Bool
+pub fn Arrow::is_equal(Self, &@topology.AnyShape) -> Bool
+pub fn Arrow::is_same(Self, &@topology.AnyShape) -> Bool
+pub fn Arrow::is_valid(Self) -> Bool
+pub fn Arrow::label(Self) -> String
+pub fn Arrow::locate(Self, @geometry.Location) -> Self
+pub fn Arrow::located(Self, @geometry.Location) -> Self raise
+pub fn Arrow::location(Self) -> @geometry.Location raise
+pub fn Arrow::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn Arrow::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn Arrow::move_by(Self, @geometry.Location) -> Self
+pub fn Arrow::moved(Self, @geometry.Location) -> Self raise
+pub fn Arrow::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
+pub fn Arrow::order(Self) -> Double
+pub fn Arrow::orientation(Self) -> @geometry.Vector raise
+pub fn Arrow::position(Self) -> @geometry.Vector raise
+pub fn Arrow::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Arrow::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Arrow::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
+pub fn Arrow::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn Arrow::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn Arrow::set_color(Self, @geometry.Color?) -> Unit
+pub fn Arrow::set_label(Self, String) -> Unit
+pub fn Arrow::set_location(Self, @geometry.Location) -> Unit
+pub fn Arrow::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn Arrow::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn Arrow::shape_data(Self) -> @topology.ShapeData
+pub fn Arrow::shape_type(Self) -> @topology.ShapeType
+pub fn Arrow::shell(Self) -> @topology.Shell raise
+pub fn Arrow::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Arrow::sketch(Self) -> Sketch
+pub fn Arrow::solid(Self) -> @topology.Solid raise
+pub fn Arrow::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Arrow::static_moments(Self) -> (Double, Double, Double) raise
+pub fn Arrow::sub(Self, &@topology.AnyShape) -> Sketch raise
+pub fn Arrow::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Arrow::topo_owner(Self) -> @topology.Shape?
+pub fn Arrow::topo_parent(Self) -> @topology.Shape?
+pub fn Arrow::translate(Self, @geometry.Vector) -> Self raise
+pub fn Arrow::vertex(Self) -> @topology.Vertex raise
+pub fn Arrow::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Arrow::volume(Self) -> Double
+pub fn Arrow::wire(Self) -> @topology.Wire raise
+pub fn Arrow::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub impl @topology.AnyShape for Arrow
+pub impl @topology.ShapeLike for Arrow
+pub impl Show for Arrow
+
+pub struct ArrowHead {
+  // private fields
+}
+pub fn ArrowHead::ArrowHead(Double, head_type? : @enums.HeadType, rotation? : Double) -> Self raise
+pub fn ArrowHead::add(Self, &@topology.AnyShape) -> Sketch raise
+pub fn ArrowHead::area(Self) -> Double
+pub fn ArrowHead::as_shape(Self) -> @topology.Shape
+pub fn ArrowHead::at(Self, &Placement) -> Self raise
+pub fn[L : Places] ArrowHead::at_each(Self, L) -> Array[Self] raise
+pub fn ArrowHead::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn ArrowHead::center(Self) -> @geometry.Vector raise
+pub fn ArrowHead::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
+pub fn ArrowHead::class_type(Self) -> @topology.ShapeType
+pub fn ArrowHead::clean(Self) -> Self
+pub fn ArrowHead::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn ArrowHead::color(Self) -> @geometry.Color?
+pub fn ArrowHead::compound(Self) -> @topology.Compound raise
+pub fn ArrowHead::compounds(Self) -> @topology.ShapeList[@topology.Compound] raise
+pub fn ArrowHead::compute_volume(Self) -> Double raise
+pub fn[T : @topology.AnyShape] ArrowHead::cut(Self, Array[T]) -> Sketch raise
+pub fn ArrowHead::dim(Self) -> Int32?
+pub fn ArrowHead::distance(Self, &@topology.AnyShape) -> Double raise
+pub fn ArrowHead::distance_to(Self, &@topology.AnyShape) -> Double raise
+pub fn ArrowHead::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn ArrowHead::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn ArrowHead::edge(Self) -> @topology.Edge raise
+pub fn ArrowHead::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
+pub fn ArrowHead::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn ArrowHead::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
+pub fn ArrowHead::face(Self) -> @topology.Face raise
+pub fn ArrowHead::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn ArrowHead::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
+pub fn ArrowHead::fix(Self) -> Self raise
+pub fn[T : @topology.AnyShape] ArrowHead::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
+pub fn ArrowHead::geom_type(Self) -> @enums.GeomType raise
+pub fn ArrowHead::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
+pub fn ArrowHead::hash_code(Self) -> Int64
+pub fn ArrowHead::intersect(Self, &@topology.AnyShape) -> Sketch raise
+pub fn ArrowHead::is_empty(Self) -> Bool
+pub fn ArrowHead::is_equal(Self, &@topology.AnyShape) -> Bool
+pub fn ArrowHead::is_same(Self, &@topology.AnyShape) -> Bool
+pub fn ArrowHead::is_valid(Self) -> Bool
+pub fn ArrowHead::label(Self) -> String
+pub fn ArrowHead::locate(Self, @geometry.Location) -> Self
+pub fn ArrowHead::located(Self, @geometry.Location) -> Self raise
+pub fn ArrowHead::location(Self) -> @geometry.Location raise
+pub fn ArrowHead::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn ArrowHead::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn ArrowHead::move_by(Self, @geometry.Location) -> Self
+pub fn ArrowHead::moved(Self, @geometry.Location) -> Self raise
+pub fn ArrowHead::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
+pub fn ArrowHead::order(Self) -> Double
+pub fn ArrowHead::orientation(Self) -> @geometry.Vector raise
+pub fn ArrowHead::position(Self) -> @geometry.Vector raise
+pub fn ArrowHead::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn ArrowHead::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn ArrowHead::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
+pub fn ArrowHead::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn ArrowHead::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn ArrowHead::set_color(Self, @geometry.Color?) -> Unit
+pub fn ArrowHead::set_label(Self, String) -> Unit
+pub fn ArrowHead::set_location(Self, @geometry.Location) -> Unit
+pub fn ArrowHead::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn ArrowHead::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn ArrowHead::shape_data(Self) -> @topology.ShapeData
+pub fn ArrowHead::shape_type(Self) -> @topology.ShapeType
+pub fn ArrowHead::shell(Self) -> @topology.Shell raise
+pub fn ArrowHead::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn ArrowHead::sketch(Self) -> Sketch
+pub fn ArrowHead::solid(Self) -> @topology.Solid raise
+pub fn ArrowHead::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn ArrowHead::static_moments(Self) -> (Double, Double, Double) raise
+pub fn ArrowHead::sub(Self, &@topology.AnyShape) -> Sketch raise
+pub fn ArrowHead::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn ArrowHead::topo_owner(Self) -> @topology.Shape?
+pub fn ArrowHead::topo_parent(Self) -> @topology.Shape?
+pub fn ArrowHead::translate(Self, @geometry.Vector) -> Self raise
+pub fn ArrowHead::vertex(Self) -> @topology.Vertex raise
+pub fn ArrowHead::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn ArrowHead::volume(Self) -> Double
+pub fn ArrowHead::wire(Self) -> @topology.Wire raise
+pub fn ArrowHead::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub impl @topology.AnyShape for ArrowHead
+pub impl @topology.ShapeLike for ArrowHead
+pub impl Show for ArrowHead
+
 pub struct BSpline {
   // private fields
 }
@@ -1128,6 +1306,126 @@ pub impl @topology.Mixin3D for Cylinder
 pub impl @topology.ShapeLike for Cylinder
 pub impl Show for Cylinder
 
+pub struct DimensionLine {
+  dimension : Double
+  label_str : String
+  // private fields
+}
+pub fn[P : PathDescriptor] DimensionLine::DimensionLine(P, Drafting, sketch? : Sketch, label? : String, arrows? : (Bool, Bool), tolerance? : DimensionTolerance, label_angle? : Bool) -> Self raise
+pub fn DimensionLine::add(Self, &@topology.AnyShape) -> Sketch raise
+pub fn DimensionLine::area(Self) -> Double
+pub fn DimensionLine::as_shape(Self) -> @topology.Shape
+pub fn DimensionLine::at(Self, &Placement) -> Self raise
+pub fn[L : Places] DimensionLine::at_each(Self, L) -> Array[Self] raise
+pub fn DimensionLine::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn DimensionLine::center(Self) -> @geometry.Vector raise
+pub fn DimensionLine::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
+pub fn DimensionLine::class_type(Self) -> @topology.ShapeType
+pub fn DimensionLine::clean(Self) -> Self
+pub fn DimensionLine::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn DimensionLine::color(Self) -> @geometry.Color?
+pub fn DimensionLine::compound(Self) -> @topology.Compound raise
+pub fn DimensionLine::compounds(Self) -> @topology.ShapeList[@topology.Compound] raise
+pub fn DimensionLine::compute_volume(Self) -> Double raise
+pub fn[T : @topology.AnyShape] DimensionLine::cut(Self, Array[T]) -> Sketch raise
+pub fn DimensionLine::dim(Self) -> Int32?
+pub fn DimensionLine::distance(Self, &@topology.AnyShape) -> Double raise
+pub fn DimensionLine::distance_to(Self, &@topology.AnyShape) -> Double raise
+pub fn DimensionLine::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn DimensionLine::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn DimensionLine::edge(Self) -> @topology.Edge raise
+pub fn DimensionLine::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
+pub fn DimensionLine::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn DimensionLine::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
+pub fn DimensionLine::face(Self) -> @topology.Face raise
+pub fn DimensionLine::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn DimensionLine::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
+pub fn DimensionLine::fix(Self) -> Self raise
+pub fn[T : @topology.AnyShape] DimensionLine::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
+pub fn DimensionLine::geom_type(Self) -> @enums.GeomType raise
+pub fn DimensionLine::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
+pub fn DimensionLine::hash_code(Self) -> Int64
+pub fn DimensionLine::intersect(Self, &@topology.AnyShape) -> Sketch raise
+pub fn DimensionLine::is_empty(Self) -> Bool
+pub fn DimensionLine::is_equal(Self, &@topology.AnyShape) -> Bool
+pub fn DimensionLine::is_same(Self, &@topology.AnyShape) -> Bool
+pub fn DimensionLine::is_valid(Self) -> Bool
+pub fn DimensionLine::label(Self) -> String
+pub fn DimensionLine::locate(Self, @geometry.Location) -> Self
+pub fn DimensionLine::located(Self, @geometry.Location) -> Self raise
+pub fn DimensionLine::location(Self) -> @geometry.Location raise
+pub fn DimensionLine::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn DimensionLine::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn DimensionLine::move_by(Self, @geometry.Location) -> Self
+pub fn DimensionLine::moved(Self, @geometry.Location) -> Self raise
+pub fn DimensionLine::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
+pub fn DimensionLine::order(Self) -> Double
+pub fn DimensionLine::orientation(Self) -> @geometry.Vector raise
+pub fn DimensionLine::position(Self) -> @geometry.Vector raise
+pub fn DimensionLine::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn DimensionLine::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn DimensionLine::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
+pub fn DimensionLine::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn DimensionLine::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn DimensionLine::set_color(Self, @geometry.Color?) -> Unit
+pub fn DimensionLine::set_label(Self, String) -> Unit
+pub fn DimensionLine::set_location(Self, @geometry.Location) -> Unit
+pub fn DimensionLine::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn DimensionLine::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn DimensionLine::shape_data(Self) -> @topology.ShapeData
+pub fn DimensionLine::shape_type(Self) -> @topology.ShapeType
+pub fn DimensionLine::shell(Self) -> @topology.Shell raise
+pub fn DimensionLine::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn DimensionLine::sketch(Self) -> Sketch
+pub fn DimensionLine::solid(Self) -> @topology.Solid raise
+pub fn DimensionLine::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn DimensionLine::static_moments(Self) -> (Double, Double, Double) raise
+pub fn DimensionLine::sub(Self, &@topology.AnyShape) -> Sketch raise
+pub fn DimensionLine::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn DimensionLine::topo_owner(Self) -> @topology.Shape?
+pub fn DimensionLine::topo_parent(Self) -> @topology.Shape?
+pub fn DimensionLine::translate(Self, @geometry.Vector) -> Self raise
+pub fn DimensionLine::vertex(Self) -> @topology.Vertex raise
+pub fn DimensionLine::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn DimensionLine::volume(Self) -> Double
+pub fn DimensionLine::wire(Self) -> @topology.Wire raise
+pub fn DimensionLine::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub impl @topology.AnyShape for DimensionLine
+pub impl @topology.ShapeLike for DimensionLine
+pub impl Show for DimensionLine
+
+pub(all) enum DimensionOffset {
+  Distance(Double)
+  Displacement(@geometry.Vector)
+}
+pub impl OffsetLike for DimensionOffset
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DimensionTolerance {
+  Symmetric(Double)
+  Asymmetric(Double, Double)
+}
+
+pub struct Drafting {
+  font_size : Double
+  font : String
+  font_style : @enums.FontStyle
+  head_type : @enums.HeadType
+  arrow_length : Double
+  line_width : Double
+  pad_around_text : Double
+  unit : @enums.Units
+  number_display : @enums.NumberDisplay
+  display_units : Bool
+  decimal_precision : Int32
+  fractional_precision : Int32
+  extension_gap : Double
+}
+pub fn Drafting::Drafting(font_size? : Double, font? : String, font_style? : @enums.FontStyle, head_type? : @enums.HeadType, arrow_length? : Double, line_width? : Double, pad_around_text? : Double, unit? : @enums.Units, number_display? : @enums.NumberDisplay, display_units? : Bool, decimal_precision? : Int32, fractional_precision? : Int32, extension_gap? : Double) -> Self raise
+pub fn Drafting::is_metric(Self) -> Bool
+pub fn[P : PathDescriptor] Drafting::label_to_str(Self, String?, P, Bool, DimensionTolerance?) -> String raise
+pub fn Drafting::number_with_units(Self, Double, tolerance? : DimensionTolerance, display_units? : Bool) -> String
+
 pub struct Ellipse {
   // private fields
 }
@@ -1322,6 +1620,94 @@ pub impl @topology.AnyShape for EllipticalCenterArc
 pub impl @topology.Mixin1D for EllipticalCenterArc
 pub impl @topology.ShapeLike for EllipticalCenterArc
 pub impl Show for EllipticalCenterArc
+
+pub struct ExtensionLine {
+  dimension : Double
+  label_str : String
+  // private fields
+}
+pub fn[P : PathDescriptor, O : OffsetLike] ExtensionLine::ExtensionLine(P, O, Drafting, sketch? : Sketch, label? : String, arrows? : (Bool, Bool), tolerance? : DimensionTolerance, label_angle? : Bool, measurement_direction? : @geometry.Vector) -> Self raise
+pub fn ExtensionLine::add(Self, &@topology.AnyShape) -> Sketch raise
+pub fn ExtensionLine::area(Self) -> Double
+pub fn ExtensionLine::as_shape(Self) -> @topology.Shape
+pub fn ExtensionLine::at(Self, &Placement) -> Self raise
+pub fn[L : Places] ExtensionLine::at_each(Self, L) -> Array[Self] raise
+pub fn ExtensionLine::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn ExtensionLine::center(Self) -> @geometry.Vector raise
+pub fn ExtensionLine::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
+pub fn ExtensionLine::class_type(Self) -> @topology.ShapeType
+pub fn ExtensionLine::clean(Self) -> Self
+pub fn ExtensionLine::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn ExtensionLine::color(Self) -> @geometry.Color?
+pub fn ExtensionLine::compound(Self) -> @topology.Compound raise
+pub fn ExtensionLine::compounds(Self) -> @topology.ShapeList[@topology.Compound] raise
+pub fn ExtensionLine::compute_volume(Self) -> Double raise
+pub fn[T : @topology.AnyShape] ExtensionLine::cut(Self, Array[T]) -> Sketch raise
+pub fn ExtensionLine::dim(Self) -> Int32?
+pub fn ExtensionLine::distance(Self, &@topology.AnyShape) -> Double raise
+pub fn ExtensionLine::distance_to(Self, &@topology.AnyShape) -> Double raise
+pub fn ExtensionLine::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn ExtensionLine::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn ExtensionLine::edge(Self) -> @topology.Edge raise
+pub fn ExtensionLine::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
+pub fn ExtensionLine::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn ExtensionLine::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
+pub fn ExtensionLine::face(Self) -> @topology.Face raise
+pub fn ExtensionLine::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn ExtensionLine::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
+pub fn ExtensionLine::fix(Self) -> Self raise
+pub fn[T : @topology.AnyShape] ExtensionLine::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
+pub fn ExtensionLine::geom_type(Self) -> @enums.GeomType raise
+pub fn ExtensionLine::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
+pub fn ExtensionLine::hash_code(Self) -> Int64
+pub fn ExtensionLine::intersect(Self, &@topology.AnyShape) -> Sketch raise
+pub fn ExtensionLine::is_empty(Self) -> Bool
+pub fn ExtensionLine::is_equal(Self, &@topology.AnyShape) -> Bool
+pub fn ExtensionLine::is_same(Self, &@topology.AnyShape) -> Bool
+pub fn ExtensionLine::is_valid(Self) -> Bool
+pub fn ExtensionLine::label(Self) -> String
+pub fn ExtensionLine::locate(Self, @geometry.Location) -> Self
+pub fn ExtensionLine::located(Self, @geometry.Location) -> Self raise
+pub fn ExtensionLine::location(Self) -> @geometry.Location raise
+pub fn ExtensionLine::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn ExtensionLine::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn ExtensionLine::move_by(Self, @geometry.Location) -> Self
+pub fn ExtensionLine::moved(Self, @geometry.Location) -> Self raise
+pub fn ExtensionLine::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
+pub fn ExtensionLine::order(Self) -> Double
+pub fn ExtensionLine::orientation(Self) -> @geometry.Vector raise
+pub fn ExtensionLine::position(Self) -> @geometry.Vector raise
+pub fn ExtensionLine::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn ExtensionLine::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn ExtensionLine::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
+pub fn ExtensionLine::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn ExtensionLine::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn ExtensionLine::set_color(Self, @geometry.Color?) -> Unit
+pub fn ExtensionLine::set_label(Self, String) -> Unit
+pub fn ExtensionLine::set_location(Self, @geometry.Location) -> Unit
+pub fn ExtensionLine::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn ExtensionLine::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn ExtensionLine::shape_data(Self) -> @topology.ShapeData
+pub fn ExtensionLine::shape_type(Self) -> @topology.ShapeType
+pub fn ExtensionLine::shell(Self) -> @topology.Shell raise
+pub fn ExtensionLine::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn ExtensionLine::sketch(Self) -> Sketch
+pub fn ExtensionLine::solid(Self) -> @topology.Solid raise
+pub fn ExtensionLine::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn ExtensionLine::static_moments(Self) -> (Double, Double, Double) raise
+pub fn ExtensionLine::sub(Self, &@topology.AnyShape) -> Sketch raise
+pub fn ExtensionLine::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn ExtensionLine::topo_owner(Self) -> @topology.Shape?
+pub fn ExtensionLine::topo_parent(Self) -> @topology.Shape?
+pub fn ExtensionLine::translate(Self, @geometry.Vector) -> Self raise
+pub fn ExtensionLine::vertex(Self) -> @topology.Vertex raise
+pub fn ExtensionLine::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn ExtensionLine::volume(Self) -> Double
+pub fn ExtensionLine::wire(Self) -> @topology.Wire raise
+pub fn ExtensionLine::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub impl @topology.AnyShape for ExtensionLine
+pub impl @topology.ShapeLike for ExtensionLine
+pub impl Show for ExtensionLine
 
 pub struct FilletPolyline {
   // private fields
@@ -2178,6 +2564,11 @@ pub impl Add for Part
 pub impl BitAnd for Part
 pub impl Show for Part
 pub impl Sub for Part
+
+pub(all) enum PathInput {
+  PathCurve(@topology.Shape)
+  PathPoints(Array[@geometry.Vector])
+}
 
 pub struct PolarLine {
   // private fields
@@ -3894,6 +4285,187 @@ pub impl @topology.Mixin1D for TangentArc
 pub impl @topology.ShapeLike for TangentArc
 pub impl Show for TangentArc
 
+pub struct TechnicalDrawing {
+  // private fields
+}
+pub fn TechnicalDrawing::TechnicalDrawing(designed_by? : String, design_date? : String, page_size? : @enums.PageSize, title? : String, sub_title? : String, drawing_number? : String, sheet_number? : Int32, drawing_scale? : Double, nominal_text_size? : Double, line_width? : Double) -> Self raise
+pub fn TechnicalDrawing::add(Self, &@topology.AnyShape) -> Sketch raise
+pub fn TechnicalDrawing::area(Self) -> Double
+pub fn TechnicalDrawing::as_shape(Self) -> @topology.Shape
+pub fn TechnicalDrawing::at(Self, &Placement) -> Self raise
+pub fn[L : Places] TechnicalDrawing::at_each(Self, L) -> Array[Self] raise
+pub fn TechnicalDrawing::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn TechnicalDrawing::center(Self) -> @geometry.Vector raise
+pub fn TechnicalDrawing::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
+pub fn TechnicalDrawing::class_type(Self) -> @topology.ShapeType
+pub fn TechnicalDrawing::clean(Self) -> Self
+pub fn TechnicalDrawing::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn TechnicalDrawing::color(Self) -> @geometry.Color?
+pub fn TechnicalDrawing::compound(Self) -> @topology.Compound raise
+pub fn TechnicalDrawing::compounds(Self) -> @topology.ShapeList[@topology.Compound] raise
+pub fn TechnicalDrawing::compute_volume(Self) -> Double raise
+pub fn[T : @topology.AnyShape] TechnicalDrawing::cut(Self, Array[T]) -> Sketch raise
+pub fn TechnicalDrawing::dim(Self) -> Int32?
+pub fn TechnicalDrawing::distance(Self, &@topology.AnyShape) -> Double raise
+pub fn TechnicalDrawing::distance_to(Self, &@topology.AnyShape) -> Double raise
+pub fn TechnicalDrawing::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn TechnicalDrawing::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn TechnicalDrawing::edge(Self) -> @topology.Edge raise
+pub fn TechnicalDrawing::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
+pub fn TechnicalDrawing::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn TechnicalDrawing::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
+pub fn TechnicalDrawing::face(Self) -> @topology.Face raise
+pub fn TechnicalDrawing::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn TechnicalDrawing::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
+pub fn TechnicalDrawing::fix(Self) -> Self raise
+pub fn[T : @topology.AnyShape] TechnicalDrawing::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
+pub fn TechnicalDrawing::geom_type(Self) -> @enums.GeomType raise
+pub fn TechnicalDrawing::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
+pub fn TechnicalDrawing::hash_code(Self) -> Int64
+pub fn TechnicalDrawing::intersect(Self, &@topology.AnyShape) -> Sketch raise
+pub fn TechnicalDrawing::is_empty(Self) -> Bool
+pub fn TechnicalDrawing::is_equal(Self, &@topology.AnyShape) -> Bool
+pub fn TechnicalDrawing::is_same(Self, &@topology.AnyShape) -> Bool
+pub fn TechnicalDrawing::is_valid(Self) -> Bool
+pub fn TechnicalDrawing::label(Self) -> String
+pub fn TechnicalDrawing::locate(Self, @geometry.Location) -> Self
+pub fn TechnicalDrawing::located(Self, @geometry.Location) -> Self raise
+pub fn TechnicalDrawing::location(Self) -> @geometry.Location raise
+pub fn TechnicalDrawing::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn TechnicalDrawing::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn TechnicalDrawing::move_by(Self, @geometry.Location) -> Self
+pub fn TechnicalDrawing::moved(Self, @geometry.Location) -> Self raise
+pub fn TechnicalDrawing::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
+pub fn TechnicalDrawing::order(Self) -> Double
+pub fn TechnicalDrawing::orientation(Self) -> @geometry.Vector raise
+pub fn TechnicalDrawing::position(Self) -> @geometry.Vector raise
+pub fn TechnicalDrawing::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn TechnicalDrawing::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn TechnicalDrawing::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
+pub fn TechnicalDrawing::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn TechnicalDrawing::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn TechnicalDrawing::set_color(Self, @geometry.Color?) -> Unit
+pub fn TechnicalDrawing::set_label(Self, String) -> Unit
+pub fn TechnicalDrawing::set_location(Self, @geometry.Location) -> Unit
+pub fn TechnicalDrawing::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn TechnicalDrawing::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn TechnicalDrawing::shape_data(Self) -> @topology.ShapeData
+pub fn TechnicalDrawing::shape_type(Self) -> @topology.ShapeType
+pub fn TechnicalDrawing::shell(Self) -> @topology.Shell raise
+pub fn TechnicalDrawing::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn TechnicalDrawing::sketch(Self) -> Sketch
+pub fn TechnicalDrawing::solid(Self) -> @topology.Solid raise
+pub fn TechnicalDrawing::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn TechnicalDrawing::static_moments(Self) -> (Double, Double, Double) raise
+pub fn TechnicalDrawing::sub(Self, &@topology.AnyShape) -> Sketch raise
+pub fn TechnicalDrawing::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn TechnicalDrawing::topo_owner(Self) -> @topology.Shape?
+pub fn TechnicalDrawing::topo_parent(Self) -> @topology.Shape?
+pub fn TechnicalDrawing::translate(Self, @geometry.Vector) -> Self raise
+pub fn TechnicalDrawing::vertex(Self) -> @topology.Vertex raise
+pub fn TechnicalDrawing::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn TechnicalDrawing::volume(Self) -> Double
+pub fn TechnicalDrawing::wire(Self) -> @topology.Wire raise
+pub fn TechnicalDrawing::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub impl @topology.AnyShape for TechnicalDrawing
+pub impl @topology.ShapeLike for TechnicalDrawing
+pub impl Show for TechnicalDrawing
+
+pub struct Text {
+  txt : String
+  font_size : Double
+  font : String
+  font_path : String
+  font_style : @enums.FontStyle
+  text_align : (@enums.TextAlign, @enums.TextAlign)
+  position_on_path : Double
+  single_line_width : Double
+  rotation : Double
+  // private fields
+}
+pub fn Text::Text(String, Double, font? : String, font_path? : String, font_style? : @enums.FontStyle, text_align? : (@enums.TextAlign, @enums.TextAlign), align? : (@enums.Align, @enums.Align), path? : &@topology.AnyShape, position_on_path? : Double, single_line_width? : Double, rotation? : Double) -> Self raise
+pub fn Text::add(Self, &@topology.AnyShape) -> Sketch raise
+pub fn Text::area(Self) -> Double
+pub fn Text::as_shape(Self) -> @topology.Shape
+pub fn Text::at(Self, &Placement) -> Self raise
+pub fn[L : Places] Text::at_each(Self, L) -> Array[Self] raise
+pub fn Text::bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise
+pub fn Text::center(Self) -> @geometry.Vector raise
+pub fn Text::chamfer(Self, Double, Array[@topology.Vertex], length2? : Double, angle? : Double) -> Sketch raise
+pub fn Text::class_type(Self) -> @topology.ShapeType
+pub fn Text::clean(Self) -> Self
+pub fn Text::closest_points(Self, &@topology.AnyShape) -> (@geometry.Vector, @geometry.Vector) raise
+pub fn Text::color(Self) -> @geometry.Color?
+pub fn Text::compound(Self) -> @topology.Compound raise
+pub fn Text::compounds(Self) -> @topology.ShapeList[@topology.Compound] raise
+pub fn Text::compute_volume(Self) -> Double raise
+pub fn[T : @topology.AnyShape] Text::cut(Self, Array[T]) -> Sketch raise
+pub fn Text::dim(Self) -> Int32?
+pub fn Text::distance(Self, &@topology.AnyShape) -> Double raise
+pub fn Text::distance_to(Self, &@topology.AnyShape) -> Double raise
+pub fn Text::distance_to_point(Self, @geometry.Vector) -> Double raise
+pub fn Text::distance_to_with_closest_points(Self, &@topology.AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Text::edge(Self) -> @topology.Edge raise
+pub fn Text::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
+pub fn Text::edges(Self) -> @topology.ShapeList[@topology.Edge] raise
+pub fn Text::extrude(Self, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double) -> Part raise
+pub fn Text::face(Self) -> @topology.Face raise
+pub fn Text::faces(Self) -> @topology.ShapeList[@topology.Face] raise
+pub fn Text::fillet(Self, Double, Array[@topology.Vertex]) -> Sketch raise
+pub fn Text::fix(Self) -> Self raise
+pub fn[T : @topology.AnyShape] Text::fuse(Self, Array[T], glue? : Bool, tol? : Double) -> Sketch raise
+pub fn Text::geom_type(Self) -> @enums.GeomType raise
+pub fn Text::get_top_level_shapes(Self) -> @topology.ShapeList[@topology.Shape] raise
+pub fn Text::hash_code(Self) -> Int64
+pub fn Text::intersect(Self, &@topology.AnyShape) -> Sketch raise
+pub fn Text::is_empty(Self) -> Bool
+pub fn Text::is_equal(Self, &@topology.AnyShape) -> Bool
+pub fn Text::is_same(Self, &@topology.AnyShape) -> Bool
+pub fn Text::is_valid(Self) -> Bool
+pub fn Text::label(Self) -> String
+pub fn Text::locate(Self, @geometry.Location) -> Self
+pub fn Text::located(Self, @geometry.Location) -> Self raise
+pub fn Text::location(Self) -> @geometry.Location raise
+pub fn Text::matrix_of_inertia(Self) -> Array[Array[Double]] raise
+pub fn Text::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
+pub fn Text::move_by(Self, @geometry.Location) -> Self
+pub fn Text::moved(Self, @geometry.Location) -> Self raise
+pub fn Text::offset(Self, Double, kind? : @enums.Kind) -> Sketch raise
+pub fn Text::order(Self) -> Double
+pub fn Text::orientation(Self) -> @geometry.Vector raise
+pub fn Text::position(Self) -> @geometry.Vector raise
+pub fn Text::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Text::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Text::revolve(Self, axis? : @geometry.Axis, revolution_arc? : Double) -> Part raise
+pub fn Text::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
+pub fn Text::scale(Self, Double, about? : @geometry.Vector) -> Self raise
+pub fn Text::set_color(Self, @geometry.Color?) -> Unit
+pub fn Text::set_label(Self, String) -> Unit
+pub fn Text::set_location(Self, @geometry.Location) -> Unit
+pub fn Text::set_orientation(Self, @geometry.Vector) -> Unit raise
+pub fn Text::set_position(Self, @geometry.Vector) -> Unit raise
+pub fn Text::shape_data(Self) -> @topology.ShapeData
+pub fn Text::shape_type(Self) -> @topology.ShapeType
+pub fn Text::shell(Self) -> @topology.Shell raise
+pub fn Text::shells(Self) -> @topology.ShapeList[@topology.Shell] raise
+pub fn Text::sketch(Self) -> Sketch
+pub fn Text::solid(Self) -> @topology.Solid raise
+pub fn Text::solids(Self) -> @topology.ShapeList[@topology.Solid] raise
+pub fn Text::static_moments(Self) -> (Double, Double, Double) raise
+pub fn Text::sub(Self, &@topology.AnyShape) -> Sketch raise
+pub fn Text::tessellate(Self, Double, angular_tolerance? : Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) raise
+pub fn Text::topo_owner(Self) -> @topology.Shape?
+pub fn Text::topo_parent(Self) -> @topology.Shape?
+pub fn Text::translate(Self, @geometry.Vector) -> Self raise
+pub fn Text::vertex(Self) -> @topology.Vertex raise
+pub fn Text::vertices(Self) -> @topology.ShapeList[@topology.Vertex] raise
+pub fn Text::volume(Self) -> Double
+pub fn Text::wire(Self) -> @topology.Wire raise
+pub fn Text::wires(Self) -> @topology.ShapeList[@topology.Wire] raise
+pub impl @topology.AnyShape for Text
+pub impl @topology.ShapeLike for Text
+pub impl Show for Text
+
 pub struct ThreePointArc {
   // private fields
 }
@@ -4350,6 +4922,23 @@ pub impl Show for Wedge
 // Type aliases
 
 // Traits
+pub(open) trait OffsetLike {
+  fn to_offset(Self) -> DimensionOffset
+}
+pub impl OffsetLike for Double
+pub impl OffsetLike for @geometry.Vector
+pub impl OffsetLike for (Double, Double)
+pub impl OffsetLike for (Double, Double, Double)
+
+pub(open) trait PathDescriptor {
+  fn path_input(Self) -> PathInput raise
+}
+pub impl PathDescriptor for @topology.Edge
+pub impl PathDescriptor for @topology.Shape
+pub impl PathDescriptor for @topology.ShapeList[@topology.Vertex]
+pub impl PathDescriptor for @topology.Wire
+pub impl[P : VectorLike] PathDescriptor for Array[P]
+
 pub(open) trait Placement {
   fn location(Self) -> @geometry.Location
 }

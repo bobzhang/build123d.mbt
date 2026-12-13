@@ -306,6 +306,35 @@ extern "C" fn raw_convexity(e : RawShape, parent : RawShape) -> Int = "mbt_tp_co
 extern "C" fn raw_first_vertex(e : RawShape) -> RawShape = "mbt_tp_first_vertex"
 
 ///|
+/// FontManager.find_font; buffer: one font; 0 when none
+#borrow(name)
+extern "C" fn raw_font_find(name : Bytes, style : Int) -> Int = "mbt_tp_font_find"
+
+///|
+/// FontManager.check_font; buffer: one font; 0 when not a font
+#borrow(path)
+extern "C" fn raw_font_check(path : Bytes) -> Int = "mbt_tp_font_check"
+
+///|
+/// FontManager.register_font; buffer: count, names
+#borrow(path)
+extern "C" fn raw_font_register(path : Bytes, override_ : Bool, single_stroke : Bool) -> Int = "mbt_tp_font_register"
+
+///|
+/// FontManager.register_folder; buffer: count, names
+#borrow(path)
+extern "C" fn raw_font_register_folder(path : Bytes, override_ : Bool, single_stroke : Bool) -> Int = "mbt_tp_font_register_folder"
+
+///|
+/// every registered font; buffer: count, fonts
+extern "C" fn raw_font_list() -> Int = "mbt_tp_font_list"
+
+///|
+/// Font_BRepTextBuilder; align as Graphic3d_HTA_* / Graphic3d_VTA_*
+#borrow(txt, font)
+extern "C" fn raw_make_text(txt : Bytes, size : Double, font : Bytes, style : Int, halign : Int, valign : Int) -> RawShape = "mbt_tp_make_text"
+
+///|
 /// BRepAlgoAPI_Section as an operation of _bool_op
 #borrow(args, tools)
 extern "C" fn raw_section_op(args : FixedArray[RawShape], tools : FixedArray[RawShape]) -> RawShape = "mbt_tp_section_op"

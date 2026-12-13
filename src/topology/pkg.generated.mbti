@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn available_fonts() -> Array[FontInfo] raise OcctError
+
 pub fn edges_to_wires(Array[Edge], tol? : Double) -> ShapeList[Wire] raise
 
 pub fn[S : AnyShape] export_step(S, String) -> Unit raise OcctError
@@ -89,6 +91,8 @@ pub fn Compound::label(Self) -> String
 pub fn Compound::locate(Self, @geometry.Location) -> Self
 pub fn Compound::located(Self, @geometry.Location) -> Self raise
 pub fn Compound::location(Self) -> @geometry.Location raise
+pub fn Compound::make_text(String, Double, font? : String, font_path? : String, font_style? : @enums.FontStyle, text_align? : (@enums.TextAlign, @enums.TextAlign), align? : (@enums.Align, @enums.Align), position_on_path? : Double, text_path? : &AnyShape, single_line_width? : Double) -> Self raise
+pub fn Compound::make_triad(Double) -> Self raise
 pub fn Compound::matrix_of_inertia(Self) -> Array[Array[Double]] raise
 pub fn Compound::max_fillet(Self, Array[Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise
 pub fn Compound::mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise
@@ -102,6 +106,7 @@ pub fn Compound::orientation(Self) -> @geometry.Vector raise
 pub fn Compound::position(Self) -> @geometry.Vector raise
 pub fn Compound::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
 pub fn Compound::radius_of_gyration(Self, @geometry.Axis) -> Double raise
+pub fn Compound::resolve_font(font? : String, font_path? : String, font_style? : @enums.FontStyle) -> (String, String, SystemFont) raise
 pub fn Compound::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Compound::scale(Self, Double, about? : @geometry.Vector) -> Self raise
 pub fn Compound::set_color(Self, @geometry.Color?) -> Unit
@@ -441,6 +446,22 @@ pub impl ShapeLike for Face
 pub impl ShapeOps for Face
 pub impl Neg for Face
 pub impl Show for Face
+
+#derive(Eq)
+pub(all) struct FontInfo {
+  name : String
+  styles : Array[@enums.FontStyle]
+}
+pub impl Show for FontInfo
+
+pub struct FontManager {
+}
+pub fn FontManager::available_fonts(Self) -> Array[FontInfo] raise OcctError
+pub fn FontManager::check_font(Self, String) -> SystemFont? raise OcctError
+pub fn FontManager::find_font(Self, String, @enums.FontStyle) -> SystemFont? raise OcctError
+pub fn FontManager::new() -> Self
+pub fn FontManager::register_folder(Self, String, override_? : Bool, single_stroke? : Bool) -> Array[String] raise OcctError
+pub fn FontManager::register_font(Self, String, override_? : Bool, single_stroke? : Bool) -> Array[String] raise OcctError
 
 pub struct GroupBy[T] {
   // private fields
@@ -854,6 +875,15 @@ pub(all) enum SplitTool {
   ByFace(Face)
   ByShell(Shell)
 }
+
+pub struct SystemFont {
+  name : String
+  paths : Array[String]
+  single_stroke : Bool
+}
+pub fn SystemFont::font_path(Self, @enums.FontStyle) -> String
+pub fn SystemFont::has_font_aspect(Self, @enums.FontStyle) -> Bool
+pub impl Show for SystemFont
 
 pub struct Vertex {
   // private fields

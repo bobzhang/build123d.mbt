@@ -48,6 +48,16 @@ pub(all) enum Convexity {
 pub impl Show for Convexity
 
 #derive(Eq, Hash)
+pub(all) enum FontStyle {
+  Regular
+  Bold
+  Italic
+  BoldItalic
+}
+pub fn FontStyle::to_str(Self) -> String
+pub impl Show for FontStyle
+
+#derive(Eq, Hash)
 pub(all) enum FrameMethod {
   Frenet
   Corrected
@@ -75,6 +85,15 @@ pub(all) enum GeomType {
   Other
 }
 pub impl Show for GeomType
+
+#derive(Eq, Hash)
+pub(all) enum HeadType {
+  Straight
+  Curved
+  Filleted
+}
+pub fn HeadType::to_str(Self) -> String
+pub impl Show for HeadType
 
 #derive(Eq, Hash)
 pub(all) enum Hit {
@@ -119,6 +138,34 @@ pub(all) enum Mode {
   Replace
   Private
 }
+
+#derive(Eq, Hash)
+pub(all) enum NumberDisplay {
+  Decimal
+  Fraction
+}
+pub fn NumberDisplay::to_str(Self) -> String
+pub impl Show for NumberDisplay
+
+#derive(Eq, Hash)
+pub(all) enum PageSize {
+  A0
+  A1
+  A2
+  A3
+  A4
+  A5
+  A6
+  A7
+  A8
+  A9
+  A10
+  Letter
+  Legal
+  Ledger
+}
+pub fn PageSize::to_str(Self) -> String
+pub impl Show for PageSize
 
 #derive(Eq, Hash)
 pub(all) enum PositionMode {
@@ -183,12 +230,40 @@ pub(all) enum SweepFrame {
 pub impl Show for SweepFrame
 
 #derive(Eq, Hash)
+pub(all) enum TextAlign {
+  Bottom
+  Center
+  Left
+  Right
+  Top
+  TopFirstLine
+}
+pub fn TextAlign::to_str(Self) -> String
+pub impl Show for TextAlign
+
+#derive(Eq, Hash)
 pub(all) enum Transition {
   Right
   Round
   Transformed
 }
 pub impl Show for Transition
+
+#derive(Eq, Hash)
+pub(all) enum Units {
+  MC
+  MM
+  CM
+  M
+  IN
+  FT
+  G
+  KG
+  LB
+}
+pub fn Units::to_str(Self) -> String
+pub fn Units::value(Self) -> String
+pub impl Show for Units
 
 #derive(Eq, Hash)
 pub(all) enum Until {
