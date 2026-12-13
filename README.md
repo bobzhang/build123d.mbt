@@ -22,10 +22,11 @@ shim. It runs on MoonBit's native target.
 | builder mode: `build_part.py`, `build_sketch.py`, `build_line.py` | `src/build123d/builders.mbt` | BuildPart, BuildSketch, BuildLine with modes, locations, workplanes, pending faces/edges and `Select.LAST`/`NEW` selectors |
 | `joints.py`, `pack.py` | `src/build123d` | Rigid, Revolute, Linear, Cylindrical and Ball joints (kept in a `JointDict` beside the part); `pack` |
 | `drafting.py`, `objects_sketch.py` Text, text in `composite.py` | `src/build123d`, `src/topology/text.mbt` | Text (system fonts and build123d's single-line font), Drafting, Arrow, DimensionLine, ExtensionLine, TechnicalDrawing; native only, the web build has no fonts |
+| `build_sheet.py`, `operations_sheet.py`, `sheet_utils.py` | `src/build123d` | BuildSheet, flange, bend, jog, hem, unfold, thickening; miter and reliefs to come |
 | `importers.py`, `import_dxf.py` | `src/importers` | STEP (with assemblies, names, colours), BREP, STL, DXF |
 | `exporters.py`, `exporters3d.py`, `mesher.py` | `src/exporters` | STEP (with assemblies), BREP, STL, glTF, OBJ, 3MF; SVG and DXF drawings with hidden-line removal |
 
-Still to come: sheet metal, SVG import, mesh-to-B-rep conversion, and
+Still to come: sheet-metal miters and reliefs, SVG import, mesh-to-B-rep conversion, and
 wrapping onto curved faces (`Face.wrap`, `uv_write.py`, non-planar
 `offset_2d`).
 

@@ -447,6 +447,41 @@ extern "C" fn raw_convexity(e : RawShape, parent : RawShape) -> Int = "mbt_tp_co
 extern "C" fn raw_first_vertex(e : RawShape) -> RawShape = "mbt_tp_first_vertex"
 
 ///|
+/// topo_explore_connected_faces: compound of the parent's faces at the edge
+#borrow(edge, parent)
+extern "C" fn raw_sheet_connected_faces(edge : RawShape, parent : RawShape) -> RawShape = "mbt_tp_sheet_connected_faces"
+
+///|
+/// _topods_material_side: out[3]; false: not an edge of the face
+#borrow(face, edge, out)
+extern "C" fn raw_sheet_material_side(face : RawShape, edge : RawShape, out : FixedArray[Double]) -> Bool = "mbt_tp_sheet_material_side"
+
+///|
+/// TopoDS_Shape::IsPartner: same TShape, any location
+#borrow(a, b)
+extern "C" fn raw_sheet_is_partner(a : RawShape, b : RawShape) -> Bool = "mbt_tp_sheet_is_partner"
+
+///|
+/// BRepGProp::SurfaceProperties to precision eps
+#borrow(s)
+extern "C" fn raw_sheet_precise_area(s : RawShape, eps : Double) -> Double = "mbt_tp_sheet_precise_area"
+
+///|
+/// sheet_utils.is_positive_bend
+#borrow(face)
+extern "C" fn raw_sheet_is_positive_bend(face : RawShape) -> Bool = "mbt_tp_sheet_is_positive_bend"
+
+///|
+/// _unfold_shell: compound (flat shell, then flat face, source face per face); buffer: 11 per face
+#borrow(shell)
+extern "C" fn raw_sheet_unfold(shell : RawShape, has_parameters : Bool, thickness : Double, k_factor : Double, surface : Int) -> RawShape = "mbt_tp_sheet_unfold"
+
+///|
+/// _wrap_strip: frame[9] near, across, normal
+#borrow(strip, frame)
+extern "C" fn raw_sheet_wrap_strip(strip : RawShape, frame : FixedArray[Double], angle : Double, radius : Double, allowance : Double) -> RawShape = "mbt_tp_sheet_wrap_strip"
+
+///|
 /// FontManager.find_font; buffer: one font; 0 when none
 #borrow(name)
 extern "C" fn raw_font_find(name : Bytes, style : Int) -> Int = "mbt_tp_font_find"

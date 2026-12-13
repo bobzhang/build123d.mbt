@@ -171,6 +171,20 @@ void *tp_project_wire(const void *w, const void *target, int parallel, double *v
 int tp_convexity(const void *e, const void *parent);
 // TopExp::FirstVertex (the curve's first, ignoring orientation)
 void *tp_first_vertex(const void *e);
+// topo_explore_connected_faces: compound of the parent's faces at the edge
+void *tp_sheet_connected_faces(const void *edge, const void *parent);
+// _topods_material_side: out[3]; false: not an edge of the face
+int tp_sheet_material_side(const void *face, const void *edge, double *out);
+// TopoDS_Shape::IsPartner: same TShape, any location
+int tp_sheet_is_partner(const void *a, const void *b);
+// BRepGProp::SurfaceProperties to precision eps
+double tp_sheet_precise_area(const void *s, double eps);
+// sheet_utils.is_positive_bend
+int tp_sheet_is_positive_bend(const void *face);
+// _unfold_shell: compound (flat shell, then flat face, source face per face); buffer: 11 per face
+void *tp_sheet_unfold(const void *shell, int has_parameters, double thickness, double k_factor, int surface);
+// _wrap_strip: frame[9] near, across, normal
+void *tp_sheet_wrap_strip(const void *strip, double *frame, double angle, double radius, double allowance);
 // FontManager.find_font; buffer: one font; 0 when none
 int tp_font_find(const char *name, int style);
 // FontManager.check_font; buffer: one font; 0 when not a font

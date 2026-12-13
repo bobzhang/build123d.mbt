@@ -268,6 +268,8 @@ pub struct BuildPart {
   priv core : Core
   priv pending_faces : Array[@topology.Face]
   priv pending_edges : Array[@topology.Edge]
+  /// placed sheets from `sheet` (build_sheet.mbt), waiting for thicken_sheet
+  priv pending_sheets : Array[(@topology.Shell, SheetMetalParameters)]
 }
 
 ///|
@@ -281,6 +283,7 @@ pub fn BuildPart::BuildPart(
     core: Core::new(3, planes_locations(workplanes)),
     pending_faces: [],
     pending_edges: [],
+    pending_sheets: [],
   }
   body(b)
   b

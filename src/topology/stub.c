@@ -102,6 +102,13 @@ void *tp_split_edge_at(const void *e, double *point);
 void *tp_project_wire(const void *w, const void *target, int parallel, double *v);
 int tp_convexity(const void *e, const void *parent);
 void *tp_first_vertex(const void *e);
+void *tp_sheet_connected_faces(const void *edge, const void *parent);
+int tp_sheet_material_side(const void *face, const void *edge, double *out);
+int tp_sheet_is_partner(const void *a, const void *b);
+double tp_sheet_precise_area(const void *s, double eps);
+int tp_sheet_is_positive_bend(const void *face);
+void *tp_sheet_unfold(const void *shell, int has_parameters, double thickness, double k_factor, int surface);
+void *tp_sheet_wrap_strip(const void *strip, double *frame, double angle, double radius, double allowance);
 int tp_font_find(const char *name, int style);
 int tp_font_check(const char *path);
 int tp_font_register(const char *path, int override_, int single_stroke);
@@ -765,6 +772,41 @@ MOONBIT_FFI_EXPORT int32_t mbt_tp_convexity(raw_shape *e, raw_shape *parent) {
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_first_vertex(raw_shape *e) {
   void *result = tp_first_vertex(e->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet_connected_faces(raw_shape *edge, raw_shape *parent) {
+  void *result = tp_sheet_connected_faces(edge->shape, parent->shape);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_sheet_material_side(raw_shape *face, raw_shape *edge, double *out) {
+  int32_t result = tp_sheet_material_side(face->shape, edge->shape, out);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_sheet_is_partner(raw_shape *a, raw_shape *b) {
+  int32_t result = tp_sheet_is_partner(a->shape, b->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT double mbt_tp_sheet_precise_area(raw_shape *s, double eps) {
+  double result = tp_sheet_precise_area(s->shape, eps);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_sheet_is_positive_bend(raw_shape *face) {
+  int32_t result = tp_sheet_is_positive_bend(face->shape);
+  return result;
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet_unfold(raw_shape *shell, int32_t has_parameters, double thickness, double k_factor, int32_t surface) {
+  void *result = tp_sheet_unfold(shell->shape, has_parameters, thickness, k_factor, surface);
+  return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_sheet_wrap_strip(raw_shape *strip, double *frame, double angle, double radius, double allowance) {
+  void *result = tp_sheet_wrap_strip(strip->shape, frame, angle, radius, allowance);
   return wrap(result);
 }
 
