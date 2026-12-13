@@ -353,8 +353,15 @@ pub fn Matrix::svd(self : Matrix) -> (Matrix, Vector, Matrix) {
 /// SVD of a 3x3 matrix by Jacobi eigen-decomposition of A^T A:
 /// returns U, singular values (descending, >= 0) and V^T.
 fn svd3(a : Mat3) -> (Mat3, FixedArray[Double], Mat3) {
+  // work on A / max|a_ij| so that A^T A neither under- nor overflows and the
+  // absolute stopping threshold below is relative to the matrix
+  let amax = a.a.fold(init=0.0, fn(m, x) { m.max(x.abs()) })
+  if amax == 0.0 {
+    return (Mat3::identity(), FixedArray::make(3, 0.0), Mat3::identity())
+  }
+  let a_unit = a.scaled(1.0 / amax)
   // B = A^T A, symmetric
-  let b = a.transpose().mul(a).a.copy()
+  let b = a_unit.transpose().mul(a_unit).a.copy()
   let v = Mat3::identity().a.copy()
   for _ in 0..<64 {
     let off = b[1] * b[1] + b[2] * b[2] + b[5] * b[5]
@@ -400,27 +407,36 @@ fn svd3(a : Mat3) -> (Mat3, FixedArray[Double], Mat3) {
   let vcols = []
   for n in 0..<3 {
     let i = order[n]
-    sv[n] = b[i * 3 + i].max(0.0).sqrt()
     vcols.push(Vector::new(v[i], v[3 + i], v[6 + i]))
   }
-  // U columns = A v / sigma; complete the basis where sigma vanishes
+  // U columns = A v / sigma. sigma comes from |A v| rather than from the
+  // square root of an eigenvalue of A^T A, which is only accurate to
+  // sqrt(eps) * sigma_max: a zero singular value would come out as ~1e-8.
+  // Each column is made orthogonal to the previous ones; where the remainder
+  // vanishes (rank deficiency) the basis is completed instead.
   let ucols : Array[Vector] = []
-  let scale = sv[0].max(1.0e-300)
+  let cutoff = 1.0e-12 * a_unit.apply(vcols[0]).length()
   for n in 0..<3 {
-    if sv[n] > scale * 1.0e-12 {
-      ucols.push(a.apply(vcols[n]).multiply(1.0 / sv[n]))
+    let mut w = a_unit.apply(vcols[n])
+    for u in ucols {
+      w = w - u.multiply(w.dot(u))
+    }
+    let len = w.length()
+    if len > cutoff {
+      sv[n] = len * amax
+      ucols.push(w.multiply(1.0 / len))
     } else if n == 2 {
       ucols.push(ucols[0].cross(ucols[1]).normalized_unchecked())
     } else {
-      // pick any unit vector orthogonal to the previous columns
-      let prev = if n == 0 { Vector::new(1, 0, 0) } else { ucols[0] }
-      let trial = if prev.x.abs() < 0.9 {
-        Vector::new(1, 0, 0)
-      } else {
-        Vector::new(0, 1, 0)
+      // any unit vector orthogonal to the previous columns
+      let mut trial = Vector::new(1, 0, 0)
+      if n == 1 && ucols[0].x.abs() >= 0.9 {
+        trial = Vector::new(0, 1, 0)
       }
-      let w = (trial - prev.multiply(trial.dot(prev))).normalized_unchecked()
-      ucols.push(if n == 0 { trial } else { w })
+      for u in ucols {
+        trial = trial - u.multiply(trial.dot(u))
+      }
+      ucols.push(trial.normalized_unchecked())
     }
   }
   (

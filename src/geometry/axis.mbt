@@ -119,7 +119,8 @@ pub fn Axis::is_parallel(
 }
 
 ///|
-/// Neither parallel nor coplanar: the axes never meet.
+/// The axes never meet: either distinct parallel axes, or axes that are
+/// neither parallel nor coplanar. Coincident axes are not skew.
 pub fn Axis::is_skew(self : Axis, other : Axis, tolerance? : Double = 1.0e-5) -> Bool {
   if self.is_parallel(other, angular_tolerance=tolerance) {
     let parallel_offset = (self.position - other.position).cross(self.direction)
@@ -202,13 +203,15 @@ fn Axis::intersect_axis(self : Axis, axis : Axis) -> GeomObj? {
   let n = d1.cross(d2)
   let rhs = axis.position - self.position
   let a = Mat3::from_cols(d1, -d2, n)
-  let t1 = if a.determinant().abs() > 1.0e-300 {
+  // numpy (rcond = 3 eps) drops singular values below ~9.4e-16; the smallest
+  // one here is about |d1 x d2| / sqrt 2
+  let t1 = if n.length() > 1.33e-15 {
     // Cramer's rule for the first unknown
     Mat3::from_cols(rhs, -d2, n).determinant() / a.determinant()
   } else {
-    // parallel but not coaxial: only reachable for non-skew parallel axes
-    // that are distinct, which is_skew already rejects
-    0.0
+    // d2 = -d1 (coincident, opposite directions): numpy's minimum-norm
+    // least-squares answer splits the offset evenly (t1 = t2): the midpoint
+    rhs.dot(d1) / 2.0
   }
   Some(Vec(self.position + d1.multiply(t1)))
 }

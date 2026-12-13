@@ -126,17 +126,20 @@ pub fn Color::from_name(name : String, alpha? : Double = 1.0) -> Color raise Val
     }
     raise ValueError("'\{name}' is not defined as a named color in CSS3 or OCCT/X11")
   }
+  // lengths and slices count characters, as Python's do, not UTF-16 units
+  let chars = name.to_array()
+  let sub = fn(a : Int, b : Int) { String::from_array(chars[a:b]) }
   let mut hex = name
   let mut hex_a = format_hex_lower((alpha * 255.0).to_int())
-  match name.length() {
+  match chars.length() {
     5 => {
-      let c = name[4:5].to_owned()
+      let c = sub(4, 5)
       hex_a = c + c
-      hex = name[:4].to_owned()
+      hex = sub(0, 4)
     }
     9 => {
-      hex_a = name[7:9].to_owned()
-      hex = name[:7].to_owned()
+      hex_a = sub(7, 9)
+      hex = sub(0, 7)
     }
     4 | 7 => ()
     _ => raise ValueError("\"\{name}\" is not a valid hexadecimal color value.")
@@ -146,13 +149,10 @@ pub fn Color::from_name(name : String, alpha? : Double = 1.0) -> Color raise Val
   if !(hex.has_prefix("#")) {
     raise ValueError("\"\{name}\" is not a valid hexadecimal color value.")
   }
-  let digits = hex[1:].to_owned()
-  let code = match digits.length() {
-    3 => {
-      let d = digits.to_array()
-      parse_hex(String::from_array([d[0], d[0], d[1], d[1], d[2], d[2]]))
-    }
-    6 => parse_hex(digits)
+  let d = hex.to_array()[1:]
+  let code = match d.length() {
+    3 => parse_hex(String::from_array([d[0], d[0], d[1], d[1], d[2], d[2]]))
+    6 => parse_hex(String::from_array(d))
     _ => raise ValueError("\"\{name}\" is not a valid hexadecimal color value.")
   }
   { ..Color::from_code(code), a: Float::from_double(a) }
@@ -325,6 +325,12 @@ pub fn Color::categorical_set(
 ) -> Array[Color] raise ValueError {
   if !(starting_hue >= 0.0 && starting_hue <= 1.0) {
     raise ValueError("Starting hue must be within range 0.0–1.0")
+  }
+  if color_count < 0 && alphas is None {
+    // numpy.linspace's error
+    raise ValueError(
+      "Number of samples, \{color_count}, must be non-negative.",
+    )
   }
   let alpha_list = match alphas {
     Some(list) => {

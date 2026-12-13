@@ -2193,14 +2193,14 @@ pub struct Drafting {
   arrow_length : Double
   line_width : Double
   pad_around_text : Double
-  unit : @enums.Units
+  unit : @enums.MeasureUnit
   number_display : @enums.NumberDisplay
   display_units : Bool
   decimal_precision : Int32
   fractional_precision : Int32
   extension_gap : Double
 }
-pub fn Drafting::Drafting(font_size? : Double, font? : String, font_style? : @enums.FontStyle, head_type? : @enums.HeadType, arrow_length? : Double, line_width? : Double, pad_around_text? : Double, unit? : @enums.Units, number_display? : @enums.NumberDisplay, display_units? : Bool, decimal_precision? : Int32, fractional_precision? : Int32, extension_gap? : Double) -> Self raise
+pub fn Drafting::Drafting(font_size? : Double, font? : String, font_style? : @enums.FontStyle, head_type? : @enums.HeadType, arrow_length? : Double, line_width? : Double, pad_around_text? : Double, unit? : @enums.MeasureUnit, number_display? : @enums.NumberDisplay, display_units? : Bool, decimal_precision? : Int32, fractional_precision? : Int32, extension_gap? : Double) -> Self raise
 pub fn Drafting::is_metric(Self) -> Bool
 pub fn[P : PathDescriptor] Drafting::label_to_str(Self, String?, P, Bool, DimensionTolerance?) -> String raise
 pub fn Drafting::number_with_units(Self, Double, tolerance? : DimensionTolerance, display_units? : Bool) -> String
