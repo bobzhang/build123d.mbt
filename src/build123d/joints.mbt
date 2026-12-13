@@ -627,6 +627,7 @@ pub fn[J : IsJoint] Joint::attach(
   rotation? : @geometry.Location,
 ) -> Unit raise {
   let other = other.as_joint()
+  require_bound(self, other)
   let relative = self.relative_to(
     other,
     angle?,
@@ -952,6 +953,7 @@ pub fn[J : IsJoint] LinearJoint::attach(
   angle? : Double,
 ) -> Unit raise {
   let other = other.as_joint()
+  require_bound(Linear(self), other)
   let relative = self.relative_to(other, position?, angle?)
   attach_joint(Linear(self), other, relative)
 }
