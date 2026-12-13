@@ -121,7 +121,8 @@ pub fn material_names() -> Array[String] {
 pub fn factory(name : String) -> Factory raise MaterialError {
   let key = normalize_name(name)
   match registry.get(key) {
-    Some(f) => f
+    // (a copy of the argument list, so a caller cannot change the registry's)
+    Some(f) => { ..f, params: f.params.copy() }
     None => {
       let suggestions = get_close_matches(key, material_names(), 3, 0.6)
       let hint = if suggestions.length() > 0 {
@@ -199,16 +200,18 @@ pub impl MaterialLike for FinishedMaterial with to_material(self) {
 }
 
 ///|
-/// Python's string ordering: lexicographic by character.
+/// Python's string ordering: lexicographic by code point.
 fn lex_compare(a : String, b : String) -> Int {
-  let n = if a.length() < b.length() { a.length() } else { b.length() }
+  let ca = a.to_array()
+  let cb = b.to_array()
+  let n = if ca.length() < cb.length() { ca.length() } else { cb.length() }
   for i in 0..<n {
-    let c = a[i].compare(b[i])
+    let c = ca[i].compare(cb[i])
     if c != 0 {
       return c
     }
   }
-  a.length().compare(b.length())
+  ca.length().compare(cb.length())
 }
 
 // ---------------------------------------------------------------------------

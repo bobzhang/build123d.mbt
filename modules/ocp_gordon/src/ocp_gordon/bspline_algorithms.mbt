@@ -674,8 +674,10 @@ pub fn insert_knot_with_multiplicity(
 }
 
 ///|
-/// Whether all curves start and end at the same parameters as the first
-/// (BSplineAlgorithms.have_same_range for curves).
+/// Whether all curves have the same first and last knots as the first
+/// (BSplineAlgorithms.have_same_range for curves; like the Python it
+/// compares knot(1) and knot(nb_knots), which are the parameter range only
+/// for clamped curves).
 pub fn have_same_range(splines : Array[BSplineCurve], par_tolerance : Double) -> Bool {
   if splines.length() == 0 {
     return true

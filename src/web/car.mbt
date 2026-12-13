@@ -50,7 +50,7 @@ fn car(p : Array[Double]) -> Array[(@topology.Shape, Finish)] raise {
   let crown = 0.04 * (belt_base - clearance)
   if height < belt_base + 0.24 * height {
     raise PartError(
-      "the roof needs to sit higher above the wheels: raise the height to \{mm(belt_base / 0.76 + 1.0)} or use smaller wheels",
+      "the roof needs to sit higher above the wheels: raise the height to \{mm(arch_top / 0.63 + 1.0)} or use smaller wheels",
     )
   }
   // t runs from the rear bumper (0) to the nose (1)
@@ -344,23 +344,14 @@ fn car(p : Array[Double]) -> Array[(@topology.Shape, Finish)] raise {
         "a door handle",
       )
       let (hl, hh) = (0.04 * length, 0.012 * height)
-      parts.push(
-        (
-          Solid(
-            @topology.Solid::make_box(
-              hl,
-              hh,
-              2.5,
-              plane=@geometry.Plane::new(
-                origin=point - n.multiply(1.8) - v(hl / 2.0, 0, hh / 2.0),
-                x_dir=v(1, 0, 0),
-                z_dir=n,
-              ),
-            ),
-          ),
-          Trim,
-        ),
-      )
+      // centred on the point in the plane's own axes (its y points down on
+      // one side of the car and up on the other)
+      let plane = @geometry.Plane::new(
+        origin=point - n.multiply(1.8),
+        x_dir=v(1, 0, 0),
+        z_dir=n,
+      ).shift_origin_local(-hl / 2.0, -hh / 2.0)
+      parts.push((Solid(@topology.Solid::make_box(hl, hh, 2.5, plane~)), Trim))
     }
   }
   // mirrors at the foot of the windscreen, standing out past the doors

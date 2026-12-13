@@ -50,6 +50,34 @@ fn decimal_of(x : Double) -> Decimal {
 }
 
 ///|
+/// The exact decimal value of `x` (finite): a double is m * 2^e, which is
+/// m * 5^-e / 10^-e when e < 0. Rounding these digits rounds the binary
+/// value itself, as Python's round() and format() do.
+fn exact_decimal(x : Double) -> Decimal {
+  let negative = x < 0.0 || is_negative_zero(x)
+  let bits = x.reinterpret_as_int64().reinterpret_as_uint64()
+  let exp_bits = ((bits >> 52) & 0x7FFUL).to_int()
+  let frac = bits & 0xFFFFFFFFFFFFFUL
+  if exp_bits == 0 && frac == 0UL {
+    return { negative, digits: "", point: 0 }
+  }
+  let (m, e) = if exp_bits == 0 {
+    (frac, -1074)
+  } else {
+    (frac | 0x10000000000000UL, exp_bits - 1075)
+  }
+  let mb = @bigint.BigInt::from_uint64(m)
+  let (all, point) = if e >= 0 {
+    let s = (mb << e).to_string()
+    (s, s.length())
+  } else {
+    let s = (mb * @bigint.BigInt::from_int(5).pow(@bigint.BigInt::from_int(-e))).to_string()
+    (s, s.length() + e)
+  }
+  { negative, digits: strip_trailing_zeros(all), point }
+}
+
+///|
 /// Round to `n` significant digits (n >= 1), half-to-even on the digits.
 fn Decimal::round_sig(self : Decimal, n : Int) -> Decimal {
   if self.digits.length() <= n {
@@ -176,13 +204,13 @@ fn py_repr(x : Double) -> String {
 }
 
 ///|
-/// Python's format(x, ".{precision}g").
+/// Python's format(x, ".{precision}g") (rounding the exact binary value).
 fn py_format_g(x : Double, precision : Int) -> String {
   if special(x) is Some(s) {
     return s
   }
-  let p = if precision == 0 { 1 } else { precision }
-  let d = decimal_of(x).round_sig(p)
+  let p = if precision <= 0 { 1 } else { precision }
+  let d = exact_decimal(x).round_sig(p)
   let sign = if d.negative { "-" } else { "" }
   if d.digits == "" {
     return sign + "0"
@@ -211,39 +239,44 @@ fn py_format_g(x : Double, precision : Int) -> String {
 }
 
 ///|
-/// Python's round(x, digits) for a float: nearest, ties to even.
+/// Python's round(x, digits) for a float: the exact binary value rounded to
+/// `digits` decimals (nearest, ties to even), read back as a double.
 fn py_round(x : Double, digits : Int) -> Double {
   if x.is_nan() || x.is_inf() || x == 0.0 {
     return x
   }
-  let scale = @math.pow(10.0, digits.to_double())
-  let y = x * scale
-  if y.abs() >= 4503599627370496.0 {
-    return x // no fractional part left at this precision
+  let d = exact_decimal(x)
+  // the number of significant digits that `digits` decimals keep
+  let n = d.point + digits
+  if n >= d.digits.length() {
+    return x // already exact at this precision
   }
-  let f = y.floor()
-  let diff = y - f
-  let r = if diff > 0.5 {
-    f + 1.0
-  } else if diff < 0.5 {
-    f
-  } else if f % 2.0 == 0.0 {
-    f
+  let r : Decimal = if n > 0 {
+    d.round_sig(n)
+  } else if n == 0 &&
+    (d.digits[0] > '5' || (d.digits[0] == '5' && d.digits.length() > 1)) {
+    // above half a unit of the last kept decimal: rounds up to it
+    { ..d, digits: "1", point: d.point + 1 }
   } else {
-    f + 1.0
+    { ..d, digits: "" }
   }
-  let result = r / scale
-  // keep the sign of x for results that round to zero, like Python
-  if result == 0.0 && x < 0.0 {
-    -0.0
-  } else {
-    result
+  if r.digits == "" {
+    // keep the sign of x for results that round to zero, like Python
+    return if x < 0.0 { -0.0 } else { 0.0 }
+  }
+  let sign = if r.negative { "-" } else { "" }
+  let text = "\{sign}0.\{r.digits}e\{r.point}"
+  @string.parse_double(text) catch {
+    _ => x
   }
 }
 
 ///|
-/// Python's str() of a tuple of floats: "(1.0, 2.5, -3.0)".
+/// Python's str() of a tuple of floats: "(1.0, 2.5, -3.0)", "(1.0,)".
 fn py_tuple(values : Array[Double]) -> String {
+  if values.length() == 1 {
+    return "(" + py_repr(values[0]) + ",)"
+  }
   "(" + values.map(py_repr).join(", ") + ")"
 }
 
