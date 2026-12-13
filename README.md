@@ -24,15 +24,16 @@ shim. It runs natively and, through OpenCascade compiled to WebAssembly, in the 
 | `operations_part.py`, `operations_generic.py`, `operations_sketch.py` | `src/build123d` | extrude (amount, taper, until), revolve, loft, sweep, section, thicken, draft, mirror, offset, split, scale, project, bounding_box, make_face, make_hull, trace |
 | builder mode: `build_part.py`, `build_sketch.py`, `build_line.py` | `src/build123d/builders.mbt` | BuildPart, BuildSketch, BuildLine with modes, locations, workplanes, pending faces/edges and `Select.LAST`/`NEW` selectors |
 | `joints.py`, `pack.py` | `src/build123d` | Rigid, Revolute, Linear, Cylindrical and Ball joints (kept in a `JointDict` beside the part); `pack` |
-| `drafting.py`, `objects_sketch.py` Text, text in `composite.py` | `src/build123d`, `src/topology/text.mbt` | Text (system fonts and build123d's single-line font), Drafting, Arrow, DimensionLine, ExtensionLine, TechnicalDrawing; native only, the web build has no fonts |
+| `drafting.py`, `objects_sketch.py` Text, text in `composite.py` | `src/build123d`, `src/topology/text.mbt` | Text (system fonts and build123d's single-line font), Drafting, Arrow, DimensionLine, ExtensionLine, TechnicalDrawing; in the web build with build123d's bundled single-line font or a font file (browsers have no system fonts) |
 | `build_sheet.py`, `operations_sheet.py`, `sheet_utils.py` | `src/build123d` | BuildSheet, flange, bend, jog, hem, miter, corner and bend reliefs, unfold, thickening |
 | `importers.py`, `import_dxf.py` | `src/importers` | STEP (with assemblies, names, colours), BREP, STL, DXF, SVG; `detect_primitives` (`brep_from_stl.py`) rebuilds planes, cylinders and spheres from a mesh |
 | `exporters.py`, `exporters3d.py`, `mesher.py` | `src/exporters` | STEP (with assemblies), BREP, STL, glTF, OBJ, 3MF; SVG and DXF drawings with hidden-line removal |
 
 Not ported: `Face.make_gordon_surface` (it needs the separate ocp_gordon
 curve-network library), `ShapeHistory` (builders find `Select.LAST`/`NEW`
-from the geometry instead), materials (the separate bd_materials
-package), and the Python-only pieces: pickling, Jupyter and VTK display.
+from the geometry instead) and materials (the separate bd_materials
+package); all three are in progress. Pickling is `dumps`/`loads` (binary BREP
+in memory) and the notebook display is `shape_to_html`/`export_html`.
 
 ## Example
 
