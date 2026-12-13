@@ -196,6 +196,7 @@ bool set_mode(BRepOffsetAPI_MakePipeShell &builder, int frame, const double *dir
     }
     case 4: builder.SetMode(gp_Dir(direction[3], direction[4], direction[5])); return false;
     case 5: {
+      if (guide == nullptr) throw Standard_Failure("sweep: guide mode needs a guide");
       BRepBuilderAPI_MakeWire guide_wire;
       for (TopExp_Explorer ex(*guide, TopAbs_EDGE); ex.More(); ex.Next())
         guide_wire.Add(TopoDS::Edge(ex.Current()));
@@ -476,10 +477,12 @@ void *tp_split(const void *s, const void *const *tools, int tools_count, double 
     if (by_plane) {
       frame = gp_Ax3(ax2_from(planes));
     } else {
+      if (tool_shapes.empty()) throw Standard_Failure("Can't split without a tool");
       const TopoDS_Shape &trim_tool = tool_shapes[0];
       TopoDS_Face tool_face;
       if (trim_tool.ShapeType() == TopAbs_SHELL) {
         TopExp_Explorer faces(trim_tool, TopAbs_FACE);
+        if (!faces.More()) throw Standard_Failure("the splitting shell has no face");
         tool_face = TopoDS::Face(faces.Current());
       } else {
         tool_face = TopoDS::Face(trim_tool);
@@ -672,6 +675,7 @@ void *tp_thicken(const void *s, double depth) {
 void *tp_draft(const void *s, const void *const *faces, int faces_count, double *plane,
                double angle) {
   return guard("draft", (void *)nullptr, [&]() -> void * {
+    g_buffer.assign(1, -1.0);  // read back on any failure, even one that throws
     gp_Dir dir(plane[3], plane[4], plane[5]);
     gp_Pln neutral(pnt_at(plane), dir);
     BRepOffsetAPI_DraftAngle builder(S(s));
@@ -792,7 +796,11 @@ void tp_face_normal_at(const void *f, double *point, double *out) {
 // axis[6]: center, normal.
 void *tp_twist_extrude(const void *outer, const void *const *inners, int inners_count,
                        double *axis, double angle, double tolerance) {
-  return guard("extrude_linear_with_rotation", (void *)nullptr, [&] {
+  return guard("extrude_linear_with_rotation", (void *)nullptr, [&]() -> void * {
+    if (angle == 0.0) {  // build123d divides by it for the helix's pitch
+      g_error = "float division by zero";
+      return nullptr;
+    }
     gp_Pnt center = pnt_at(axis);
     gp_Vec normal(axis[3], axis[4], axis[5]);
     TopoDS_Wire spine =
@@ -924,7 +932,9 @@ void *tp_transform_matrix(const void *s, double *m, int geometry) {
     gp_XYZ loc(m[3], m[7], m[11]);
     double det = mat.Determinant();
     double scale = (det < 0 ? -1.0 : 1.0) * std::cbrt(std::abs(det));
-    bool similarity = std::abs(det) > 1e-12;
+    // gp_GTrsf::SetForm's test: only a singular matrix is no similarity by
+    // its determinant (a uniform scale s has det s^3, tiny for small s)
+    bool similarity = std::abs(det) > gp::Resolution();
     if (similarity) {
       gp_Mat rot = mat.Divided(scale);
       gp_Mat check = rot.Transposed().Multiplied(rot);

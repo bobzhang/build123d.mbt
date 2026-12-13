@@ -1058,9 +1058,9 @@ extern "C" fn raw_tessellate(s : RawShape, tolerance : Double, angular_tolerance
 extern "C" fn raw_edge_polylines(s : RawShape, tolerance : Double, angular_tolerance : Double) -> Int = "mbt_tp_edge_polylines"
 
 ///|
-/// copy the last buffer out
+/// copy (at most length of) the last buffer out
 #borrow(out)
-extern "C" fn raw_buffer(out : FixedArray[Double]) -> Unit = "mbt_tp_buffer"
+extern "C" fn raw_buffer(out : FixedArray[Double], length : Int) -> Unit = "mbt_tp_buffer"
 
 ///|
 #borrow(s, path)

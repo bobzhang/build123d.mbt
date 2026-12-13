@@ -596,13 +596,16 @@ Lifted affine_image(const Handle(Geom2d_Curve) & flat, double first, double last
         new Geom2d_Line(gp_Pnt2d(turn * p.X(), p.Y()), gp_Dir2d(image.X(), image.Y()));
     return {result, first * scale, last * scale, false};
   }
+  bool is_spline = flat->IsKind(STANDARD_TYPE(Geom2d_BSplineCurve));
   Handle(Geom2d_BSplineCurve) spline = Geom2dConvert::CurveToBSplineCurve(
-      flat->IsKind(STANDARD_TYPE(Geom2d_BSplineCurve)) ? flat
-                                                       : new Geom2d_TrimmedCurve(flat, first, last));
+      is_spline ? flat : new Geom2d_TrimmedCurve(flat, first, last));
   for (int i = 1; i <= spline->NbPoles(); ++i) {
     gp_Pnt2d pole = spline->Pole(i);
     spline->SetPole(i, gp_Pnt2d(turn * pole.X(), pole.Y()));
   }
+  // a curve trimmed first is already the span, its range the trimmed one
+  // (which a periodic curve shifts by whole periods)
+  if (!is_spline) return {spline, spline->FirstParameter(), spline->LastParameter(), false};
   double f = std::max(first, spline->FirstParameter());
   double l = std::min(last, spline->LastParameter());
   return {spline, f, l, false};
@@ -814,6 +817,7 @@ void *tp_sheet_wrap_strip(const void *strip, double *frame, double angle, double
     try {
       gp_Pnt near(frame[0], frame[1], frame[2]);
       gp_Vec across(frame[3], frame[4], frame[5]), normal(frame[6], frame[7], frame[8]);
+      normal.Normalize();  // the axis is a radius away along it
       double sign = angle > 0 ? 1.0 : -1.0;
       gp_Vec along = across.Crossed(normal) * sign;
       along.Normalize();

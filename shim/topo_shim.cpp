@@ -416,6 +416,7 @@ void tp_face_position(const void *f, double u, double v, double *out) {
 int tp_face_axis_of_rotation(const void *f, double *out) {
   return guard("face_axis_of_rotation", 0, [&] {
     Handle(Geom_Surface) surf = BRep_Tool::Surface(TopoDS::Face(S(f)));
+    if (surf.IsNull()) return 0;  // a mesh face: no axis
     for (;;) {
       if (auto t = Handle(Geom_RectangularTrimmedSurface)::DownCast(surf))
         surf = t->BasisSurface();
@@ -582,8 +583,11 @@ int tp_edge_polylines(const void *s, double tolerance, double angular_tolerance)
   });
 }
 
-void tp_buffer(double *out) {
-  std::copy(g_buffer.begin(), g_buffer.end(), out);
+// At most `length` values: a caller that expects fewer than the last
+// buffer holds (a stale one, left by an earlier call) is not overrun.
+void tp_buffer(double *out, int length) {
+  size_t n = std::min(g_buffer.size(), size_t(std::max(length, 0)));
+  std::copy(g_buffer.begin(), g_buffer.begin() + n, out);
 }
 
 // --- export -------------------------------------------------------------------

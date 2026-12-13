@@ -66,9 +66,11 @@ gp_Vec normal_at_point(const TopoDS_Face &face, const gp_Pnt &point) {
 // A wire of a shape's edges: the shape itself when it is a wire.
 TopoDS_Wire wire_of(const TopoDS_Shape &s) {
   if (s.ShapeType() == TopAbs_WIRE) return TopoDS::Wire(s);
+  // added as one list, so the edges need not come in the order they connect
+  TopTools_ListOfShape edges;
+  for (TopExp_Explorer ex(s, TopAbs_EDGE); ex.More(); ex.Next()) edges.Append(ex.Current());
   BRepBuilderAPI_MakeWire builder;
-  for (TopExp_Explorer ex(s, TopAbs_EDGE); ex.More(); ex.Next())
-    builder.Add(TopoDS::Edge(ex.Current()));
+  builder.Add(edges);
   return builder.Wire();
 }
 
@@ -431,7 +433,10 @@ void *tp_filling(const void *const *support_edges, int support_edges_count,
                  const void *const *edges, int edges_count, const void *const *interior,
                  int interior_count, double *points, int point_count, int staged) {
   return guard("filling", (void *)nullptr, [&]() -> void * {
-    (void)supports_count;
+    if (supports_count != support_edges_count) {
+      g_error = "filling: one support face is needed per support edge";
+      return nullptr;
+    }
     auto constrained = [&](BRepOffsetAPI_MakeFilling &filling, bool with_points) {
       for (int i = 0; i < support_edges_count; ++i)
         filling.Add(TopoDS::Edge(S(support_edges[i])), TopoDS::Face(S(supports[i])),
@@ -475,7 +480,11 @@ void *tp_filling(const void *const *support_edges, int support_edges_count,
 
 void *tp_make_bezier_surface(double *points, int rows, int cols, double *weights,
                              int weight_count) {
-  return guard("make_bezier_surface", (void *)nullptr, [&] {
+  return guard("make_bezier_surface", (void *)nullptr, [&]() -> void * {
+    if (weight_count != 0 && weight_count != rows * cols) {
+      g_error = "A weight must be provided for each control point";
+      return nullptr;
+    }
     TColgp_Array2OfPnt poles(1, rows, 1, cols);
     for (int i = 0; i < rows; ++i)
       for (int j = 0; j < cols; ++j) poles.SetValue(i + 1, j + 1, pnt_at(points + 3 * (i * cols + j)));
@@ -597,15 +606,17 @@ void *tp_offset_wire_2d(const void *w, double distance, int kind) {
     for (BRepTools_WireExplorer ex(wire); ex.More(); ex.Next()) edges.push_back(ex.Current());
     if (edges.size() == 1) {
       // the kernel's offset goes wrong on a wire of a single edge
-      BRepAdaptor_Curve c(TopoDS::Edge(edges[0]));
-      double first = c.FirstParameter(), last = c.LastParameter();
-      double mid = (first + last) / 2;
-      double loc_first, loc_last;
-      Handle(Geom_Curve) curve = BRep_Tool::Curve(TopoDS::Edge(edges[0]), loc_first, loc_last);
-      TopoDS_Edge e1 = BRepBuilderAPI_MakeEdge(curve, loc_first, (loc_first + loc_last) / 2);
-      TopoDS_Edge e2 = BRepBuilderAPI_MakeEdge(curve, (loc_first + loc_last) / 2, loc_last);
-      (void)mid;
-      TopLoc_Location loc = edges[0].Location();
+      // the curve as stored, without the edge's location, which the halves
+      // then take on (BRep_Tool::Curve(edge, first, last) has it applied)
+      TopLoc_Location loc;
+      double first, last;
+      Handle(Geom_Curve) curve = BRep_Tool::Curve(TopoDS::Edge(edges[0]), loc, first, last);
+      if (curve.IsNull()) {
+        g_error = "2D offset failed";
+        return nullptr;
+      }
+      TopoDS_Edge e1 = BRepBuilderAPI_MakeEdge(curve, first, (first + last) / 2);
+      TopoDS_Edge e2 = BRepBuilderAPI_MakeEdge(curve, (first + last) / 2, last);
       BRepBuilderAPI_MakeWire mw(TopoDS::Edge(e1.Moved(loc)), TopoDS::Edge(e2.Moved(loc)));
       wire = mw.Wire();
     }

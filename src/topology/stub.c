@@ -229,7 +229,7 @@ void *tp_chamfer(const void *s, const void *const *edges, int edges_count, const
 void *tp_edge_first_face(const void *s, const void *edge);
 int tp_tessellate(const void *s, double tolerance, double angular_tolerance);
 int tp_edge_polylines(const void *s, double tolerance, double angular_tolerance);
-void tp_buffer(double *out);
+void tp_buffer(double *out, int length);
 int tp_export_step(const void *s, const char *path);
 int tp_export_stl(const void *s, const char *path, double tolerance, double angular_tolerance, int ascii);
 void tp_face_uv_bounds(const void *f, double *out);
@@ -1524,8 +1524,8 @@ MOONBIT_FFI_EXPORT int32_t mbt_tp_edge_polylines(raw_shape *s, double tolerance,
   return result;
 }
 
-MOONBIT_FFI_EXPORT void mbt_tp_buffer(double *out) {
-  tp_buffer(out);
+MOONBIT_FFI_EXPORT void mbt_tp_buffer(double *out, int32_t length) {
+  tp_buffer(out, length);
 }
 
 MOONBIT_FFI_EXPORT int32_t mbt_tp_export_step(raw_shape *s, moonbit_bytes_t path) {

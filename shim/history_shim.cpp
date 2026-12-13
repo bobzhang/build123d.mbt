@@ -325,9 +325,9 @@ void *tp_boolean_recorded(int op, const void *const *args, int args_count,
     operation->SetTools(list_of(tools, tools_count));
     operation->SetRunParallel(k_parallel);
     operation->Build();
-    void *result = wrap(operation->Shape());
-    if (result != nullptr) record_history(operation->History());
-    return result;
+    TopoDS_Shape shape = operation->Shape();
+    if (!shape.IsNull()) record_history(operation->History());
+    return wrap(shape);  // last: nothing after it can throw and leak the handle
   });
 }
 
@@ -338,9 +338,9 @@ void *tp_clean_recorded(const void *s) {
     ShapeUpgrade_UnifySameDomain upgrader(S(s), true, true, true);
     upgrader.AllowInternalEdges(false);
     upgrader.Build();
-    void *result = wrap(upgrader.Shape());
-    if (result != nullptr) record_history(upgrader.History());
-    return result;
+    TopoDS_Shape shape = upgrader.Shape();
+    if (!shape.IsNull()) record_history(upgrader.History());
+    return wrap(shape);
   });
 }
 
@@ -393,8 +393,7 @@ void *tp_sew_recorded(const void *const *faces, int faces_count, double toleranc
     for (const auto &f : inputs) sewing.Add(f);
     sewing.Perform();
     TopoDS_Shape sewn = sewing.SewedShape();
-    void *result = wrap(sewn);
-    if (result == nullptr) return result;
+    if (sewn.IsNull()) return wrap(sewn);
     Handle(BRepTools_History) history = new BRepTools_History;
     TopTools_MapOfShape present = present_in(sewn);
     for (const auto &sub : tracked(inputs)) {
@@ -410,7 +409,7 @@ void *tp_sew_recorded(const void *const *faces, int faces_count, double toleranc
       }
     }
     record_history(history);
-    return result;
+    return wrap(sewn);
   });
 }
 
