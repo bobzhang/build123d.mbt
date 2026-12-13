@@ -127,7 +127,14 @@ fn dirname(path : String) -> String {
   let p = path.trim_end(chars="/").to_owned()
   match p.rev_find("/") {
     Some(0) => "/"
-    Some(i) => p.exact_view(end=i).trim_end(chars="/").to_owned()
+    Some(i) => {
+      let d = p.exact_view(end=i).trim_end(chars="/").to_owned()
+      if d == "" {
+        "/"
+      } else {
+        d
+      }
+    }
     None => if p == "" && path != "" { "/" } else { "." }
   }
 }
@@ -262,7 +269,9 @@ async fn main {
   }
   let name = basename(pkg)
   let home = env_or("HOME", "")
-  let occt = env_or("OCCT_WASM", "\{home}/src/occt-wasm")
+  let cwd = @fs.realpath(".")
+  let absolute = (p : String) => if p.has_prefix("/") { p } else { "\{cwd}/\{p}" }
+  let occt = absolute(env_or("OCCT_WASM", "\{home}/src/occt-wasm"))
   let out = "\{here}/_build/wasm"
   @fs.mkdir(out, recursive=true, allow_exist=true)
 
@@ -301,7 +310,7 @@ async fn main {
   if !built {
     println("(native link failed; using the generated C)")
   }
-  let moon_home = env_or("MOON_HOME", "\{home}/.moon")
+  let moon_home = absolute(env_or("MOON_HOME", "\{home}/.moon"))
   let rt = "\{moon_home}/lib/runtime"
   let cflags = [
     "-O2", "-fwasm-exceptions", "-fwrapv", "-fno-strict-aliasing", "-ffp-contract=off", "-Wno-unused-value",
@@ -364,11 +373,17 @@ async fn main {
     ],
     cwd=here,
   )
+  // the extension is a dot in the file name, not in a directory
+  let slash = target.rev_find("/").unwrap_or(-1)
   let wasm = match target.rev_find(".") {
-    Some(i) => target.exact_view(end=i).to_owned() + ".wasm"
-    None => target + ".wasm"
+    Some(i) if i > slash + 1 => target.exact_view(end=i).to_owned() + ".wasm"
+    _ => target + ".wasm"
   }
-  let du = @process.collect_stdout("du", ["-h", wasm], cwd=here)
-  let size = du.1.text().split("\t").next().map(s => s.to_owned()).unwrap_or("")
-  println("built \{target} (\{size} wasm)")
+  let (du_code, du_out) = @process.collect_stdout("du", ["-h", wasm], cwd=here)
+  if du_code == 0 {
+    let size = du_out.text().split("\t").next().map(s => s.to_owned()).unwrap_or("")
+    println("built \{target} (\{size} wasm)")
+  } else {
+    println("built \{target}")
+  }
 }

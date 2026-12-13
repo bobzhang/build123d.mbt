@@ -96,6 +96,9 @@ async fn main {
       tk_libs.push("-lTK\{name}")
     }
   }
+  if tk_libs.is_empty() {
+    fail("no OpenCascade libraries (libTK*.dylib) in \{lib}")
+  }
   run("c++", [
     "-std=c++17",
     "-O1",

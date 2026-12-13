@@ -98,9 +98,15 @@ async fn main {
       tk_libs.push("-lTK\{name}")
     }
   }
+  if tk_libs.is_empty() {
+    fail("no OpenCascade libraries (libTK*.dylib) in \{lib}")
+  }
   let sources = ls(here)
     .filter(f => f.has_suffix(".cpp"))
     .map(f => "\{here}/\{f}")
+  if sources.is_empty() {
+    fail("no shim sources (*.cpp) in \{here}")
+  }
   run(
     "c++",
     [
