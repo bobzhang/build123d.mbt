@@ -30,9 +30,6 @@ shim. It runs natively and, through OpenCascade compiled to WebAssembly, in the 
 | `importers.py`, `import_dxf.py` | `src/importers` | STEP (with assemblies, names, colours), BREP, STL, DXF, SVG; `detect_primitives` (`brep_from_stl.py`) rebuilds planes, cylinders and spheres from a mesh |
 | `exporters.py`, `exporters3d.py`, `mesher.py` | `src/exporters` | STEP (with assemblies), BREP, STL, glTF, OBJ, 3MF; SVG and DXF drawings with hidden-line removal |
 
-In progress: `ShapeHistory` (builders find `Select.LAST`/`NEW` from the
-geometry for now).
-
 Two companion modules port build123d's own dependencies, in a `moon.work`
 workspace: `modules/ocp_gordon` (Gordon surfaces, pure MoonBit B-spline
 mathematics, behind `Face.make_gordon_surface`) and `modules/bd_materials`
