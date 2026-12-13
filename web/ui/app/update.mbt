@@ -24,14 +24,17 @@ fn with_viewer(f : (@viewer.Viewer) -> Unit) -> @cmd.Cmd {
 
 ///|
 /// Start the next build, if the worker is free and parameters wait. One
-/// build at a time; while one runs only the newest parameters wait.
+/// build at a time; while one runs only the newest parameters wait. While
+/// a slider is held the build is a draft: a coarse mesh without the slow
+/// measures, so the part keeps up with the slider.
 fn pump(s : State) -> (State, @cmd.Cmd) {
   guard s.ready && s.building is None && s.queued else { return (s, @rabbita.none) }
   let id = s.next_id
   let job = s.edits.current
+  let draft = s.edits.current != s.edits.committed
   (
-    { ..s, queued: false, building: Some((id, job)), next_id: id + 1 },
-    run(() => if worker.val is Some(w) { w.build(id, job.model, job.values) }),
+    { ..s, queued: false, building: Some((id, job, draft)), next_id: id + 1 },
+    run(() => if worker.val is Some(w) { w.build(id, job.model, job.values, draft~) }),
   )
 }
 
@@ -89,7 +92,15 @@ fn step(s : State, msg : Msg) -> (State, @cmd.Cmd) {
       }
       schedule({ ..s, edits: s.edits.preview({ ..s.edits.current, values }) })
     }
-    Release => ({ ..s, edits: s.edits.settle() }, @rabbita.none)
+    Release => {
+      let s = { ..s, edits: s.edits.settle() }
+      // a draft on screen, or on its way, is built again in full
+      if s.draft_shown || s.building is Some((_, _, true)) {
+        pump({ ..s, queued: true })
+      } else {
+        (s, @rabbita.none)
+      }
+    }
     Set(i, x) => {
       let x = s.model().params[i].snap(x)
       let values = s.values().copy()
@@ -139,7 +150,7 @@ fn step(s : State, msg : Msg) -> (State, @cmd.Cmd) {
     }
     WorkerReady => pump({ ..s, ready: true })
     Built(id, ms, mesh) => {
-      guard s.building is Some((running, job)) && running == id else {
+      guard s.building is Some((running, job, draft)) && running == id else {
         return (s, @rabbita.none)
       }
       let s = { ..s, building: None }
@@ -151,12 +162,19 @@ fn step(s : State, msg : Msg) -> (State, @cmd.Cmd) {
       let refit = !s.framed
       latest.val = Some((mesh, job))
       let shown = (job, mesh.stats())
-      let (s, next) = pump({ ..s, shown: Some(shown), framed: true, status: Built(ms) })
+      let status = if draft { Previewed(ms) } else { Built(ms) }
+      let (s, next) = pump({
+        ..s,
+        shown: Some(shown),
+        framed: true,
+        status,
+        draft_shown: draft,
+      })
       let draw = with_viewer(v => v.show(mesh, @spec.models[job.model], job.values, refit~))
       (s, @rabbita.batch([draw, next]))
     }
     BuildFailed(id, _, message) => {
-      guard s.building is Some((running, job)) && running == id else {
+      guard s.building is Some((running, job, _)) && running == id else {
         return (s, @rabbita.none)
       }
       let s = { ..s, building: None }

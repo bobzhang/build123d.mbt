@@ -146,3 +146,15 @@ test "the glTF export is a well-formed .glb with a material per finish" {
   assert_true(u32(bin_at) >= n.to_int())
   assert_eq(bin_at + 8 + u32(bin_at), file.length())
 }
+
+///|
+test "a draft (a slider being dragged) is meshed coarser" {
+  // the spring and the knot are the slowest to mesh: most of their build
+  for i in [1, 5] {
+    let parts = model_parts(i, @spec.models[i].defaults())
+    let full = show(parts, 0.35)
+    let draft = show(model_parts(i, @spec.models[i].defaults()), 0.35, draft=true)
+    assert_true(draft.triangles.length() * 2 < full.triangles.length())
+    assert_true(draft.groups.length() == full.groups.length())
+  }
+}

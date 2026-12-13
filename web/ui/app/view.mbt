@@ -184,6 +184,11 @@ fn status_line(s : State) -> Html {
     Loading => ("Loading OpenCascade (about 5 MB)…", false)
     Built(ms) =>
       ("Built in \{ms.round().to_int()} ms with OpenCascade (WebAssembly).", false)
+    Previewed(ms) =>
+      (
+        "Preview in \{ms.round().to_int()} ms; full quality when you let go.",
+        false,
+      )
     Failed(why) =>
       (
         if s.shown is Some(_) {
@@ -214,10 +219,17 @@ fn measures(s : State) -> Html {
     None => []
     Some((_, st)) => {
       let fmt = (x : Double, d : Int) => @browser.locale_number(x, d)
+      // a draft leaves out the slow measures (NaN): they come with the
+      // full build
+      let measure = (x : Double, unit : String) => if x.is_nan() {
+        "…"
+      } else {
+        "\{fmt(x, 1)} \{unit}"
+      }
       let parts = st[10]
       let rows = [
-        ("Volume", "\{fmt(st[0], 1)} mm³"),
-        ("Surface area", "\{fmt(st[1], 1)} mm²"),
+        ("Volume", measure(st[0], "mm³")),
+        ("Surface area", measure(st[1], "mm²")),
         ("Bounding box", "\{fmt(st[5], 1)} × \{fmt(st[6], 1)} × \{fmt(st[7], 1)} mm"),
         (
           "Faces / edges / vertices",
@@ -235,7 +247,9 @@ fn measures(s : State) -> Html {
           } else {
             "Valid solid"
           },
-          if st[9] > 0.0 {
+          if st[9].is_nan() {
+            "…"
+          } else if st[9] > 0.0 {
             "yes"
           } else {
             "no"

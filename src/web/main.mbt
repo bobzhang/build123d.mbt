@@ -23,7 +23,7 @@ extern "C" fn emit_export(path : Bytes) -> Unit = "web_emit_export"
 ///|
 extern "C" fn register(
   rebuild : FuncRef[
-    (Int, Double, Double, Double, Double, Double, Double, Double, Double) -> Unit,
+    (Int, Int, Double, Double, Double, Double, Double, Double, Double, Double) -> Unit,
   ],
   exporter : FuncRef[(Int) -> Unit],
 ) -> Unit = "web_register"
@@ -102,8 +102,15 @@ fn flat(points : Array[@geometry.Vector]) -> FixedArray[Double] {
 ///|
 /// Mesh the parts and send them to the page with their measures. Each
 /// part has a finish (Finish::index); `groups` tells the page which run
-/// of triangles has which: (first triangle, count, finish) triples.
-fn show(parts : Array[(@topology.Shape, Int)], angle : Double) -> Mesh raise {
+/// of triangles has which: (first triangle, count, finish) triples. A
+/// `draft` is meshed four times coarser and leaves out the measures that
+/// take long (volume, area, validity: NaN), so the part can follow a
+/// slider while it is dragged.
+fn show(
+  parts : Array[(@topology.Shape, Int)],
+  angle : Double,
+  draft? : Bool = false,
+) -> Mesh raise {
   let whole : @topology.Shape = if parts.length() == 1 {
     parts[0].0
   } else {
@@ -111,7 +118,9 @@ fn show(parts : Array[(@topology.Shape, Int)], angle : Double) -> Mesh raise {
   }
   let bb = whole.bounding_box()
   // a deflection relative to the part's size keeps long swept surfaces light
-  let tolerance = @cmp.maximum(bb.diagonal() * 1.0e-3, 1.0e-3)
+  let tolerance = @cmp.maximum(bb.diagonal() * 1.0e-3, 1.0e-3) *
+    (if draft { 4.0 } else { 1.0 })
+  let angle = if draft { 0.6 } else { angle }
   let vertices = []
   let tri = []
   let groups = []
@@ -139,13 +148,16 @@ fn show(parts : Array[(@topology.Shape, Int)], angle : Double) -> Mesh raise {
         segments.push(line[i])
       }
     }
-    volume += part.volume()
-    area += part.area()
-    valid = valid && part.is_valid()
+    if !draft {
+      volume += part.volume()
+      area += part.area()
+      valid = valid && part.is_valid()
+    }
   }
+  let unknown = 0.0 / 0.0
   let stats = FixedArray::from_array([
-    volume,
-    area,
+    if draft { unknown } else { volume },
+    if draft { unknown } else { area },
     whole.faces().length().to_double(),
     whole.edges().length().to_double(),
     whole.vertices().length().to_double(),
@@ -153,7 +165,13 @@ fn show(parts : Array[(@topology.Shape, Int)], angle : Double) -> Mesh raise {
     bb.size.y,
     bb.size.z,
     (tri.length() / 3).to_double(),
-    if valid { 1.0 } else { 0.0 },
+    if draft {
+      unknown
+    } else if valid {
+      1.0
+    } else {
+      0.0
+    },
     parts.length().to_double(),
   ])
   let mesh = {
@@ -179,8 +197,9 @@ fn model_parts(index : Int, params : Array[Double]) -> Array[(@topology.Shape, I
 ///|
 /// Build model `index` from the page's parameters and send it back. The
 /// parameters are snapped to the ranges of spec/spec.mbt, as the page's
-/// sliders are, so a hand-written link can't ask for more.
-fn rebuild(index : Int, params : Array[Double]) -> Unit {
+/// sliders are, so a hand-written link can't ask for more. A `draft` is
+/// a quick preview while a slider is held (see `show`).
+fn rebuild(index : Int, params : Array[Double], draft? : Bool = false) -> Unit {
   try {
     guard index >= 0 && index < @spec.models.length() else {
       raise PartError("no model \{index}")
@@ -193,7 +212,7 @@ fn rebuild(index : Int, params : Array[Double]) -> Unit {
     // thin tubes (spring, knot) and the car mesh finely enough with
     // coarser angles
     let coarse = ["spring", "knot", "car"].contains(model.id)
-    let mesh = show(parts, if coarse { 0.35 } else { 0.2 })
+    let mesh = show(parts, if coarse { 0.35 } else { 0.2 }, draft~)
     let whole : @topology.Shape = if parts.length() == 1 {
       parts[0].0
     } else {
@@ -234,7 +253,9 @@ fn export_part(kind : Int) -> Unit {
 ///|
 fn main {
   register(
-    fn(index, a, b, c, d, e, f, g, h) { rebuild(index, [a, b, c, d, e, f, g, h]) },
+    fn(index, draft, a, b, c, d, e, f, g, h) {
+      rebuild(index, [a, b, c, d, e, f, g, h], draft=draft != 0)
+    },
     fn(kind) { export_part(kind) },
   )
 }

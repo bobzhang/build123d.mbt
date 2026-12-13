@@ -4,6 +4,7 @@
 enum Status {
   Loading
   Built(Double) // in this many ms
+  Previewed(Double) // a coarse build while a slider is held, in this many ms
   Failed(String) // why the parameters on show can't be built
   ExportFailed(String)
   Broken(String) // the worker or the viewer failed to start
@@ -37,14 +38,17 @@ struct State {
   edits : @logic.Edits
   /// the worker has loaded
   ready : Bool
-  /// the build running in the worker: its id and what it builds
-  building : (Int, @logic.Snapshot)?
+  /// the build running in the worker: its id, what it builds, and whether
+  /// it is a draft (coarse, while a slider is held)
+  building : (Int, @logic.Snapshot, Bool)?
   /// newer parameters wait for it
   queued : Bool
   next_id : Int
   status : Status
   /// the part on screen: what it was built from, and its measures
   shown : (@logic.Snapshot, Array[Double])?
+  /// the part on screen is a draft, to be built again in full
+  draft_shown : Bool
   /// the model on show has been framed once (a new model frames afresh)
   framed : Bool
   /// each model's MoonBit source, by id (models.json)
@@ -118,6 +122,7 @@ fn State::new(hash : String) -> State {
     edits: @logic.Edits::new({ model, values }),
     ready: false,
     building: None,
+    draft_shown: false,
     queued: true,
     next_id: 1,
     status: Loading,

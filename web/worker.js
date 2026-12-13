@@ -2,7 +2,7 @@
 // off the page's main thread, so the page stays responsive while a part
 // builds.
 //
-// In:  { type: "build", id, model, params }   { type: "export", kind }
+// In:  { type: "build", id, model, params, draft }   { type: "export", kind }
 // Out: { type: "ready" }
 //      { type: "mesh", id, ms, vertices, triangles, lines, stats, groups }
 //      { type: "error", id, ms, message }
@@ -38,7 +38,7 @@ self.onmessage = ({ data }) => {
       const p = [...data.params, 0, 0, 0, 0, 0, 0, 0, 0].slice(0, 8);
       reply = null;
       const t0 = performance.now();
-      part._web_rebuild(data.model, ...p);
+      part._web_rebuild(data.model, data.draft ? 1 : 0, ...p);
       const r = reply ?? { type: "error", message: "the model produced nothing" };
       r.id = data.id;
       r.ms = performance.now() - t0;

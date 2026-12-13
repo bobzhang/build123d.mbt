@@ -73,8 +73,10 @@ extern "js" fn post_build(
   id : Int,
   model : Int,
   params : FixedArray[Double],
+  draft : Bool,
 ) -> Unit =
-  #|(w, id, model, params) => w.postMessage({ type: "build", id, model, params: Array.from(params) })
+  #|(w, id, model, params, draft) =>
+  #|  w.postMessage({ type: "build", id, model, params: Array.from(params), draft })
 
 ///|
 /// Build model `model` with `params`; the reply carries `id`.
@@ -83,8 +85,9 @@ pub fn Worker::build(
   id : Int,
   model : Int,
   params : Array[Double],
+  draft? : Bool = false,
 ) -> Unit {
-  post_build(self, id, model, FixedArray::from_array(params))
+  post_build(self, id, model, FixedArray::from_array(params), draft)
 }
 
 ///|
