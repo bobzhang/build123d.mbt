@@ -15,13 +15,21 @@ pub fn bend_allowance(Double, Double, SheetMetalParameters) -> Double
 
 pub fn bend_pairs(Array[@topology.Face]) -> Array[(@topology.Face, @topology.Face, Double)] raise
 
+pub fn bend_relief(Array[@topology.Face], relief_type? : @enums.ReliefType, radius? : Double, depth? : Double, width? : Double, sheet_parameters? : SheetMetalParameters) -> @topology.Shell raise
+
 pub fn bounding_box(Array[&@topology.AnyShape]) -> Compound3 raise
 
+pub fn chamfer_sheet(Array[@topology.Vertex], Double, length2? : Double, angle? : Double, reference? : @topology.Edge) -> @topology.Shell raise
+
 pub fn chamfer_vertices(&@topology.AnyShape, Double, Array[@topology.Vertex], length2? : Double, angle? : Double, reference? : @topology.Edge) -> Sketch raise
+
+pub fn corner_relief(Array[@topology.Vertex], relief_type? : @enums.ReliefType, radius? : Double, size? : Double, length? : Double, width? : Double, depth? : Double, offset? : Double, sheet_parameters? : SheetMetalParameters) -> @topology.Shell raise
 
 pub fn draft(&@topology.AnyShape, Array[@topology.Face], @geometry.Plane, Double) -> Part raise
 
 pub fn extrude(&@topology.AnyShape, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double, clean? : Bool) -> Part raise
+
+pub fn fillet_sheet(Array[@topology.Vertex], Double) -> @topology.Shell raise
 
 pub fn fillet_vertices(&@topology.AnyShape, Double, Array[@topology.Vertex]) -> Sketch raise
 
@@ -46,6 +54,8 @@ pub fn material_offsets(SheetMetalParameters) -> (Double, Double)
 pub let min_bend_radius : Double
 
 pub fn mirror(Array[&@topology.AnyShape], about? : @geometry.Plane) -> Compound3 raise
+
+pub fn miter(Array[@topology.Vertex], angle? : Double, through_bend? : Bool, sheet_parameters? : SheetMetalParameters) -> @topology.Shell raise
 
 pub fn neutral_radius(Double, SheetMetalParameters, Bool) -> Double raise
 
@@ -882,9 +892,13 @@ pub fn BuildSheet::add(Self, &@topology.AnyShape, mode? : @enums.Mode, rotation?
 pub fn BuildSheet::add_sheet(Self, Self, mode? : @enums.Mode) -> Unit raise
 pub fn BuildSheet::bend(Self, @topology.Edge, angle? : Double, radius? : Double, position? : @enums.BendPosition) -> @topology.Shell raise
 pub fn BuildSheet::bend_radius(Self) -> Double
+pub fn BuildSheet::bend_relief(Self, Array[@topology.Face], relief_type? : @enums.ReliefType, radius? : Double, depth? : Double, width? : Double) -> @topology.Shell raise
 pub fn BuildSheet::bends(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
+pub fn BuildSheet::chamfer(Self, Array[@topology.Vertex], Double, length2? : Double, angle? : Double, reference? : @topology.Edge) -> @topology.Shell raise
+pub fn BuildSheet::corner_relief(Self, Array[@topology.Vertex], relief_type? : @enums.ReliefType, radius? : Double, size? : Double, length? : Double, width? : Double, depth? : Double, offset? : Double) -> @topology.Shell raise
 pub fn BuildSheet::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn BuildSheet::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
+pub fn BuildSheet::fillet(Self, Array[@topology.Vertex], Double) -> @topology.Shell raise
 pub fn BuildSheet::flange(Self, Array[@topology.Edge], length~ : Double, angle? : Double, radius? : Double, gaps? : (Double, Double), position? : @enums.BendPosition, length_mode? : @enums.LengthMode, length_from? : @enums.LengthFrom) -> @topology.Shell raise
 pub fn BuildSheet::flats(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
 pub fn BuildSheet::fold_lines(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
@@ -893,6 +907,8 @@ pub fn BuildSheet::jog(Self, Array[@topology.Edge], offset~ : Double, angle? : D
 pub fn BuildSheet::k_factor(Self) -> Double
 pub fn BuildSheet::line(Self, (BuildLine) -> Unit raise) -> Curve raise
 pub fn[L : Places] BuildSheet::locate(Self, L, () -> Unit raise) -> Unit raise
+pub fn BuildSheet::mirror(Self, faces? : Array[@topology.Face], about? : @geometry.Plane, mode? : @enums.Mode) -> @topology.Shell raise
+pub fn BuildSheet::miter(Self, Array[@topology.Vertex], angle? : Double, through_bend? : Bool) -> @topology.Shell raise
 pub fn BuildSheet::rims(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn BuildSheet::set_sheet(Self, @topology.Shell) -> Unit
 pub fn BuildSheet::sheet(Self) -> @topology.Shell raise
@@ -901,6 +917,7 @@ pub fn BuildSheet::sheet_parameters(Self) -> SheetMetalParameters
 pub fn BuildSheet::sheet_surface(Self) -> @enums.SheetSurface
 pub fn BuildSheet::sheets(Self) -> Array[@topology.Shell] raise
 pub fn BuildSheet::sketch(Self, (BuildSketch) -> Unit raise, mode? : @enums.Mode) -> Sketch raise
+pub fn BuildSheet::split(Self, faces? : Array[@topology.Face], bisect_by? : @topology.SplitTool, keep? : @enums.Keep, mode? : @enums.Mode) -> @topology.Shell raise
 pub fn BuildSheet::sub(Self, &@topology.AnyShape) -> Unit raise
 pub fn BuildSheet::thickness(Self) -> Double
 pub fn BuildSheet::unfold(Self, sheet? : @topology.Shell, align? : Array[@enums.Align]) -> UnfoldOutput raise

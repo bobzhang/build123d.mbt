@@ -9,8 +9,8 @@
 //
 // Ported: flange (gaps, negative gaps mitred on the blank, position,
 // length_mode, length_from), bend, jog, hem, unfold, sheet_shells, and the
-// sheet branch of thicken (operations_part `_thicken_sheet`). Not ported:
-// miter, corner_relief, bend_relief.
+// sheet branch of thicken (operations_part `_thicken_sheet`). miter,
+// corner_relief and bend_relief are in operations_sheet2.mbt.
 
 ///|
 fn sv(x : Double, y : Double, z : Double) -> @geometry.Vector {

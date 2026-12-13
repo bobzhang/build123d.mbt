@@ -543,6 +543,8 @@ pub fn Face::transform_geometry(Self, @geometry.Matrix) -> Self raise
 pub fn Face::transform_shape(Self, @geometry.Matrix) -> Self raise
 pub fn Face::transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise
 pub fn Face::translate(Self, @geometry.Vector) -> Self raise
+pub fn Face::uv_extent(Self) -> (Double, Double, Double, Double) raise
+pub fn Face::uv_face(Self) -> Self raise
 pub fn Face::vertex(Self) -> Vertex raise
 pub fn Face::vertices(Self) -> ShapeList[Vertex] raise
 pub fn Face::volume(Self) -> Double
@@ -1023,6 +1025,21 @@ pub(all) enum Tangent {
 }
 pub fn Tangent::at(Double, Double, z? : Double) -> Self
 pub fn Tangent::of(&AnyShape, tangency? : @enums.Tangency) -> Self raise
+
+pub struct UVFrame {
+  face : Face
+  a : Double
+  b : Double
+  u0 : Double
+  c : Double
+  d : Double
+  v0 : Double
+}
+pub fn UVFrame::identity(Face) -> Self
+pub fn UVFrame::lift(Self, Face) -> Face raise
+pub fn UVFrame::new(Face, Double, Double, Double, Double, Double, Double) -> Self
+pub fn UVFrame::to_uv(Self, Double, Double) -> @geometry.Vector
+pub fn UVFrame::write_face(Self, Face) -> Face raise
 
 pub(all) struct UnfoldedFace {
   sheet_face : Face

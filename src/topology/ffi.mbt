@@ -482,6 +482,21 @@ extern "C" fn raw_sheet_unfold(shell : RawShape, has_parameters : Bool, thicknes
 extern "C" fn raw_sheet_wrap_strip(strip : RawShape, frame : FixedArray[Double], angle : Double, radius : Double, allowance : Double) -> RawShape = "mbt_tp_sheet_wrap_strip"
 
 ///|
+/// Face.uv_face: the boundary pcurves as a face on Plane.XY (x = u, y = v)
+#borrow(face)
+extern "C" fn raw_sheet2_uv_face(face : RawShape) -> RawShape = "mbt_tp_sheet2_uv_face"
+
+///|
+/// UVFrame.lift: map[6] (a, b, u0, c, d, v0): u = a x + b y + u0, v = c x + d y + v0
+#borrow(planar, map)
+extern "C" fn raw_sheet2_lift(planar : RawShape, map : FixedArray[Double]) -> RawShape = "mbt_tp_sheet2_lift"
+
+///|
+/// UVFrame(target, map).write_face: one face on the target's surface
+#borrow(target, planar, map)
+extern "C" fn raw_sheet2_write_face(target : RawShape, planar : RawShape, map : FixedArray[Double]) -> RawShape = "mbt_tp_sheet2_write_face"
+
+///|
 /// FontManager.find_font; buffer: one font; 0 when none
 #borrow(name)
 extern "C" fn raw_font_find(name : Bytes, style : Int) -> Int = "mbt_tp_font_find"
