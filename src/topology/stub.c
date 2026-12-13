@@ -242,6 +242,7 @@ int tp_uv_surface_info(const void *face, double *out);
 void *tp_uv_carrier(const void *face);
 void *tp_uv_boundary(const void *face, double *out);
 void tp_uv_pcurve(const void *edge, const void *face, double *params, int count, double *out);
+void *tp_uv_closed_up(const void *wire, double too_short, double meeting, double *out);
 
 typedef struct {
   void *shape; // TopoDS_Shape*, or NULL when the operation failed
@@ -1537,4 +1538,9 @@ MOONBIT_FFI_EXPORT raw_shape *mbt_tp_uv_boundary(raw_shape *face, double *out) {
 
 MOONBIT_FFI_EXPORT void mbt_tp_uv_pcurve(raw_shape *edge, raw_shape *face, double *params, int32_t count, double *out) {
   tp_uv_pcurve(edge->shape, face->shape, params, count, out);
+}
+
+MOONBIT_FFI_EXPORT raw_shape *mbt_tp_uv_closed_up(raw_shape *wire, double too_short, double meeting, double *out) {
+  void *result = tp_uv_closed_up(wire->shape, too_short, meeting, out);
+  return wrap(result);
 }

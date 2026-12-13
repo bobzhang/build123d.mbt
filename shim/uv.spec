@@ -19,3 +19,4 @@ int tp_uv_surface_info(shape face, doubles out)             # 1 cone: semi angle
 shape tp_uv_carrier(shape face)                             # uv_offset._carrier: the whole surface, placed and oriented as the face
 shape tp_uv_boundary(shape face, doubles out)               # uv_offset._boundary: compound of the edges; out[0] 1 when at a pole
 void tp_uv_pcurve(shape edge, shape face, doubles params, int count, doubles out)   # out[2 + 4 count]: range, then u v du dv per param
+shape tp_uv_closed_up(shape wire, double too_short, double meeting, doubles out)   # uv_offset._closed_up; out[0] 1 when the wire was made again

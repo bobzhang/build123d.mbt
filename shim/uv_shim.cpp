@@ -9,6 +9,10 @@
 #include "topo_api.h"
 
 #include <BRepAdaptor_Curve2d.hxx>
+#include <GC_MakeArcOfCircle.hxx>
+#include <GCPnts_AbscissaPoint.hxx>
+#include <GeomConvert.hxx>
+#include <Geom_BSplineCurve.hxx>
 #include <BRep_Builder.hxx>
 #include <GeomAPI.hxx>
 #include <Geom2dConvert.hxx>
@@ -979,6 +983,93 @@ void tp_uv_pcurve(const void *edge, const void *face, double *params, int count,
       out[5 + 4 * i] = tangent.Y();
     }
     return 0;
+  });
+}
+
+// uv_offset._closed_up: a closed flat wire whose edges meet end to start
+// exactly and none of which is shorter than `too_short`, made again from
+// its edges' curves when it is not so already; out[0] is 1 when it was.
+void *tp_uv_closed_up(const void *wire, double too_short, double meeting, double *out) {
+  return guard("uv_closed_up", (void *)nullptr, [&]() -> void * {
+    out[0] = 0;
+    std::vector<TopoDS_Edge> ordered;
+    for (const auto &e : unique_entities(S(wire), TopAbs_EDGE)) ordered.push_back(TopoDS::Edge(e));
+    struct Loose {
+      GeomAbs_CurveType kind;
+      Handle(Geom_BSplineCurve) spline;
+    };
+    std::vector<Loose> loose;
+    for (const auto &edge : ordered) {
+      BRepAdaptor_Curve adaptor(edge);
+      if (GCPnts_AbscissaPoint::Length(adaptor) <= too_short) continue;
+      double first, last;
+      Handle(Geom_Curve) curve = BRep_Tool::Curve(edge, first, last);
+      if (curve.IsNull()) continue;
+      Handle(Geom_BSplineCurve) spline =
+          GeomConvert::CurveToBSplineCurve(new Geom_TrimmedCurve(curve, first, last));
+      loose.push_back({adaptor.GetType(), spline});
+    }
+    if (loose.size() < 2) return wrap(S(wire));
+    size_t kept = loose.size();
+    // run end to end by where the curves are
+    std::vector<Loose> chain{loose.front()};
+    loose.erase(loose.begin());
+    while (!loose.empty()) {
+      gp_Pnt here = chain.back().spline->EndPoint();
+      size_t nearest = 0;
+      double best = 1e308;
+      for (size_t i = 0; i < loose.size(); ++i) {
+        double d = std::min(loose[i].spline->StartPoint().Distance(here),
+                            loose[i].spline->EndPoint().Distance(here));
+        if (d < best) {
+          best = d;
+          nearest = i;
+        }
+      }
+      Loose next = loose[nearest];
+      loose.erase(loose.begin() + nearest);
+      if (next.spline->EndPoint().Distance(here) < next.spline->StartPoint().Distance(here))
+        next.spline->Reverse();
+      chain.push_back(next);
+    }
+    size_t n = chain.size();
+    std::vector<std::pair<gp_Pnt, gp_Pnt>> ends;
+    bool meets = kept == ordered.size();
+    for (size_t i = 0; i < n; ++i) {
+      gp_Pnt end = chain[i].spline->EndPoint(), start = chain[(i + 1) % n].spline->StartPoint();
+      ends.push_back({end, start});
+      if (end.Distance(start) > meeting) meets = false;
+    }
+    if (meets) return wrap(S(wire));
+    std::vector<gp_Pnt> joints;
+    for (size_t i = 0; i < n; ++i) {
+      GeomAbs_CurveType before = chain[i].kind, after = chain[(i + 1) % n].kind;
+      const gp_Pnt &end = ends[i].first, &start = ends[i].second;
+      if (before == GeomAbs_Line)
+        joints.push_back(end);
+      else if (after == GeomAbs_Line)
+        joints.push_back(start);
+      else
+        joints.push_back(gp_Pnt((end.XYZ() + start.XYZ()) / 2));
+    }
+    std::vector<TopoDS_Edge> closed_up;
+    for (size_t i = 0; i < n; ++i) {
+      const gp_Pnt &start = joints[(i + n - 1) % n], &end = joints[i];
+      const Handle(Geom_BSplineCurve) &spline = chain[i].spline;
+      if (chain[i].kind == GeomAbs_Line) {
+        closed_up.push_back(BRepBuilderAPI_MakeEdge(start, end).Edge());
+      } else if (chain[i].kind == GeomAbs_Circle) {
+        gp_Pnt middle = spline->Value((spline->FirstParameter() + spline->LastParameter()) / 2);
+        closed_up.push_back(
+            BRepBuilderAPI_MakeEdge(GC_MakeArcOfCircle(start, middle, end).Value()).Edge());
+      } else {
+        spline->SetPole(1, start);
+        spline->SetPole(spline->NbPoles(), end);
+        closed_up.push_back(BRepBuilderAPI_MakeEdge(spline).Edge());
+      }
+    }
+    out[0] = 1;
+    return wrap(make_wire(closed_up));
   });
 }
 

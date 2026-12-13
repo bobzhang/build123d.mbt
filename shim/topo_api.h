@@ -428,6 +428,8 @@ void *tp_uv_carrier(const void *face);
 void *tp_uv_boundary(const void *face, double *out);
 // out[2 + 4 count]: range, then u v du dv per param
 void tp_uv_pcurve(const void *edge, const void *face, double *params, int count, double *out);
+// uv_offset._closed_up; out[0] 1 when the wire was made again
+void *tp_uv_closed_up(const void *wire, double too_short, double meeting, double *out);
 
 #ifdef __cplusplus
 }

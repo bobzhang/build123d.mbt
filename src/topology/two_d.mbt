@@ -1126,7 +1126,6 @@ pub fn Face::offset_2d(
   kind~ : @enums.Kind = Arc,
   tolerance~ : Double = 1.0e-4,
 ) -> ShapeList[Face] raise {
-  ignore(tolerance)
   if self.is_empty() {
     raise value_error("Can't offset an empty face")
   }
@@ -1134,7 +1133,7 @@ pub fn Face::offset_2d(
     return ShapeList::new([self])
   }
   if self.is_planar() is None {
-    raise value_error("offset_2d of a non-planar face is not supported")
+    return offset_face_2d(self, amount, kind, tolerance) // uv_offset.mbt
   }
   let normal = self.normal_at()
   let regions = enclosed_faces(

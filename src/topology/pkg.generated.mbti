@@ -1023,7 +1023,7 @@ pub fn UVFrame::write_edge(Self, Edge) -> Edge raise
 pub fn UVFrame::write_face(Self, Face) -> ShapeList[Face] raise
 pub fn UVFrame::write_wire(Self, Wire) -> Wire raise
 
-pub enum UVMap {
+pub(all) enum UVMap {
   Affine(@geometry.Matrix)
   Mapping((Double, Double) -> (Double, Double) raise)
 }

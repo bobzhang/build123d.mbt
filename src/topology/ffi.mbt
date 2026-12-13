@@ -1119,3 +1119,8 @@ extern "C" fn raw_uv_boundary(face : RawShape, out : FixedArray[Double]) -> RawS
 /// out[2 + 4 count]: range, then u v du dv per param
 #borrow(edge, face, params, out)
 extern "C" fn raw_uv_pcurve(edge : RawShape, face : RawShape, params : FixedArray[Double], count : Int, out : FixedArray[Double]) -> Unit = "mbt_tp_uv_pcurve"
+
+///|
+/// uv_offset._closed_up; out[0] 1 when the wire was made again
+#borrow(wire, out)
+extern "C" fn raw_uv_closed_up(wire : RawShape, too_short : Double, meeting : Double, out : FixedArray[Double]) -> RawShape = "mbt_tp_uv_closed_up"

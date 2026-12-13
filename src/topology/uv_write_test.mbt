@@ -930,8 +930,8 @@ test "uv_write: at and uv_frame agree" {
   let surface = uw_side(uw_cylinder())
   let location = surface.location_at_uv(0.3, 0.7, x_dir=v(1, 0, 0))
   let direct = @topology.UVFrame::at(surface, location)
-  let method = surface.uv_frame(location)
-  assert_true((direct.to_uv(1, 1) - method.to_uv(1, 1)).length() < 1.0e-9)
+  let via_method = surface.uv_frame(location)
+  assert_true((direct.to_uv(1, 1) - via_method.to_uv(1, 1)).length() < 1.0e-9)
 }
 
 ///|
