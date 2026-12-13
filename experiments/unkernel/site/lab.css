@@ -1,0 +1,145 @@
+* { box-sizing: border-box; }
+:root {
+  font: 14px -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+  color: #262e3c; --muted: #697587; --rule: #e2e6ec; --accent: #f55a19;
+  --mono: "SFMono-Regular", Menlo, Consolas, monospace;
+}
+body {
+  display: grid; grid-template-rows: 58px minmax(0, 1fr); min-height: 580px; height: 100dvh;
+  margin: 0;
+}
+header, nav, .actions, button, summary, #machine { display: flex; align-items: center; }
+header { padding: 0 19px; gap: 9px; border-bottom: 1px solid var(--rule); }
+header b { font-size: 19px; letter-spacing: -0.75px; }
+header b span { color: var(--muted); font-weight: 500; }
+h1 {
+  font-size: 14px; font-weight: 550; margin: 0 0 0 9px; border-left: 1px solid #dae0e4;
+  padding-left: 18px;
+}
+#machine { margin-left: auto; gap: 8px; font: 12px var(--mono); color: var(--muted); }
+#machine:before {
+  content: ""; display: block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent);
+}
+#machine.ready:before { background: #22a879; box-shadow: 0 0 0 3px #ddf8ef; }
+
+main { display: grid; grid-template-columns: minmax(485px, 46%) minmax(0, 1fr); min-height: 0; }
+button, select {
+  cursor: pointer; color: inherit; font: inherit; border: 0; border-radius: 6px;
+  background: transparent; padding: 7px 10px; gap: 6px; font-size: 13px; white-space: nowrap;
+}
+button:disabled { opacity: 0.52; cursor: default; }
+button:not(:disabled):hover { background: #e9edf3; }
+
+#editor {
+  display: grid; grid-template-rows: 49px minmax(0, 1fr) 62px; background: #18202e; color: #e0e8f4;
+  min-height: 0; min-width: 0;
+}
+nav, .actions { padding: 0 17px; background: #202938; gap: 8px; }
+nav code { font: 13px var(--mono); margin-right: auto; }
+nav code:before {
+  display: inline-block; content: ""; height: 8px; width: 8px; border-radius: 50%;
+  background: #ff773e; margin-right: 8px;
+}
+#editor button:not(:disabled):hover, #editor select { background-color: #303c4d; }
+#editor select { color-scheme: dark; max-width: 166px; }
+.actions svg { width: 12px; height: 12px; fill: currentColor; }
+#run { background: var(--accent); color: white; font-weight: 600; gap: 8px; padding: 10px 17px; }
+#editor #run:hover:not(:disabled) { background: #da480d; }
+#restart { margin-left: auto; color: #bcc9da; }
+kbd { font: 11px var(--mono); color: #9facbf; margin-left: 5px; }
+
+.code { position: relative; overflow: hidden; }
+.code pre, textarea {
+  position: absolute; inset: 0 0 0 43px; padding: 16px 12px 16px 5px;
+  font: clamp(12px, 1.01vw, 14px)/1.68 var(--mono); font-variant-ligatures: none; white-space: pre;
+  tab-size: 2; overflow: hidden; border: 0; margin: 0;
+}
+#lines { inset: 0 auto 0 0; width: 41px; text-align: right; color: #728197; }
+textarea {
+  resize: none; background: transparent; color: transparent; caret-color: white; overflow: auto;
+  scrollbar-width: thin; scrollbar-color: #566176 transparent;
+}
+textarea:focus-visible { outline: 1px solid #748aa8; outline-offset: -1px; }
+textarea::selection { background: #7eabff50; color: transparent; }
+#syntax { color: #e0e8f4; pointer-events: none; }
+.kw { color: #fba16a; }
+.str { color: #acdba5; }
+.num { color: #ffd184; }
+.pkg { color: #89ccff; }
+.comment { color: #93a3bc; }
+
+#result { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+#scene {
+  position: relative; background: radial-gradient(ellipse at 50% 40%, #fff, #eff3f8);
+  overflow: hidden;
+}
+#canvas { position: absolute; inset: 0 0 30px; cursor: grab; }
+#canvas:active { cursor: grabbing; }
+#scene button {
+  position: absolute; top: 15px; background: white; border: 1px solid #dae0e6;
+  box-shadow: 0 2px 5px #1e324708;
+}
+#scene button:not(:disabled):hover { border-color: #ff8252; }
+#fit { left: 16px; }
+#save { right: 16px; }
+#message {
+  position: absolute; top: 51%; left: 50%; transform: translate(-50%, -50%); color: #667284;
+  font-size: 13px;
+}
+#stats, #times {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted);
+  font-size: 12px;
+}
+#stats {
+  position: absolute; bottom: 0; left: 0; right: 0; padding: 14px 20px;
+  background: linear-gradient(transparent, #f4f7faf0 40%); pointer-events: none;
+}
+output, #times b { display: block; color: #1d2b3d; font: 500 13px var(--mono); margin-top: 5px; }
+
+#report { position: relative; border-top: 1px solid var(--rule); padding: 0 20px 16px; }
+summary { cursor: pointer; padding: 13px 0; gap: 9px; font-size: 13px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:after { content: "⌃"; color: var(--muted); }
+details[open] summary:after { transform: rotate(180deg); }
+#status { font-weight: 550; }
+#status.ok { color: #08764f; }
+#status.bad { color: #b02b15; }
+#total { margin-left: auto; font: 600 14px var(--mono); }
+#times { border-top: 1px solid var(--rule); padding-top: 11px; }
+#log {
+  position: absolute; bottom: 100%; right: 0; left: 0; margin: 0; background: #253044;
+  color: #e1ecf8; max-height: min(240px, 34dvh); padding: 14px 18px; overflow: auto;
+  white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 var(--mono);
+}
+
+@media (max-width: 999px) {
+  body { min-height: 720px; grid-template-rows: 50px minmax(0, 1fr); }
+  main { grid-template-columns: 1fr; grid-template-rows: 51% 49%; }
+  #result { grid-row: 1; }
+  #editor { grid-template-rows: 41px minmax(0, 1fr) 51px; }
+  #times div { display: flex; align-items: center; gap: 8px; }
+  #times b { margin: 0; }
+  #report { padding: 0 16px 12px; }
+  summary { padding: 10px 0; }
+  #stats { padding: 9px 17px; }
+  #canvas { bottom: 18px; }
+  #scene button { top: 10px; }
+  .code pre, textarea { font-size: 13px; padding-top: 11px; }
+}
+
+@media (max-width: 575px) {
+  h1, kbd { display: none; }
+  header { padding: 0 12px; gap: 6px; }
+  header b { font-size: 16px; }
+  #machine { font-size: 10px; max-width: 44vw; overflow-wrap: anywhere; }
+  #times div { display: block; font-size: 11px; }
+  #times b { margin-top: 4px; }
+  output, #times b { font-size: 11px; }
+  #stats { padding-inline: 11px; font-size: 11px; }
+  nav, .actions { padding-inline: 10px; }
+  nav code { font-size: 12px; }
+  #editor select { max-width: 40vw; }
+  #run { padding-inline: 11px; }
+  .code pre, textarea { font-size: 12px; }
+}

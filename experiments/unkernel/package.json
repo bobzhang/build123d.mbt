@@ -1,0 +1,9 @@
+{
+  "name": "build123d-unkernel",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "three": "0.170.0",
+    "unkernel": "0.3.0-261211-8c60aa6"
+  }
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>build123d.mbt · MoonBit Native playground</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="lab.css" />
+    <script type="importmap">
+      { "imports": { "three": "./three/three.module.min.js" } }
+    </script>
+  </head>
+  <body>
+    <header>
+      <img width="31" height="31" src="logo.svg" alt="" />
+      <b>build123d<span>.mbt</span></b>
+      <h1>Native playground</h1>
+      <div id="machine">Starting unkernel</div>
+    </header>
+    <main>
+      <section id="editor">
+        <nav>
+          <code>main.mbt</code>
+          <select aria-label="Example program" disabled id="example">
+            <option value="mount">Mounting plate</option>
+            <option value="example">Through hole</option>
+          </select>
+          <button id="reset" disabled>Reset</button>
+        </nav>
+        <div class="code">
+          <pre aria-hidden="true" id="lines"></pre>
+          <pre aria-hidden="true" id="syntax"></pre>
+          <textarea
+            aria-label="MoonBit source"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            wrap="off"
+            disabled
+          ></textarea>
+        </div>
+        <div class="actions">
+          <button id="run" disabled>
+            <svg viewBox="0 0 16 16"><path d="M3 1L15 8 3 15Z" /></svg>Compile and run
+          </button>
+          <kbd>⌘ / Ctrl + Enter</kbd>
+          <button id="restart" disabled>Restart Linux</button>
+        </div>
+      </section>
+      <section id="result">
+        <div id="scene">
+          <div id="canvas"></div>
+          <button id="fit">Fit view</button>
+          <button id="save" disabled>↓ Save STL</button>
+          <span id="message" role="status">Preparing the compiler…</span>
+          <div id="stats">
+            <div>Dimensions<output id="box">—</output></div>
+            <div>Volume<output id="volume">—</output></div>
+            <div>Triangles<output id="triangles">—</output></div>
+          </div>
+        </div>
+        <div id="report">
+          <details>
+            <summary title="Build log">
+              <span id="status" role="status">Loading</span><strong id="total">—</strong>
+            </summary>
+            <pre id="log"></pre>
+          </details>
+          <div id="times">
+            <div>MoonBit<b>—</b></div>
+            <div>Generate C<b>—</b></div>
+            <div>TinyCC + OCCT<b>—</b></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./lab.js"></script>
+  </body>
+</html>
