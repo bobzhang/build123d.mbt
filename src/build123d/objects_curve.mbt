@@ -58,7 +58,9 @@ pub fn[P : VectorLike] CenterArc::CenterArc(
   } else {
     Clockwise
   }
-  let normalized = (arc_size + 360.0) % 360.0
+  // Python's % is a floored modulo (MoonBit's truncates): keep it in [0, 360)
+  let rem = (arc_size + 360.0) % 360.0
+  let normalized = if rem < 0.0 { rem + 360.0 } else { rem }
   let end_angle = start_angle + normalized
   let start_angle = if normalized == 360.0 { end_angle } else { start_angle }
   {
@@ -266,7 +268,9 @@ pub fn[P : VectorLike] Spline::Spline(
         Some(s) => s
         None => Array::make(ts.length(), 1.0)
       }
-      ts.mapi((i, t) => t.normalized().multiply(scalars[i]))
+      // paired up as Python's zip does, to the shorter of the two lists
+      let n = @cmp.minimum(ts.length(), scalars.length())
+      Array::makei(n, i => ts[i].normalized().multiply(scalars[i]))
     }
   }
   {

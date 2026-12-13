@@ -74,40 +74,19 @@ fn Core::combine(
   let edges = []
   for o in objects {
     mine.append(self.keep(o))
-    if self.dim == 3 {
-      faces.append(o.faces().to_array().filter(_ => !(o is Solid(_))))
+    // the loose edges, wires, faces and shells, in compounds however deeply
+    // nested (build123d `get_type`); faces of solids are not pending
+    let loose = match o {
+      Compound(c) =>
+        c.get_type(Edge) + c.get_type(Wire) + c.get_type(Face) + c.get_type(Shell)
+      _ => [o]
     }
-    if self.dim >= 2 {
-      match o {
-        Edge(e) => edges.push(e)
-        Wire(w) => edges.append(w.edges().to_array())
-        Compound(c) =>
-          for child in c.children() {
-            match child {
-              Edge(e) => edges.push(e)
-              Wire(w) => edges.append(w.edges().to_array())
-              _ => ()
-            }
-          }
-        _ => ()
-      }
-    }
-  }
-  if self.dim == 3 {
-    // faces of solids are not pending: only loose faces and shells
-    faces.clear()
-    for o in objects {
-      match o {
-        Face(f) => faces.push(f)
-        Shell(s) => faces.append(s.faces().to_array())
-        Compound(c) =>
-          for child in c.children() {
-            match child {
-              Face(f) => faces.push(f)
-              Shell(s) => faces.append(s.faces().to_array())
-              _ => ()
-            }
-          }
+    for l in loose {
+      match l {
+        Edge(e) if self.dim >= 2 => edges.push(e)
+        Wire(w) if self.dim >= 2 => edges.append(w.edges().to_array())
+        Face(f) if self.dim == 3 => faces.push(f)
+        Shell(s) if self.dim == 3 => faces.append(s.faces().to_array())
         _ => ()
       }
     }

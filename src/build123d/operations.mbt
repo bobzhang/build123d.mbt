@@ -599,7 +599,11 @@ pub fn offset(
       Edge(e) => edges.push(e)
       Wire(w) => edges.append(w.edges().to_array())
       Compound(c) =>
-        for child in c.children() {
+        // however deeply nested (build123d `get_type`)
+        for child in c.get_type(Edge) +
+          c.get_type(Wire) +
+          c.get_type(Face) +
+          c.get_type(Solid) {
           match child {
             Solid(s) => solids.push(s)
             Face(f) => faces.push(f)
@@ -681,6 +685,9 @@ pub fn sweep(
   tolerance? : Double = @geometry.tolerance,
   clean? : Bool = true,
 ) -> Compound3 raise {
+  if sections.is_empty() {
+    raise @geometry.ValueError("No sections provided")
+  }
   let path_wire = match shape(path) {
     Wire(w) => w
     other => @topology.Wire::new(other.edges().to_array())

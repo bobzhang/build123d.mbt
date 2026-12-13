@@ -94,8 +94,11 @@ pub fn project(
   let made : Array[&@topology.AnyShape] = []
   for o in objects {
     let s = shape(o)
-    let towards = (target_center - s.center()).normalized()
-    let direction = if workplane.to_local_coords(towards).z < 0.0 {
+    // towards the target along the workplane normal (build123d reads the
+    // direction as a point with from_local_coords, right only on a plane
+    // through the origin)
+    let towards = target_center - s.center()
+    let direction = if towards.dot(workplane.z_dir) < 0.0 {
       workplane.z_dir.reverse()
     } else {
       workplane.z_dir
@@ -168,11 +171,29 @@ fn equidistant_center(
     let avg = (d[0] + d[1] + d[2]) / 3.0
     d.fold(init=0.0, (acc, di) => acc + (di - avg) * (di - avg))
   }
-  // Nelder-Mead from the centroid of the edges' midpoints
-  let start = edges.fold(init=v3(0, 0, 0), (acc, e) => acc + e.position_at(0.5)).divide(
-    3.0,
-  )
-  let size = edges.fold(init=0.0, (acc, e) => acc + e.length()) / 6.0
+  // Nelder-Mead from inside the face, half the rounded edge's length in from
+  // its middle, towards the edges either side. The spread also falls
+  // towards zero far outside the face, so a start nearer the edges either
+  // side than the rounded one (as the centroid of the three midpoints is on
+  // a long, narrow face) wanders off there
+  let edge = edges[0]
+  let mid = edge.position_at(0.5)
+  let tangent = edge.tangent_at()
+  let to_sides = (edges[1].position_at(0.5) + edges[2].position_at(0.5)).divide(
+      2.0,
+    ) -
+    mid
+  let inward = to_sides - tangent.multiply(to_sides.dot(tangent))
+  let (start, size) = if inward.length() > @geometry.tolerance {
+    (mid + inward.normalized().multiply(edge.length() / 2.0), edge.length() / 4.0)
+  } else {
+    (
+      edges.fold(init=v3(0, 0, 0), (acc, e) => acc + e.position_at(0.5)).divide(
+        3.0,
+      ),
+      edges.fold(init=0.0, (acc, e) => acc + e.length()) / 6.0,
+    )
+  }
   let pts = [
     (start.x, start.y),
     (start.x + size, start.y),
@@ -226,6 +247,9 @@ fn equidistant_center(
   }
   let order = [0, 1, 2]
   order.sort_by((a, b) => vals[a].compare(vals[b]))
+  if vals[order[0]].sqrt() > 1.0e-3 * edge.length() {
+    raise @geometry.ValueError("Invalid geometry to create the end arc")
+  }
   v3(pts[order[0]].0, pts[order[0]].1, z)
 }
 

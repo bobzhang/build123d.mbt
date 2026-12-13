@@ -544,7 +544,8 @@ pub fn BuildSheet::unfold(
 
 ///|
 /// Build a sheet whose placed shell, with its parameters, waits for
-/// `thicken_sheet` (build123d `with BuildSheet(...)` inside a BuildPart).
+/// `thicken_sheet` (build123d `with BuildSheet(...)` inside a BuildPart);
+/// one shell per current location and workplane.
 pub fn BuildPart::sheet(
   self : BuildPart,
   body : (BuildSheet) -> Unit raise,
@@ -562,8 +563,17 @@ pub fn BuildPart::sheet(
     k_factor~,
     sheet_surface~,
   )
-  for placed in s.sheets() {
-    self.pending_sheets.push((placed, s.parameters))
+  // published at each current location times each of its workplanes, as
+  // build123d publishes a nested builder
+  for loc in self.core.locations {
+    for placed in s.sheets() {
+      let at = if loc == @geometry.Location::identity() {
+        placed
+      } else {
+        placed.moved(loc)
+      }
+      self.pending_sheets.push((at, s.parameters))
+    }
   }
   s
 }

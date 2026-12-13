@@ -2006,7 +2006,9 @@ fn unfold_impl(
       Some(line) => { ..record, bend_line: Some(line.moved(offset)) }
       None => record
     }
-    aligned.set(face, moved)
+    // the move keeps each face's kernel shape, so lookups match either way;
+    // keyed on the moved face, `faces()` gives the pattern's own faces
+    aligned.set(face.moved(offset), moved)
   }
   { flat: output.flat.moved(offset), face_map: aligned }
 }
