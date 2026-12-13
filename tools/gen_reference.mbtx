@@ -1,0 +1,115 @@
+---
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/env",
+}
+---
+
+// Regenerate the OpenCascade reference tables used by the geometry tests:
+// compiles tools/occt_reference.cpp against an OpenCascade install
+// ($OCCT_PREFIX, else $(brew --prefix opencascade)) and runs it.
+//
+// Usage: moonx tools/gen_reference.mbtx
+
+///|
+/// The entries of `dir` in byte order, as ls(1) lists them.
+async fn ls(dir : String) -> Array[String] {
+  let files = @fs.readdir(dir)
+  files.sort_by((a, b) => a.lexical_compare(b))
+  files
+}
+
+///|
+async fn fail(msg : String, code? : Int = 1) -> Unit {
+  @stdio.stderr.write(msg + "\n")
+  @env.exit(code)
+}
+
+///|
+/// Run a command (output to the terminal unless `stdout` is given); stop
+/// like `set -e` when it fails.
+async fn run(
+  cmd : String,
+  args : Array[String],
+  stdout? : &@process.ProcessOutput,
+) -> Unit {
+  let code = @process.run(cmd, args, stdout?) catch {
+    e => {
+      fail("\{cmd}: \{e}", code=127)
+      return
+    }
+  }
+  if code != 0 {
+    @env.exit(code)
+  }
+}
+
+///|
+/// The standard output of a command, without its trailing line breaks.
+async fn output(cmd : String, args : Array[String]) -> String {
+  let (code, out) = @process.collect_stdout(cmd, args) catch {
+    e => {
+      fail("\{cmd}: \{e}", code=127)
+      return ""
+    }
+  }
+  if code != 0 {
+    @env.exit(code)
+  }
+  out.text().trim_end(chars="\n").to_owned()
+}
+
+///|
+/// The directory of this script: `moonx` runs it from
+/// <dir>/_build/gen_reference.mbtx/.
+fn script_dir(fallback : String) -> String {
+  let prog = @env.args()[0]
+  match prog.rev_find("/_build/gen_reference.mbtx/") {
+    Some(i) => prog.exact_view(end=i).to_owned()
+    None => fallback
+  }
+}
+
+///|
+fn env_or(name : String, default : () -> String) -> String {
+  match @env.get_env_var(name) {
+    Some("") | None => default()
+    Some(v) => v
+  }
+}
+
+///|
+async fn main {
+  let here = @fs.realpath(script_dir("tools"))
+  let prefix = match @env.get_env_var("OCCT_PREFIX") {
+    Some("") | None => output("brew", ["--prefix", "opencascade"])
+    Some(p) => p
+  }
+  let lib = "\{prefix}/lib"
+  let bin = env_or("TMPDIR", () => "/tmp") + "/occt_reference"
+  let tk_libs = []
+  for file in ls(lib) {
+    if file is [.. "libTK", .. name, .. ".dylib"] && !name.contains(".") {
+      tk_libs.push("-lTK\{name}")
+    }
+  }
+  run("c++", [
+    "-std=c++17",
+    "-O1",
+    "-w",
+    "-I\{prefix}/include/opencascade",
+    "\{here}/occt_reference.cpp",
+    "-L\{lib}",
+    ..tk_libs,
+    "-Wl,-rpath,\{lib}",
+    "-o",
+    bin,
+  ])
+  let table = "\{here}/../src/geometry/occt_color_table.mbt"
+  let tests = "\{here}/../src/geometry/occt_reference_wbtest.mbt"
+  run(bin, [table], stdout=@process.redirect_to_file(tests))
+  println("wrote src/geometry/occt_reference_wbtest.mbt and occt_color_table.mbt")
+}

@@ -4,7 +4,7 @@
 // behaviour (Euler conventions, default plane axes, intersection points,
 // bounding-box gaps, colour storage) without linking OCCT at test time.
 //
-// Build & run: tools/gen_reference.sh
+// Build & run: moonx tools/gen_reference.mbtx
 
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepGProp_Face.hxx>

@@ -5,11 +5,11 @@ import {
 }
 ---
 
-// Write models.json for the browser gallery (web/build.sh): the code
+// Write models.json for the browser gallery (web/build.mbtx): the code
 // between "// model: <id>" and "// end model" in the given sources, by id,
 // as a JSON object (blocks of the same id joined by a blank line).
 //
-// Usage: moon run tools/web_models.mbtx <out.json> <source.mbt>...
+// Usage: moonx tools/web_models.mbtx <out.json> <source.mbt>...
 
 ///|
 fn read_text(path : String) -> String {
@@ -79,7 +79,7 @@ fn json_string(s : String) -> String {
 fn main {
   let args = @env.args()
   guard args.length() >= 2 else {
-    abort("usage: moon run tools/web_models.mbtx <out.json> <source.mbt>...")
+    abort("usage: moonx tools/web_models.mbtx <out.json> <source.mbt>...")
   }
   let all = []
   for f in args[2:] {
