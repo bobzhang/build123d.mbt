@@ -18,6 +18,8 @@ pub fn extrude(&@topology.AnyShape, amount? : Double, dir? : @geometry.Vector, u
 
 pub fn fillet_vertices(&@topology.AnyShape, Double, Array[@topology.Vertex]) -> Sketch raise
 
+pub fn full_round(&@topology.AnyShape, @topology.Edge, invert? : Bool) -> Sketch raise
+
 pub fn loft(Array[&@topology.AnyShape], ruled? : Bool, clean? : Bool) -> Part raise
 
 pub fn make_face(Array[@topology.Edge]) -> Sketch raise
@@ -375,6 +377,7 @@ pub struct BuildPart {
 pub fn BuildPart::BuildPart((Self) -> Unit raise, workplanes? : Array[@geometry.Plane]) -> Self raise
 pub fn BuildPart::add(Self, &@topology.AnyShape, mode? : @enums.Mode) -> Unit raise
 pub fn BuildPart::chamfer(Self, Array[@topology.Edge], Double, length2? : Double, angle? : Double, reference? : @topology.Face) -> Part raise
+pub fn BuildPart::draft(Self, Array[@topology.Face], @geometry.Plane, Double) -> Part raise
 pub fn BuildPart::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
 pub fn BuildPart::extrude(Self, to_extrude? : &@topology.AnyShape, amount? : Double, dir? : @geometry.Vector, until? : @enums.Until, target? : &@topology.AnyShape, both? : Bool, taper? : Double, mode? : @enums.Mode) -> Part raise
 pub fn BuildPart::faces(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Face] raise
@@ -389,6 +392,7 @@ pub fn BuildPart::part(Self) -> Part
 pub fn BuildPart::pending_edges(Self) -> Array[@topology.Edge]
 pub fn BuildPart::pending_faces(Self) -> Array[@topology.Face]
 pub fn BuildPart::revolve(Self, profiles? : &@topology.AnyShape, axis? : @geometry.Axis, revolution_arc? : Double, mode? : @enums.Mode) -> Part raise
+pub fn BuildPart::scale(Self, Double, about? : @geometry.Vector) -> Part raise
 pub fn BuildPart::section(Self, section_by? : Array[@geometry.Plane], height? : Double) -> Sketch raise
 pub fn BuildPart::sketch(Self, (BuildSketch) -> Unit raise, on? : Array[@geometry.Plane], mode? : @enums.Mode) -> Sketch raise
 pub fn BuildPart::solids(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Solid] raise
@@ -415,6 +419,7 @@ pub fn BuildSketch::make_face(Self, edges? : Array[@topology.Edge], mode? : @enu
 pub fn BuildSketch::mirror(Self, objects? : Array[&@topology.AnyShape], about? : @geometry.Plane, mode? : @enums.Mode) -> Sketch raise
 pub fn BuildSketch::offset(Self, Double, kind? : @enums.Kind, mode? : @enums.Mode) -> Sketch raise
 pub fn BuildSketch::pending_edges(Self) -> Array[@topology.Edge]
+pub fn BuildSketch::scale(Self, Double, about? : @geometry.Vector) -> Sketch raise
 pub fn BuildSketch::sketch(Self) -> Sketch raise
 pub fn BuildSketch::sketch_local(Self) -> Sketch
 pub fn BuildSketch::sub(Self, &@topology.AnyShape) -> Unit raise

@@ -43,3 +43,16 @@ test "project_workplane, scale, project" {
   let pts = @build123d.project_points([(1.0, 2.0, 7.0)], @geometry.Plane::xy())
   assert_true(at(pts[0], 1, 2, 0))
 }
+
+///|
+test "full_round" {
+  let pi = @math.PI
+  let r = @build123d.Rectangle(4, 2)
+  let right = r.edges().sort_by(@geometry.Axis::x())[-1]
+  let rounded = @build123d.full_round(r, right)
+  // a semicircle of radius 1 replaces the last square of the end
+  assert_true(close(rounded.area(), 6.0 + pi / 2.0, tol=1.0e-4))
+  assert_true(close(rounded.bounding_box().max.x, 2.0, tol=1.0e-4))
+  let hollow = @build123d.full_round(r, right, invert=true)
+  assert_true(close(hollow.area(), 6.0 - pi / 2.0, tol=1.0e-4))
+}

@@ -133,3 +133,149 @@ pub fn[P : VectorLike] project_points(
     @geometry.Vector::new(local.x, local.y, 0)
   })
 }
+
+///|
+/// The edges of `parent` sharing a vertex with `edge` (build123d
+/// `topo_explore_connected_edges`).
+fn connected_edges(
+  edge : @topology.Edge,
+  parent : @topology.Shape,
+) -> Array[@topology.Edge] raise {
+  let ends = [edge.start_point(), edge.end_point()]
+  parent
+  .edges()
+  .to_array()
+  .filter(e => {
+    !e.is_same(edge) &&
+    [e.start_point(), e.end_point()]
+    .iter()
+    .any(p => ends.iter().any(q => (p - q).length() < 1.0e-6))
+  })
+}
+
+///|
+/// The point equally far from the three edges, found by minimising the
+/// spread of the distances (build123d picks it among the vertices of a
+/// Voronoi diagram of points sampled on the edges; this finds the same
+/// centre without one).
+fn equidistant_center(
+  edges : Array[@topology.Edge],
+  z : Double,
+) -> @geometry.Vector raise {
+  let spread = fn(x : Double, y : Double) -> Double raise {
+    let c = v3(x, y, z)
+    let d = edges.map(e => e.distance_to_point(c))
+    let avg = (d[0] + d[1] + d[2]) / 3.0
+    d.fold(init=0.0, (acc, di) => acc + (di - avg) * (di - avg))
+  }
+  // Nelder-Mead from the centroid of the edges' midpoints
+  let start = edges.fold(init=v3(0, 0, 0), (acc, e) => acc + e.position_at(0.5)).divide(
+    3.0,
+  )
+  let size = edges.fold(init=0.0, (acc, e) => acc + e.length()) / 6.0
+  let pts = [
+    (start.x, start.y),
+    (start.x + size, start.y),
+    (start.x, start.y + size),
+  ]
+  let vals = []
+  for p in pts {
+    vals.push(spread(p.0, p.1))
+  }
+  for _ in 0..<400 {
+    // order best to worst
+    let order = [0, 1, 2]
+    order.sort_by((a, b) => vals[a].compare(vals[b]))
+    let (b, m, w) = (order[0], order[1], order[2])
+    let cx = (pts[b].0 + pts[m].0) / 2.0
+    let cy = (pts[b].1 + pts[m].1) / 2.0
+    let rx = cx + (cx - pts[w].0)
+    let ry = cy + (cy - pts[w].1)
+    let fr = spread(rx, ry)
+    if fr < vals[b] {
+      let ex = cx + 2.0 * (cx - pts[w].0)
+      let ey = cy + 2.0 * (cy - pts[w].1)
+      let fe = spread(ex, ey)
+      if fe < fr {
+        pts[w] = (ex, ey)
+        vals[w] = fe
+      } else {
+        pts[w] = (rx, ry)
+        vals[w] = fr
+      }
+    } else if fr < vals[m] {
+      pts[w] = (rx, ry)
+      vals[w] = fr
+    } else {
+      let kx = cx + 0.5 * (pts[w].0 - cx)
+      let ky = cy + 0.5 * (pts[w].1 - cy)
+      let fk = spread(kx, ky)
+      if fk < vals[w] {
+        pts[w] = (kx, ky)
+        vals[w] = fk
+      } else {
+        for i in [m, w] {
+          pts[i] = (
+            pts[b].0 + 0.5 * (pts[i].0 - pts[b].0),
+            pts[b].1 + 0.5 * (pts[i].1 - pts[b].1),
+          )
+          vals[i] = spread(pts[i].0, pts[i].1)
+        }
+      }
+    }
+  }
+  let order = [0, 1, 2]
+  order.sort_by((a, b) => vals[a].compare(vals[b]))
+  v3(pts[order[0]].0, pts[order[0]].1, z)
+}
+
+///|
+/// Replace `edge` of the sketch `parent` with the arc tangent to it and the
+/// two edges either side, rounding that end fully (build123d
+/// `full_round`; `invert` bends the arc the other way). Returns the new
+/// sketch.
+pub fn full_round(
+  parent : &@topology.AnyShape,
+  edge : @topology.Edge,
+  invert? : Bool = false,
+) -> Sketch raise {
+  let parent = shape(parent)
+  let connected = connected_edges(edge, parent)
+  if connected.length() != 2 {
+    raise @geometry.ValueError("Invalid geometry - 3 or more edges required")
+  }
+  let group = [edge] + connected
+  let center = equidistant_center(group, edge.start_point().z)
+  let at_center = @topology.Vertex::at(center)
+  let ends = connected.map(e => e.distance_to_with_closest_points(at_center).1)
+  let mut middle = edge.distance_to_with_closest_points(at_center).1
+  let origin = (ends[0] + ends[1]).divide(2.0)
+  let x_dir = (ends[1] - ends[0]).normalized()
+  let to_arc = origin - middle
+  let z_dir = (to_arc - x_dir.multiply(to_arc.dot(x_dir))).normalized()
+  let split_plane = @geometry.Plane::new(origin~, x_dir~, z_dir~)
+  let trimmed = connected.map(e => {
+    let pieces = e.split(ByPlane(split_plane)).to_array()
+    match pieces.iter().find_first(p => p is Edge(_)) {
+      Some(Edge(piece)) => piece
+      _ => raise @geometry.ValueError("Invalid geometry to create the end arc")
+    }
+  })
+  if invert {
+    middle = center.multiply(2.0) - middle
+  }
+  let arc = @topology.Edge::make_three_point_arc(ends[0], middle, ends[1])
+  let others = parent
+    .edges()
+    .to_array()
+    .filter(e => !group.iter().any(g => g.is_same(e)))
+  let wires = @topology.Wire::combine(anys(trimmed + [arc] + others)).to_array()
+  wires.sort_by((a, b) => b.length().compare(a.length()))
+  let mut face = @topology.Face::new(wires[0], inner_wires=wires[1:].to_array())
+  let reference = parent.faces()
+  if reference.length() > 0 &&
+    (reference[0].normal_at() - face.normal_at()).length() > 1.0e-6 {
+    face = face.negate()
+  }
+  { base: @topology.Compound::new([face]) }
+}
