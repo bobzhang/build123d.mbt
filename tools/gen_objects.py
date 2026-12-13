@@ -29,7 +29,7 @@ OBJECTS = {
     "CounterBoreHole": "Part", "CounterSinkHole": "Part",
     # objects_sketch.py
     "Circle": "Sketch", "Ellipse": "Sketch", "Polygon": "Sketch",
-    "Rectangle": "Sketch", "RegularPolygon": "Sketch", "Trapezoid": "Sketch",
+    "Rectangle": "Sketch", "RectangleRounded": "Sketch", "RegularPolygon": "Sketch", "Trapezoid": "Sketch",
     "Triangle": "Sketch", "SlotCenterToCenter": "Sketch",
     "SlotOverall": "Sketch", "SlotCenterPoint": "Sketch",
     "SlotCurve": "Sketch", "SlotArc": "Sketch", "Superellipse": "Sketch",

@@ -1674,6 +1674,108 @@ pub impl Show for Rectangle with output(self, logger) {
   logger.write_string(describe("Rectangle", self))
 }
 
+// --- RectangleRounded
+
+///|
+pub struct RectangleRounded {
+  priv base : Sketch
+}
+
+///|
+pub impl @topology.AnyShape for RectangleRounded with shape_data(self) {
+  self.base.shape_data()
+}
+
+///|
+pub impl @topology.AnyShape for RectangleRounded with class_type(_) {
+  Compound
+}
+
+///|
+pub impl @topology.ShapeLike for RectangleRounded with from_data(data) {
+  { base: @topology.ShapeLike::from_data(data) }
+}
+
+///|
+pub impl @topology.ShapeLike for RectangleRounded with dim(_) {
+  Some(2)
+}
+
+///|
+pub impl @topology.ShapeLike for RectangleRounded with order(_) {
+  4.0
+}
+
+///|
+pub impl @topology.ShapeLike for RectangleRounded with center(self) {
+  self.base.center()
+}
+
+///|
+pub impl @topology.ShapeLike for RectangleRounded with volume(self) {
+  self.base.volume()
+}
+
+///|
+pub extend RectangleRounded with @topology.AnyShape::{shape_data, class_type}
+
+///|
+pub extend RectangleRounded with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, tessellate, edge_polylines}
+
+///|
+/// Fuse with `other` (build123d `+`).
+pub fn RectangleRounded::add(self : RectangleRounded, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::add(self, [other]))
+}
+
+///|
+/// Cut `other` away (build123d `-`).
+pub fn RectangleRounded::sub(self : RectangleRounded, other : &@topology.AnyShape) -> Sketch raise {
+  Sketch::from_shape(@topology.ShapeLike::sub(self, [other]))
+}
+
+///|
+/// Fuse with all of `others` at once (build123d `fuse`).
+pub fn[T : @topology.AnyShape] RectangleRounded::fuse(
+  self : RectangleRounded,
+  others : Array[T],
+  glue? : Bool = false,
+  tol? : Double,
+) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::fuse(self, others, glue~, tol?=tol))
+}
+
+///|
+/// Cut all of `others` away at once (build123d `cut`).
+pub fn[T : @topology.AnyShape] RectangleRounded::cut(self : RectangleRounded, others : Array[T]) -> Sketch raise {
+  let others = others.map(o => (o : &@topology.AnyShape))
+  Sketch::from_shape(@topology.ShapeLike::cut(self, others))
+}
+
+///|
+/// The object as a plain Sketch.
+pub fn RectangleRounded::sketch(self : RectangleRounded) -> Sketch {
+  (@topology.ShapeLike::from_data(self.shape_data()) : Sketch)
+}
+
+///|
+/// The object moved to `place` (build123d `Pos(...) * obj`).
+pub fn RectangleRounded::at(self : RectangleRounded, place : &Placement) -> RectangleRounded raise {
+  self.moved(place.location())
+}
+
+///|
+/// A copy at each of `places` (build123d `Locations(...) * obj`).
+pub fn[L : Places] RectangleRounded::at_each(self : RectangleRounded, places : L) -> Array[RectangleRounded] raise {
+  places.locations().map(loc => self.moved(loc))
+}
+
+///|
+pub impl Show for RectangleRounded with output(self, logger) {
+  logger.write_string(describe("RectangleRounded", self))
+}
+
 // --- RegularPolygon
 
 ///|

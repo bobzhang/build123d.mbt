@@ -308,3 +308,20 @@ fn sign(x : Double) -> Double {
     1.0
   }
 }
+
+///|
+/// A rectangle with its corners rounded to `radius`.
+pub fn RectangleRounded::RectangleRounded(
+  width : Double,
+  height : Double,
+  radius : Double,
+  rotation? : Double = 0.0,
+  align? : (@enums.Align, @enums.Align)? = Some(center2),
+) -> RectangleRounded raise {
+  if width <= 2.0 * radius || height <= 2.0 * radius {
+    raise @geometry.ValueError("width and height must be > 2*radius")
+  }
+  let face = @topology.Face::make_rect(width, height)
+  let face = face.fillet_2d(radius, face.vertices().to_array())
+  { base: sketch_object(face, rotation, align) }
+}

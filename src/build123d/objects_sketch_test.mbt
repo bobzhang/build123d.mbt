@@ -21,6 +21,8 @@ test "sketch objects" {
   assert_true(close(hex_minor.bounding_box().size.y, 2.0))
   let trap = @build123d.Trapezoid(10, 2, 45)
   assert_true(close(trap.area(), 16.0))
+  let rounded = @build123d.RectangleRounded(4, 2, 0.5)
+  assert_true(close(rounded.area(), 8.0 - (4.0 - pi) * 0.25))
   let t345 = @build123d.Triangle(a=3, b=4, c=5)
   assert_true(close(t345.area(), 6.0))
   let equilateral = @build123d.Triangle(c=1, a_angle=60, b_angle=60)
