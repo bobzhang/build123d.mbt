@@ -275,6 +275,7 @@ pub impl Show for CenterArc
 pub struct Circle {
   // private fields
 }
+pub fn Circle::Circle(Double, arc_size? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn Circle::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Circle::area(Self) -> Double
 pub fn Circle::as_shape(Self) -> @topology.Shape
@@ -775,6 +776,7 @@ pub impl Show for Cylinder
 pub struct Ellipse {
   // private fields
 }
+pub fn Ellipse::Ellipse(Double, Double, rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn Ellipse::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Ellipse::area(Self) -> Double
 pub fn Ellipse::as_shape(Self) -> @topology.Shape
@@ -1461,6 +1463,7 @@ pub impl Show for PolarLine
 pub struct Polygon {
   // private fields
 }
+pub fn[P : VectorLike] Polygon::Polygon(Array[P], rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn Polygon::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Polygon::area(Self) -> Double
 pub fn Polygon::as_shape(Self) -> @topology.Shape
@@ -1724,6 +1727,7 @@ pub impl Show for RadiusArc
 pub struct Rectangle {
   // private fields
 }
+pub fn Rectangle::Rectangle(Double, Double, rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn Rectangle::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Rectangle::area(Self) -> Double
 pub fn Rectangle::as_shape(Self) -> @topology.Shape
@@ -1803,6 +1807,7 @@ pub impl Show for Rectangle
 pub struct RegularPolygon {
   // private fields
 }
+pub fn RegularPolygon::RegularPolygon(Double, Int32, major_radius? : Bool, rotation? : Double, align? : (@enums.Align, @enums.Align)) -> Self raise
 pub fn RegularPolygon::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn RegularPolygon::area(Self) -> Double
 pub fn RegularPolygon::as_shape(Self) -> @topology.Shape
@@ -2627,6 +2632,7 @@ pub impl Show for Spline
 pub struct Superellipse {
   // private fields
 }
+pub fn Superellipse::Superellipse(Double, Double, order? : Double, point_count? : Int32, rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn Superellipse::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Superellipse::area(Self) -> Double
 pub fn Superellipse::as_shape(Self) -> @topology.Shape
@@ -2965,6 +2971,7 @@ pub impl Show for Torus
 pub struct Trapezoid {
   // private fields
 }
+pub fn Trapezoid::Trapezoid(Double, Double, Double, right_side_angle? : Double, rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn Trapezoid::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Trapezoid::area(Self) -> Double
 pub fn Trapezoid::as_shape(Self) -> @topology.Shape
@@ -3044,6 +3051,7 @@ pub impl Show for Trapezoid
 pub struct Triangle {
   // private fields
 }
+pub fn Triangle::Triangle(a? : Double, b? : Double, c? : Double, a_angle? : Double, b_angle? : Double, c_angle? : Double, align? : (@enums.Align, @enums.Align), rotation? : Double) -> Self raise
 pub fn Triangle::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Triangle::area(Self) -> Double
 pub fn Triangle::as_shape(Self) -> @topology.Shape
@@ -3213,3 +3221,10 @@ pub(open) trait Placement {
 }
 pub impl Placement for @geometry.Location
 pub impl Placement for @geometry.Plane
+
+pub(open) trait VectorLike {
+  fn to_vector(Self) -> @geometry.Vector
+}
+pub impl VectorLike for @geometry.Vector
+pub impl VectorLike for (Double, Double)
+pub impl VectorLike for (Double, Double, Double)
