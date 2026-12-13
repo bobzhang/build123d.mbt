@@ -1657,7 +1657,8 @@ pub fn Solid::sweep_multi(
       tolerance,
     ),
   )
-  { data: ShapeData::new(raw) }
+  // build123d casts with TopoDS.Solid, which refuses a shell
+  typed(raw, Solid, "sweep_multi")
 }
 
 ///|
@@ -1818,13 +1819,15 @@ fn extrusion_until_next(
     .filter_by(f => ahead.bound_box_to_local(f.bounding_box()).max.z >
       -@geometry.tolerance)
   let pieces = extrusion.split_all(faces.to_array().map(f => ByFace(f)))
-  // a piece holds the profile if it has a face lying on it
+  // a piece holds the profile if it has a face lying on it (build123d
+  // follows the profile through the split's history; here a point on the
+  // face, not its centre, which may be in a hole, is tested)
   let holding = (piece : Shape) => {
     for f in piece.faces() {
       let in_plane = ahead.bound_box_to_local(f.bounding_box())
       if in_plane.min.z.abs() <= @geometry.tolerance &&
         in_plane.max.z.abs() <= @geometry.tolerance &&
-        profile.distance_to_point(f.center()) <= @geometry.tolerance {
+        profile.distance_to_point(f.interior_point()) <= @geometry.tolerance {
         return true
       }
     }
