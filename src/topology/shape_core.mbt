@@ -8,8 +8,10 @@
 // for results whose type is only known at run time. Any shape can be passed
 // where `&AnyShape` is expected.
 //
-// Not ported yet: history (Select.LAST/NEW), joints, materials, assemblies
-// (parent/children), deep copy, show_topology, split, tessellate, intersect.
+// Not ported: ShapeHistory (the builders find Select.LAST/NEW from the
+// geometry instead), materials (the separate bd_materials package), and
+// parent/child links (joints live in build123d's JointDict, assemblies in
+// io.mbt's Assembly).
 
 ///|
 /// An OpenCascade operation failed; the payload is OpenCascade's message.

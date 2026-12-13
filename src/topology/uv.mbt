@@ -2,13 +2,8 @@
 // Face.axes_of_symmetry (two_d.py) with OrientedBoundBox.corners
 // (geometry.py), and Shape.project_faces (shape_core.py).
 //
-// Not ported: uv_write.py and uv_offset.py (UVFrame, Face.wrap,
-// Face.wrap_faces, Face.uv_face and the uv-space offsets of non-planar
-// faces). They are some 3400 lines built on a parameter-space writer
-// (seam and period handling, curve re-fitting through the surface's
-// parametrisation, arc-length frames on developable surfaces) that has no
-// counterpart in the shim yet; Face.offset_2d of a non-planar face still
-// raises. Edge and Wire.intersect with faces, shells, solids and compounds
+// uv_write.py and uv_offset.py are in uv_write.mbt and uv_offset.mbt.
+// Edge and Wire.intersect with faces, shells, solids and compounds
 // delegate to those shapes' own intersection (one_d.mbt, intersect_1d).
 
 ///|
