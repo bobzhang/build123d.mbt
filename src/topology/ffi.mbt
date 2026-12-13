@@ -116,6 +116,11 @@ extern "C" fn raw_io_make_bspline(poles : FixedArray[Double], count : Int, knots
 extern "C" fn raw_affine_transform(s : RawShape, m : FixedArray[Double]) -> RawShape = "mbt_tp_affine_transform"
 
 ///|
+/// false for a mesh face (import_stl)
+#borrow(f)
+extern "C" fn raw_face_has_surface(f : RawShape) -> Bool = "mbt_tp_face_has_surface"
+
+///|
 /// kind 0 2tan+radius, 1 2tan+center_on, 2 3tan, 3 tan+center, 4 tan+radius+center_on; a compound of edges
 #borrow(edges, args)
 extern "C" fn raw_constrained_arcs(edges : FixedArray[RawShape], args : FixedArray[Double], count : Int) -> RawShape = "mbt_tp_constrained_arcs"

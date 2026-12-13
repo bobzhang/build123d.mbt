@@ -44,6 +44,8 @@ void *tp_shape_from_mesh(double *xyz, int vertex_count, double *ijk, int triangl
 void *tp_io_make_bspline(double *poles, int count, double *knots, int knot_count, double *weights, int weight_count, int degree, int periodic);
 // 3x4 affine map, non-uniform scale allowed
 void *tp_affine_transform(const void *s, double *m);
+// false for a mesh face (import_stl)
+int tp_face_has_surface(const void *f);
 // kind 0 2tan+radius, 1 2tan+center_on, 2 3tan, 3 tan+center, 4 tan+radius+center_on; a compound of edges
 void *tp_constrained_arcs(const void *const *edges, int edges_count, double *args, int count);
 // kind 0 2tan; 1 tan+angle: args[1..6] axis, args[7] angle (radians); inputs from args[8]

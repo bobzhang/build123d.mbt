@@ -379,3 +379,18 @@ test "import_stl: rescaled units" {
     "model_scale must be one of: ['MC', 'MM', 'CM', 'M', 'IN', 'FT', 'G', 'KG', 'LB']",
   )
 }
+
+///|
+test "import_stl: a mesh face has an area and centre but no surface" {
+  let f = @importers.import_stl("src/importers/testdata/cyl_w_rect_hole.stl")
+  assert_false(f.has_surface())
+  assert_true(f.area() > 0.0)
+  // used to crash: the centre comes from the triangles
+  let c = f.center()
+  assert_true((c.z - 20.0).abs() < 1.0e-3)
+  let message = f.normal_at() catch { e => "\{e}" } noraise { _ => "" }
+  inspect(
+    message,
+    content="OcctError: face_uv_bounds: the face has no surface (it is a mesh, as from import_stl)",
+  )
+}

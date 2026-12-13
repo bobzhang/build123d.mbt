@@ -7,6 +7,9 @@
 #include <functional>
 #include <unordered_map>
 #include <vector>
+#include <stdexcept>
+#include <BRep_Tool.hxx>
+#include <TopoDS.hxx>
 #include <BOPAlgo_GlueEnum.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
@@ -108,6 +111,15 @@
 #include <gp_XYZ.hxx>
 
 namespace shim {
+
+// A face read from a mesh (import_stl) holds triangles but no surface; the
+// surface queries below would dereference a null handle, so refuse it.
+inline const TopoDS_Face &surfaced(const void *f) {
+  const TopoDS_Face &face = TopoDS::Face(S(f));
+  if (BRep_Tool::Surface(face).IsNull())
+    throw std::runtime_error("the face has no surface (it is a mesh, as from import_stl)");
+  return face;
+}
 
 // OpenCascade's parallel algorithms need threads, which a WebAssembly build
 // for an ordinary web page (no cross-origin isolation) does not have.

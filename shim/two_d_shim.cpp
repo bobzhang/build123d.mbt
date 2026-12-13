@@ -181,14 +181,14 @@ extern "C" {
 
 void tp_face_uv_bounds(const void *f, double *out) {
   guard("face_uv_bounds", 0, [&] {
-    uv_bounds(TopoDS::Face(S(f)), out[0], out[1], out[2], out[3]);
+    uv_bounds(surfaced(f), out[0], out[1], out[2], out[3]);
     return 0;
   });
 }
 
 int tp_face_project_uv(const void *f, double *point, double *out) {
   return guard("face_project_uv", 0, [&] {
-    GeomAPI_ProjectPointOnSurf projector(pnt_at(point), BRep_Tool::Surface(TopoDS::Face(S(f))));
+    GeomAPI_ProjectPointOnSurf projector(pnt_at(point), BRep_Tool::Surface(surfaced(f)));
     if (projector.NbPoints() == 0) {
       g_error = "the point does not project onto the surface";
       return 0;
@@ -201,7 +201,7 @@ int tp_face_project_uv(const void *f, double *point, double *out) {
 void tp_face_normal_raw(const void *f, double u, double v, double *out) {
   guard("face_normal", 0, [&] {
     gp_Pnt p;
-    gp_Vec n = face_normal(TopoDS::Face(S(f)), u, v, p);
+    gp_Vec n = face_normal(surfaced(f), u, v, p);
     put_xyz(out, p.XYZ());
     put_xyz(out + 3, n.XYZ());
     return 0;
@@ -212,7 +212,7 @@ void tp_face_d1(const void *f, double u, double v, double *out) {
   guard("face_d1", 0, [&] {
     gp_Pnt p;
     gp_Vec du, dv;
-    BRep_Tool::Surface(TopoDS::Face(S(f)))->D1(u, v, p, du, dv);
+    BRep_Tool::Surface(surfaced(f))->D1(u, v, p, du, dv);
     put_xyz(out, p.XYZ());
     put_xyz(out + 3, du.XYZ());
     put_xyz(out + 6, dv.XYZ());
@@ -222,7 +222,7 @@ void tp_face_d1(const void *f, double u, double v, double *out) {
 
 void tp_face_dn(const void *f, double u, double v, int nu, int nv, double *out) {
   guard("face_dn", 0, [&] {
-    put_xyz(out, BRepAdaptor_Surface(TopoDS::Face(S(f))).DN(u, v, nu, nv).XYZ());
+    put_xyz(out, BRepAdaptor_Surface(surfaced(f)).DN(u, v, nu, nv).XYZ());
     return 0;
   });
 }

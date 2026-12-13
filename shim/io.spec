@@ -26,3 +26,4 @@ int tp_mesh_shape(shape s, doubles parts, double linear_deflection, double angul
 shape tp_shape_from_mesh(doubles xyz, int vertex_count, doubles ijk, int triangle_count)   # Mesher._get_shape
 shape tp_io_make_bspline(doubles poles, int count, doubles knots, int knot_count, doubles weights, int weight_count, int degree, bool periodic)
 shape tp_affine_transform(shape s, doubles m)    # 3x4 affine map, non-uniform scale allowed
+bool tp_face_has_surface(shape f)                         # false for a mesh face (import_stl)

@@ -1050,5 +1050,11 @@ void *tp_affine_transform(const void *s, double *m) {
   });
 }
 
+int tp_face_has_surface(const void *f) {
+  return guard("face_has_surface", 0, [&] {
+    return (int)!BRep_Tool::Surface(TopoDS::Face(S(f))).IsNull();
+  });
+}
+
 }  // extern "C"
 

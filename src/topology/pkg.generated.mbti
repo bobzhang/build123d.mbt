@@ -456,6 +456,7 @@ pub fn Face::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape 
 pub fn Face::geom_type(Self) -> @enums.GeomType raise
 pub fn Face::geometry(Self) -> String? raise
 pub fn Face::get_top_level_shapes(Self) -> ShapeList[Shape] raise
+pub fn Face::has_surface(Self) -> Bool
 pub fn Face::hash_code(Self) -> Int64
 pub fn Face::inner_wires(Self) -> ShapeList[Wire] raise
 pub fn Face::intersect(Self, Array[&AnyShape], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise

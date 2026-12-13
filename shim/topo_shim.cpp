@@ -380,14 +380,15 @@ void tp_edge_d1(const void *e, double u, double *out) {
 
 int tp_face_is_planar(const void *f, double tolerance) {
   return guard("face_is_planar", 0, [&] {
-    return (int)GeomLib_IsPlanarSurface(BRep_Tool::Surface(TopoDS::Face(S(f))), tolerance)
-        .IsPlanar();
+    Handle(Geom_Surface) surface = BRep_Tool::Surface(TopoDS::Face(S(f)));
+    // a mesh face (import_stl) has no surface to test
+    return surface.IsNull() ? 0 : (int)GeomLib_IsPlanarSurface(surface, tolerance).IsPlanar();
   });
 }
 
 void tp_face_normal_uv_min(const void *f, double *out) {
   guard("face_normal_uv_min", 0, [&] {
-    const TopoDS_Face &face = TopoDS::Face(S(f));
+    const TopoDS_Face &face = surfaced(f);
     double u0, u1, v0, v1;
     BRepTools::UVBounds(face, u0, u1, v0, v1);
     gp_Pnt p;
@@ -402,7 +403,7 @@ void tp_face_normal_uv_min(const void *f, double *out) {
 // build123d's _topods_face_position.
 void tp_face_position(const void *f, double u, double v, double *out) {
   guard("face_position", 0, [&] {
-    const TopoDS_Face &face = TopoDS::Face(S(f));
+    const TopoDS_Face &face = surfaced(f);
     double u0, u1, v0, v1;
     BRepTools::UVBounds(face, u0, u1, v0, v1);
     put_xyz(out, BRep_Tool::Surface(face)->Value(u0 + u * (u1 - u0), v0 + v * (v1 - v0)).XYZ());

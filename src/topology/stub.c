@@ -34,6 +34,7 @@ int tp_mesh_shape(const void *s, double *parts, double linear_deflection, double
 void *tp_shape_from_mesh(double *xyz, int vertex_count, double *ijk, int triangle_count);
 void *tp_io_make_bspline(double *poles, int count, double *knots, int knot_count, double *weights, int weight_count, int degree, int periodic);
 void *tp_affine_transform(const void *s, double *m);
+int tp_face_has_surface(const void *f);
 void *tp_constrained_arcs(const void *const *edges, int edges_count, double *args, int count);
 void *tp_constrained_lines(const void *const *edges, int edges_count, double *args, int count);
 void *tp_contour_edges(const void *face, int eye, double *view);
@@ -421,6 +422,11 @@ MOONBIT_FFI_EXPORT raw_shape *mbt_tp_io_make_bspline(double *poles, int32_t coun
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_affine_transform(raw_shape *s, double *m) {
   void *result = tp_affine_transform(s->shape, m);
   return wrap(result);
+}
+
+MOONBIT_FFI_EXPORT int32_t mbt_tp_face_has_surface(raw_shape *f) {
+  int32_t result = tp_face_has_surface(f->shape);
+  return result;
 }
 
 MOONBIT_FFI_EXPORT raw_shape *mbt_tp_constrained_arcs(raw_shape **edges, double *args, int32_t count) {
