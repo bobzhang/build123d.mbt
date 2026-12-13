@@ -29,7 +29,7 @@ pkg="${1:-src/demo}"
 name="$(basename "$pkg")"
 occt="${OCCT_WASM:-$HOME/src/occt-wasm}"
 occt_tag="V7_9_3"
-toolkits="TKDESTEP TKDESTL TKBool TKFillet TKMesh TKShHealing TKBO TKPrim TKOffset TKFeat"
+toolkits="TKDESTEP TKDESTL TKBool TKFillet TKMesh TKShHealing TKBO TKPrim TKOffset TKFeat TKHLR TKRWMesh TKDEGLTF TKXCAF TKLCAF TKCAF TKXmlL TKBinL TKDE TKXSBase"
 out="$here/_build/wasm"
 mkdir -p "$out"
 

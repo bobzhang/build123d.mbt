@@ -1,0 +1,169 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/build123d/exporters"
+
+import {
+  "bobzhang/build123d/enums",
+  "bobzhang/build123d/geometry",
+  "bobzhang/build123d/topology",
+}
+
+// Values
+pub fn ansi_pattern(Array[Double]) -> Array[Double]
+
+pub let default_line_weight : Double
+
+pub fn export_brep(&@topology.AnyShape, String, binary? : Bool, version? : Int32, triangulation? : Bool) -> Bool raise
+
+pub fn export_gltf(&@topology.AnyShape, String, unit? : @enums.MeasureUnit, binary? : Bool, linear_deflection? : Double, angular_deflection? : Double) -> Bool raise
+
+pub fn export_gltf_assembly(@topology.Assembly, String, unit? : @enums.MeasureUnit, binary? : Bool, linear_deflection? : Double, angular_deflection? : Double) -> Bool raise
+
+pub fn export_obj(&@topology.AnyShape, String, linear_deflection? : Double, angular_deflection? : Double) -> Bool raise
+
+pub fn export_step(&@topology.AnyShape, String, unit? : @enums.MeasureUnit, write_pcurves? : Bool, precision_mode? : @enums.PrecisionMode, timestamp? : String) -> Bool raise
+
+pub fn export_step_assembly(@topology.Assembly, String, unit? : @enums.MeasureUnit, write_pcurves? : Bool, precision_mode? : @enums.PrecisionMode, timestamp? : String) -> Bool raise
+
+pub fn export_stl(&@topology.AnyShape, String, tolerance? : Double, angular_tolerance? : Double, ascii_format? : Bool) -> Bool raise
+
+pub fn iso_pattern(Array[Double]) -> Array[Double]
+
+pub fn unit_conversion_scale(@enums.MeasureUnit, @enums.MeasureUnit) -> Double raise
+
+// Errors
+pub(all) suberror RuntimeError {
+  RuntimeError(String)
+}
+pub impl Show for RuntimeError
+
+// Types and methods
+#derive(Eq, Hash, Show)
+pub(all) enum ColorIndex {
+  Red
+  Yellow
+  Green
+  Cyan
+  Blue
+  Magenta
+  Black
+  Gray
+  LightGray
+}
+pub fn ColorIndex::value(Self) -> Int32
+
+pub(all) enum DotLength {
+  TrueDot
+  InkscapeCompat
+  QcadImperial
+}
+pub fn DotLength::value(Self) -> Double
+
+pub struct Drawing {
+  visible_lines : @topology.Compound
+  hidden_lines : @topology.Compound
+}
+pub fn Drawing::new(&@topology.AnyShape, look_at? : @geometry.Vector, look_from? : @geometry.Vector, look_up? : @geometry.Vector, with_hidden? : Bool, focus? : Double) -> Self raise
+
+pub struct ExportDXF {
+  unit : @enums.MeasureUnit
+  // private fields
+}
+pub fn ExportDXF::add_layer(Self, String, color? : @geometry.Color, line_weight? : Double, line_type? : LineType) -> Self raise
+pub fn ExportDXF::add_shape(Self, &@topology.AnyShape, layer? : String) -> Self raise
+pub fn ExportDXF::add_shapes(Self, Array[&@topology.AnyShape], layer? : String) -> Self raise
+pub fn ExportDXF::layer_color(Self, String) -> (Int32?, Double?) raise
+pub fn ExportDXF::new(unit? : @enums.MeasureUnit, color? : @geometry.Color, line_weight? : Double, line_type? : LineType) -> Self raise
+pub fn ExportDXF::non_planar_point_count(Self) -> Int32
+pub fn ExportDXF::to_dxf(Self) -> String raise
+pub fn ExportDXF::write(Self, String) -> Unit raise
+
+pub struct ExportSVG {
+  unit : @enums.MeasureUnit
+  scale : Double
+  margin : Double
+  fit_to_stroke : Bool
+  precision : Int32
+  dot_length : Double
+  // private fields
+}
+pub fn ExportSVG::add_layer(Self, String, fill_color? : @geometry.Color?, line_color? : @geometry.Color?, line_weight? : Double, line_type? : LineType) -> Self raise
+pub fn ExportSVG::add_shape(Self, &@topology.AnyShape, layer? : String, reverse_wires? : Bool) -> Unit raise
+pub fn ExportSVG::add_shapes(Self, Array[&@topology.AnyShape], layer? : String, reverse_wires? : Bool) -> Unit raise
+pub fn ExportSVG::layer_colors(Self, String) -> (@geometry.Color?, @geometry.Color?) raise
+pub fn ExportSVG::layer_elements(Self, String) -> Array[(String, Array[(String, String)])] raise
+pub fn ExportSVG::new(unit? : @enums.MeasureUnit, scale? : Double, margin? : Double, fit_to_stroke? : Bool, precision? : Int32, fill_color? : @geometry.Color?, line_color? : @geometry.Color?, line_weight? : Double, line_type? : LineType, dot_length? : Double) -> Self raise
+pub fn ExportSVG::non_planar_point_count(Self) -> Int32
+pub fn ExportSVG::to_svg(Self) -> String raise
+pub fn ExportSVG::write(Self, String) -> Unit raise
+
+#derive(Eq, Hash)
+pub(all) enum LineType {
+  Continuous
+  Border
+  Border2
+  BorderX2
+  Center
+  Center2
+  CenterX2
+  DashDot
+  DashDot2
+  DashDotX2
+  Dashed
+  Dashed2
+  DashedX2
+  Divide
+  Divide2
+  DivideX2
+  Dot
+  Dot2
+  DotX2
+  Hidden
+  Hidden2
+  HiddenX2
+  Phantom
+  Phantom2
+  PhantomX2
+  IsoDash
+  IsoDashSpace
+  IsoLongDashDot
+  IsoLongDashDoubleDot
+  IsoLongDashTripleDot
+  IsoDot
+  IsoLongDashShortDash
+  IsoLongDashDoubleShortDash
+  IsoDashDot
+  IsoDoubleDashDot
+  IsoDashDoubleDot
+  IsoDoubleDashDoubleDot
+  IsoDashTripleDot
+  IsoDoubleDashTripleDot
+}
+pub fn LineType::definition(Self) -> (String, Array[Double])
+pub fn LineType::value(Self) -> String
+pub impl Show for LineType
+
+pub struct Mesher {
+  // private fields
+}
+pub fn Mesher::add_assembly(Self, @topology.Assembly, linear_deflection? : Double, angular_deflection? : Double, mesh_type? : @enums.MeshType, part_number? : String, uuid_value? : String) -> Unit raise
+pub fn Mesher::add_code_to_metadata(Self, String, String) -> Unit
+pub fn Mesher::add_meta_data(Self, String, String, String, String, Bool) -> Unit
+pub fn Mesher::add_shape(Self, &@topology.AnyShape, linear_deflection? : Double, angular_deflection? : Double, mesh_type? : @enums.MeshType, part_number? : String, uuid_value? : String) -> Unit raise
+pub fn Mesher::add_shapes(Self, Array[&@topology.AnyShape], linear_deflection? : Double, angular_deflection? : Double, mesh_type? : @enums.MeshType, part_number? : String, uuid_value? : String) -> Unit raise
+pub fn Mesher::get_mesh_properties(Self) -> Array[Map[String, String]]
+pub fn Mesher::get_meta_data(Self) -> Array[Map[String, String]]
+pub fn Mesher::get_meta_data_by_key(Self, String, String) -> Map[String, String] raise
+pub fn Mesher::library_version(Self) -> String
+pub fn Mesher::mesh_count(Self) -> Int32
+pub fn Mesher::mesh_vertices(Self) -> Array[Array[@geometry.Vector]]
+pub fn Mesher::model_unit(Self) -> @enums.MeasureUnit
+pub fn Mesher::new(unit? : @enums.MeasureUnit) -> Self
+pub fn Mesher::read(Self, String) -> Array[@topology.Shape] raise
+pub fn Mesher::triangle_counts(Self) -> Array[Int32]
+pub fn Mesher::vertex_counts(Self) -> Array[Int32]
+pub fn Mesher::warnings(Self) -> Array[String]
+pub fn Mesher::write(Self, String) -> Unit raise
+
+// Type aliases
+
+// Traits

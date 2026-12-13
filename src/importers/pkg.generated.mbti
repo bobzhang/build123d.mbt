@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/build123d/importers"
+
+import {
+  "bobzhang/build123d/enums",
+  "bobzhang/build123d/topology",
+}
+
+// Values
+pub fn import_brep(String, binary? : Bool) -> @topology.Shape raise
+
+pub fn import_dxf(String, warnings? : Array[String]) -> Array[@topology.Shape] raise
+
+pub fn import_dxf_text(String, warnings? : Array[String]) -> Array[@topology.Shape] raise
+
+pub fn import_step(String) -> @topology.Shape raise
+
+pub fn import_step_assembly(String) -> @topology.Assembly raise
+
+pub fn import_stl(String, model_unit? : @enums.MeasureUnit) -> @topology.Face raise
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

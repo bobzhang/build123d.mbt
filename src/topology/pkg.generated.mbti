@@ -13,11 +13,45 @@ pub fn[S : AnyShape] export_step(S, String) -> Unit raise OcctError
 
 pub fn[S : AnyShape] export_stl(S, String, tolerance? : Double, angular_tolerance? : Double, ascii_format? : Bool) -> Unit raise OcctError
 
+pub fn io_affine_transform(&AnyShape, Array[Double]) -> Shape raise
+
+pub fn io_export_brep(&AnyShape, String, Bool, Int32, Bool) -> Bool raise OcctError
+
+pub fn io_export_gltf_xde(Array[XdeNode], String, Double, Bool, Double, Double) -> Bool raise OcctError
+
+pub fn io_export_parts(&AnyShape, Int32) -> Array[Shape] raise OcctError
+
+pub fn io_export_step_xde(Array[XdeNode], String, Double, Bool, Int32, String, String) -> Bool raise OcctError
+
+pub fn io_hlr(&AnyShape, Array[Double], Int32) -> (Array[Edge], Array[Edge]) raise OcctError
+
+pub fn io_import_brep(String, Bool) -> Shape raise OcctError
+
+pub fn io_import_stl(String, Double) -> Face raise OcctError
+
+pub fn io_make_bspline(Array[@geometry.Vector], Array[Double], Int32, weights? : Array[Double], periodic? : Bool) -> Edge raise
+
+pub fn io_mesh_shape(&AnyShape, @geometry.Location, Double, Double) -> (Array[@geometry.Vector], Array[(Int32, Int32, Int32)], Int32) raise OcctError
+
+pub fn io_read_step(String) -> Array[StepNode] raise OcctError
+
+pub fn io_shape_from_mesh(Array[@geometry.Vector], Array[(Int32, Int32, Int32)]) -> Shape raise OcctError
+
+pub fn is_dir(String) -> Bool
+
 pub fn live_shape_count() -> Int64
+
+pub fn make_temp_dir() -> String raise OcctError
+
+pub fn path_exists(String) -> Bool
+
+pub fn read_file(String) -> Bytes raise OcctError
 
 pub fn sort_wires_by_build_order(Array[Wire]) -> Array[Array[Wire]] raise
 
 pub fn topo_explore_common_vertex(Edge, Edge) -> Vertex raise
+
+pub fn write_file(String, Bytes) -> Unit raise OcctError
 
 // Errors
 pub suberror DraftAngleError {
@@ -25,12 +59,30 @@ pub suberror DraftAngleError {
 }
 pub impl Show for DraftAngleError
 
+pub(all) suberror FileNotFoundError {
+  FileNotFoundError(String)
+}
+pub impl Show for FileNotFoundError
+
 pub suberror OcctError {
   OcctError(String)
 }
 pub impl Show for OcctError
 
 // Types and methods
+pub(all) struct Assembly {
+  shape : Shape
+  children : Array[Assembly]
+}
+pub fn Assembly::color(Self) -> @geometry.Color?
+pub fn Assembly::label(Self) -> String
+pub fn Assembly::leaf(&AnyShape) -> Self
+pub fn Assembly::location(Self) -> @geometry.Location
+pub fn Assembly::new(Array[Self], label? : String, color? : @geometry.Color, location? : @geometry.Location) -> Self raise OcctError
+pub fn Assembly::pre_order(Self) -> Array[(Self, Int32)]
+pub fn Assembly::set_color(Self, @geometry.Color?) -> Unit
+pub fn Assembly::set_label(Self, String) -> Unit
+
 pub struct Compound {
   // private fields
 }
@@ -60,6 +112,7 @@ pub fn Compound::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Compound::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Compound::do_children_intersect(Self, include_parent? : Bool, tolerance? : Double) -> (Bool, (Shape?, Shape?), Double) raise
 pub fn Compound::dprism(Self, Face?, Array[&AnyShape], depth? : Double, taper? : Double, up_to_face? : Face, thru_all? : Bool, additive? : Bool) -> Self raise
+pub fn Compound::drawing_view(Self, @geometry.Vector, up? : @geometry.Vector, look_at? : @geometry.Vector, focus? : Double) -> DrawingViewOutput raise
 pub fn Compound::edge(Self) -> Edge raise
 pub fn Compound::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Compound::edges(Self) -> ShapeList[Edge] raise
@@ -101,6 +154,7 @@ pub fn Compound::order(Self) -> Double
 pub fn Compound::orientation(Self) -> @geometry.Vector raise
 pub fn Compound::position(Self) -> @geometry.Vector raise
 pub fn Compound::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Compound::project_to_viewport(Self, @geometry.Vector, viewport_up? : @geometry.Vector, look_at? : @geometry.Vector, focus? : Double) -> DrawingViewOutput raise
 pub fn Compound::radius_of_gyration(Self, @geometry.Axis) -> Double raise
 pub fn Compound::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Compound::scale(Self, Double, about? : @geometry.Vector) -> Self raise
@@ -140,6 +194,11 @@ pub impl ShapeLike for Compound
 pub impl ShapeOps for Compound
 pub impl Show for Compound
 
+pub struct DrawingViewOutput {
+  visible : ShapeList[Edge]
+  hidden : ShapeList[Edge]
+}
+
 pub struct Edge {
   // private fields
 }
@@ -173,6 +232,7 @@ pub fn Edge::distance_to(Self, &AnyShape) -> Double raise
 pub fn Edge::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Edge::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Edge::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
+pub fn Edge::drawing_view(Self, @geometry.Vector, up? : @geometry.Vector, look_at? : @geometry.Vector, focus? : Double) -> DrawingViewOutput raise
 pub fn Edge::edge(Self) -> Self raise
 pub fn Edge::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Edge::edges(Self) -> ShapeList[Self] raise
@@ -197,6 +257,7 @@ pub fn Edge::intersect_axis(Self, @geometry.Axis, tolerance? : Double) -> ShapeL
 pub fn Edge::intersect_geometry(Self, Array[@geometry.GeomObj], tolerance? : Double, include_touched? : Bool) -> ShapeList[Shape] raise
 pub fn Edge::intersect_plane(Self, @geometry.Plane) -> ShapeList[Shape] raise
 pub fn Edge::intersect_point(Self, @geometry.Vector, tolerance? : Double) -> ShapeList[Shape] raise
+pub fn Edge::io_export_data(Self, Int32) -> Array[Double] raise
 pub fn Edge::is_closed(Self) -> Bool raise
 pub fn Edge::is_empty(Self) -> Bool
 pub fn Edge::is_equal(Self, &AnyShape) -> Bool
@@ -326,6 +387,7 @@ pub fn Face::distance(Self, &AnyShape) -> Double raise
 pub fn Face::distance_to(Self, &AnyShape) -> Double raise
 pub fn Face::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Face::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Face::drawing_view(Self, @geometry.Vector, up? : @geometry.Vector, look_at? : @geometry.Vector, focus? : Double) -> DrawingViewOutput raise
 pub fn Face::edge(Self) -> Edge raise
 pub fn Face::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Face::edges(Self) -> ShapeList[Edge] raise
@@ -486,6 +548,7 @@ pub fn Shape::distance(Self, &AnyShape) -> Double raise
 pub fn Shape::distance_to(Self, &AnyShape) -> Double raise
 pub fn Shape::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Shape::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Shape::drawing_view(Self, @geometry.Vector, up? : @geometry.Vector, look_at? : @geometry.Vector, focus? : Double) -> DrawingViewOutput raise
 pub fn Shape::edge(Self) -> Edge raise
 pub fn Shape::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Shape::edges(Self) -> ShapeList[Edge] raise
@@ -493,6 +556,7 @@ pub fn Shape::face(Self) -> Face raise
 pub fn Shape::faces(Self) -> ShapeList[Face] raise
 pub fn Shape::faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> ShapeList[Face] raise
 pub fn Shape::fix(Self) -> Self raise
+pub fn Shape::from_any(&AnyShape) -> Self
 pub fn Shape::fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Self raise
 pub fn Shape::geom_type(Self) -> @enums.GeomType raise
 pub fn Shape::get_top_level_shapes(Self) -> ShapeList[Self] raise
@@ -518,6 +582,7 @@ pub fn Shape::order(Self) -> Double
 pub fn Shape::orientation(Self) -> @geometry.Vector raise
 pub fn Shape::position(Self) -> @geometry.Vector raise
 pub fn Shape::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Shape::project_to_viewport(Self, @geometry.Vector, viewport_up? : @geometry.Vector, look_at? : @geometry.Vector, focus? : Double) -> DrawingViewOutput raise
 pub fn Shape::radius_of_gyration(Self, @geometry.Axis) -> Double raise
 pub fn Shape::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
 pub fn Shape::scale(Self, Double, about? : @geometry.Vector) -> Self raise
@@ -645,6 +710,7 @@ pub fn Shell::distance(Self, &AnyShape) -> Double raise
 pub fn Shell::distance_to(Self, &AnyShape) -> Double raise
 pub fn Shell::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Shell::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
+pub fn Shell::drawing_view(Self, @geometry.Vector, up? : @geometry.Vector, look_at? : @geometry.Vector, focus? : Double) -> DrawingViewOutput raise
 pub fn Shell::edge(Self) -> Edge raise
 pub fn Shell::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Shell::edges(Self) -> ShapeList[Edge] raise
@@ -756,6 +822,7 @@ pub fn Solid::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Solid::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Solid::dprism(Self, Face?, Array[&AnyShape], depth? : Double, taper? : Double, up_to_face? : Face, thru_all? : Bool, additive? : Bool) -> Self raise
 pub fn Solid::draft(Self, Array[Face], @geometry.Plane, Double) -> Self raise
+pub fn Solid::drawing_view(Self, @geometry.Vector, up? : @geometry.Vector, look_at? : @geometry.Vector, focus? : Double) -> DrawingViewOutput raise
 pub fn Solid::edge(Self) -> Edge raise
 pub fn Solid::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Solid::edges(Self) -> ShapeList[Edge] raise
@@ -807,6 +874,7 @@ pub fn Solid::order(Self) -> Double
 pub fn Solid::orientation(Self) -> @geometry.Vector raise
 pub fn Solid::position(Self) -> @geometry.Vector raise
 pub fn Solid::principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise
+pub fn Solid::project_to_viewport(Self, @geometry.Vector, viewport_up? : @geometry.Vector, look_at? : @geometry.Vector, focus? : Double) -> DrawingViewOutput raise
 pub fn Solid::radius_of_gyration(Self, @geometry.Axis) -> Double raise
 pub fn Solid::revolve(Face, Double, @geometry.Axis) -> Self raise
 pub fn Solid::rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise
@@ -853,6 +921,15 @@ pub(all) enum SplitTool {
   ByPlane(@geometry.Plane)
   ByFace(Face)
   ByShell(Shell)
+}
+
+pub struct StepNode {
+  shape : Shape
+  parent : Int32
+  color : @geometry.Color?
+  name : String
+  identity_location : Bool
+  location : @geometry.Location
 }
 
 pub struct Vertex {
@@ -988,6 +1065,7 @@ pub fn Wire::distance_to(Self, &AnyShape) -> Double raise
 pub fn Wire::distance_to_point(Self, @geometry.Vector) -> Double raise
 pub fn Wire::distance_to_with_closest_points(Self, &AnyShape) -> (Double, @geometry.Vector, @geometry.Vector) raise
 pub fn Wire::distribute_locations(Self, Int32, start? : Double, stop? : Double, positions_only? : Bool) -> Array[@geometry.Location] raise
+pub fn Wire::drawing_view(Self, @geometry.Vector, up? : @geometry.Vector, look_at? : @geometry.Vector, focus? : Double) -> DrawingViewOutput raise
 pub fn Wire::edge(Self) -> Edge raise
 pub fn Wire::edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[Array[@geometry.Vector]] raise
 pub fn Wire::edges(Self) -> ShapeList[Edge] raise
@@ -1092,6 +1170,15 @@ pub impl Mixin1D for Wire
 pub impl ShapeLike for Wire
 pub impl ShapeOps for Wire
 pub impl Show for Wire
+
+pub struct XdeNode {
+  shape : &AnyShape
+  parent : Int32
+  name : String
+  color : @geometry.Color?
+  sub_shape_colors : Int32
+}
+pub fn XdeNode::new(&AnyShape, Int32, String, @geometry.Color?, Int32) -> Self
 
 // Type aliases
 
