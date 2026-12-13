@@ -8,7 +8,7 @@ import {
 
 // Generate the bd_materials catalog and the bundled three.js looks as MoonBit.
 //
-//     moon run modules/bd_materials/tools/gen_catalog.mbtx \
+//     moonx modules/bd_materials/tools/gen_catalog.mbtx \
 //         <path to bd_materials checkout> [<path to threejs-materials src/threejs_materials>]
 //
 // Run from the repository root (`moon test modules/bd_materials/tools/gen_catalog.mbtx`
@@ -27,9 +27,12 @@ import {
 // Nothing Python is run: the catalog modules (bd_materials/materials/*.py) and
 // the three.js factories (threejs_materials/pbr_properties/*.py) are read as
 // text by a small parser for the subset of Python they use (module-level enum
-// classes with auto(), dataclass ClassVars, dict / tuple / call literals,
-// numbers, strings, function signatures, defaults and docstrings). Numbers are
-// printed as Python's repr(float) prints them.
+// classes with auto(), dataclass ClassVars and fields with their defaults,
+// including those inherited from base dataclasses imported from the same
+// package, dict / tuple / call literals, numbers, strings, function
+// signatures, defaults and docstrings). Only the top-level assignments the
+// generator reads (`*_MATERIALS`, the first `ALL_*`) are parsed as
+// expressions. Numbers are printed as Python's repr(float) prints them.
 
 ///|
 let self_path = "modules/bd_materials/tools/gen_catalog.mbtx"
@@ -665,18 +668,23 @@ priv struct Arg {
 ///|
 priv struct Parser {
   toks : Array[Token]
+  end : Int // the statement ends before this token
   mut pos : Int
 }
 
 ///|
 fn Parser::at_op(self : Parser, op : String) -> Bool {
-  self.pos < self.toks.length() && self.toks[self.pos].tok is Op(o) && o == op
+  self.pos < self.end && self.toks[self.pos].tok is Op(o) && o == op
 }
 
 ///|
 fn Parser::describe(self : Parser) -> String {
-  if self.pos >= self.toks.length() {
-    return "end of file"
+  if self.pos >= self.end {
+    return if self.end < self.toks.length() {
+      "end of statement"
+    } else {
+      "end of file"
+    }
   }
   match self.toks[self.pos].tok {
     Name(s) => "name " + s
@@ -696,7 +704,7 @@ fn Parser::expect_op(self : Parser, op : String) -> Unit {
 
 ///|
 fn Parser::name(self : Parser) -> String {
-  if self.pos < self.toks.length() && self.toks[self.pos].tok is Name(s) {
+  if self.pos < self.end && self.toks[self.pos].tok is Name(s) {
     self.pos += 1
     return s
   }
@@ -820,7 +828,7 @@ fn Parser::args(self : Parser) -> Array[Arg] {
     } else if self.at_op("*") {
       self.pos += 1
       out.push({ kw: "*", value: self.expr() })
-    } else if self.pos + 1 < self.toks.length() &&
+    } else if self.pos + 1 < self.end &&
       self.toks[self.pos].tok is Name(kw) &&
       self.toks[self.pos + 1].tok is Op("=") {
       self.pos += 2
@@ -838,8 +846,8 @@ fn Parser::args(self : Parser) -> Array[Arg] {
 
 ///|
 fn Parser::atom(self : Parser) -> Expr {
-  if self.pos >= self.toks.length() {
-    die("unexpected end of file")
+  if self.pos >= self.end {
+    die("unexpected " + self.describe())
   }
   match self.toks[self.pos].tok {
     Name(s) => {
@@ -851,11 +859,14 @@ fn Parser::atom(self : Parser) -> Expr {
       ENum(x)
     }
     Str(s) => {
-      // adjacent literals concatenate
+      // adjacent literals on the same logical line concatenate (a string
+      // starting the next logical line is a new statement)
       let b = StringBuilder()
       b.write_string(s)
       self.pos += 1
-      while self.pos < self.toks.length() && self.toks[self.pos].tok is Str(t) {
+      while self.pos < self.end &&
+            !self.toks[self.pos].first &&
+            self.toks[self.pos].tok is Str(t) {
         b.write_string(t)
         self.pos += 1
       }
@@ -942,15 +953,38 @@ priv struct ClassDef {
 priv enum Item {
   IClass(ClassDef)
   IFunc(FuncDef)
-  IAssign(String, Expr)
+  IAssign(Assign)
+}
+
+///|
+/// An assignment statement `NAME = value` or `NAME: annotation [= value]`:
+/// the token indexes of its annotation and value and of the statement's end.
+/// Nothing is parsed until the value is asked for (`Module::value`).
+priv struct Assign {
+  name : String
+  ann : Int?
+  value : Int?
+  end : Int
 }
 
 ///|
 priv struct Module {
+  file : String
   doc : String?
   items : Array[Item]
   toks : Array[Token]
 }
+
+///|
+/// Python's hard keywords: a statement starting with one (`try:`, `else:`,
+/// `finally:`, ...) is never an assignment.
+let keywords : Array[String] = [
+  "False", "None", "True", "and", "as", "assert", "async", "await", "break", "class",
+  "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global",
+  "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return",
+  "try", "while", "with", "yield",
+]
+
 
 ///|
 fn statement_starts(toks : Array[Token], start : Int, end : Int, col : Int) -> Array[Int] {
@@ -1016,10 +1050,70 @@ fn parse_params(p : Parser) -> Array[Param] {
 }
 
 ///|
-fn parse_module(file : String) -> Module {
+/// The assignment statement from token `k` (a statement start) to `end`, if
+/// it is one.
+fn assign_at(toks : Array[Token], k : Int, end : Int) -> Assign? {
+  guard k + 1 < end && toks[k].tok is Name(name) && !keywords.contains(name) else {
+    return None
+  }
+  match toks[k + 1].tok {
+    Op("=") => Some({ name, ann: None, value: Some(k + 2), end })
+    Op(":") => {
+      // the annotation runs to the `=` at the statement's bracket depth
+      let depth = toks[k].depth
+      let mut value = None
+      for j in (k + 2)..<end {
+        if toks[j].depth == depth && toks[j].tok is Op("=") {
+          value = Some(j + 1)
+          break
+        }
+      }
+      Some({ name, ann: Some(k + 2), value, end })
+    }
+    _ => None
+  }
+}
+
+///|
+/// The value of an assignment, which must be a single expression.
+fn Module::value(self : Module, a : Assign) -> Expr {
+  guard a.value is Some(pos) else { die(a.name + " has no value") }
+  let p : Parser = { toks: self.toks, end: a.end, pos }
+  let e = p.element()
+  if p.pos != a.end {
+    die(self.file + ": " + a.name + ": unsupported syntax at " + p.describe())
+  }
+  e
+}
+
+///|
+/// The source text of a Python file, with CRLF and CR line ends read as LF.
+fn read_source(file : String) -> String {
   let src = @fs.read_file_to_string(file) catch {
     _ => die("cannot read " + file)
   }
+  replace_all(replace_all(src, "\r\n", "\n"), "\r", "\n")
+}
+
+///|
+let module_cache : Map[String, Module] = Map([])
+
+///|
+fn parse_module(file : String) -> Module {
+  match module_cache.get(file) {
+    Some(m) => m
+    None => {
+      let m = parse_source(file, read_source(file))
+      module_cache[file] = m
+      m
+    }
+  }
+}
+
+///|
+/// The top-level classes, functions and assignments of `src` (the text of
+/// `file`, with LF line ends).
+fn parse_source(file : String, src : String) -> Module {
   let toks = tokenize(src)
   let starts = statement_starts(toks, 0, toks.length(), 0)
   let items = []
@@ -1027,7 +1121,7 @@ fn parse_module(file : String) -> Module {
   let mut dataclass_pending = false
   for si, k in starts {
     let end = if si + 1 < starts.length() { starts[si + 1] } else { toks.length() }
-    let p = { toks, pos: k }
+    let p = { toks, end, pos: k }
     match toks[k].tok {
       Str(_) if si == 0 =>
         doc = match p.atom() {
@@ -1083,30 +1177,21 @@ fn parse_module(file : String) -> Module {
         }
         items.push(IFunc({ name, params, doc: fdoc, body_start, body_end: end }))
       }
-      Name(name) if k + 1 < end => {
-        p.pos += 1
-        if p.at_op(":") {
-          p.pos += 1
-          ignore(p.expr())
-          if p.at_op("=") {
-            p.pos += 1
-            items.push(IAssign(name, p.element()))
-          }
-        } else if p.at_op("=") {
-          p.pos += 1
-          items.push(IAssign(name, p.element()))
+      Name(_) =>
+        if assign_at(toks, k, end) is Some(a) {
+          items.push(IAssign(a))
         }
-      }
       _ => ()
     }
     dataclass_pending = false
   }
-  { doc, items, toks }
+  { file, doc, items, toks }
 }
 
 ///|
-/// The class body's assignments `NAME = value` / `NAME: ann = value`, in order.
-fn class_assigns(m : Module, c : ClassDef) -> Array[(String, Expr)] {
+/// The class body's assignments `NAME = value` / `NAME: ann [= value]`, in
+/// order.
+fn class_assigns(m : Module, c : ClassDef) -> Array[Assign] {
   let out = []
   if c.body_start >= c.body_end {
     return out
@@ -1117,20 +1202,211 @@ fn class_assigns(m : Module, c : ClassDef) -> Array[(String, Expr)] {
     die("class " + c.name + ": one-line body")
   }
   let col = toks[c.body_start].col
-  for k in statement_starts(toks, c.body_start, c.body_end, col) {
-    if toks[k].tok is Name(name) {
-      let p = { toks, pos: k + 1 }
-      if p.at_op("=") {
-        p.pos += 1
-        out.push((name, p.expr()))
-      } else if p.at_op(":") {
-        p.pos += 1
-        ignore(p.expr())
-        if p.at_op("=") {
-          p.pos += 1
-          out.push((name, p.expr()))
+  let starts = statement_starts(toks, c.body_start, c.body_end, col)
+  for si, k in starts {
+    let end = if si + 1 < starts.length() { starts[si + 1] } else { c.body_end }
+    if assign_at(toks, k, end) is Some(a) {
+      out.push(a)
+    }
+  }
+  out
+}
+
+///|
+/// The class `name` as seen from module `m`: defined there (the last
+/// definition) or imported into it from the same package (`from .x import
+/// name`, `from ..x import y as name`). `user` names the lookup in errors.
+fn find_class(m : Module, name : String, user : String) -> (Module, ClassDef) {
+  let mut found = None
+  for it in m.items {
+    if it is IClass(c) && c.name == name {
+      found = Some((m, c))
+    }
+  }
+  if found is Some(x) {
+    return x
+  }
+  match imported_from(m, name) {
+    Some((file, orig)) => find_class(parse_module(file), orig, user)
+    None =>
+      die(
+        user + ": class " + name + " is neither defined in " + m.file +
+        " nor imported there from its package",
+      )
+  }
+}
+
+///|
+/// The file and original name of `name` if a top-level relative import of `m`
+/// binds it.
+fn imported_from(m : Module, name : String) -> (String, String)? {
+  let toks = m.toks
+  let starts = statement_starts(toks, 0, toks.length(), 0)
+  for si, k in starts {
+    guard toks[k].tok is Name("from") else { continue }
+    let end = if si + 1 < starts.length() { starts[si + 1] } else { toks.length() }
+    let mut j = k + 1
+    let mut dots = 0
+    while j < end {
+      match toks[j].tok {
+        Op(".") => dots += 1
+        Op("...") => dots += 3
+        _ => break
+      }
+      j += 1
+    }
+    if dots == 0 {
+      continue // an absolute import: not this package
+    }
+    let parts = []
+    while j < end && toks[j].tok is Name(part) && part != "import" {
+      parts.push(part)
+      j += 1
+      if j < end && toks[j].tok is Op(".") {
+        j += 1
+      }
+    }
+    guard j < end && toks[j].tok is Name("import") else {
+      die(m.file + ": unsupported import statement")
+    }
+    j += 1
+    if parts.length() == 0 {
+      continue // `from . import module`
+    }
+    while j < end {
+      match toks[j].tok {
+        Op("(") | Op(")") | Op(",") => j += 1
+        Name(orig) => {
+          j += 1
+          let mut bound = orig
+          if j + 1 < end && toks[j].tok is Name("as") && toks[j + 1].tok is Name(as_name) {
+            bound = as_name
+            j += 2
+          }
+          if bound == name {
+            return Some((module_path(m.file, dots, parts), orig))
+          }
+        }
+        _ => die(m.file + ": unsupported import statement (star import?)")
+      }
+    }
+  }
+  None
+}
+
+///|
+fn dirname(path : String) -> String {
+  let parts = split_on(path, "/")
+  if parts.length() <= 1 {
+    return "."
+  }
+  ignore(parts.pop())
+  parts.join("/")
+}
+
+///|
+/// The file of the module `from <dots><parts> import` names, seen from `file`.
+fn module_path(file : String, dots : Int, parts : Array[String]) -> String {
+  let mut dir = dirname(file)
+  for _ in 1..<dots {
+    dir = dirname(dir)
+  }
+  let base = dir + "/" + parts.join("/")
+  if @fs.path_exists(base + ".py") {
+    base + ".py"
+  } else if @fs.path_exists(base + "/__init__.py") {
+    base + "/__init__.py"
+  } else {
+    die(file + ": cannot find the module " + base)
+  }
+}
+
+///|
+/// A dataclass field and its default (None: required).
+priv struct Field {
+  name : String
+  default : Expr?
+}
+
+///|
+/// Whether the annotation at token `pos` is `what[...]`, `x.what[...]` or a
+/// string annotation of either.
+fn annotation_is(toks : Array[Token], pos : Int, what : String) -> Bool {
+  match toks[pos].tok {
+    Name(n) if n == what => true
+    Name(_) =>
+      pos + 2 < toks.length() &&
+      toks[pos + 1].tok is Op(".") &&
+      toks[pos + 2].tok is Name(n) &&
+      n == what
+    Str(s) => s.has_prefix(what) || s.has_prefix("typing." + what)
+    _ => false
+  }
+}
+
+///|
+/// A field's default from its `= value`: the value, or `field(default=...)`'s.
+fn field_default(what : String, e : Expr) -> Expr? {
+  match e {
+    ECall(EName("field") | EAttr(_, "field"), args) => {
+      let mut default = None
+      for a in args {
+        match a.kw {
+          "default" => default = Some(a.value)
+          "repr" | "hash" | "compare" | "metadata" | "kw_only" | "doc" => ()
+          kw => die(what + ": field(" + kw + "=...) is not supported")
         }
       }
+      default
+    }
+    _ => Some(e)
+  }
+}
+
+///|
+/// The fields of dataclass `c` of module `m` in definition order, with the
+/// fields of its base dataclasses first (a redefinition keeps its place and
+/// takes the new default), like dataclasses.fields.
+fn dataclass_fields(m : Module, c : ClassDef) -> Array[Field] {
+  let out : Array[Field] = []
+  let add = (f : Field) => {
+    let mut replaced = false
+    for i in 0..<out.length() {
+      if out[i].name == f.name {
+        out[i] = f
+        replaced = true
+      }
+    }
+    if !replaced {
+      out.push(f)
+    }
+  }
+  if c.bases.length() > 1 {
+    die(c.name + ": multiple inheritance is not supported")
+  }
+  for b in c.bases {
+    guard b.kw == "" && b.value is EName(base) else {
+      die(c.name + ": unsupported base " + describe_expr(b.value))
+    }
+    let (bm, bc) = find_class(m, base, "base of " + c.name)
+    for f in dataclass_fields(bm, bc) {
+      add(f)
+    }
+  }
+  if c.dataclass {
+    for a in class_assigns(m, c) {
+      guard a.ann is Some(ann) else { continue }
+      if annotation_is(m.toks, ann, "ClassVar") || annotation_is(m.toks, ann, "KW_ONLY") {
+        continue
+      }
+      let what = c.name + "." + a.name
+      if annotation_is(m.toks, ann, "InitVar") {
+        die(what + ": InitVar is not supported")
+      }
+      add({
+        name: a.name,
+        default: if a.value is Some(_) { field_default(what, m.value(a)) } else { None },
+      })
     }
   }
   out
@@ -1571,19 +1847,20 @@ fn module_classes(m : Module) -> (Array[EnumDef], Map[String, String]) {
       let members = []
       let mut last = 0
       for a in class_assigns(m, c) {
-        let v = match a.1 {
+        guard a.value is Some(_) else { continue }
+        let v = match m.value(a) {
           ECall(EName("auto"), []) => last + 1
           ENum(x) => x.to_int()
-          _ => die(c.name + "." + a.0 + ": unsupported enum value")
+          _ => die(c.name + "." + a.name + ": unsupported enum value")
         }
         last = v
-        members.push((a.0, v))
+        members.push((a.name, v))
       }
       enums.push({ name: c.name, members })
     } else if c.dataclass {
       for a in class_assigns(m, c) {
-        if a.0 == "category" {
-          categories[c.name] = eval_str(a.1)
+        if a.name == "category" && a.value is Some(_) {
+          categories[c.name] = eval_str(m.value(a))
         }
       }
       if !categories.contains(c.name) {
@@ -1600,11 +1877,42 @@ fn module_classes(m : Module) -> (Array[EnumDef], Map[String, String]) {
 }
 
 ///|
-fn read_material(call : Expr, categories : Map[String, String]) -> Material {
+/// The catalog material of a table entry `Cls(field=value, ...)`: every field
+/// of the dataclass `Cls` (its own and inherited) from the entry's keyword or
+/// else the field's default, as instantiating the dataclass would.
+fn read_material(
+  call : Expr,
+  m : Module,
+  categories : Map[String, String],
+  field_cache : Map[String, Array[Field]],
+) -> Material {
   guard call is ECall(EName(cls), args) else { die("table value is not a call") }
   let category = match categories.get(cls) {
     Some(c) => c
     None => die(cls + ": unknown material class")
+  }
+  let fields = match field_cache.get(cls) {
+    Some(fs) => fs
+    None => {
+      let (cm, c) = find_class(m, cls, "table entry")
+      let fs = dataclass_fields(cm, c)
+      field_cache[cls] = fs
+      fs
+    }
+  }
+  let given : Map[String, Expr] = Map([])
+  for a in args {
+    if a.kw == "" || a.kw == "*" || a.kw == "**" {
+      die(cls + ": only keyword arguments are supported")
+    }
+    if !fields.iter().any(f => f.name == a.kw) {
+      die(cls + ": unexpected argument " + a.kw)
+    }
+    given[a.kw] = a.value
+  }
+  let entry = match given.get("name") {
+    Some(n) => cls + "(name=" + describe_expr(n) + ")"
+    None => cls
   }
   let mut name = None
   let mut density = None
@@ -1612,25 +1920,34 @@ fn read_material(call : Expr, categories : Map[String, String]) -> Material {
   let mut transparent = false
   let mut hardness_scale = None
   let values : Map[String, RangeV] = Map([])
-  for a in args {
-    match a.kw {
-      "name" => name = Some(eval_str(a.value))
-      "density" => density = Some(eval_num(a.value))
-      "family" => family = if is_none(a.value) { None } else { Some(eval_str(a.value)) }
-      "transparent" => transparent = is_true(a.value)
-      "hardness_scale" => hardness_scale = Some(eval_str(a.value))
-      kw =>
-        if props.contains(kw) {
-          values[kw] = range_value(a.value)
+  for f in fields {
+    let value = match given.get(f.name) {
+      Some(v) => v
+      None =>
+        match f.default {
+          Some(d) => d
+          None => die(entry + ": missing required field " + f.name)
+        }
+    }
+    match f.name {
+      "name" => name = Some(eval_str(value))
+      "density" => density = Some(eval_num(value))
+      "family" => family = if is_none(value) { None } else { Some(eval_str(value)) }
+      "transparent" => transparent = is_true(value)
+      "hardness_scale" =>
+        hardness_scale = if is_none(value) { None } else { Some(eval_str(value)) }
+      n =>
+        if props.contains(n) {
+          values[n] = range_value(value)
         } else {
-          die(cls + ": unexpected argument " + kw)
+          die(entry + ": field " + n + " is not supported by the generator")
         }
     }
   }
   match (name, density) {
     (Some(name), Some(density)) =>
       { category, name, density, family, transparent, hardness_scale, values }
-    _ => die(cls + ": needs name and density")
+    _ => die(entry + ": needs name and density")
   }
 }
 
@@ -1784,25 +2101,32 @@ fn Catalog::gen_module(self : Catalog, modname : String) -> String {
     out.push("// " + sub(cs, 4, cs.length()))
   }
   out.push("")
-  // tables, by the enum of their first key
+  // tables, by the enum of their first key; only the assignments read here
+  // are parsed
   let table_by_enum : Map[String, Table] = Map([])
+  let field_cache : Map[String, Array[Field]] = Map([])
   let mut all_attr = None
   for it in m.items {
-    guard it is IAssign(attr, value) else { continue }
+    guard it is IAssign(a) && a.value is Some(_) else { continue }
+    let attr = a.name
     if attr.has_prefix("ALL_") && all_attr is None {
-      all_attr = Some((attr, value))
+      all_attr = Some(a)
     }
-    guard attr.has_suffix("_MATERIALS") && value is EDict(kvs) else { continue }
+    guard attr.has_suffix("_MATERIALS") && m.value(a) is EDict(kvs) else { continue }
     let entries : Array[(String, Material)] = []
     let mut enum_name = None
     for kv in kvs {
       guard kv.0 is Some(EAttr(EName(en), mem)) else {
         die(attr + ": keys must be Enum.MEMBER")
       }
-      if enum_name is None {
-        enum_name = Some(en)
+      match enum_name {
+        None => enum_name = Some(en)
+        Some(first) =>
+          if en != first {
+            die(attr + ": keys mix the enums " + first + " and " + en)
+          }
       }
-      let mat = read_material(kv.1, categories)
+      let mat = read_material(kv.1, m, categories, field_cache)
       let mut replaced = false
       for i in 0..<entries.length() {
         if entries[i].0 == mem {
@@ -1996,7 +2320,15 @@ fn Catalog::gen_module(self : Catalog, modname : String) -> String {
     let params = ["  name : String,", "  density : Double,"]
     let mat_args = [cat, "name", "density"]
     let fm_args = []
-    let ps = f.params.filter(p => p.kind < 2 || p.kind == 4)
+    let ps = f.params
+    for p in ps {
+      if p.kind == 2 || p.kind == 3 {
+        die(fname + ": unexpected parameter " + p.name)
+      }
+    }
+    guard ps.length() >= 2 && ps[0].name == "name" && ps[1].name == "density" else {
+      die(fname + ": the first parameters must be name and density")
+    }
     for i in 2..<ps.length() {
       let p = ps[i]
       let n = p.name
@@ -2070,7 +2402,7 @@ fn Catalog::gen_module(self : Catalog, modname : String) -> String {
     out.append(["  )", "}", ""])
   }
   let (allattr, all_value) = match all_attr {
-    Some(x) => x
+    Some(a) => (a.name, m.value(a))
     None => die(modfile + ": no ALL_ tuple")
   }
   out.append([
@@ -2268,7 +2600,7 @@ fn gen_bundled(src_dir : String) -> String {
           t[k - 1].tok is Op(".") &&
           t[k].tok is Name("from_dict") &&
           t[k + 1].tok is Op("(") {
-          let p = { toks: t, pos: k + 2 }
+          let p = { toks: t, end: f.body_end, pos: k + 2 }
           call = Some(p.args())
         }
       }
@@ -2399,7 +2731,7 @@ fn main {
   let argv = @env.args()
   if argv.length() < 2 {
     die(
-      "usage: moon run " + self_path +
+      "usage: moonx " + self_path +
       " <bd_materials checkout> [<threejs_materials src dir>]",
     )
   }
@@ -2469,7 +2801,7 @@ test "parse a catalog-style table and a docstring" {
   let toks = tokenize(src)
   let starts = statement_starts(toks, 0, toks.length(), 0)
   assert_eq(starts.length(), 4)
-  let p = { toks, pos: starts[2] + 9 } // after `TABLE: dict[Grade, X] =`
+  let p = { toks, end: starts[3], pos: starts[2] + 9 } // after `TABLE: dict[Grade, X] =`
   assert_eq(
     describe_expr(p.expr()),
     "{Grade.A: X(name=\"a\", density=1000.0, r=Range(1.0, 2.2e-05), s=NOT_SUITABLE)}",
@@ -2477,5 +2809,116 @@ test "parse a catalog-style table and a docstring" {
   assert_eq(
     doc_first_line(Some("First line with ``code`` and :func:`g`.\n\n    More.\n    ")),
     "First line with `code` and `g`.",
+  )
+}
+
+///|
+fn assigned(m : Module) -> Array[String] {
+  m.items.filter_map(it => if it is IAssign(a) { Some(a.name) } else { None })
+}
+
+///|
+fn assigned_value(m : Module, name : String) -> String {
+  for it in m.items {
+    if it is IAssign(a) && a.name == name {
+      return describe_expr(m.value(a))
+    }
+  }
+  die("no assignment " + name)
+}
+
+///|
+test "adjacent strings concatenate only within a logical line" {
+  let m = parse_source(
+    "t.py",
+    (
+      #|A = "a"
+      #|"b"
+      #|B = ("c"
+      #|     "d")
+      #|C = "e" 'f' \
+      #|    "g"
+    ),
+  )
+  assert_eq(assigned_value(m, "A"), "\"a\"")
+  assert_eq(assigned_value(m, "B"), "\"cd\"")
+  assert_eq(assigned_value(m, "C"), "\"efg\"")
+}
+
+///|
+test "CRLF and CR line ends read as LF" {
+  let path = "_gen_catalog_crlf_test.py"
+  @fs.write_string_to_file(
+    path, "\"\"\"Doc\r\n\r\nmore.\"\"\"\r\nA = (1,\r\n     2)\rB = 3 \\\r\n  + 4\r\n",
+  )
+  let src = read_source(path)
+  @fs.remove_file(path)
+  let m = parse_source(path, src)
+  assert_eq(m.doc, Some("Doc\n\nmore."))
+  assert_eq(assigned(m), ["A", "B"])
+  assert_eq(assigned_value(m, "A"), "(1.0, 2.0)")
+  assert_eq(assigned_value(m, "B"), "3.0 + 4.0")
+}
+
+///|
+test "block keywords are not assignments; values are parsed on demand" {
+  let m = parse_source(
+    "t.py",
+    (
+      #|try:
+      #|    import x
+      #|except ImportError:
+      #|    pass
+      #|else:
+      #|    y = 1
+      #|finally:
+      #|    z = 2
+      #|SEEN = {1, 2}
+      #|SQUARES = [i * i for i in range(3)]
+      #|TAIL = xs[1:]
+      #|class K:
+      #|    try:
+      #|        pass
+      #|    finally:
+      #|        pass
+      #|    X: int = 1
+      #|A_MATERIALS: dict[E, M] = {E.A: M(name="a")}
+    ),
+  )
+  assert_eq(assigned(m), ["SEEN", "SQUARES", "TAIL", "A_MATERIALS"])
+  assert_eq(assigned_value(m, "A_MATERIALS"), "{E.A: M(name=\"a\")}")
+  guard m.items[3] is IClass(k) else { fail("no class") }
+  assert_eq(class_assigns(m, k).map(a => a.name), ["X"])
+}
+
+///|
+test "dataclass fields with inherited defaults" {
+  let m = parse_source(
+    "t.py",
+    (
+      #|@dataclass(frozen=True, kw_only=True)
+      #|class Base:
+      #|    name: str
+      #|    category: ClassVar[str] = "generic"
+      #|    family: str | None = None
+      #|    transparent: bool = False
+      #|
+      #|@dataclass(frozen=True, kw_only=True)
+      #|class Glass(Base):
+      #|    category: ClassVar[str] = "glass"
+      #|    hardness: Range | None = field(default=Range(1, 2))
+      #|    transparent: bool = True
+      #|
+      #|T_MATERIALS = {E.A: Glass(name="a", density=1)}
+    ),
+  )
+  let (cm, c) = find_class(m, "Glass", "test")
+  assert_eq(
+    dataclass_fields(cm, c).map(f => f.name + "=" +
+      (match f.default {
+        Some(d) => describe_expr(d)
+        None => "required"
+      })),
+    ["name=required", "family=None", "transparent=True", "hardness=Range(1.0, 2.0)"],
   )
 }

@@ -139,6 +139,10 @@ fn parse(spec : String) -> Array[Func] {
       line.code_unit_at(n - 1) == ')' else {
       abort("bad spec line: \{line}")
     }
+    guard line.exact_view(start=name_start, end=i).has_prefix("tp_") &&
+      i > name_start + 3 else {
+      abort("spec function names must start with tp_: \{line}")
+    }
     let params = []
     for a in line.exact_view(start=i + 1, end=n - 1).split(",") {
       let a = a.trim()
@@ -260,7 +264,10 @@ fn c_args(f : Func) -> String {
 
 ///|
 fn mbt_name(name : String) -> String {
-  "raw_" + name.exact_view(start=3).to_owned()
+  guard name.strip_prefix("tp_") is Some(rest) && rest.length() > 0 else {
+    abort("spec function \{name} must be named tp_<name>")
+  }
+  "raw_" + rest.to_owned()
 }
 
 ///|
@@ -438,4 +445,11 @@ fn main {
   }
   write_text("src/topology/ffi.mbt", m.join("\n"))
   println("generated \{funcs.length()} functions")
+}
+
+///|
+test "spec names map to raw_ names" {
+  assert_eq(mbt_name("tp_make_box"), "raw_make_box")
+  let fs = parse("shape tp_box(double x, int n)  # a box\n")
+  assert_eq(fs.map(f => mbt_name(f.name)), ["raw_box"])
 }
