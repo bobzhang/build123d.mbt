@@ -362,3 +362,185 @@ extern "C" fn raw_export_step(s : RawShape, path : Bytes) -> Bool = "mbt_tp_expo
 ///|
 #borrow(s, path)
 extern "C" fn raw_export_stl(s : RawShape, path : Bytes, tolerance : Double, angular_tolerance : Double, ascii : Bool) -> Bool = "mbt_tp_export_stl"
+
+///|
+/// out[4]: u min, u max, v min, v max (BRepTools::UVBounds)
+#borrow(f, out)
+extern "C" fn raw_face_uv_bounds(f : RawShape, out : FixedArray[Double]) -> Unit = "mbt_tp_face_uv_bounds"
+
+///|
+/// GeomAPI_ProjectPointOnSurf: out[2] u, v
+#borrow(f, point, out)
+extern "C" fn raw_face_project_uv(f : RawShape, point : FixedArray[Double], out : FixedArray[Double]) -> Bool = "mbt_tp_face_project_uv"
+
+///|
+/// BRepGProp_Face::Normal: out[6] point, normal
+#borrow(f, out)
+extern "C" fn raw_face_normal_raw(f : RawShape, u : Double, v : Double, out : FixedArray[Double]) -> Unit = "mbt_tp_face_normal_raw"
+
+///|
+/// surface D1: out[9] point, du, dv
+#borrow(f, out)
+extern "C" fn raw_face_d1(f : RawShape, u : Double, v : Double, out : FixedArray[Double]) -> Unit = "mbt_tp_face_d1"
+
+///|
+/// BRepAdaptor_Surface::DN: out[3]
+#borrow(f, out)
+extern "C" fn raw_face_dn(f : RawShape, u : Double, v : Double, nu : Int, nv : Int, out : FixedArray[Double]) -> Unit = "mbt_tp_face_dn"
+
+///|
+/// ShapeAnalysis_Surface: out[5] u, v, gap, u period, v period (0: none)
+#borrow(f, point, out)
+extern "C" fn raw_face_value_of_uv(f : RawShape, point : FixedArray[Double], tolerance : Double, out : FixedArray[Double]) -> Unit = "mbt_tp_face_value_of_uv"
+
+///|
+/// GeomLib_IsPlanarSurface: out[9] origin, z, x
+#borrow(f, out)
+extern "C" fn raw_face_plane(f : RawShape, tolerance : Double, out : FixedArray[Double]) -> Bool = "mbt_tp_face_plane"
+
+///|
+/// Plane(face) directions: out[6] x, z
+#borrow(f, out)
+extern "C" fn raw_face_plane_dirs(f : RawShape, out : FixedArray[Double]) -> Unit = "mbt_tp_face_plane_dirs"
+
+///|
+/// BRepClass_FaceClassifier IN or ON
+#borrow(f)
+extern "C" fn raw_face_classify_uv(f : RawShape, u : Double, v : Double, tolerance : Double) -> Bool = "mbt_tp_face_classify_uv"
+
+///|
+/// BRepClass3d_SolidClassifier IsOnAFace
+#borrow(f, point)
+extern "C" fn raw_face_point_on(f : RawShape, point : FixedArray[Double], tolerance : Double) -> Bool = "mbt_tp_face_point_on"
+
+///|
+/// out[8]: radius, torus radii, cone semi-angle, extrusion dir, has extrusion
+#borrow(f, out)
+extern "C" fn raw_face_surface_info(f : RawShape, out : FixedArray[Double]) -> Unit = "mbt_tp_face_surface_info"
+
+///|
+/// uv bounds of the face's boundary pcurves: out[4]
+#borrow(f, out)
+extern "C" fn raw_face_pcurve_bounds(f : RawShape, out : FixedArray[Double]) -> Unit = "mbt_tp_face_pcurve_bounds"
+
+///|
+/// ShapeAnalysis_Edge::IsSeam
+#borrow(edge, face)
+extern "C" fn raw_is_seam(edge : RawShape, face : RawShape) -> Bool = "mbt_tp_is_seam"
+
+///|
+/// Face(Plane): an unbounded planar face
+#borrow(ax2)
+extern "C" fn raw_plane_face(ax2 : FixedArray[Double]) -> RawShape = "mbt_tp_plane_face"
+
+///|
+/// BRepBuilderAPI_MakeFace(f) + Add(wire)
+#borrow(f, wires)
+extern "C" fn raw_face_add_holes(f : RawShape, wires : FixedArray[RawShape]) -> RawShape = "mbt_tp_face_add_holes"
+
+///|
+/// BRepTools_ReShape Remove + Apply
+#borrow(s, subs)
+extern "C" fn raw_remove_subshapes(s : RawShape, subs : FixedArray[RawShape]) -> RawShape = "mbt_tp_remove_subshapes"
+
+///|
+/// TopoDS_Shape::Complemented
+#borrow(s)
+extern "C" fn raw_complemented(s : RawShape) -> RawShape = "mbt_tp_complemented"
+
+///|
+/// build123d _make_topods_face_on_surface
+#borrow(surface_face, outer, inners)
+extern "C" fn raw_face_on_surface(surface_face : RawShape, outer : RawShape, inners : FixedArray[RawShape]) -> RawShape = "mbt_tp_face_on_surface"
+
+///|
+/// BRepOffsetAPI_MakeFilling
+#borrow(support_edges, supports, orders, edges, interior, points)
+extern "C" fn raw_filling(support_edges : FixedArray[RawShape], supports : FixedArray[RawShape], orders : FixedArray[Double], edges : FixedArray[RawShape], interior : FixedArray[RawShape], points : FixedArray[Double], point_count : Int, staged : Bool) -> RawShape = "mbt_tp_filling"
+
+///|
+#borrow(points, weights)
+extern "C" fn raw_make_bezier_surface(points : FixedArray[Double], rows : Int, cols : Int, weights : FixedArray[Double], weight_count : Int) -> RawShape = "mbt_tp_make_bezier_surface"
+
+///|
+/// GeomAPI_PointsToBSplineSurface
+#borrow(points, smoothing)
+extern "C" fn raw_make_points_surface(points : FixedArray[Double], rows : Int, cols : Int, tol : Double, smooth : Bool, smoothing : FixedArray[Double], min_deg : Int, max_deg : Int) -> RawShape = "mbt_tp_make_points_surface"
+
+///|
+/// BRepFill::Face (edges) or BRepFill::Shell (wires)
+#borrow(a, b)
+extern "C" fn raw_ruled_surface(a : RawShape, b : RawShape) -> RawShape = "mbt_tp_ruled_surface"
+
+///|
+/// BRepBuilderAPI_Sewing SewedShape
+#borrow(faces)
+extern "C" fn raw_sew_faces(faces : FixedArray[RawShape], tolerance : Double) -> RawShape = "mbt_tp_sew_faces"
+
+///|
+/// build123d _make_topods_shell
+#borrow(faces)
+extern "C" fn raw_make_shell(faces : FixedArray[RawShape], tolerance : Double) -> RawShape = "mbt_tp_make_shell"
+
+///|
+/// Shape.is_manifold
+#borrow(s)
+extern "C" fn raw_is_manifold(s : RawShape) -> Bool = "mbt_tp_is_manifold"
+
+///|
+/// ShapeFix_Solid::SolidFromShell volume
+#borrow(s)
+extern "C" fn raw_shell_volume(s : RawShape) -> Double = "mbt_tp_shell_volume"
+
+///|
+/// BRepOffset_MakeOffset, skin mode
+#borrow(s)
+extern "C" fn raw_surface_offset(s : RawShape, amount : Double, tolerance : Double) -> RawShape = "mbt_tp_surface_offset"
+
+///|
+/// BRepOffsetAPI_MakeOffset of a closed wire; compound of wires
+#borrow(w)
+extern "C" fn raw_offset_wire_2d(w : RawShape, distance : Double, kind : Int) -> RawShape = "mbt_tp_offset_wire_2d"
+
+///|
+/// BRepFilletAPI_MakeFillet2d on the wire's face; outer wire
+#borrow(w, vertices)
+extern "C" fn raw_wire_fillet_2d(w : RawShape, vertices : FixedArray[RawShape], radius : Double) -> RawShape = "mbt_tp_wire_fillet_2d"
+
+///|
+#borrow(w, vertices, reference)
+extern "C" fn raw_wire_chamfer_2d(w : RawShape, vertices : FixedArray[RawShape], d1 : Double, d2 : Double, reference : RawShape, has_reference : Bool) -> RawShape = "mbt_tp_wire_chamfer_2d"
+
+///|
+/// compound of (lefts, rights)
+#borrow(s, edges)
+extern "C" fn raw_split_by_perimeter(s : RawShape, edges : FixedArray[RawShape], tolerance : Double) -> RawShape = "mbt_tp_split_by_perimeter"
+
+///|
+/// BRepIntCurveSurface_Inter; buffer: point, normal per hit
+#borrow(s, axis)
+extern "C" fn raw_axis_intersections(s : RawShape, axis : FixedArray[Double], tolerance : Double) -> Int = "mbt_tp_axis_intersections"
+
+///|
+/// BRepAlgoAPI_Section
+#borrow(a, b)
+extern "C" fn raw_section(a : RawShape, b : RawShape) -> RawShape = "mbt_tp_section"
+
+///|
+/// BRepExtrema solutions within tolerance; buffer: xyz each
+#borrow(a, b)
+extern "C" fn raw_contact_points(a : RawShape, b : RawShape, tolerance : Double) -> Int = "mbt_tp_contact_points"
+
+///|
+/// target faces inside the profile's extrusion
+#borrow(profile, target, direction)
+extern "C" fn raw_project_faces(profile : RawShape, target : RawShape, direction : FixedArray[Double]) -> RawShape = "mbt_tp_project_faces"
+
+///|
+#borrow(profiles, path, direction, aux)
+extern "C" fn raw_sweep_profiles(profiles : FixedArray[RawShape], path : RawShape, transition : Int, frame : Int, direction : FixedArray[Double], aux : RawShape, tolerance : Double) -> RawShape = "mbt_tp_sweep_profiles"
+
+///|
+/// BRepPrimAPI_MakeRevol of a wire of s's edges
+#borrow(s, axis)
+extern "C" fn raw_revolve_wire(s : RawShape, axis : FixedArray[Double], angle : Double) -> RawShape = "mbt_tp_revolve_wire"
