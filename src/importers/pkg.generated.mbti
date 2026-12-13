@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn detect_primitives(&@topology.AnyShape) -> (@topology.ShapeList[@topology.Face], @topology.ShapeList[@topology.Face], Array[String]) raise
+
 pub fn import_brep(String, binary? : Bool) -> @topology.Shape raise
 
 pub fn import_dxf(String, warnings? : Array[String]) -> Array[@topology.Shape] raise
