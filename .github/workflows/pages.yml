@@ -18,7 +18,8 @@ concurrency:
 
 env:
   EMSCRIPTEN_VERSION: 7.0.5
-  OCCT_WASM: ${{ github.workspace }}/../occt-wasm
+  # an absolute path outside the checkout: actions/cache refuses ".."
+  OCCT_WASM: /home/runner/occt-wasm
 
 jobs:
   build:
