@@ -1,6 +1,6 @@
 name = "bobzhang/build123d"
 
-version = "0.1.0"
+version = "0.1.1"
 
 description = "build123d's CAD API in MoonBit, on OpenCascade (native target)"
 
