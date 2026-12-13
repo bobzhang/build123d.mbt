@@ -260,6 +260,9 @@ fn ShapeHistory::is_new_raw(self : ShapeHistory, raw : RawShape) -> Bool {
 /// record can't attribute to any input is new, and so last (build123d
 /// `is_last`).
 pub fn ShapeHistory::is_last(self : ShapeHistory, shape : &AnyShape) -> Bool {
+  if any_is_empty(shape) {
+    return false
+  }
   self.is_last_raw(any_raw(shape))
 }
 
@@ -267,6 +270,9 @@ pub fn ShapeHistory::is_last(self : ShapeHistory, shape : &AnyShape) -> Bool {
 /// Did this sub-shape of the result exist in no input, in any form
 /// (build123d `is_new`)?
 pub fn ShapeHistory::is_new(self : ShapeHistory, shape : &AnyShape) -> Bool {
+  if any_is_empty(shape) {
+    return false
+  }
   self.is_new_raw(any_raw(shape))
 }
 

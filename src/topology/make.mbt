@@ -419,6 +419,7 @@ pub fn Face::revolve(
   angle : Double,
   axis : @geometry.Axis,
 ) -> Face raise {
+  needs_geometry(profile, "profile")
   typed(raw_revolve(profile.data.raw, axis_parts(axis), angle), Face, "revolve")
 }
 

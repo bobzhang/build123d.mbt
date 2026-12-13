@@ -120,7 +120,8 @@ priv struct ByteReader {
 
 ///|
 fn ByteReader::take(self : ByteReader, n : Int) -> BytesView raise OcctError {
-  if n < 0 || self.at + n > self.data.length() {
+  // compared without adding, so a huge n can't overflow past the check
+  if n < 0 || n > self.data.length() - self.at {
     raise OcctError("loads: the data is truncated")
   }
   let view = self.data[self.at:self.at + n]
@@ -145,7 +146,11 @@ fn ByteReader::u64(self : ByteReader, n : Int) -> UInt64 raise OcctError {
 
 ///|
 fn ByteReader::count(self : ByteReader) -> Int raise OcctError {
-  self.u64(4).to_int()
+  let v = self.u64(4)
+  if v > 0x7fffffffUL {
+    raise OcctError("loads: the data is corrupt (a count out of range)")
+  }
+  v.to_int()
 }
 
 ///|
@@ -213,7 +218,8 @@ pub fn loads(data : Bytes) -> Shape raise OcctError {
 pub fn[T : ShapeLike] loads_as(data : Bytes) -> T raise OcctError {
   let shape = loads(data)
   let typed = T::from_data(shape.shape_data())
-  if AnyShape::class_type(typed) != shape.shape_type() {
+  // a CompSolid is held as a Solid
+  if AnyShape::class_type(typed) != AnyShape::class_type(shape) {
     raise OcctError(
       "loads: the data is a \{shape.shape_type()}, not a \{AnyShape::class_type(typed)}",
     )
