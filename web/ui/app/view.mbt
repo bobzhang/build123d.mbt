@@ -49,7 +49,7 @@ fn view(s : State, emit : @cmd.Emit[Msg]) -> Html {
     id="page",
     attrs=attrs()
       .attribute("data-sheet", s.sheet.name())
-      .style("--panel", "\{s.panel}px"),
+      .style("--panel-width", "\{s.panel}px"),
     [
       aside(id="panel", [
         sheet_handle(s, emit),

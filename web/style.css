@@ -17,7 +17,7 @@ body { margin: 0; }
    view keeps at least 360px however wide the panel was made */
 main {
   display: grid; height: 100vh;
-  grid-template-columns: min(var(--panel, 360px), calc(100vw - 360px)) 0 minmax(0, 1fr);
+  grid-template-columns: min(var(--panel-width, 360px), calc(100vw - 360px)) 0 minmax(0, 1fr);
 }
 main > * { min-width: 0; }
 

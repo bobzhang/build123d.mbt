@@ -37,7 +37,7 @@ fn follow_splitter(send : (Msg) -> Unit) -> Unit {
   let from : Ref[Double] = { val: 0.0 }
   splitter.on_horizontal_drag(
     () => from.val = panel.box_width(),
-    right => page.set_style("--panel", "\{@logic.panel_width(from.val + right)}px"),
+    right => page.set_style("--panel-width", "\{@logic.panel_width(from.val + right)}px"),
     (right, _) => send(PanelWidth(from.val + right)),
   )
   splitter.on("dblclick", () => send(PanelWidth(@logic.panel_default)))
