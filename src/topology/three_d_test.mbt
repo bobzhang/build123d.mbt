@@ -72,7 +72,7 @@ test "intersect: solids, chained and with faces" {
   // two crossing lines meet at a point
   let l1 = @topology.Edge::make_line(v(-1, 0, 0), v(1, 0, 0))
   let l2 = @topology.Edge::make_line(v(0, -1, 0), v(0, 1, 0))
-  let crossing = l1.intersect([l2])
+  let crossing = ShapeOps::intersect(l1, [l2])
   assert_eq(crossing.length(), 1)
   assert_true(crossing[0] is Vertex(_))
   assert_true(vec_near(crossing[0].center(), 0, 0, 0))

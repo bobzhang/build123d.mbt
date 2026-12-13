@@ -3742,13 +3742,38 @@ pub impl @topology.Mixin1D for Line with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for Line with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for Line with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for Line with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for Line with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend Line with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend Line with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend Line with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend Line with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Edge.
@@ -3825,13 +3850,38 @@ pub impl @topology.Mixin1D for Spline with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for Spline with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for Spline with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for Spline with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for Spline with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend Spline with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend Spline with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend Spline with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend Spline with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Edge.
@@ -3908,13 +3958,38 @@ pub impl @topology.Mixin1D for Bezier with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for Bezier with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for Bezier with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for Bezier with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for Bezier with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend Bezier with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend Bezier with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend Bezier with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend Bezier with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Edge.
@@ -3991,13 +4066,38 @@ pub impl @topology.Mixin1D for ThreePointArc with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for ThreePointArc with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for ThreePointArc with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for ThreePointArc with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for ThreePointArc with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend ThreePointArc with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend ThreePointArc with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend ThreePointArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend ThreePointArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Edge.
@@ -4074,13 +4174,38 @@ pub impl @topology.Mixin1D for CenterArc with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for CenterArc with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for CenterArc with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for CenterArc with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for CenterArc with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend CenterArc with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend CenterArc with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend CenterArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend CenterArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Edge.
@@ -4157,13 +4282,38 @@ pub impl @topology.Mixin1D for RadiusArc with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for RadiusArc with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for RadiusArc with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for RadiusArc with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for RadiusArc with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend RadiusArc with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend RadiusArc with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend RadiusArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend RadiusArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Edge.
@@ -4240,13 +4390,38 @@ pub impl @topology.Mixin1D for SagittaArc with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for SagittaArc with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for SagittaArc with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for SagittaArc with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for SagittaArc with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend SagittaArc with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend SagittaArc with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend SagittaArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend SagittaArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Edge.
@@ -4323,13 +4498,38 @@ pub impl @topology.Mixin1D for TangentArc with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for TangentArc with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for TangentArc with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for TangentArc with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for TangentArc with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend TangentArc with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend TangentArc with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend TangentArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend TangentArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Edge.
@@ -4406,13 +4606,38 @@ pub impl @topology.Mixin1D for JernArc with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for JernArc with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for JernArc with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for JernArc with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for JernArc with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend JernArc with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend JernArc with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend JernArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend JernArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Edge.
@@ -4489,13 +4714,38 @@ pub impl @topology.Mixin1D for PolarLine with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for PolarLine with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for PolarLine with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for PolarLine with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for PolarLine with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend PolarLine with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend PolarLine with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend PolarLine with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend PolarLine with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Edge.
@@ -4572,13 +4822,38 @@ pub impl @topology.Mixin1D for Helix with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for Helix with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for Helix with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for Helix with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for Helix with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend Helix with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend Helix with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend Helix with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend Helix with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Edge.
@@ -4655,13 +4930,38 @@ pub impl @topology.Mixin1D for EllipticalCenterArc with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for EllipticalCenterArc with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for EllipticalCenterArc with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for EllipticalCenterArc with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for EllipticalCenterArc with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend EllipticalCenterArc with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend EllipticalCenterArc with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend EllipticalCenterArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend EllipticalCenterArc with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Edge.
@@ -4743,13 +5043,38 @@ pub impl @topology.Mixin1D for Polyline with position_at(
 }
 
 ///|
+pub impl @topology.Mixin1D for Polyline with param_at(self, position) {
+  self.base.param_at(position)
+}
+
+///|
+pub impl @topology.Mixin1D for Polyline with param_at_point(self, point, normalize? = true) {
+  self.base.param_at_point(point, normalize~)
+}
+
+///|
+pub impl @topology.Mixin1D for Polyline with trim(self, start, end) {
+  { base: self.base.trim(start, end) }
+}
+
+///|
+pub impl @topology.Mixin1D for Polyline with geom_equal(
+  self,
+  other,
+  tol? = 1.0e-6,
+  num_interpolation_points? = 5,
+) {
+  self.base.geom_equal(other.base, tol~, num_interpolation_points~)
+}
+
+///|
 pub extend Polyline with @topology.AnyShape::{shape_data, class_type}
 
 ///|
 pub extend Polyline with @topology.ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend Polyline with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend Polyline with @topology.Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 /// The object as a plain Wire.

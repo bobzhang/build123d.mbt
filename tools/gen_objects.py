@@ -97,6 +97,10 @@ def gen(name, base):
     for mixin in b["mixins"]:
         if mixin == "Mixin1D":
             w(f"///|\npub impl @topology.Mixin1D for {name} with position_at(\n  self,\n  position,\n  position_mode? = Parameter,\n) {{\n  self.base.position_at(position, position_mode~)\n}}\n")
+            w(f"///|\npub impl @topology.Mixin1D for {name} with param_at(self, position) {{\n  self.base.param_at(position)\n}}\n")
+            w(f"///|\npub impl @topology.Mixin1D for {name} with param_at_point(self, point, normalize? = true) {{\n  self.base.param_at_point(point, normalize~)\n}}\n")
+            w(f"///|\npub impl @topology.Mixin1D for {name} with trim(self, start, end) {{\n  {{ base: self.base.trim(start, end) }}\n}}\n")
+            w(f"///|\npub impl @topology.Mixin1D for {name} with geom_equal(\n  self,\n  other,\n  tol? = 1.0e-6,\n  num_interpolation_points? = 5,\n) {{\n  self.base.geom_equal(other.base, tol~, num_interpolation_points~)\n}}\n")
         else:
             w(f"///|\npub impl @topology.{mixin} for {name}\n")
     own = inherent(name) | {f"as_{base.lower()}"}

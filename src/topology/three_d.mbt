@@ -122,10 +122,10 @@ pub impl ShapeOps for Shape
 pub extend Vertex with ShapeOps::{intersect, intersect_geometry, common, touch, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
 
 ///|
-pub extend Edge with ShapeOps::{intersect, intersect_geometry, common, touch, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
+pub extend Edge with ShapeOps::{intersect_geometry, common, touch, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
 
 ///|
-pub extend Wire with ShapeOps::{intersect, intersect_geometry, common, touch, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
+pub extend Wire with ShapeOps::{intersect_geometry, common, touch, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
 
 ///|
 pub extend Face with ShapeOps::{intersect, intersect_geometry, common, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
@@ -300,7 +300,7 @@ fn intersect_one(
 ) -> Array[Shape] raise {
   match self {
     Vertex(_) => intersect_0d(self, other, tol, touched)
-    Edge(_) | Wire(_) => intersect_1d(self, other, tol, touched)
+    Edge(_) | Wire(_) => intersect_curves_3d(self, other, tol, touched)
     Face(_) | Shell(_) => intersect_2d(self, other, tol, touched)
     Solid(_) => intersect_3d(self, other, tol, touched)
     Compound(_) => intersect_compound(self, other, tol, touched)
@@ -330,7 +330,7 @@ fn intersect_0d(
 
 ///|
 /// Mixin1D._intersect: overlaps and crossing points.
-fn intersect_1d(
+fn intersect_curves_3d(
   self : Shape,
   other : Operand,
   tol : Double,

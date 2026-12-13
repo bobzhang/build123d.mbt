@@ -38,6 +38,23 @@ pub(all) enum ContinuityLevel {
 }
 pub impl Show for ContinuityLevel
 
+#derive(Eq, Hash)
+pub(all) enum Convexity {
+  Convex
+  Concave
+  Smooth
+  Saddle
+}
+pub impl Show for Convexity
+
+#derive(Eq, Hash)
+pub(all) enum FrameMethod {
+  Frenet
+  Corrected
+  Continuous
+}
+pub impl Show for FrameMethod
+
 #derive(Compare, Eq, Hash)
 pub(all) enum GeomType {
   Plane
@@ -148,6 +165,14 @@ pub(all) enum Select {
   Last
   New
 }
+
+#derive(Eq, Hash)
+pub(all) enum Side {
+  Left
+  Right
+  Both
+}
+pub impl Show for Side
 
 #derive(Eq, Hash)
 pub(all) enum SweepFrame {
