@@ -49,12 +49,12 @@ jobs:
             ${{ env.OCCT_WASM }}/src
             ${{ env.OCCT_WASM }}/build/include
             ${{ env.OCCT_WASM }}/build/lin32
-          key: occt-wasm-V7_9_3-emsdk-${{ env.EMSCRIPTEN_VERSION }}-${{ hashFiles('wasm/build.sh') }}
+          key: occt-wasm-V7_9_3-emsdk-${{ env.EMSCRIPTEN_VERSION }}-${{ hashFiles('wasm/build.mbtx') }}
 
       - name: Build the site
         run: |
           moon version
-          web/build.sh
+          moonx web/build.mbtx
 
       - uses: actions/upload-pages-artifact@v3
         with:

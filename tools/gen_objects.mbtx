@@ -18,7 +18,7 @@ import {
 //
 // Edit `objects` below when adding an object, then run (from the
 // repository root)
-//     moon run tools/gen_objects.mbtx
+//     moonx tools/gen_objects.mbtx
 
 ///|
 /// The algebra types, holding a Compound: name -> kind.

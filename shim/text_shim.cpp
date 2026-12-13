@@ -3,7 +3,7 @@
 // (TKService and TKV3d, built with FreeType).
 //
 // In the WebAssembly build OpenCascade is built against Emscripten's
-// FreeType port (wasm/build.sh). There are no system fonts there: the
+// FreeType port (wasm/build.mbtx). There are no system fonts there: the
 // single-line font is compiled into the binary (#embed) and written to the
 // in-memory file system on first use, and asking for any other font by name
 // fails with an error saying so, unless a font file was registered.

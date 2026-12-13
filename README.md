@@ -89,14 +89,17 @@ confirms no OpenCascade shapes leak (MoonBit's reference counting frees them).
 ## Building
 
 Requires macOS with [Homebrew](https://brew.sh) (Linux support for the shim
-build script is still to do).
+build script is still to do) and the MoonBit toolchain, whose `moonx` runs the
+build scripts (`*.mbtx`, MoonBit scripts; on a new machine run `moon update`
+once first: they import `moonbitlang/async` and `moonbitlang/x` from the
+registry).
 
 ```bash
 brew install opencascade
 ```
 
 ```bash
-shim/build.sh
+moonx shim/build.mbtx
 ```
 
 ```bash
@@ -108,18 +111,18 @@ moon run --target native src/demo
 ```
 
 Run `moon` from the repository root: the link flags point at `./lib`, where
-`shim/build.sh` puts `libocc_shim.dylib`.
+`shim/build.mbtx` puts `libocc_shim.dylib`.
 
 ## WebAssembly
 
 The library, OpenCascade included, also compiles to WebAssembly with
 Emscripten: MoonBit's native backend emits C, which `emcc` builds together
 with the MoonBit runtime, the C++ shim and a static wasm build of
-OpenCascade. `wasm/build.sh` does all of it (the first run fetches and builds
+OpenCascade. `wasm/build.mbtx` does all of it (the first run fetches and builds
 OpenCascade, a few minutes):
 
 ```bash
-EXTRA_LDFLAGS=-sNODERAWFS=1 wasm/build.sh src/demo
+EXTRA_LDFLAGS=-sNODERAWFS=1 moonx wasm/build.mbtx src/demo
 ```
 
 ```bash
@@ -138,7 +141,7 @@ and the page shows each model's MoonBit source, extracted from
 folder:
 
 ```bash
-web/build.sh
+moonx web/build.mbtx
 ```
 
 ```bash
@@ -197,8 +200,8 @@ some of build123d's API changes shape:
   (`src/topology/ffi.mbt`) and the C glue (`src/topology/stub.c`) from the
   `shim/*.spec` files. `tools/gen_extends.mbtx` generates `src/topology/extends.mbt`.
   The generators are MoonBit scripts: run them from the repository root with
-  `moon run tools/<name>.mbtx` (on a new machine, run `moon update` once
-  first: they import `moonbitlang/x` from the registry).
+  `moonx tools/<name>.mbtx`. `tools/gen_reference.mbtx` regenerates the
+  OpenCascade reference tables of the geometry tests.
 
 ## License
 

@@ -1,5 +1,5 @@
 // The gallery's models. Each takes the page's slider values, in the order
-// web/app.js lists them, and returns the part. web/build.sh copies the code
+// web/app.js lists them, and returns the part. web/build.mbtx copies the code
 // between each `// model:` marker and the next `// end model` into the page,
 // so what the page shows is exactly what runs.
 

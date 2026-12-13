@@ -1,0 +1,84 @@
+---
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/env",
+}
+---
+
+// Build the browser gallery into _build/site: src/web compiled to
+// WebAssembly by wasm/build.mbtx (run in a Web Worker by web/worker.js), the
+// page in web/, and models.json, the MoonBit source of each model for the
+// page's code panel. Serve that folder with any static file server.
+//
+// Usage: moonx web/build.mbtx
+
+///|
+async fn fail(msg : String, code? : Int = 1) -> Unit {
+  @stdio.stderr.write(msg + "\n")
+  @env.exit(code)
+}
+
+///|
+/// Run a command with the terminal as its output; stop like `set -e` when
+/// it fails.
+async fn run(
+  cmd : String,
+  args : Array[String],
+  extra_env? : Map[String, String],
+  cwd? : StringView,
+) -> Unit {
+  let code = @process.run(cmd, args, extra_env?, cwd?) catch {
+    e => {
+      fail("\{cmd}: \{e}", code=127)
+      return
+    }
+  }
+  if code != 0 {
+    @env.exit(code)
+  }
+}
+
+///|
+/// The directory of this script: `moonx` runs it from <dir>/_build/build.mbtx/.
+fn script_dir(fallback : String) -> String {
+  let prog = @env.args()[0]
+  match prog.rev_find("/_build/build.mbtx/") {
+    Some(i) => prog.exact_view(end=i).to_owned()
+    None => fallback
+  }
+}
+
+///|
+async fn main {
+  let here = @fs.realpath(script_dir("web") + "/..")
+  let site = "\{here}/_build/site"
+  if @fs.exists(site) {
+    @fs.rmdir(site, recursive=true)
+  }
+  @fs.mkdir(site, recursive=true)
+  run("moonx", ["\{here}/wasm/build.mbtx", "src/web"], extra_env={
+    "OUT": "\{site}/part.mjs",
+    "EXTRA_LDFLAGS": [
+      "-sMODULARIZE=1", "-sEXPORT_ES6=1", "-sEXPORT_NAME=createPart", "-sENVIRONMENT=worker",
+      "-sFORCE_FILESYSTEM=1", "-sEXPORTED_FUNCTIONS=_main,_web_rebuild,_web_export",
+      "-sEXPORTED_RUNTIME_METHODS=FS,HEAPF64,UTF8ToString",
+    ].join(" "),
+  })
+  for file in ["index.html", "style.css", "app.js", "worker.js"] {
+    @fs.write_file("\{site}/\{file}", @fs.read_file("\{here}/web/\{file}"))
+  }
+
+  // the code between "// model: <id>" and "// end model" in models.mbt and
+  // car.mbt, by id
+  run(
+    "moonx",
+    [
+      "tools/web_models.mbtx", "\{site}/models.json", "\{here}/src/web/models.mbt", "\{here}/src/web/car.mbt",
+    ],
+    cwd=here,
+  )
+  println("site ready in \{site}")
+}
