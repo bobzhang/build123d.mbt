@@ -15,6 +15,147 @@ extern "C" fn raw_last_error() -> Bytes = "mbt_tp_last_error"
 extern "C" fn raw_live_shapes() -> Int64 = "mbt_tp_live_shapes"
 
 ///|
+/// buffer: the bytes; returns the length, -1 if unreadable
+#borrow(path)
+extern "C" fn raw_read_file(path : Bytes) -> Int = "mbt_tp_read_file"
+
+///|
+/// write length bytes of data
+#borrow(path, data)
+extern "C" fn raw_write_file(path : Bytes, data : Bytes, length : Int) -> Bool = "mbt_tp_write_file"
+
+///|
+/// mkdtemp; buffer: the path's bytes
+extern "C" fn raw_temp_dir() -> Int = "mbt_tp_temp_dir"
+
+///|
+/// 0 missing, 1 file, 2 directory
+#borrow(path)
+extern "C" fn raw_path_kind(path : Bytes) -> Int = "mbt_tp_path_kind"
+
+///|
+/// BRepTools::Read / BinTools::Read
+#borrow(path)
+extern "C" fn raw_import_brep(path : Bytes, binary : Bool) -> RawShape = "mbt_tp_import_brep"
+
+///|
+/// version 0: current
+#borrow(s, path)
+extern "C" fn raw_export_brep(s : RawShape, path : Bytes, binary : Bool, version : Int, triangulation : Bool) -> Bool = "mbt_tp_export_brep"
+
+///|
+/// RWStl::ReadFile as one triangulated face
+#borrow(path)
+extern "C" fn raw_import_stl(path : Bytes, scale : Double) -> RawShape = "mbt_tp_import_stl"
+
+///|
+/// STEPCAFControl_Reader; returns the node count (pre-order)
+#borrow(path)
+extern "C" fn raw_step_read(path : Bytes) -> Int = "mbt_tp_step_read"
+
+///|
+extern "C" fn raw_step_node_shape(index : Int) -> RawShape = "mbt_tp_step_node_shape"
+
+///|
+/// buffer: parent, has colour, sRGBA, identity, 13 location parts, name length, name bytes
+extern "C" fn raw_step_node_info(index : Int) -> Int = "mbt_tp_step_node_info"
+
+///|
+extern "C" fn raw_step_clear() -> Unit = "mbt_tp_step_clear"
+
+///|
+/// meta[7 per node]; names '\x1f'-terminated
+#borrow(nodes, meta, names, path, header_name, timestamp)
+extern "C" fn raw_export_step_xde(nodes : FixedArray[RawShape], meta : FixedArray[Double], names : Bytes, path : Bytes, length_unit : Double, write_pcurves : Int, precision_mode : Int, header_name : Bytes, timestamp : Bytes) -> Bool = "mbt_tp_export_step_xde"
+
+///|
+#borrow(nodes, meta, names, path)
+extern "C" fn raw_export_gltf_xde(nodes : FixedArray[RawShape], meta : FixedArray[Double], names : Bytes, path : Bytes, length_unit : Double, binary : Bool, linear_deflection : Double, angular_deflection : Double) -> Bool = "mbt_tp_export_gltf_xde"
+
+///|
+/// HLRBRep_Algo; compound of (visible, hidden) compounds
+#borrow(s, params)
+extern "C" fn raw_hlr(s : RawShape, params : FixedArray[Double], mode : Int) -> RawShape = "mbt_tp_hlr"
+
+///|
+#borrow(inner, outer)
+extern "C" fn raw_edge_is_subset(inner : RawShape, outer : RawShape, tolerance : Double, samples : Int) -> Bool = "mbt_tp_edge_is_subset"
+
+///|
+/// null unless on one curve and touching
+#borrow(a, b)
+extern "C" fn raw_merge_edges(a : RawShape, b : RawShape, tolerance : Double) -> RawShape = "mbt_tp_merge_edges"
+
+///|
+/// buffer: curve data for SVG (mode 0) or DXF (mode 1)
+#borrow(e)
+extern "C" fn raw_edge_export_data(e : RawShape, mode : Int) -> Int = "mbt_tp_edge_export_data"
+
+///|
+/// 1 wires not in faces, 2 edges not in wires, 3 wire edges (WireExplorer)
+#borrow(s)
+extern "C" fn raw_export_parts(s : RawShape, mode : Int) -> RawShape = "mbt_tp_export_parts"
+
+///|
+/// buffer: nv, nt, skipped, xyz, ijk
+#borrow(s, parts)
+extern "C" fn raw_mesh_shape(s : RawShape, parts : FixedArray[Double], linear_deflection : Double, angular_deflection : Double) -> Int = "mbt_tp_mesh_shape"
+
+///|
+/// Mesher._get_shape
+#borrow(xyz, ijk)
+extern "C" fn raw_shape_from_mesh(xyz : FixedArray[Double], vertex_count : Int, ijk : FixedArray[Double], triangle_count : Int) -> RawShape = "mbt_tp_shape_from_mesh"
+
+///|
+#borrow(poles, knots, weights)
+extern "C" fn raw_io_make_bspline(poles : FixedArray[Double], count : Int, knots : FixedArray[Double], knot_count : Int, weights : FixedArray[Double], weight_count : Int, degree : Int, periodic : Bool) -> RawShape = "mbt_tp_io_make_bspline"
+
+///|
+/// 3x4 affine map, non-uniform scale allowed
+#borrow(s, m)
+extern "C" fn raw_affine_transform(s : RawShape, m : FixedArray[Double]) -> RawShape = "mbt_tp_affine_transform"
+
+///|
+/// kind 0 2tan+radius, 1 2tan+center_on, 2 3tan, 3 tan+center, 4 tan+radius+center_on; a compound of edges
+#borrow(edges, args)
+extern "C" fn raw_constrained_arcs(edges : FixedArray[RawShape], args : FixedArray[Double], count : Int) -> RawShape = "mbt_tp_constrained_arcs"
+
+///|
+/// kind 0 2tan; 1 tan+angle: args[1..6] axis, args[7] angle (radians); inputs from args[8]
+#borrow(edges, args)
+extern "C" fn raw_constrained_lines(edges : FixedArray[RawShape], args : FixedArray[Double], count : Int) -> RawShape = "mbt_tp_constrained_lines"
+
+///|
+/// Contap_Contour's contour as edges on the face (a compound)
+#borrow(face, view)
+extern "C" fn raw_contour_edges(face : RawShape, eye : Bool, view : FixedArray[Double]) -> RawShape = "mbt_tp_contour_edges"
+
+///|
+/// 1 the normal turns through the view, 0 not, -1 error
+#borrow(face, view)
+extern "C" fn raw_normal_turns_through(face : RawShape, eye : Bool, view : FixedArray[Double]) -> Int = "mbt_tp_normal_turns_through"
+
+///|
+/// 1 the face looks toward the viewer, 0 not, -1 error
+#borrow(face, view)
+extern "C" fn raw_front_facing(face : RawShape, eye : Bool, view : FixedArray[Double]) -> Int = "mbt_tp_front_facing"
+
+///|
+/// BRepAlgoAPI_Splitter of s by the tools
+#borrow(s, tools)
+extern "C" fn raw_split_by_edges(s : RawShape, tools : FixedArray[RawShape]) -> RawShape = "mbt_tp_split_by_edges"
+
+///|
+/// GeomProjLib::ProjectOnPlane of the trimmed curve along dir (plane as gp_Ax2); null without error when it collapses
+#borrow(e, plane, dir)
+extern "C" fn raw_curve_shadow(e : RawShape, plane : FixedArray[Double], dir : FixedArray[Double]) -> RawShape = "mbt_tp_curve_shadow"
+
+///|
+/// OrientedBoundBox(s).corners as a compound of vertices, in build123d's order
+#borrow(s)
+extern "C" fn raw_obb_corners(s : RawShape) -> RawShape = "mbt_tp_obb_corners"
+
+///|
 /// points[6]: start, end
 #borrow(points)
 extern "C" fn raw_make_line(points : FixedArray[Double]) -> RawShape = "mbt_tp_make_line"
@@ -105,6 +246,284 @@ extern "C" fn raw_loft(sections : FixedArray[RawShape], filled : Bool, ruled : B
 /// one wire of Solid.sweep
 #borrow(profile, path, direction)
 extern "C" fn raw_sweep(profile : RawShape, path : RawShape, make_solid : Bool, transition : Int, frame : Int, direction : FixedArray[Double], tolerance : Double) -> RawShape = "mbt_tp_sweep"
+
+///|
+/// out[3]: an edge curve's DN(u, order)
+#borrow(e, out)
+extern "C" fn raw_curve_dn(e : RawShape, u : Double, order : Int, out : FixedArray[Double]) -> Unit = "mbt_tp_curve_dn"
+
+///|
+/// out[3]
+#borrow(s, out)
+extern "C" fn raw_curve_value(s : RawShape, u : Double, out : FixedArray[Double]) -> Unit = "mbt_tp_curve_value"
+
+///|
+/// out[2]: first, last parameter
+#borrow(s, out)
+extern "C" fn raw_curve_range(s : RawShape, out : FixedArray[Double]) -> Unit = "mbt_tp_curve_range"
+
+///|
+/// out[13] trsf parts; 0 error, 1 done, 2 bad x_dir (out[0..2] tangent)
+#borrow(s, x_dir, out)
+extern "C" fn raw_frame_location(s : RawShape, u : Double, corrected : Bool, has_x_dir : Bool, x_dir : FixedArray[Double], out : FixedArray[Double]) -> Int = "mbt_tp_frame_location"
+
+///|
+/// buffer: parameters; returns count, -1 on error
+#borrow(s)
+extern "C" fn raw_deflection_params(s : RawShape, deflection : Double) -> Int = "mbt_tp_deflection_params"
+
+///|
+/// GCPnts_AbscissaPoint::Length(c, u1, u2)
+#borrow(e)
+extern "C" fn raw_edge_length_between(e : RawShape, u1 : Double, u2 : Double) -> Double = "mbt_tp_edge_length_between"
+
+///|
+/// BRep_Tool::Parameter
+#borrow(v, e)
+extern "C" fn raw_vertex_param(v : RawShape, e : RawShape) -> Double = "mbt_tp_vertex_param"
+
+///|
+/// out[1]: projected parameter folded into the range
+#borrow(e, point, out)
+extern "C" fn raw_edge_project_param(e : RawShape, point : FixedArray[Double], out : FixedArray[Double]) -> Bool = "mbt_tp_edge_project_param"
+
+///|
+/// out[2]: comp-curve parameter, distance
+#borrow(w, point, out)
+extern "C" fn raw_wire_param_at(w : RawShape, point : FixedArray[Double], out : FixedArray[Double]) -> Bool = "mbt_tp_wire_param_at"
+
+///|
+/// out[1]: distance along the wire to the nearest point
+#borrow(w, point, out)
+extern "C" fn raw_wire_distance_along(w : RawShape, point : FixedArray[Double], out : FixedArray[Double]) -> Bool = "mbt_tp_wire_distance_along"
+
+///|
+/// out[3]
+#borrow(s, out)
+extern "C" fn raw_curve_normal(s : RawShape, out : FixedArray[Double]) -> Bool = "mbt_tp_curve_normal"
+
+///|
+/// out[1]
+#borrow(e, out)
+extern "C" fn raw_edge_radius(e : RawShape, out : FixedArray[Double]) -> Bool = "mbt_tp_edge_radius"
+
+///|
+/// the reversed curve between the reversed parameters
+#borrow(e)
+extern "C" fn raw_edge_reversed_rebuilt(e : RawShape) -> RawShape = "mbt_tp_edge_reversed_rebuilt"
+
+///|
+/// MakeEdge(BRep_Tool::Curve(e), u1, u2)
+#borrow(e)
+extern "C" fn raw_edge_trim(e : RawShape, u1 : Double, u2 : Double) -> RawShape = "mbt_tp_edge_trim"
+
+///|
+/// signed length from parameter u
+#borrow(e)
+extern "C" fn raw_edge_trim_to_length(e : RawShape, u : Double, length : Double) -> RawShape = "mbt_tp_edge_trim_to_length"
+
+///|
+/// axis[6]: an unbounded Geom_Line edge
+#borrow(axis)
+extern "C" fn raw_edge_from_axis(axis : FixedArray[Double]) -> RawShape = "mbt_tp_edge_from_axis"
+
+///|
+#borrow(ax2)
+extern "C" fn raw_make_parabola(ax2 : FixedArray[Double], focal : Double, start : Double, end : Double, ccw : Bool) -> RawShape = "mbt_tp_make_parabola"
+
+///|
+#borrow(ax2)
+extern "C" fn raw_make_hyperbola(ax2 : FixedArray[Double], x_radius : Double, y_radius : Double, start : Double, end : Double, ccw : Bool) -> RawShape = "mbt_tp_make_hyperbola"
+
+///|
+#borrow(poles, weights, knots, mults)
+extern "C" fn raw_make_bspline(poles : FixedArray[Double], count : Int, weights : FixedArray[Double], weight_count : Int, knots : FixedArray[Double], mults : FixedArray[Double], knot_count : Int, degree : Int, periodic : Bool) -> RawShape = "mbt_tp_make_bspline"
+
+///|
+#borrow(points, weights)
+extern "C" fn raw_make_spline_approx(points : FixedArray[Double], count : Int, tol : Double, smoothing : Bool, weights : FixedArray[Double], min_deg : Int, max_deg : Int) -> RawShape = "mbt_tp_make_spline_approx"
+
+///|
+/// buffer: x, y on the plane per crossing; returns length
+#borrow(a, b, ax2)
+extern "C" fn raw_intersect_2d(a : RawShape, b : RawShape, has_b : Bool, ax2 : FixedArray[Double], tol : Double) -> Int = "mbt_tp_intersect_2d"
+
+///|
+/// 1 line, 2 circle (out[10]: ax2, radius), 0 neither
+#borrow(e, out)
+extern "C" fn raw_canonical_curve(e : RawShape, tol : Double, out : FixedArray[Double]) -> Int = "mbt_tp_canonical_curve"
+
+///|
+/// points[12]: start, middle, end, quarter
+#borrow(ax2, points)
+extern "C" fn raw_conic_edge(ellipse : Bool, ax2 : FixedArray[Double], r1 : Double, r2 : Double, points : FixedArray[Double], closed : Bool) -> RawShape = "mbt_tp_conic_edge"
+
+///|
+/// out[11]: ax2, major, minor
+#borrow(e, plane, out)
+extern "C" fn raw_ellipse_through(e : RawShape, plane : FixedArray[Double], tol : Double, out : FixedArray[Double]) -> Bool = "mbt_tp_ellipse_through"
+
+///|
+/// points[15]
+#borrow(outer, points)
+extern "C" fn raw_analytic_subset(outer : RawShape, points : FixedArray[Double], inner_closed : Bool, tol : Double) -> Bool = "mbt_tp_analytic_subset"
+
+///|
+/// null without error when not mergeable
+#borrow(base, points)
+extern "C" fn raw_extended_to(base : RawShape, points : FixedArray[Double], tol : Double, base_length : Double) -> RawShape = "mbt_tp_extended_to"
+
+///|
+/// buffer: the curve's defining values; returns length
+#borrow(e)
+extern "C" fn raw_curve_data(e : RawShape) -> Int = "mbt_tp_curve_data"
+
+///|
+/// edge of an offset curve's basis curve
+#borrow(e)
+extern "C" fn raw_offset_basis(e : RawShape) -> RawShape = "mbt_tp_offset_basis"
+
+///|
+/// kind 0 arc, 1 intersection, 2 tangent
+#borrow(wire, ax2)
+extern "C" fn raw_offset_2d(wire : RawShape, kind : Int, distance : Double, on_plane : Bool, ax2 : FixedArray[Double]) -> RawShape = "mbt_tp_offset_2d"
+
+///|
+/// GeomConvert_ApproxCurve of an offset edge
+#borrow(e)
+extern "C" fn raw_offset_to_bspline(e : RawShape) -> RawShape = "mbt_tp_offset_to_bspline"
+
+///|
+/// compound of ShapeAnalysis_FreeBounds wires
+#borrow(edges)
+extern "C" fn raw_connect_edges(edges : FixedArray[RawShape], tol : Double) -> RawShape = "mbt_tp_connect_edges"
+
+///|
+#borrow(a, b)
+extern "C" fn raw_stitch(a : RawShape, b : RawShape) -> RawShape = "mbt_tp_stitch"
+
+///|
+/// BRepBuilderAPI_MakeWire adding each edge in turn
+#borrow(edges)
+extern "C" fn raw_make_wire_in_turn(edges : FixedArray[RawShape]) -> RawShape = "mbt_tp_make_wire_in_turn"
+
+///|
+/// ShapeFix_Wireframe
+#borrow(w)
+extern "C" fn raw_fix_degenerate_edges(w : RawShape, precision : Double) -> RawShape = "mbt_tp_fix_degenerate_edges"
+
+///|
+/// GeomConvert_CompCurveToBSplineCurve
+#borrow(w)
+extern "C" fn raw_wire_to_bspline(w : RawShape) -> RawShape = "mbt_tp_wire_to_bspline"
+
+///|
+#borrow(wire, vertices, reference)
+extern "C" fn raw_chamfer_2d(wire : RawShape, vertices : FixedArray[RawShape], d1 : Double, d2 : Double, reference : RawShape, has_reference : Bool) -> RawShape = "mbt_tp_chamfer_2d"
+
+///|
+/// compound: both arcs of each tangent circle on XY
+#borrow(e1, e2)
+extern "C" fn raw_2tan_rad_arcs(e1 : RawShape, e2 : RawShape, radius : Double) -> RawShape = "mbt_tp_2tan_rad_arcs"
+
+///|
+/// compound of the pieces (BOPAlgo_Splitter)
+#borrow(e, point)
+extern "C" fn raw_split_edge_at(e : RawShape, point : FixedArray[Double]) -> RawShape = "mbt_tp_split_edge_at"
+
+///|
+/// compound of wires oriented as w
+#borrow(w, target, v)
+extern "C" fn raw_project_wire(w : RawShape, target : RawShape, parallel : Bool, v : FixedArray[Double]) -> RawShape = "mbt_tp_project_wire"
+
+///|
+/// 0 convex, 1 concave, 2 smooth, 3 saddle, -1 error
+#borrow(e, parent)
+extern "C" fn raw_convexity(e : RawShape, parent : RawShape) -> Int = "mbt_tp_convexity"
+
+///|
+/// TopExp::FirstVertex (the curve's first, ignoring orientation)
+#borrow(e)
+extern "C" fn raw_first_vertex(e : RawShape) -> RawShape = "mbt_tp_first_vertex"
+
+///|
+/// topo_explore_connected_faces: compound of the parent's faces at the edge
+#borrow(edge, parent)
+extern "C" fn raw_sheet_connected_faces(edge : RawShape, parent : RawShape) -> RawShape = "mbt_tp_sheet_connected_faces"
+
+///|
+/// _topods_material_side: out[3]; false: not an edge of the face
+#borrow(face, edge, out)
+extern "C" fn raw_sheet_material_side(face : RawShape, edge : RawShape, out : FixedArray[Double]) -> Bool = "mbt_tp_sheet_material_side"
+
+///|
+/// TopoDS_Shape::IsPartner: same TShape, any location
+#borrow(a, b)
+extern "C" fn raw_sheet_is_partner(a : RawShape, b : RawShape) -> Bool = "mbt_tp_sheet_is_partner"
+
+///|
+/// BRepGProp::SurfaceProperties to precision eps
+#borrow(s)
+extern "C" fn raw_sheet_precise_area(s : RawShape, eps : Double) -> Double = "mbt_tp_sheet_precise_area"
+
+///|
+/// sheet_utils.is_positive_bend
+#borrow(face)
+extern "C" fn raw_sheet_is_positive_bend(face : RawShape) -> Bool = "mbt_tp_sheet_is_positive_bend"
+
+///|
+/// _unfold_shell: compound (flat shell, then flat face, source face per face); buffer: 11 per face
+#borrow(shell)
+extern "C" fn raw_sheet_unfold(shell : RawShape, has_parameters : Bool, thickness : Double, k_factor : Double, surface : Int) -> RawShape = "mbt_tp_sheet_unfold"
+
+///|
+/// _wrap_strip: frame[9] near, across, normal
+#borrow(strip, frame)
+extern "C" fn raw_sheet_wrap_strip(strip : RawShape, frame : FixedArray[Double], angle : Double, radius : Double, allowance : Double) -> RawShape = "mbt_tp_sheet_wrap_strip"
+
+///|
+/// edges that can be made, in order, as one wire (closed: closing segment added); null if none
+#borrow(segs)
+extern "C" fn raw_svg_wire(segs : FixedArray[Double], count : Int, closed : Bool) -> RawShape = "mbt_tp_svg_wire"
+
+///|
+/// faces_from_wire_soup: a compound of faces; error "InvalidWiresForFace: ..." if not coplanar
+#borrow(wires)
+extern "C" fn raw_svg_faces(wires : FixedArray[RawShape]) -> RawShape = "mbt_tp_svg_faces"
+
+///|
+/// translate by (x, y), then mirror about the X axis (orientation kept) if flip
+#borrow(s)
+extern "C" fn raw_svg_place(s : RawShape, x : Double, y : Double, flip : Bool) -> RawShape = "mbt_tp_svg_place"
+
+///|
+/// FontManager.find_font; buffer: one font; 0 when none
+#borrow(name)
+extern "C" fn raw_font_find(name : Bytes, style : Int) -> Int = "mbt_tp_font_find"
+
+///|
+/// FontManager.check_font; buffer: one font; 0 when not a font
+#borrow(path)
+extern "C" fn raw_font_check(path : Bytes) -> Int = "mbt_tp_font_check"
+
+///|
+/// FontManager.register_font; buffer: count, names
+#borrow(path)
+extern "C" fn raw_font_register(path : Bytes, override_ : Bool, single_stroke : Bool) -> Int = "mbt_tp_font_register"
+
+///|
+/// FontManager.register_folder; buffer: count, names
+#borrow(path)
+extern "C" fn raw_font_register_folder(path : Bytes, override_ : Bool, single_stroke : Bool) -> Int = "mbt_tp_font_register_folder"
+
+///|
+/// every registered font; buffer: count, fonts
+extern "C" fn raw_font_list() -> Int = "mbt_tp_font_list"
+
+///|
+/// Font_BRepTextBuilder; align as Graphic3d_HTA_* / Graphic3d_VTA_*
+#borrow(txt, font)
+extern "C" fn raw_make_text(txt : Bytes, size : Double, font : Bytes, style : Int, halign : Int, valign : Int) -> RawShape = "mbt_tp_make_text"
 
 ///|
 /// BRepAlgoAPI_Section as an operation of _bool_op

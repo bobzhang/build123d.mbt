@@ -29,7 +29,7 @@ pkg="${1:-src/demo}"
 name="$(basename "$pkg")"
 occt="${OCCT_WASM:-$HOME/src/occt-wasm}"
 occt_tag="V7_9_3"
-toolkits="TKDESTEP TKDESTL TKBool TKFillet TKMesh TKShHealing TKBO TKPrim TKOffset TKFeat"
+toolkits="TKDESTEP TKDESTL TKBool TKFillet TKMesh TKShHealing TKBO TKPrim TKOffset TKFeat TKHLR TKRWMesh TKDEGLTF TKXCAF TKLCAF TKCAF TKXmlL TKBinL TKDE TKXSBase"
 out="$here/_build/wasm"
 mkdir -p "$out"
 
@@ -66,6 +66,14 @@ EOF
     -D3RDPARTY_EGL_INCLUDE_DIR="$sysinc" -D3RDPARTY_GLES2_INCLUDE_DIR="$sysinc" \
     -DCMAKE_C_FLAGS="-fwasm-exceptions" -DCMAKE_CXX_FLAGS="-fwasm-exceptions"
   ninja -C "$occt/build" $toolkits
+fi
+# a toolkit added to the list since OCCT was built: build just that
+missing=""
+for tk in $toolkits; do
+  [ -n "$(find "$occt/build" -name "lib$tk.a" 2>/dev/null | head -1)" ] || missing="$missing $tk"
+done
+if [ -n "$missing" ]; then
+  ninja -C "$occt/build" $missing
 fi
 occt_inc="$occt/build/include/opencascade"
 occt_lib="$(dirname "$(find_occt_lib)")"

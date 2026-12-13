@@ -49,10 +49,10 @@ pub extend Shape with AnyShape::{shape_data, class_type}
 pub extend Shape with ShapeLike::{dim, order, center, volume, is_empty, shape_type, as_shape, label, set_label, color, set_color, topo_parent, topo_owner, is_valid, area, geom_type, location, set_location, position, set_position, orientation, set_orientation, matrix_of_inertia, static_moments, principal_properties, radius_of_gyration, compute_volume, bounding_box, clean, fix, is_same, is_equal, hash_code, vertices, vertex, edges, edge, wires, wire, faces, face, shells, shell, solids, solid, compounds, compound, get_top_level_shapes, moved, located, move_by, locate, rotate, translate, scale, mirror, distance, distance_to, distance_to_point, distance_to_with_closest_points, closest_points, fuse, cut, add, sub, tessellate, edge_polylines}
 
 ///|
-pub extend Edge with Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend Edge with Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
-pub extend Wire with Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point}
+pub extend Wire with Mixin1D::{length, is_closed, is_forward, center_of, position_at, start_point, end_point, param_at, param_at_point, trim, geom_equal, derivative_at, derivative_at_point, tangent_at, tangent_at_point, tangent_angle_at, normal, radius, location_at, locations, positions, distribute_locations, perpendicular_line, common_plane, offset_2d, curvature_comb, convexity, is_interior}
 
 ///|
 pub extend Solid with Mixin3D::{center_of, fillet, max_fillet, chamfer}

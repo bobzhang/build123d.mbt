@@ -26,7 +26,7 @@ OBJECTS = {
     # objects_part.py
     "Box": "Part", "Cone": "Part", "Cylinder": "Part", "Sphere": "Part",
     "Torus": "Part", "Wedge": "Part", "Hole": "Part",
-    "CounterBoreHole": "Part", "CounterSinkHole": "Part",
+    "CounterBoreHole": "Part", "CounterSinkHole": "Part", "ConvexPolyhedron": "Part",
     # objects_sketch.py
     "Circle": "Sketch", "Ellipse": "Sketch", "Polygon": "Sketch",
     "Rectangle": "Sketch", "RectangleRounded": "Sketch", "RegularPolygon": "Sketch", "Trapezoid": "Sketch",
@@ -38,8 +38,31 @@ OBJECTS = {
     "ThreePointArc": "Edge", "CenterArc": "Edge", "RadiusArc": "Edge",
     "SagittaArc": "Edge", "TangentArc": "Edge", "JernArc": "Edge",
     "PolarLine": "Edge", "Helix": "Edge", "EllipticalCenterArc": "Edge",
+    "BSpline": "Edge", "ParabolicCenterArc": "Edge", "HyperbolicCenterArc": "Edge",
     # objects_curve.py: wires
-    "Polyline": "Wire",
+    "Polyline": "Wire", "FilletPolyline": "Wire",
+    # objects_sketch.py: text; drafting.py
+    "Text": "Sketch", "ArrowHead": "Sketch", "Arrow": "Sketch",
+    "DimensionLine": "Sketch", "ExtensionLine": "Sketch", "TechnicalDrawing": "Sketch",
+    # objects_curve.py, the rest (objects_curve2.mbt)
+    "ConstrainedArcs": "Curve", "ConstrainedLines": "Curve",
+    "DoubleTangentArc": "Edge", "EllipticalStartArc": "Edge",
+    "BlendCurve": "Edge", "IntersectingLine": "Edge", "Airfoil": "Wire",
+}
+
+# Read-only attributes some objects keep (build123d's `self.x = ...` in
+# __init__): name -> [(field, type, default)]. The constructor sets them;
+# a copy made from shape data alone (moved, located, ...) gets the default.
+EXTRA = {
+    "Text": [
+        ("txt", "String", '""'), ("font_size", "Double", "0.0"), ("font", "String", '""'),
+        ("font_path", "String", '""'), ("font_style", "@enums.FontStyle", "Regular"),
+        ("text_align", "(@enums.TextAlign, @enums.TextAlign)", "(Center, Center)"),
+        ("position_on_path", "Double", "0.0"), ("single_line_width", "Double", "0.0"),
+        ("rotation", "Double", "0.0"),
+    ],
+    "DimensionLine": [("dimension", "Double", "0.0"), ("label_str", "String", '""')],
+    "ExtensionLine": [("dimension", "Double", "0.0"), ("label_str", "String", '""')],
 }
 
 # What each base contributes.
@@ -49,6 +72,7 @@ BASE = {
     "curve": dict(cls="Compound", dim="Some(1)", order="4.0", mixins=[], booleans="Curve", inner="@topology.Compound"),
     "Part": dict(cls="Compound", dim="Some(3)", order="4.0", mixins=["Mixin3D"], booleans="Part", inner="Part"),
     "Sketch": dict(cls="Compound", dim="Some(2)", order="4.0", mixins=[], booleans="Sketch", inner="Sketch"),
+    "Curve": dict(cls="Compound", dim="Some(1)", order="4.0", mixins=[], booleans="Curve", inner="Curve"),
     "Edge": dict(cls="Edge", dim="Some(1)", order="1.0", mixins=["Mixin1D"], booleans=None, inner="@topology.Edge"),
     "Wire": dict(cls="Wire", dim="Some(1)", order="1.5", mixins=["Mixin1D"], booleans=None, inner="@topology.Wire"),
 }
@@ -84,10 +108,13 @@ def gen(name, base):
     out = []
     w = out.append
     w(f"// --- {name}\n")
-    w(f"///|\npub struct {name} {{\n  priv base : {b['inner']}\n}}\n")
+    extra = EXTRA.get(name, [])
+    fields = "".join(f"  {f} : {t}\n" for f, t, _ in extra)
+    defaults = "".join(f", {f}: {d}" for f, _, d in extra)
+    w(f"///|\npub struct {name} {{\n  priv base : {b['inner']}\n{fields}}}\n")
     w(f"///|\npub impl @topology.AnyShape for {name} with shape_data(self) {{\n  self.base.shape_data()\n}}\n")
     w(f"///|\npub impl @topology.AnyShape for {name} with class_type(_) {{\n  {b['cls']}\n}}\n")
-    w(f"///|\npub impl @topology.ShapeLike for {name} with from_data(data) {{\n  {{ base: @topology.ShapeLike::from_data(data) }}\n}}\n")
+    w(f"///|\npub impl @topology.ShapeLike for {name} with from_data(data) {{\n  {{ base: @topology.ShapeLike::from_data(data){defaults} }}\n}}\n")
     w(f"///|\npub impl @topology.ShapeLike for {name} with dim(_) {{\n  {b['dim']}\n}}\n")
     w(f"///|\npub impl @topology.ShapeLike for {name} with order(_) {{\n  {b['order']}\n}}\n")
     w(f"///|\npub impl @topology.ShapeLike for {name} with center(self) {{\n  self.base.center()\n}}\n")
@@ -97,6 +124,10 @@ def gen(name, base):
     for mixin in b["mixins"]:
         if mixin == "Mixin1D":
             w(f"///|\npub impl @topology.Mixin1D for {name} with position_at(\n  self,\n  position,\n  position_mode? = Parameter,\n) {{\n  self.base.position_at(position, position_mode~)\n}}\n")
+            w(f"///|\npub impl @topology.Mixin1D for {name} with param_at(self, position) {{\n  self.base.param_at(position)\n}}\n")
+            w(f"///|\npub impl @topology.Mixin1D for {name} with param_at_point(self, point, normalize? = true) {{\n  self.base.param_at_point(point, normalize~)\n}}\n")
+            w(f"///|\npub impl @topology.Mixin1D for {name} with trim(self, start, end) {{\n  {{ base: self.base.trim(start, end) }}\n}}\n")
+            w(f"///|\npub impl @topology.Mixin1D for {name} with geom_equal(\n  self,\n  other,\n  tol? = 1.0e-6,\n  num_interpolation_points? = 5,\n) {{\n  self.base.geom_equal(other.base, tol~, num_interpolation_points~)\n}}\n")
         else:
             w(f"///|\npub impl @topology.{mixin} for {name}\n")
     own = inherent(name) | {f"as_{base.lower()}"}

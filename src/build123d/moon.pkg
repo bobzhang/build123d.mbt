@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/math",
   "moonbitlang/core/cmp",
   "moonbitlang/core/double",
+  "moonbitlang/core/env",
 }
 
 import {

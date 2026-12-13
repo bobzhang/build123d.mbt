@@ -577,6 +577,8 @@ pub fn offset(
   amount : Double,
   openings? : Array[@topology.Face] = [],
   kind? : @enums.Kind = Arc,
+  side? : @enums.Side = Both,
+  closed? : Bool = true,
 ) -> Compound3 raise {
   let faces = []
   let solids = []
@@ -601,10 +603,15 @@ pub fn offset(
         raise @geometry.ValueError("Unsupported type \{other.shape_type()}")
     }
   }
-  if edges.length() > 0 {
-    raise @geometry.ValueError("Offsetting edges and wires isn't ported yet")
-  }
   let made : Array[&@topology.AnyShape] = []
+  if edges.length() > 0 {
+    let w = if edges.length() == 1 && edges[0].geom_type() == Line {
+      edges[0].offset_2d(amount, kind~, side~, closed~)
+    } else {
+      @topology.Wire::new(edges).offset_2d(amount, kind~, side~, closed~)
+    }
+    made.push(w.as_any())
+  }
   for face in faces {
     for f in face.offset_2d(amount, kind~) {
       made.push(f)
@@ -728,4 +735,76 @@ pub fn sweep(
     }
   }
   Sketch2({ base: @topology.Compound::new(made) })
+}
+
+// ---------------------------------------------------------------------------
+// operations_sketch.py (full_round, which needs a Voronoi diagram, is not
+// ported)
+
+///|
+fn up_face(face : @topology.Face) -> @topology.Face raise {
+  if face.normal_at().z < 0.0 {
+    face.negate()
+  } else {
+    face
+  }
+}
+
+///|
+/// A face bounded by `edges`, facing +z (build123d `make_face`).
+pub fn make_face(edges : Array[@topology.Edge]) -> Sketch raise {
+  if edges.is_empty() {
+    raise @geometry.ValueError("No objects to create a face")
+  }
+  let wire = @topology.Wire::combine(anys(edges))[0]
+  let face = up_face(@topology.Face::new(wire))
+  { base: @topology.Compound::new([face]) }
+}
+
+///|
+/// The convex hull of `limits`: edges, or vertices (build123d `make_hull`).
+pub fn make_hull(limits : Array[&@topology.AnyShape]) -> Sketch raise {
+  if limits.is_empty() {
+    raise @geometry.ValueError("No objects to create a hull")
+  }
+  let hull_edges : Array[&@topology.AnyShape] = []
+  for l in limits {
+    match shape(l) {
+      Vertex(v) => hull_edges.push(v)
+      Edge(e) => hull_edges.push(e)
+      other =>
+        for e in other.edges() {
+          hull_edges.push(e)
+        }
+    }
+  }
+  let face = up_face(
+    @topology.Face::new(@topology.Wire::make_convex_hull(hull_edges)),
+  )
+  { base: @topology.Compound::new([face]) }
+}
+
+///|
+/// Faces tracing `lines` with a pen `line_width` wide (build123d `trace`).
+pub fn trace(
+  lines : Array[&@topology.AnyShape],
+  line_width? : Double = 1.0,
+) -> Sketch raise {
+  let wires = @topology.Wire::combine(anys(edges_of(lines)))
+  let faces : Array[@topology.Face] = []
+  for w in wires {
+    let pen = w.perpendicular_line(line_width, 0.0)
+    faces.append(
+      @topology.Shell::sweep(pen, w, transition=Right).faces().to_array(),
+    )
+  }
+  if faces.is_empty() {
+    return { base: @topology.Compound::empty() }
+  }
+  let combined = if faces.length() > 1 {
+    faces[0].fuse(anys(faces[1:].to_array()))
+  } else {
+    faces[0].as_shape()
+  }
+  Sketch::from_shape(combined)
 }

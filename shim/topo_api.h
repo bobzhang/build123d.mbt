@@ -5,6 +5,61 @@
 extern "C" {
 #endif
 
+// buffer: the bytes; returns the length, -1 if unreadable
+int tp_read_file(const char *path);
+// write length bytes of data
+int tp_write_file(const char *path, const char *data, int length);
+// mkdtemp; buffer: the path's bytes
+int tp_temp_dir(void);
+// 0 missing, 1 file, 2 directory
+int tp_path_kind(const char *path);
+// BRepTools::Read / BinTools::Read
+void *tp_import_brep(const char *path, int binary);
+// version 0: current
+int tp_export_brep(const void *s, const char *path, int binary, int version, int triangulation);
+// RWStl::ReadFile as one triangulated face
+void *tp_import_stl(const char *path, double scale);
+// STEPCAFControl_Reader; returns the node count (pre-order)
+int tp_step_read(const char *path);
+void *tp_step_node_shape(int index);
+// buffer: parent, has colour, sRGBA, identity, 13 location parts, name length, name bytes
+int tp_step_node_info(int index);
+void tp_step_clear(void);
+// meta[7 per node]; names '\x1f'-terminated
+int tp_export_step_xde(const void *const *nodes, int nodes_count, double *meta, const char *names, const char *path, double length_unit, int write_pcurves, int precision_mode, const char *header_name, const char *timestamp);
+int tp_export_gltf_xde(const void *const *nodes, int nodes_count, double *meta, const char *names, const char *path, double length_unit, int binary, double linear_deflection, double angular_deflection);
+// HLRBRep_Algo; compound of (visible, hidden) compounds
+void *tp_hlr(const void *s, double *params, int mode);
+int tp_edge_is_subset(const void *inner, const void *outer, double tolerance, int samples);
+// null unless on one curve and touching
+void *tp_merge_edges(const void *a, const void *b, double tolerance);
+// buffer: curve data for SVG (mode 0) or DXF (mode 1)
+int tp_edge_export_data(const void *e, int mode);
+// 1 wires not in faces, 2 edges not in wires, 3 wire edges (WireExplorer)
+void *tp_export_parts(const void *s, int mode);
+// buffer: nv, nt, skipped, xyz, ijk
+int tp_mesh_shape(const void *s, double *parts, double linear_deflection, double angular_deflection);
+// Mesher._get_shape
+void *tp_shape_from_mesh(double *xyz, int vertex_count, double *ijk, int triangle_count);
+void *tp_io_make_bspline(double *poles, int count, double *knots, int knot_count, double *weights, int weight_count, int degree, int periodic);
+// 3x4 affine map, non-uniform scale allowed
+void *tp_affine_transform(const void *s, double *m);
+// kind 0 2tan+radius, 1 2tan+center_on, 2 3tan, 3 tan+center, 4 tan+radius+center_on; a compound of edges
+void *tp_constrained_arcs(const void *const *edges, int edges_count, double *args, int count);
+// kind 0 2tan; 1 tan+angle: args[1..6] axis, args[7] angle (radians); inputs from args[8]
+void *tp_constrained_lines(const void *const *edges, int edges_count, double *args, int count);
+// Contap_Contour's contour as edges on the face (a compound)
+void *tp_contour_edges(const void *face, int eye, double *view);
+// 1 the normal turns through the view, 0 not, -1 error
+int tp_normal_turns_through(const void *face, int eye, double *view);
+// 1 the face looks toward the viewer, 0 not, -1 error
+int tp_front_facing(const void *face, int eye, double *view);
+// BRepAlgoAPI_Splitter of s by the tools
+void *tp_split_by_edges(const void *s, const void *const *tools, int tools_count);
+// GeomProjLib::ProjectOnPlane of the trimmed curve along dir (plane as gp_Ax2); null without error when it collapses
+void *tp_curve_shadow(const void *e, double *plane, double *dir);
+// OrientedBoundBox(s).corners as a compound of vertices, in build123d's order
+void *tp_obb_corners(const void *s);
 // points[6]: start, end
 void *tp_make_line(double *points);
 // start == end: full circle
@@ -40,6 +95,114 @@ void *tp_revolve(const void *s, double *axis, double angle);
 void *tp_loft(const void *const *sections, int sections_count, int filled, int ruled);
 // one wire of Solid.sweep
 void *tp_sweep(const void *profile, const void *path, int make_solid, int transition, int frame, double *direction, double tolerance);
+// out[3]: an edge curve's DN(u, order)
+void tp_curve_dn(const void *e, double u, int order, double *out);
+// out[3]
+void tp_curve_value(const void *s, double u, double *out);
+// out[2]: first, last parameter
+void tp_curve_range(const void *s, double *out);
+// out[13] trsf parts; 0 error, 1 done, 2 bad x_dir (out[0..2] tangent)
+int tp_frame_location(const void *s, double u, int corrected, int has_x_dir, double *x_dir, double *out);
+// buffer: parameters; returns count, -1 on error
+int tp_deflection_params(const void *s, double deflection);
+// GCPnts_AbscissaPoint::Length(c, u1, u2)
+double tp_edge_length_between(const void *e, double u1, double u2);
+// BRep_Tool::Parameter
+double tp_vertex_param(const void *v, const void *e);
+// out[1]: projected parameter folded into the range
+int tp_edge_project_param(const void *e, double *point, double *out);
+// out[2]: comp-curve parameter, distance
+int tp_wire_param_at(const void *w, double *point, double *out);
+// out[1]: distance along the wire to the nearest point
+int tp_wire_distance_along(const void *w, double *point, double *out);
+// out[3]
+int tp_curve_normal(const void *s, double *out);
+// out[1]
+int tp_edge_radius(const void *e, double *out);
+// the reversed curve between the reversed parameters
+void *tp_edge_reversed_rebuilt(const void *e);
+// MakeEdge(BRep_Tool::Curve(e), u1, u2)
+void *tp_edge_trim(const void *e, double u1, double u2);
+// signed length from parameter u
+void *tp_edge_trim_to_length(const void *e, double u, double length);
+// axis[6]: an unbounded Geom_Line edge
+void *tp_edge_from_axis(double *axis);
+void *tp_make_parabola(double *ax2, double focal, double start, double end, int ccw);
+void *tp_make_hyperbola(double *ax2, double x_radius, double y_radius, double start, double end, int ccw);
+void *tp_make_bspline(double *poles, int count, double *weights, int weight_count, double *knots, double *mults, int knot_count, int degree, int periodic);
+void *tp_make_spline_approx(double *points, int count, double tol, int smoothing, double *weights, int min_deg, int max_deg);
+// buffer: x, y on the plane per crossing; returns length
+int tp_intersect_2d(const void *a, const void *b, int has_b, double *ax2, double tol);
+// 1 line, 2 circle (out[10]: ax2, radius), 0 neither
+int tp_canonical_curve(const void *e, double tol, double *out);
+// points[12]: start, middle, end, quarter
+void *tp_conic_edge(int ellipse, double *ax2, double r1, double r2, double *points, int closed);
+// out[11]: ax2, major, minor
+int tp_ellipse_through(const void *e, double *plane, double tol, double *out);
+// points[15]
+int tp_analytic_subset(const void *outer, double *points, int inner_closed, double tol);
+// null without error when not mergeable
+void *tp_extended_to(const void *base, double *points, double tol, double base_length);
+// buffer: the curve's defining values; returns length
+int tp_curve_data(const void *e);
+// edge of an offset curve's basis curve
+void *tp_offset_basis(const void *e);
+// kind 0 arc, 1 intersection, 2 tangent
+void *tp_offset_2d(const void *wire, int kind, double distance, int on_plane, double *ax2);
+// GeomConvert_ApproxCurve of an offset edge
+void *tp_offset_to_bspline(const void *e);
+// compound of ShapeAnalysis_FreeBounds wires
+void *tp_connect_edges(const void *const *edges, int edges_count, double tol);
+void *tp_stitch(const void *a, const void *b);
+// BRepBuilderAPI_MakeWire adding each edge in turn
+void *tp_make_wire_in_turn(const void *const *edges, int edges_count);
+// ShapeFix_Wireframe
+void *tp_fix_degenerate_edges(const void *w, double precision);
+// GeomConvert_CompCurveToBSplineCurve
+void *tp_wire_to_bspline(const void *w);
+void *tp_chamfer_2d(const void *wire, const void *const *vertices, int vertices_count, double d1, double d2, const void *reference, int has_reference);
+// compound: both arcs of each tangent circle on XY
+void *tp_2tan_rad_arcs(const void *e1, const void *e2, double radius);
+// compound of the pieces (BOPAlgo_Splitter)
+void *tp_split_edge_at(const void *e, double *point);
+// compound of wires oriented as w
+void *tp_project_wire(const void *w, const void *target, int parallel, double *v);
+// 0 convex, 1 concave, 2 smooth, 3 saddle, -1 error
+int tp_convexity(const void *e, const void *parent);
+// TopExp::FirstVertex (the curve's first, ignoring orientation)
+void *tp_first_vertex(const void *e);
+// topo_explore_connected_faces: compound of the parent's faces at the edge
+void *tp_sheet_connected_faces(const void *edge, const void *parent);
+// _topods_material_side: out[3]; false: not an edge of the face
+int tp_sheet_material_side(const void *face, const void *edge, double *out);
+// TopoDS_Shape::IsPartner: same TShape, any location
+int tp_sheet_is_partner(const void *a, const void *b);
+// BRepGProp::SurfaceProperties to precision eps
+double tp_sheet_precise_area(const void *s, double eps);
+// sheet_utils.is_positive_bend
+int tp_sheet_is_positive_bend(const void *face);
+// _unfold_shell: compound (flat shell, then flat face, source face per face); buffer: 11 per face
+void *tp_sheet_unfold(const void *shell, int has_parameters, double thickness, double k_factor, int surface);
+// _wrap_strip: frame[9] near, across, normal
+void *tp_sheet_wrap_strip(const void *strip, double *frame, double angle, double radius, double allowance);
+// edges that can be made, in order, as one wire (closed: closing segment added); null if none
+void *tp_svg_wire(double *segs, int count, int closed);
+// faces_from_wire_soup: a compound of faces; error "InvalidWiresForFace: ..." if not coplanar
+void *tp_svg_faces(const void *const *wires, int wires_count);
+// translate by (x, y), then mirror about the X axis (orientation kept) if flip
+void *tp_svg_place(const void *s, double x, double y, int flip);
+// FontManager.find_font; buffer: one font; 0 when none
+int tp_font_find(const char *name, int style);
+// FontManager.check_font; buffer: one font; 0 when not a font
+int tp_font_check(const char *path);
+// FontManager.register_font; buffer: count, names
+int tp_font_register(const char *path, int override_, int single_stroke);
+// FontManager.register_folder; buffer: count, names
+int tp_font_register_folder(const char *path, int override_, int single_stroke);
+// every registered font; buffer: count, fonts
+int tp_font_list(void);
+// Font_BRepTextBuilder; align as Graphic3d_HTA_* / Graphic3d_VTA_*
+void *tp_make_text(const char *txt, double size, const char *font, int style, int halign, int valign);
 // BRepAlgoAPI_Section as an operation of _bool_op
 void *tp_section_op(const void *const *args, int args_count, const void *const *tools, int tools_count);
 // Shape._ocp_section: approximated, pcurves on both

@@ -313,3 +313,120 @@ pub fn Helix::Helix(
     ),
   }
 }
+
+///|
+/// A B-spline from control points, a knot vector (repeated knots give
+/// multiplicities) and a degree.
+pub fn[P : VectorLike] BSpline::BSpline(
+  control_points : Array[P],
+  knots : Array[Double],
+  degree : Int,
+  weights? : Array[Double] = [],
+  periodic? : Bool = false,
+) -> BSpline raise {
+  {
+    base: @topology.Edge::make_bspline(
+      vectors(control_points),
+      knots,
+      degree,
+      weights~,
+      periodic~,
+    ),
+  }
+}
+
+///|
+/// A parabolic arc with its vertex at `vertex`, from `start_angle` round
+/// `arc_size` degrees, turned `rotation` degrees.
+pub fn[P : VectorLike] ParabolicCenterArc::ParabolicCenterArc(
+  vertex : P,
+  focal_length : Double,
+  start_angle? : Double = 0.0,
+  arc_size? : Double = 90.0,
+  rotation? : Double = 0.0,
+) -> ParabolicCenterArc raise {
+  let edge = @topology.Edge::make_parabola(
+    focal_length,
+    start_angle~,
+    end_angle=start_angle + arc_size,
+    angular_direction=if arc_size >= 0.0 { CounterClockwise } else { Clockwise },
+  )
+  {
+    base: edge
+      .rotate(@geometry.Axis::z(), rotation)
+      .translate(vertex.to_vector()),
+  }
+}
+
+///|
+/// A hyperbolic arc about `center`, from `start_angle` round `arc_size`
+/// degrees, turned `rotation` degrees.
+pub fn[P : VectorLike] HyperbolicCenterArc::HyperbolicCenterArc(
+  center : P,
+  x_radius : Double,
+  y_radius : Double,
+  start_angle? : Double = 0.0,
+  arc_size? : Double = 90.0,
+  rotation? : Double = 0.0,
+) -> HyperbolicCenterArc raise {
+  let edge = @topology.Edge::make_hyperbola(
+    x_radius,
+    y_radius,
+    start_angle~,
+    end_angle=start_angle + arc_size,
+    angular_direction=if arc_size >= 0.0 { CounterClockwise } else { Clockwise },
+  )
+  {
+    base: edge
+      .rotate(@geometry.Axis::z(), rotation)
+      .translate(center.to_vector()),
+  }
+}
+
+///|
+/// Lines through the points with each corner rounded to `radius` (one
+/// radius per corner, or the same for all), as one wire.
+pub fn[P : VectorLike] FilletPolyline::FilletPolyline(
+  pts : Array[P],
+  radius : Array[Double],
+  close? : Bool = false,
+) -> FilletPolyline raise {
+  let p = vectors(pts)
+  let mut close = close
+  if p.length() > 1 && (p[0] - p[p.length() - 1]).length() < @geometry.tolerance {
+    close = true
+    ignore(p.pop())
+  }
+  if p.length() < 2 {
+    raise @geometry.ValueError("FilletPolyline requires two or more pts")
+  }
+  let corners = if close { p.length() } else { p.length() - 2 }
+  let radii = if radius.length() == 1 {
+    Array::make(corners, radius[0])
+  } else if radius.length() == corners {
+    radius
+  } else {
+    raise @geometry.ValueError(
+      "radius list length (\{radius.length()}) must match angle count (\{corners})",
+    )
+  }
+  for r in radii {
+    if r < 0.0 {
+      raise @geometry.ValueError("radius \{r} must be non-negative")
+    }
+  }
+  let mut wire = Polyline::Polyline(p, close~).as_wire()
+  // the corners in order: interior points, and both ends when closed
+  let corner_points = if close { p } else { p[1:p.length() - 1].to_array() }
+  for i, point in corner_points {
+    if radii[i] == 0.0 {
+      continue
+    }
+    let vertex = wire
+      .vertices()
+      .to_array()
+      .filter(v => (v.to_vector() - point).length() < 1.0e-6)
+    wire = wire.fillet_2d(radii[i], vertex)
+  }
+  { base: wire }
+}

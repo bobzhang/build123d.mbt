@@ -1,6 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "bobzhang/build123d/enums"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
 
 // Errors
@@ -22,6 +26,16 @@ pub(all) enum AngularDirection {
 }
 pub impl Show for AngularDirection
 
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum BendPosition {
+  Center
+  MaterialInside
+  MaterialOutside
+  BendOutside
+}
+pub fn BendPosition::name(Self) -> String
+pub impl Show for BendPosition
+
 #derive(Eq, Hash)
 pub(all) enum CenterOf {
   Geometry
@@ -37,6 +51,33 @@ pub(all) enum ContinuityLevel {
   C2
 }
 pub impl Show for ContinuityLevel
+
+#derive(Eq, Hash)
+pub(all) enum Convexity {
+  Convex
+  Concave
+  Smooth
+  Saddle
+}
+pub impl Show for Convexity
+
+#derive(Eq, Hash)
+pub(all) enum FontStyle {
+  Regular
+  Bold
+  Italic
+  BoldItalic
+}
+pub fn FontStyle::to_str(Self) -> String
+pub impl Show for FontStyle
+
+#derive(Eq, Hash)
+pub(all) enum FrameMethod {
+  Frenet
+  Corrected
+  Continuous
+}
+pub impl Show for FrameMethod
 
 #derive(Compare, Eq, Hash)
 pub(all) enum GeomType {
@@ -58,6 +99,25 @@ pub(all) enum GeomType {
   Other
 }
 pub impl Show for GeomType
+
+#derive(Eq, Hash)
+pub(all) enum HeadType {
+  Straight
+  Curved
+  Filleted
+}
+pub fn HeadType::to_str(Self) -> String
+pub impl Show for HeadType
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum HemType {
+  Flat
+  Open
+  Teardrop
+  Rolled
+}
+pub fn HemType::name(Self) -> String
+pub impl Show for HemType
 
 #derive(Eq, Hash)
 pub(all) enum Hit {
@@ -87,12 +147,50 @@ pub(all) enum Kind {
 }
 pub impl Show for Kind
 
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum LengthFrom {
+  Tangent
+  InnerSharp
+  OuterSharp
+}
+pub fn LengthFrom::name(Self) -> String
+pub impl Show for LengthFrom
+
 #derive(Eq, Hash, Show)
 pub(all) enum LengthMode {
   Diagonal
   Horizontal
   Vertical
 }
+
+#derive(Eq, Hash)
+pub(all) enum MeasureUnit {
+  MC
+  MM
+  CM
+  M
+  IN
+  FT
+  G
+  KG
+  LB
+}
+pub fn MeasureUnit::all() -> Array[Self]
+pub fn MeasureUnit::in_mm(Self) -> Double?
+pub fn MeasureUnit::name(Self) -> String
+pub fn MeasureUnit::units_per_meter(Self) -> Double?
+pub fn MeasureUnit::value(Self) -> String
+pub impl Show for MeasureUnit
+
+#derive(Eq, Hash)
+pub(all) enum MeshType {
+  Other
+  Model
+  Support
+  SolidSupport
+}
+pub fn MeshType::name(Self) -> String
+pub impl Show for MeshType
 
 #derive(Eq, Hash, Show)
 pub(all) enum Mode {
@@ -104,11 +202,59 @@ pub(all) enum Mode {
 }
 
 #derive(Eq, Hash)
+pub(all) enum NumberDisplay {
+  Decimal
+  Fraction
+}
+pub fn NumberDisplay::to_str(Self) -> String
+pub impl Show for NumberDisplay
+
+#derive(Eq, Hash)
+pub(all) enum PageSize {
+  A0
+  A1
+  A2
+  A3
+  A4
+  A5
+  A6
+  A7
+  A8
+  A9
+  A10
+  Letter
+  Legal
+  Ledger
+}
+pub fn PageSize::to_str(Self) -> String
+pub impl Show for PageSize
+
+#derive(Eq, Hash)
 pub(all) enum PositionMode {
   Length
   Parameter
 }
 pub impl Show for PositionMode
+
+#derive(Eq, Hash)
+pub(all) enum PrecisionMode {
+  Least
+  Average
+  Greatest
+  Session
+}
+pub fn PrecisionMode::value(Self) -> Int32
+pub impl Show for PrecisionMode
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum ReliefType {
+  Round
+  Square
+  Obround
+  ConstantWidth
+}
+pub fn ReliefType::name(Self) -> String
+pub impl Show for ReliefType
 
 #derive(Eq, Hash)
 pub(all) enum RotationOrder {
@@ -142,12 +288,38 @@ pub fn RotationOrder::index(Self) -> Int32
 pub fn RotationOrder::is_intrinsic(Self) -> Bool
 pub impl Show for RotationOrder
 
+#derive(Eq, Hash)
+pub(all) enum Sagitta {
+  Short
+  Long
+  Both
+}
+pub impl Show for Sagitta
+
 #derive(Eq, Hash, Show)
 pub(all) enum Select {
   All
   Last
   New
 }
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum SheetSurface {
+  Inside
+  Outside
+  Mid
+  Neutral
+}
+pub fn SheetSurface::name(Self) -> String
+pub impl Show for SheetSurface
+
+#derive(Eq, Hash)
+pub(all) enum Side {
+  Left
+  Right
+  Both
+}
+pub impl Show for Side
 
 #derive(Eq, Hash)
 pub(all) enum SweepFrame {
@@ -158,12 +330,50 @@ pub(all) enum SweepFrame {
 pub impl Show for SweepFrame
 
 #derive(Eq, Hash)
+pub(all) enum Tangency {
+  Unqualified
+  Enclosing
+  Enclosed
+  Outside
+}
+pub fn Tangency::to_int(Self) -> Int32
+pub impl Show for Tangency
+
+#derive(Eq, Hash)
+pub(all) enum TextAlign {
+  Bottom
+  Center
+  Left
+  Right
+  Top
+  TopFirstLine
+}
+pub fn TextAlign::to_str(Self) -> String
+pub impl Show for TextAlign
+
+#derive(Eq, Hash)
 pub(all) enum Transition {
   Right
   Round
   Transformed
 }
 pub impl Show for Transition
+
+#derive(Eq, Hash)
+pub(all) enum Units {
+  MC
+  MM
+  CM
+  M
+  IN
+  FT
+  G
+  KG
+  LB
+}
+pub fn Units::to_str(Self) -> String
+pub fn Units::value(Self) -> String
+pub impl Show for Units
 
 #derive(Eq, Hash)
 pub(all) enum Until {
