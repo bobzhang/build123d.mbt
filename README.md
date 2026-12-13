@@ -197,7 +197,8 @@ some of build123d's API changes shape:
   (`src/topology/ffi.mbt`) and the C glue (`src/topology/stub.c`) from the
   `shim/*.spec` files. `tools/gen_extends.mbtx` generates `src/topology/extends.mbt`.
   The generators are MoonBit scripts: run them from the repository root with
-  `moon run tools/<name>.mbtx`.
+  `moon run tools/<name>.mbtx` (on a new machine, run `moon update` once
+  first: they import `moonbitlang/x` from the registry).
 
 ## License
 
