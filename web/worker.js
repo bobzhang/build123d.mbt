@@ -2,7 +2,8 @@
 // off the page's main thread, so the page stays responsive while a part
 // builds.
 //
-// In:  { type: "build", id, model, params, draft }   { type: "export", kind }
+// In:  { type: "build", id, model, params, draft }
+//      { type: "export", kind, paint } (paint: 0xRRGGBB, or -1 for the model's)
 // Out: { type: "ready" }
 //      { type: "mesh", id, ms, vertices, triangles, lines, stats, groups }
 //      { type: "error", id, ms, message }
@@ -46,7 +47,7 @@ self.onmessage = ({ data }) => {
     } else if (data.type === "export") {
       file = null;
       reply = null;
-      part._web_export(data.kind);
+      part._web_export(data.kind, data.paint ?? -1);
       if (file) {
         const bytes = part.FS.readFile(file);
         self.postMessage({ type: "file", name: file.slice(1), bytes }, [bytes.buffer]);
@@ -56,7 +57,8 @@ self.onmessage = ({ data }) => {
     }
   } catch (e) {
     // an abort inside the module: report it rather than going silent
-    self.postMessage({ type: "error", id: data.id, ms: 0, message: String(e) });
+    if (data.type === "export") self.postMessage({ type: "failed", message: String(e) });
+    else self.postMessage({ type: "error", id: data.id, ms: 0, message: String(e) });
   }
 };
 

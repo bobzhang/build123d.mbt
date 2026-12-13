@@ -78,17 +78,27 @@ fn moved_to(s : State, edits : @logic.Edits) -> State {
 }
 
 ///|
-/// The box of parameter `i` shows `x` (a number typed out of range is
-/// snapped, and the box must say so).
-fn show_number(i : Int, x : Double) -> @cmd.Cmd {
-  let text = @logic.fmt_value(x)
-  run(() => @browser.next_frame(() => @browser.set_input_value("n-\{i}", text)))
+/// The parameters of the newest state, for `show_number`.
+let values_now : Ref[Array[Double]] = { val: [] }
+
+///|
+/// The box of parameter `i` shows its value (a number typed out of range
+/// is snapped, or one that isn't a number dropped, and the box must say
+/// so even when the value is the same). The value is read when the frame
+/// comes, as a slider, undo or another model may have changed it since.
+fn show_number(i : Int) -> @cmd.Cmd {
+  run(() => @browser.next_frame(() => {
+    if values_now.val.get(i) is Some(x) {
+      @browser.set_input_value("n-\{i}", @logic.fmt_value(x))
+    }
+  }))
 }
 
 ///|
 fn update(s : State, msg : Msg, emit : @cmd.Emit[Msg]) -> (State, @cmd.Cmd) {
   ignore(emit)
   let (next, cmd) = step(s, msg)
+  values_now.val = next.values()
   (next, @rabbita.batch([cmd, sync_viewer(s, next)]))
 }
 
@@ -124,9 +134,12 @@ fn step(s : State, msg : Msg) -> (State, @cmd.Cmd) {
       let x = s.model().params[i].snap(x)
       let values = s.values().copy()
       values[i] = x
+      if values == s.values() {
+        return (s, show_number(i))
+      }
       let s = { ..s, edits: s.edits.commit({ ..s.edits.current, values }) }
       let (s, cmd) = schedule(s)
-      (s, @rabbita.batch([cmd, show_number(i, x)]))
+      (s, @rabbita.batch([cmd, show_number(i)]))
     }
     EditDimension(id, i, x) =>
       if id == s.model().id {
@@ -137,7 +150,7 @@ fn step(s : State, msg : Msg) -> (State, @cmd.Cmd) {
     Typed(i, raw) =>
       match @logic.parse_number(raw) {
         Some(x) => step(s, Set(i, x))
-        None => (s, show_number(i, s.values()[i]))
+        None => (s, show_number(i))
       }
     Undo =>
       if s.edits.can_undo() {
@@ -202,22 +215,31 @@ fn step(s : State, msg : Msg) -> (State, @cmd.Cmd) {
       }
       pump({ ..s, status: Failed(message) })
     }
-    Export(kind) => (s, run(() => if worker.val is Some(w) { w.export_file(kind) }))
+    Export(kind) => {
+      // the swatch picked, or (-1) each model's own colour
+      let paint = if s.colour == 0 {
+        -1
+      } else {
+        @logic.hex_rgb(s.paint()).unwrap_or(-1)
+      }
+      (s, run(() => if worker.val is Some(w) { w.export_file(kind, paint~) }))
+    }
     Exported(name, bytes) => {
-      // named after what is on screen: the last part that built
-      let id = match s.shown {
-        Some((job, _)) => @spec.models[job.model].id
-        None => "part"
-      }
-      let ext = match name.rev_find(".") {
-        Some(i) => name.exact_view(start=i).to_owned()
-        None => ""
-      }
-      (s, run(() => @browser.download(id + ext, bytes)))
+      // the worker names the file after the model it exported
+      (s, run(() => @browser.download(name, bytes)))
     }
     ExportFailed(message) => ({ ..s, status: ExportFailed(message) }, @rabbita.none)
     WorkerBroken(message) =>
-      ({ ..s, status: Broken("The model worker failed to start: \{message}") }, @rabbita.none)
+      // nothing builds or exports any more
+      (
+        {
+          ..s,
+          building: None,
+          ready: false,
+          status: Broken("The model worker failed: \{message}"),
+        },
+        @rabbita.none,
+      )
     ViewerBroken(message) =>
       ({ ..s, status: Broken("The 3D view failed to load: \{message}") }, @rabbita.none)
     Sources(text) => {
@@ -234,7 +256,10 @@ fn step(s : State, msg : Msg) -> (State, @cmd.Cmd) {
     }
     ViewerReady(v) => {
       the_viewer.val = Some(v)
-      let s = { ..s, framed: s.shown is Some(_) }
+      // what it shows (if anything has built) is framed, and counts as
+      // framed only if it is the model on show
+      let framed = s.shown is Some((job, _)) && job.model == s.edits.current.model
+      let s = { ..s, framed, }
       let draw = run(() => {
         apply_all(v, s)
         if latest.val is Some((mesh, job)) {

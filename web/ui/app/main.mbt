@@ -38,7 +38,12 @@ fn follow_splitter(send : (Msg) -> Unit) -> Unit {
   splitter.on_horizontal_drag(
     () => from.val = panel.box_width(),
     right => page.set_style("--panel-width", "\{@logic.panel_width(from.val + right)}px"),
-    (right, _) => send(PanelWidth(from.val + right)),
+    (right, _) => {
+      // the width let go at, on the page even when the state keeps the
+      // one it had (the page draws nothing new then)
+      page.set_style("--panel-width", "\{@logic.panel_width(from.val + right)}px")
+      send(PanelWidth(from.val + right))
+    },
   )
   splitter.on("dblclick", () => send(PanelWidth(@logic.panel_default)))
   splitter.on_key(key => match key {

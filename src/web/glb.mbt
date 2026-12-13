@@ -92,10 +92,12 @@ fn glb(mesh : Mesh, paint : String) -> Bytes {
   let lo = [1.0e300, 1.0e300, 1.0e300]
   let hi = [-1.0e300, -1.0e300, -1.0e300]
   for i in 0..<mesh.vertices.length() {
-    let x = mesh.vertices[i]
+    // the bounds of what is written: the coordinates as 32-bit floats
+    let f = Float::from_double(mesh.vertices[i])
+    let x = f.to_double()
     lo[i % 3] = lo[i % 3].min(x)
     hi[i % 3] = hi[i % 3].max(x)
-    bin.write_float_le(Float::from_double(x))
+    bin.write_float_le(f)
   }
   for x in normals {
     bin.write_float_le(Float::from_double(x))

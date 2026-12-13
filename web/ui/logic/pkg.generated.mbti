@@ -12,6 +12,8 @@ pub fn format_hash(Int32, Array[Double]) -> String
 
 pub fn fuzzy_score(String, String) -> Int32?
 
+pub fn hex_rgb(String) -> Int32?
+
 pub fn highlight(String) -> Array[(Token, String)]
 
 pub let history_limit : Int32

@@ -158,3 +158,62 @@ test "a draft (a slider being dragged) is meshed coarser" {
     assert_true(draft.groups.length() == full.groups.length())
   }
 }
+
+///|
+test "the glTF positions' bounds are those of the 32-bit floats written" {
+  // the spring's coordinates are rarely exact as 32-bit floats
+  let mesh = show(model_parts(1, @spec.models[1].defaults()), 0.35)
+  let file = glb(mesh, "#c9a227")
+  let u32 = (at : Int) => file[at].to_int() |
+    (file[at + 1].to_int() << 8) |
+    (file[at + 2].to_int() << 16) |
+    (file[at + 3].to_int() << 24)
+  let json_length = u32(12)
+  let doc = @json.parse(@utf8.decode(file[20:20 + json_length]))
+  guard doc is Object(top) &&
+    top.get("accessors") is Some(Array(accessors)) &&
+    accessors[0] is Object(position) &&
+    position.get("min") is Some(Array(min)) &&
+    position.get("max") is Some(Array(max)) else {
+    fail("no position bounds")
+  }
+  // the floats in the binary chunk, as the reader sees them
+  let bin = 20 + json_length + 8
+  let lo = [1.0e300, 1.0e300, 1.0e300]
+  let hi = [-1.0e300, -1.0e300, -1.0e300]
+  for i in 0..<mesh.vertices.length() {
+    let bits = u32(bin + 4 * i).reinterpret_as_uint()
+    let x = Float::reinterpret_from_uint(bits).to_double()
+    lo[i % 3] = lo[i % 3].min(x)
+    hi[i % 3] = hi[i % 3].max(x)
+  }
+  for k in 0..<3 {
+    guard min[k] is Number(a, ..) && max[k] is Number(b, ..) else { fail("not numbers") }
+    assert_eq(a, lo[k])
+    assert_eq(b, hi[k])
+  }
+}
+
+///|
+test "a glTF export takes the swatch picked, or the model's colour" {
+  assert_eq(paint_of(@spec.models[0], -1), @spec.models[0].color)
+  assert_eq(paint_of(@spec.models[0], 0x2f5fd0), "#2f5fd0")
+  assert_eq(paint_of(@spec.models[0], 0x00000a), "#00000a")
+}
+
+///|
+test "a draft left on show is meshed again in full for glTF" {
+  let params = @spec.models[1].defaults()
+  rebuild(1, params, draft=true)
+  guard current.val is Some(last) else { fail("nothing built") }
+  assert_true(last.draft)
+  let full = show(model_parts(1, params), 0.35, send=false)
+  let exported = export_mesh(last)
+  assert_eq(exported.triangles.length(), full.triangles.length())
+  assert_true(last.mesh.triangles.length() < full.triangles.length())
+  // a full build is exported as it is
+  rebuild(1, params)
+  guard current.val is Some(last) else { fail("nothing built") }
+  assert_true(!last.draft)
+  assert_true(physical_equal(export_mesh(last), last.mesh))
+}

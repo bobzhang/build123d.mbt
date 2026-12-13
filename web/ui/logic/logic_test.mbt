@@ -272,3 +272,38 @@ test "other words find a command too, but its own words come first" {
   assert_eq(@logic.rank("spr", texts, also~), [])
   assert_eq(@logic.rank("len", texts, also~), [0])
 }
+
+///|
+test "a word start ahead is passed over when the rest wouldn't fit after it" {
+  // "s" could start "spring", but then "et" has nowhere to go
+  assert_true(@logic.fuzzy_score("set", "Reset spring") is Some(_))
+  assert_true(@logic.fuzzy_score("eset", "Reset elbow") is Some(_))
+  assert_true(@logic.fuzzy_score("rn", "Turn X-ray off") is Some(_))
+  // and it is still taken when it fits
+  assert_eq(@logic.rank("spr", ["Reset spring", "Spring"]).length(), 2)
+}
+
+///|
+test "links naming an unknown model or holding words get the defaults" {
+  let plate = [60.0, 40, 10, 5, 1.5, 8, 10]
+  assert_eq(@logic.parse_hash("#unknown/10,20,30,40,50,60,70"), (0, plate))
+  // nothing shifts into the wrong slot
+  assert_eq(@logic.parse_hash("#gear/24,bad,2,12,20,6,1"), (2, [24.0, 2, 12, 20, 6, 1]))
+  assert_eq(@logic.parse_hash("#gear/30,bad,2,12,20,6"), (2, [24.0, 2, 12, 20, 6, 1]))
+  assert_eq(@logic.parse_hash("#plate/100%"), (0, plate))
+}
+
+///|
+test "huge numbers are written without overflowing" {
+  assert_eq(@logic.parse_number(@logic.fmt_value(-1.0e20)), Some(-1.0e20))
+  assert_eq(@logic.parse_number(@logic.fmt_value(9.0e15)), Some(9.0e15))
+  assert_eq(@logic.fmt_value(123456789012.5), "123456789012.5")
+}
+
+///|
+test "colours for the worker" {
+  assert_eq(@logic.hex_rgb("#2f5fd0"), Some(0x2f5fd0))
+  assert_eq(@logic.hex_rgb("#D4AF37"), Some(0xd4af37))
+  assert_eq(@logic.hex_rgb("model"), None)
+  assert_eq(@logic.hex_rgb("#12345g"), None)
+}

@@ -79,7 +79,7 @@ pub fn Mesh::stats(Self) -> Array[Double]
 #external
 pub type Worker
 pub fn Worker::build(Self, Int32, Int32, Array[Double], draft? : Bool) -> Unit
-pub fn Worker::export_file(Self, Int32) -> Unit
+pub fn Worker::export_file(Self, Int32, paint? : Int32) -> Unit
 pub fn Worker::start(WorkerEvents) -> Self
 
 pub(all) struct WorkerEvents {

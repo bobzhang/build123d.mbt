@@ -12,11 +12,12 @@ pub fn fuzzy_score(query : String, text : String) -> Int? {
   let mut score = 0
   let mut at = 0 // the next letter of the text to look at
   let mut previous = -2 // the letter matched before
-  for c in q {
+  for k, c in q {
     let mut found = -1
-    // prefer an occurrence that starts a word, if one is ahead
+    // prefer an occurrence that starts a word, if one is ahead and the
+    // rest of the query still fits after it
     for i in at..<t.length() {
-      if t[i] == c && word_start(raw, i) {
+      if t[i] == c && word_start(raw, i) && fits(q, k + 1, t, i + 1) {
         found = i
         break
       }
@@ -51,6 +52,19 @@ pub fn fuzzy_score(query : String, text : String) -> Int? {
     at = found + 1
   }
   Some(score)
+}
+
+///|
+/// Whether the query's letters from `k` on appear in order in the text
+/// from `i` on.
+fn fits(q : Array[Char], k : Int, t : Array[Char], i : Int) -> Bool {
+  let mut k = k
+  for j in i..<t.length() {
+    if k < q.length() && t[j] == q[k] {
+      k += 1
+    }
+  }
+  k == q.length()
 }
 
 ///|

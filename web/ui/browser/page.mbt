@@ -1,7 +1,8 @@
 ///|
-/// The location's hash, with its #.
+/// The location's hash, with its #, decoded (as it is when it can't be:
+/// a stray %).
 pub extern "js" fn get_hash() -> String =
-  #|() => decodeURIComponent(location.hash)
+  #|() => { try { return decodeURIComponent(location.hash); } catch { return location.hash; } }
 
 ///|
 /// Change the hash without adding to the browser's history.

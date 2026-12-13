@@ -383,6 +383,8 @@ fn Viewer::look_along(self : Viewer, dir : @logic.V3) -> Unit {
     10000.0,
   )
   self.fit()
+  // the axes and the view's name follow even with nothing to frame yet
+  self.dirty = true
 }
 
 ///|

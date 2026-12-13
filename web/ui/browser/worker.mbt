@@ -91,9 +91,16 @@ pub fn Worker::build(
 }
 
 ///|
-/// Export the last part built: 0 = STEP, 1 = STL, 2 = glTF.
-pub extern "js" fn Worker::export_file(self : Worker, kind : Int) -> Unit =
-  #|(w, kind) => w.postMessage({ type: "export", kind })
+/// Export the last part built: 0 = STEP, 1 = STL, 2 = glTF, painted
+/// `paint` (0xRRGGBB; the model's own colour when left out). The file
+/// comes back named after the model.
+pub fn Worker::export_file(self : Worker, kind : Int, paint? : Int = -1) -> Unit {
+  post_export(self, kind, paint)
+}
+
+///|
+extern "js" fn post_export(w : Worker, kind : Int, paint : Int) -> Unit =
+  #|(w, kind, paint) => w.postMessage({ type: "export", kind, paint })
 
 ///|
 /// The mesh's measures: volume, area, faces, edges, vertices, size x, y,

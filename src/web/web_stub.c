@@ -18,7 +18,7 @@
 
 typedef void (*rebuild_fn)(int32_t, int32_t, double, double, double, double, double, double,
                            double, double);
-typedef void (*export_fn)(int32_t);
+typedef void (*export_fn)(int32_t, int32_t);
 
 static rebuild_fn g_rebuild;
 static export_fn g_export;
@@ -35,8 +35,10 @@ EMSCRIPTEN_KEEPALIVE void web_rebuild(int32_t index, int32_t draft, double a, do
   if (g_rebuild) g_rebuild(index, draft, a, b, c, d, e, f, g, h);
 }
 
-EMSCRIPTEN_KEEPALIVE void web_export(int32_t kind) {
-  if (g_export) g_export(kind);
+// Export the last part as `kind`; `rgb` (0xRRGGBB) paints a glTF export, or
+// the model's own colour when negative.
+EMSCRIPTEN_KEEPALIVE void web_export(int32_t kind, int32_t rgb) {
+  if (g_export) g_export(kind, rgb);
 }
 
 // The arrays are borrowed from MoonBit; the page copies them.

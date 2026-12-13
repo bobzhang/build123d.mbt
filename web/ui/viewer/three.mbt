@@ -39,8 +39,9 @@ extern "js" fn load_three(done : (Three) -> Unit, failed : (String) -> Unit) -> 
   #|  import("three"),
   #|  import("three/addons/controls/OrbitControls.js"),
   #|  import("three/addons/environments/RoomEnvironment.js"),
-  #|]).then(([T, O, R]) => done({ ...T, OrbitControls: O.OrbitControls, RoomEnvironment: R.RoomEnvironment }),
-  #|  (e) => failed(String(e?.message ?? e)))
+  #|]).then(([T, O, R]) => done({ ...T, OrbitControls: O.OrbitControls, RoomEnvironment: R.RoomEnvironment }))
+  #|  // a failure to load, or to start (no WebGL, say)
+  #|  .catch((e) => failed(String(e?.message ?? e)))
 
 ///|
 extern "js" fn make_renderer(t : Three, parent : @browser.Element) -> Renderer =
@@ -59,7 +60,10 @@ extern "js" fn make_renderer(t : Three, parent : @browser.Element) -> Renderer =
 extern "js" fn make_scene(t : Three, r : Renderer) -> Scene =
   #|(T, r) => {
   #|  const s = new T.Scene();
-  #|  s.environment = new T.PMREMGenerator(r).fromScene(new T.RoomEnvironment(), 0.04).texture;
+  #|  const pmrem = new T.PMREMGenerator(r), room = new T.RoomEnvironment();
+  #|  s.environment = pmrem.fromScene(room, 0.04).texture;
+  #|  room.dispose();
+  #|  pmrem.dispose();
   #|  s.add(new T.HemisphereLight(0xffffff, 0x9098a0, 0.5));
   #|  return s;
   #|}

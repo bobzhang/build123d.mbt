@@ -5,6 +5,10 @@ pub fn fmt_value(x : Double) -> String {
   if x.is_nan() || x.is_inf() {
     return "0"
   }
+  // too large for thousandths in 64 bits (and for any slider): as it is
+  if x.abs() >= 1.0e15 {
+    return x.to_string()
+  }
   let n = (x * 1000.0).round().to_int64()
   let negative = n < 0L
   let n = n.abs()
@@ -35,4 +39,21 @@ pub fn parse_number(text : StringView) -> Double? {
   } else {
     Some(x)
   }
+}
+
+///|
+/// A colour written #rrggbb as 0xRRGGBB, or None when it isn't one.
+pub fn hex_rgb(colour : String) -> Int? {
+  guard colour.length() == 7 && colour.has_prefix("#") else { return None }
+  let mut rgb = 0
+  for c in colour.exact_view(start=1) {
+    let d = match c {
+      '0'..='9' => c.to_int() - '0'.to_int()
+      'a'..='f' => c.to_int() - 'a'.to_int() + 10
+      'A'..='F' => c.to_int() - 'A'.to_int() + 10
+      _ => return None
+    }
+    rgb = rgb * 16 + d
+  }
+  Some(rgb)
 }

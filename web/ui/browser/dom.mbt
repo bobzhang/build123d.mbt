@@ -106,7 +106,8 @@ extern "js" fn drag_events(
   #|  const at = (ev) => horizontal ? -ev.clientX : ev.clientY;
   #|  let id = null, p0 = 0, moved = false, trail = [];
   #|  e.addEventListener("pointerdown", (ev) => {
-  #|    if (ev.button !== 0) return;
+  #|    // one pointer at a time: a second finger doesn't take the drag over
+  #|    if (ev.button !== 0 || id !== null) return;
   #|    ev.preventDefault(); // no text selection while dragging
   #|    id = ev.pointerId; p0 = at(ev); moved = false;
   #|    trail = [[ev.timeStamp, p0]];
@@ -133,6 +134,7 @@ extern "js" fn drag_events(
   #|  };
   #|  e.addEventListener("pointerup", finish);
   #|  e.addEventListener("pointercancel", finish);
+  #|  e.addEventListener("lostpointercapture", finish);
   #|}
 
 ///|
