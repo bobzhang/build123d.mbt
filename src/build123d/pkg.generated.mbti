@@ -16,6 +16,7 @@ pub fn[A : Placement, B : Placement] times(A, B) -> @geometry.Location
 pub struct Bezier {
   // private fields
 }
+pub fn[P : VectorLike] Bezier::Bezier(Array[P], weights? : Array[Double]) -> Self raise
 pub fn Bezier::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn Bezier::area(Self) -> Double
 pub fn Bezier::as_edge(Self) -> @topology.Edge
@@ -188,6 +189,7 @@ pub impl Show for Box
 pub struct CenterArc {
   // private fields
 }
+pub fn[P : VectorLike] CenterArc::CenterArc(P, Double, Double, Double) -> Self raise
 pub fn CenterArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn CenterArc::area(Self) -> Double
 pub fn CenterArc::as_edge(Self) -> @topology.Edge
@@ -856,6 +858,7 @@ pub impl Show for Ellipse
 pub struct EllipticalCenterArc {
   // private fields
 }
+pub fn[P : VectorLike] EllipticalCenterArc::EllipticalCenterArc(P, Double, Double, start_angle? : Double, arc_size? : Double, rotation? : Double) -> Self raise
 pub fn EllipticalCenterArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn EllipticalCenterArc::area(Self) -> Double
 pub fn EllipticalCenterArc::as_edge(Self) -> @topology.Edge
@@ -943,6 +946,7 @@ pub impl Show for EllipticalCenterArc
 pub struct Helix {
   // private fields
 }
+pub fn Helix::Helix(Double, Double, Double, center? : @geometry.Vector, direction? : @geometry.Vector, cone_angle? : Double, lefthand? : Bool) -> Self raise
 pub fn Helix::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn Helix::area(Self) -> Double
 pub fn Helix::as_edge(Self) -> @topology.Edge
@@ -1115,6 +1119,7 @@ pub impl Show for Hole
 pub struct JernArc {
   // private fields
 }
+pub fn[P : VectorLike, T : VectorLike] JernArc::JernArc(P, T, Double, Double) -> Self raise
 pub fn JernArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn JernArc::area(Self) -> Double
 pub fn JernArc::as_edge(Self) -> @topology.Edge
@@ -1202,6 +1207,7 @@ pub impl Show for JernArc
 pub struct Line {
   // private fields
 }
+pub fn[P : VectorLike] Line::Line(P, P) -> Self raise
 pub fn Line::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn Line::area(Self) -> Double
 pub fn Line::as_edge(Self) -> @topology.Edge
@@ -1376,6 +1382,7 @@ pub impl Sub for Part
 pub struct PolarLine {
   // private fields
 }
+pub fn[P : VectorLike] PolarLine::PolarLine(P, Double, angle? : Double, direction? : @geometry.Vector, length_mode? : @enums.LengthMode) -> Self raise
 pub fn PolarLine::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn PolarLine::area(Self) -> Double
 pub fn PolarLine::as_edge(Self) -> @topology.Edge
@@ -1543,6 +1550,7 @@ pub impl Show for Polygon
 pub struct Polyline {
   // private fields
 }
+pub fn[P : VectorLike] Polyline::Polyline(Array[P], close? : Bool) -> Self raise
 pub fn Polyline::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn Polyline::area(Self) -> Double
 pub fn Polyline::as_shape(Self) -> @topology.Shape
@@ -1640,6 +1648,7 @@ pub impl Show for Pos
 pub struct RadiusArc {
   // private fields
 }
+pub fn[P : VectorLike] RadiusArc::RadiusArc(P, P, Double, short_sagitta? : Bool) -> Self raise
 pub fn RadiusArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn RadiusArc::area(Self) -> Double
 pub fn RadiusArc::as_edge(Self) -> @topology.Edge
@@ -1896,6 +1905,7 @@ pub impl Show for Rot
 pub struct SagittaArc {
   // private fields
 }
+pub fn[P : VectorLike] SagittaArc::SagittaArc(P, P, Double) -> Self raise
 pub fn SagittaArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn SagittaArc::area(Self) -> Double
 pub fn SagittaArc::as_edge(Self) -> @topology.Edge
@@ -2545,6 +2555,7 @@ pub impl Show for Sphere
 pub struct Spline {
   // private fields
 }
+pub fn[P : VectorLike] Spline::Spline(Array[P], tangents? : Array[@geometry.Vector], tangent_scalars? : Array[Double], periodic? : Bool) -> Self raise
 pub fn Spline::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn Spline::area(Self) -> Double
 pub fn Spline::as_edge(Self) -> @topology.Edge
@@ -2712,6 +2723,7 @@ pub impl Show for Superellipse
 pub struct TangentArc {
   // private fields
 }
+pub fn[P : VectorLike, T : VectorLike] TangentArc::TangentArc(P, P, tangent~ : T, tangent_from_first? : Bool) -> Self raise
 pub fn TangentArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn TangentArc::area(Self) -> Double
 pub fn TangentArc::as_edge(Self) -> @topology.Edge
@@ -2799,6 +2811,7 @@ pub impl Show for TangentArc
 pub struct ThreePointArc {
   // private fields
 }
+pub fn[P : VectorLike] ThreePointArc::ThreePointArc(P, P, P) -> Self raise
 pub fn ThreePointArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn ThreePointArc::area(Self) -> Double
 pub fn ThreePointArc::as_edge(Self) -> @topology.Edge

@@ -6,6 +6,7 @@ import {
 }
 
 import {
+  "bobzhang/build123d/topology",
   "bobzhang/build123d/geometry",
   "moonbitlang/core/math",
 } for "test"

@@ -51,6 +51,22 @@ pub(all) enum GeomType {
 }
 pub impl Show for GeomType
 
+#derive(Eq, Hash, Show)
+pub(all) enum LengthMode {
+  Diagonal
+  Horizontal
+  Vertical
+}
+
+#derive(Eq, Hash, Show)
+pub(all) enum Mode {
+  Add
+  Subtract
+  Intersect
+  Replace
+  Private
+}
+
 #derive(Eq, Hash)
 pub(all) enum PositionMode {
   Length
@@ -90,6 +106,13 @@ pub fn RotationOrder::index(Self) -> Int32
 pub fn RotationOrder::is_intrinsic(Self) -> Bool
 pub impl Show for RotationOrder
 
+#derive(Eq, Hash, Show)
+pub(all) enum Select {
+  All
+  Last
+  New
+}
+
 #derive(Eq, Hash)
 pub(all) enum SweepFrame {
   Corrected
@@ -105,6 +128,14 @@ pub(all) enum Transition {
   Transformed
 }
 pub impl Show for Transition
+
+#derive(Eq, Hash, Show)
+pub(all) enum Until {
+  Next
+  Last
+  Previous
+  First
+}
 
 // Type aliases
 
