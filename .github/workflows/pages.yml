@@ -1,10 +1,12 @@
 # Build the browser demo (src/web + web/) with Emscripten and publish it to
-# GitHub Pages. OpenCascade's wasm build is cached between runs.
+# GitHub Pages. OpenCascade's wasm build is cached between runs. Pull
+# requests build the site without deploying it.
 name: Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -13,7 +15,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -56,11 +58,13 @@ jobs:
           moon version
           web/build.sh
 
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _build/site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

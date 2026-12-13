@@ -1,0 +1,53 @@
+# Native build and tests on every pull request and on main: the C++ shim
+# against Homebrew's OpenCascade, the generated files, and the test suite.
+# (The wasm build and the site are checked by the Pages workflow.)
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+          # the *.mbtx scripts import moonbitlang/x and async from the registry
+          "$HOME/.moon/bin/moon" update
+
+      - name: Install OpenCascade
+        run: brew install opencascade
+
+      - name: Generated files are up to date
+        run: |
+          moon version
+          moon run tools/gen_ffi.mbtx
+          moon run tools/gen_extends.mbtx
+          moon run tools/gen_objects.mbtx
+          git diff --exit-code
+
+      - name: Build the C++ shim
+        run: moon run --target native shim/build.mbtx
+
+      - name: Check
+        run: |
+          moon check --target native
+          moon info --target native
+          git diff --exit-code
+
+      - name: Test
+        run: moon test --target native
