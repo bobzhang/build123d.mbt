@@ -1,13 +1,1266 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "bobzhang/bd_materials/bd_materials"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
-pub fn module_name() -> String
+pub fn abs_(grade? : ABS, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn abs_materials() -> Array[(ABS, Material)]
+
+pub fn all_finishes() -> Array[Finish]
+
+pub fn all_glasses() -> Array[Material]
+
+pub fn all_materials() -> Array[Material]
+
+pub fn all_metals() -> Array[Material]
+
+pub fn all_papers() -> Array[Material]
+
+pub fn all_plastics() -> Array[Material]
+
+pub fn all_resins() -> Array[Material]
+
+pub fn all_textiles() -> Array[Material]
+
+pub fn all_woods() -> Array[Material]
+
+pub fn alloy_steel(grade? : AlloySteel, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn alloy_steel_materials() -> Array[(AlloySteel, Material)]
+
+pub fn alu_materials() -> Array[(Alu, Material)]
+
+pub fn aluminum(grade? : Alu, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn american_cherry(finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn anodize(&IntoColor) -> AppliedFinish
+
+pub fn as_range(&RangeInput?) -> Range?
+
+pub fn asa(grade? : Asa, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn asa_materials() -> Array[(Asa, Material)]
+
+pub fn ash(finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub let authored_layer_height_mm : Double
+
+pub let authored_line_width_mm : Double
+
+pub let authored_skin_rotation : Double
+
+pub fn bead_blast(scale? : (Double, Double)) -> AppliedFinish
+
+pub fn beech(finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn birch(finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn black_oxide() -> AppliedFinish
+
+pub fn borosilicate(grade? : Borosilicate, color? : &IntoColor, thickness_mm? : Double, opacity? : Double, roughness? : Double, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn borosilicate_materials() -> Array[(Borosilicate, Material)]
+
+pub fn brass(grade? : Brass, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn brass_materials() -> Array[(Brass, Material)]
+
+pub fn bronze(grade? : Bronze, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn bronze_materials() -> Array[(Bronze, Material)]
+
+pub fn brushed(scale? : (Double, Double), rotation? : Double) -> AppliedFinish
+
+pub fn bundled(String, String, color? : RgbSpec, thickness? : Double) -> PbrProperties? raise MaterialError
+
+pub fn bundled_names() -> Array[(String, String)]
+
+pub fn canonical_name(&MaterialLike) -> String raise MaterialError
+
+pub fn cardboard(grade? : Cardboard, finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn cardboard_materials() -> Array[(Cardboard, Material)]
+
+pub fn cast() -> AppliedProcess
+
+pub fn castable(grade? : Castable, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn castable_materials() -> Array[(Castable, Material)]
+
+pub fn ceramic(grade? : Ceramic, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn ceramic_materials() -> Array[(Ceramic, Material)]
+
+pub fn cfrp(grade? : CFRP, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn cfrp_materials() -> Array[(CFRP, Material)]
+
+pub fn chem_film() -> AppliedFinish
+
+pub fn chemical_finish(Chemical) -> Finish
+
+pub fn chrome() -> AppliedFinish
+
+pub fn coating_finish(Coating) -> Finish
+
+pub fn conductive_oxidation() -> AppliedFinish
+
+pub fn copper(grade? : Copper, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn copper_materials() -> Array[(Copper, Material)]
+
+pub fn custom_glass(String, Double, family? : String, transparent? : Bool, tensile_strength? : &RangeInput, modulus_of_elasticity? : &RangeInput, shear_modulus? : &RangeInput, poisson_ratio? : &RangeInput, hardness? : &RangeInput, hardness_scale? : String, glass_transition_temperature? : &RangeInput, melting_temperature? : &RangeInput, max_service_temp? : &RangeInput, specific_heat_capacity? : &RangeInput, thermal_conductivity? : &RangeInput, thermal_expansion? : &RangeInput, color? : &IntoColor, thickness_mm? : Double, opacity? : Double, roughness? : Double, finish? : &IntoFinish, process? : &IntoProcess, pbr? : PbrProperties) -> FinishedMaterial raise MaterialError
+
+pub fn custom_metal(String, Double, family? : String, transparent? : Bool, tensile_strength? : &RangeInput, yield_strength? : &RangeInput, shear_strength? : &RangeInput, modulus_of_elasticity? : &RangeInput, shear_modulus? : &RangeInput, poisson_ratio? : &RangeInput, hardness? : &RangeInput, hardness_scale? : String, max_service_temp? : &RangeInput, melting_temperature? : &RangeInput, specific_heat_capacity? : &RangeInput, thermal_conductivity? : &RangeInput, thermal_expansion? : &RangeInput, finish? : &IntoFinish, process? : &IntoProcess, pbr? : PbrProperties) -> FinishedMaterial raise MaterialError
+
+pub fn custom_paper(String, Double, family? : String, transparent? : Bool, areal_density? : &RangeInput, thickness? : &RangeInput, tensile_strength? : &RangeInput, thermal_conductivity? : &RangeInput, specific_heat_capacity? : &RangeInput, color? : &IntoColor, scale? : (Double, Double), rotation? : Double, finish? : &IntoFinish, process? : &IntoProcess, pbr? : PbrProperties) -> FinishedMaterial raise MaterialError
+
+pub fn custom_plastic(String, Double, family? : String, transparent? : Bool, tensile_strength? : &RangeInput, yield_strength? : &RangeInput, shear_strength? : &RangeInput, modulus_of_elasticity? : &RangeInput, shear_modulus? : &RangeInput, poisson_ratio? : &RangeInput, elongation_at_break? : &RangeInput, hardness? : &RangeInput, hardness_scale? : String, glass_transition_temperature? : &RangeInput, heat_deflection_temperature? : &RangeInput, max_service_temp? : &RangeInput, specific_heat_capacity? : &RangeInput, thermal_conductivity? : &RangeInput, thermal_expansion? : &RangeInput, color? : &IntoColor, thickness_mm? : Double, opacity? : Double, roughness? : Double, finish? : &IntoFinish, process? : &IntoProcess, pbr? : PbrProperties) -> FinishedMaterial raise MaterialError
+
+pub fn custom_resin(String, Double, family? : String, transparent? : Bool, tensile_strength? : &RangeInput, yield_strength? : &RangeInput, shear_strength? : &RangeInput, modulus_of_elasticity? : &RangeInput, shear_modulus? : &RangeInput, poisson_ratio? : &RangeInput, elongation_at_break? : &RangeInput, hardness? : &RangeInput, hardness_scale? : String, glass_transition_temperature? : &RangeInput, heat_deflection_temperature? : &RangeInput, max_service_temp? : &RangeInput, specific_heat_capacity? : &RangeInput, thermal_conductivity? : &RangeInput, thermal_expansion? : &RangeInput, color? : &IntoColor, thickness_mm? : Double, opacity? : Double, roughness? : Double, finish? : &IntoFinish, process? : &IntoProcess, pbr? : PbrProperties) -> FinishedMaterial raise MaterialError
+
+pub fn custom_textile(String, Double, family? : String, transparent? : Bool, areal_density? : &RangeInput, thickness? : &RangeInput, tensile_strength? : &RangeInput, thermal_conductivity? : &RangeInput, specific_heat_capacity? : &RangeInput, color? : &IntoColor, scale? : (Double, Double), rotation? : Double, finish? : &IntoFinish, process? : &IntoProcess, pbr? : PbrProperties) -> FinishedMaterial raise MaterialError
+
+pub fn custom_wood(String, Double, family? : String, transparent? : Bool, modulus_of_elasticity? : &RangeInput, modulus_of_rupture? : &RangeInput, compressive_strength_parallel? : &RangeInput, janka_hardness? : &RangeInput, specific_heat_capacity? : &RangeInput, thermal_conductivity? : &RangeInput, scale? : (Double, Double), rotation? : Double, finish? : &IntoFinish, process? : &IntoProcess, pbr? : PbrProperties) -> FinishedMaterial raise MaterialError
+
+pub fn dye(&IntoColor) -> AppliedFinish
+
+pub fn electrophoresis(color? : &IntoColor) -> AppliedFinish
+
+pub fn electropolish() -> AppliedFinish
+
+pub fn engineered_wood(grade? : EngineeredWood, finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn engineered_wood_materials() -> Array[(EngineeredWood, Material)]
+
+pub fn esd(grade? : Esd, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn esd_materials() -> Array[(Esd, Material)]
+
+pub fn etch() -> AppliedFinish
+
+pub fn factory(String) -> Factory raise MaterialError
+
+pub fn fdm(layer_height_mm? : Double, rotation? : Double, mm_per_uv? : Double) -> AppliedProcess
+
+pub fn fdm_skin(line_width_mm? : Double, rotation? : Double) -> AppliedProcess
+
+pub fn felt(grade? : Felt, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn felt_materials() -> Array[(Felt, Material)]
+
+pub let ferrous : Array[String]
+
+pub fn fine_sanding(scale? : (Double, Double)) -> AppliedFinish
+
+pub fn flexible(grade? : Flexible, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn flexible_materials() -> Array[(Flexible, Material)]
+
+pub fn foamboard(grade? : Foamboard, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn foamboard_materials() -> Array[(Foamboard, Material)]
+
+pub fn fr4(grade? : FR4, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn fr4_materials() -> Array[(FR4, Material)]
+
+pub fn get_pbr_properties(Material, finish? : FinishSpec, process? : AppliedProcess, color? : ColorInput, thickness_mm? : Double, opacity? : Double, roughness? : Double, scale? : (Double, Double), rotation? : Double, pbr? : PbrProperties) -> PbrProperties raise MaterialError
+
+pub fn gold(grade? : Gold, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn gold_materials() -> Array[(Gold, Material)]
+
+pub fn gold_plate() -> AppliedFinish
+
+pub fn hardwood(grade? : Hardwood, finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn hardwood_materials() -> Array[(Hardwood, Material)]
+
+pub fn high_temp(grade? : HighTemp, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn high_temp_materials() -> Array[(HighTemp, Material)]
+
+pub fn laser_engrave() -> AppliedFinish
+
+pub fn leather(grade? : Leather, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn leather_materials() -> Array[(Leather, Material)]
+
+pub fn linear_to_srgb(Double) -> Double
+
+pub fn machined() -> AppliedProcess
+
+pub fn magnesium(grade? : Magnesium, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn magnesium_materials() -> Array[(Magnesium, Material)]
+
+pub fn maple(finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn marking_finish(Marking) -> Finish
+
+pub fn material_names() -> Array[String]
+
+pub fn mdf(finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn mechanical_finish(Mechanical) -> Finish
+
+pub let mechanical_property_units : Array[(String, String)]
+
+pub fn metal_plating_finish(MetalPlating) -> Finish
+
+pub fn mild_steel(grade? : MildSteel, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn mild_steel_materials() -> Array[(MildSteel, Material)]
+
+pub fn mjf(scale? : (Double, Double)) -> AppliedProcess
+
+pub fn molded() -> AppliedProcess
+
+pub fn nickel_plate() -> AppliedFinish
+
+pub fn normalize_color(ColorInput?) -> RgbSpec?
+
+pub fn not_suitable() -> Range
+
+pub fn nylon(grade? : Nylon, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn nylon_materials() -> Array[(Nylon, Material)]
+
+pub fn oak(finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn osb(finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn paper(grade? : Paper, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn paper_materials() -> Array[(Paper, Material)]
+
+pub fn passivate() -> AppliedFinish
+
+pub fn pc(grade? : PC, color? : &IntoColor, thickness_mm? : Double, opacity? : Double, roughness? : Double, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn pc_materials() -> Array[(PC, Material)]
+
+pub fn pe(grade? : PE, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn pe_materials() -> Array[(PE, Material)]
+
+pub fn peek(grade? : Peek, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn peek_materials() -> Array[(Peek, Material)]
+
+pub fn petg(grade? : PETG, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn petg_materials() -> Array[(PETG, Material)]
+
+pub fn phenolic(grade? : Phenolic, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn phenolic_materials() -> Array[(Phenolic, Material)]
+
+pub fn pickle() -> AppliedFinish
+
+pub fn pine(finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn pla(grade? : PLA, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn pla_materials() -> Array[(PLA, Material)]
+
+pub fn pmma(grade? : PMMA, color? : &IntoColor, thickness_mm? : Double, opacity? : Double, roughness? : Double, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn pmma_materials() -> Array[(PMMA, Material)]
+
+pub fn pom(grade? : POM, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn pom_materials() -> Array[(POM, Material)]
+
+pub fn powder_coat(&IntoColor, sheen? : Sheen) -> AppliedFinish
+
+pub fn pp(grade? : PP, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn pp_materials() -> Array[(PP, Material)]
+
+pub fn pps(grade? : PPS, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn pps_materials() -> Array[(PPS, Material)]
+
+pub fn property_unit(String) -> String?
+
+pub fn ptfe(grade? : PTFE, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn ptfe_materials() -> Array[(PTFE, Material)]
+
+pub fn pvd(color? : &IntoColor) -> AppliedFinish
+
+pub fn resolve(&IntoFinishedMaterial) -> FinishedMaterial raise MaterialError
+
+pub fn rubber(grade? : Rubber, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn rubber_materials() -> Array[(Rubber, Material)]
+
+pub fn silkscreen(color? : &IntoColor) -> AppliedFinish
+
+pub fn silver(grade? : Silver, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn silver_materials() -> Array[(Silver, Material)]
+
+pub fn silver_plate() -> AppliedFinish
+
+pub fn slm(scale? : (Double, Double)) -> AppliedProcess
+
+pub fn sls(scale? : (Double, Double)) -> AppliedProcess
+
+pub fn smooth_machining() -> AppliedFinish
+
+pub fn soda_lime(grade? : SodaLime, color? : &IntoColor, thickness_mm? : Double, opacity? : Double, roughness? : Double, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn soda_lime_materials() -> Array[(SodaLime, Material)]
+
+pub fn softwood(grade? : Softwood, finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn softwood_materials() -> Array[(Softwood, Material)]
+
+pub fn spray_paint(&IntoColor, sheen? : Sheen) -> AppliedFinish
+
+pub fn spring_steel(grade? : SpringSteel, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn spring_steel_materials() -> Array[(SpringSteel, Material)]
+
+pub fn spruce(finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn srgb_to_linear(Double) -> Double
+
+pub fn stainless(grade? : Stainless, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn stainless_materials() -> Array[(Stainless, Material)]
+
+pub fn standard(grade? : Standard, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn standard_materials() -> Array[(Standard, Material)]
+
+pub let thermal_property_units : Array[(String, String)]
+
+pub fn tin_plate() -> AppliedFinish
+
+pub fn titanium(grade? : Titanium, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn titanium_materials() -> Array[(Titanium, Material)]
+
+pub fn tool_steel(grade? : ToolSteel, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn tool_steel_materials() -> Array[(ToolSteel, Material)]
+
+pub fn tough(grade? : Tough, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn tough_materials() -> Array[(Tough, Material)]
+
+pub fn tpu(grade? : TPU, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn tpu_materials() -> Array[(TPU, Material)]
+
+pub fn transparent(grade? : Transparent, color? : &IntoColor, thickness_mm? : Double, opacity? : Double, roughness? : Double, finish? : &IntoFinish, process? : &IntoProcess, density? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn transparent_materials() -> Array[(Transparent, Material)]
+
+pub fn typical_finishes(&MaterialLike) -> Array[Finish]
+
+pub fn typical_materials(&FinishRef) -> Array[Material]
+
+pub fn typical_substrates() -> Array[(FinishKey, Array[String])]
+
+pub fn vacuum_plating(&IntoColor, sheen? : Sheen) -> AppliedFinish
+
+pub fn vat() -> AppliedProcess
+
+pub fn walnut(finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn with_density(Material, Double?) -> Material
+
+pub fn woven(grade? : Woven, color? : &IntoColor, finish? : &IntoFinish, process? : &IntoProcess, density? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+pub fn woven_materials() -> Array[(Woven, Material)]
+
+pub fn wrought() -> AppliedProcess
+
+pub fn zinc_plate(color? : &IntoColor) -> AppliedFinish
 
 // Errors
+#derive(@debug.Debug)
+pub(all) suberror MaterialError {
+  ValueError(String)
+  TypeError(String)
+}
+pub impl Show for MaterialError
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ABS {
+  GENERIC
+  FLAME_RETARDANT
+}
+pub fn ABS::all() -> Array[Self]
+pub fn ABS::material(Self) -> Material
+pub fn ABS::name(Self) -> String
+pub impl Show for ABS
+
+#derive(Eq, @debug.Debug)
+pub(all) enum AlloySteel {
+  G4140_QUENCHED_TEMPERED
+  G4340_QUENCHED_TEMPERED
+  G1215_COLD_DRAWN
+  G52100_HARDENED_LOW_TEMPERED
+}
+pub fn AlloySteel::all() -> Array[Self]
+pub fn AlloySteel::material(Self) -> Material
+pub fn AlloySteel::name(Self) -> String
+pub impl Show for AlloySteel
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Alu {
+  G6061_T6
+  G7075_T6
+  G5052_H32
+  G2A12_T4
+  ALSI10MG_AS_BUILT
+  G2024_AEROSPACE
+}
+pub fn Alu::all() -> Array[Self]
+pub fn Alu::material(Self) -> Material
+pub fn Alu::name(Self) -> String
+pub impl Show for Alu
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AppliedFinish {
+  finish : Finish
+  color : ColorInput?
+  sheen : Sheen?
+  scale : (Double, Double)
+  rotation : Double
+}
+pub fn AppliedFinish::repr(Self) -> String
+pub impl FinishRef for AppliedFinish
+pub impl IntoFinish for AppliedFinish
+pub impl Show for AppliedFinish
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AppliedProcess {
+  process : Process
+  scale : (Double, Double)
+  rotation : Double
+  pitch_mm : Double?
+  skin : Bool
+  mm_per_uv : Double
+}
+pub fn AppliedProcess::new(Process, scale? : (Double, Double), rotation? : Double, pitch_mm? : Double, skin? : Bool, mm_per_uv? : Double) -> Self
+pub fn AppliedProcess::repr(Self) -> String
+pub impl IntoProcess for AppliedProcess
+pub impl Show for AppliedProcess
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Asa {
+  GENERIC
+}
+pub fn Asa::all() -> Array[Self]
+pub fn Asa::material(Self) -> Material
+pub fn Asa::name(Self) -> String
+pub impl Show for Asa
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Borosilicate {
+  GENERIC
+}
+pub fn Borosilicate::all() -> Array[Self]
+pub fn Borosilicate::material(Self) -> Material
+pub fn Borosilicate::name(Self) -> String
+pub impl Show for Borosilicate
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Brass {
+  C360_HALF_HARD
+  C360_SOFT_ANNEALED
+}
+pub fn Brass::all() -> Array[Self]
+pub fn Brass::material(Self) -> Material
+pub fn Brass::name(Self) -> String
+pub impl Show for Brass
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Bronze {
+  C51000_PHOSPHOR
+  C90500_TIN
+  C93200_BEARING
+}
+pub fn Bronze::all() -> Array[Self]
+pub fn Bronze::material(Self) -> Material
+pub fn Bronze::name(Self) -> String
+pub impl Show for Bronze
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CFRP {
+  PLATE
+}
+pub fn CFRP::all() -> Array[Self]
+pub fn CFRP::material(Self) -> Material
+pub fn CFRP::name(Self) -> String
+pub impl Show for CFRP
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Cardboard {
+  CORRUGATED
+}
+pub fn Cardboard::all() -> Array[Self]
+pub fn Cardboard::material(Self) -> Material
+pub fn Cardboard::name(Self) -> String
+pub impl Show for Cardboard
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Castable {
+  GENERIC
+}
+pub fn Castable::all() -> Array[Self]
+pub fn Castable::material(Self) -> Material
+pub fn Castable::name(Self) -> String
+pub impl Show for Castable
+
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum Category {
+  Generic
+  Metal
+  Plastic
+  Resin
+  Wood
+  Glass
+  Paper
+  Textile
+}
+pub fn Category::all() -> Array[Self]
+pub fn Category::class_name(Self) -> String
+pub fn Category::fields(Self) -> Array[String]
+pub fn Category::name(Self) -> String
+pub impl Show for Category
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Ceramic {
+  GENERIC
+}
+pub fn Ceramic::all() -> Array[Self]
+pub fn Ceramic::material(Self) -> Material
+pub fn Ceramic::name(Self) -> String
+pub impl Show for Ceramic
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Chemical {
+  ANODIZED
+  CHEM_FILM
+  CONDUCTIVE_OXIDATION
+  BLACK_OXIDE
+  PASSIVATION
+  PICKLING
+  DYEING
+}
+pub impl FinishRef for Chemical
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Coating {
+  POWDER_COAT
+  ELECTROPHORESIS
+  SPRAY_PAINT
+}
+pub impl FinishRef for Coating
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ColorInput {
+  Named(String)
+  Code(Int32)
+  NamedAlpha(String, Double)
+  Rgb(Double, Double, Double)
+  Rgba(Double, Double, Double, Double)
+  CodeAlpha(Int32, Double)
+}
+pub fn ColorInput::repr(Self) -> String
+pub impl IntoColor for ColorInput
+pub impl Show for ColorInput
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Copper {
+  C110_ANNEALED
+}
+pub fn Copper::all() -> Array[Self]
+pub fn Copper::material(Self) -> Material
+pub fn Copper::name(Self) -> String
+pub impl Show for Copper
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EngineeredWood {
+  MDF
+  OSB
+}
+pub fn EngineeredWood::all() -> Array[Self]
+pub fn EngineeredWood::material(Self) -> Material
+pub fn EngineeredWood::name(Self) -> String
+pub impl Show for EngineeredWood
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Esd {
+  GENERIC
+}
+pub fn Esd::all() -> Array[Self]
+pub fn Esd::material(Self) -> Material
+pub fn Esd::name(Self) -> String
+pub impl Show for Esd
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FR4 {
+  GENERIC
+}
+pub fn FR4::all() -> Array[Self]
+pub fn FR4::material(Self) -> Material
+pub fn FR4::name(Self) -> String
+pub impl Show for FR4
+
+pub struct Factory {
+  name : String
+  params : Array[String]
+  // private fields
+}
+pub fn Factory::call(Self, finish? : &IntoFinish, process? : &IntoProcess, density? : Double, color? : &IntoColor, thickness_mm? : Double, opacity? : Double, roughness? : Double, scale? : (Double, Double), rotation? : Double) -> FinishedMaterial raise MaterialError
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Felt {
+  GENERIC
+}
+pub fn Felt::all() -> Array[Self]
+pub fn Felt::material(Self) -> Material
+pub fn Felt::name(Self) -> String
+pub impl Show for Felt
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Finish {
+  name : String
+  notes : String?
+}
+pub fn Finish::repr(Self) -> String
+pub impl FinishRef for Finish
+pub impl Show for Finish
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FinishKey {
+  Mechanical(Mechanical)
+  Chemical(Chemical)
+  MetalPlating(MetalPlating)
+  Coating(Coating)
+  Marking(Marking)
+}
+pub fn FinishKey::all() -> Array[Self]
+pub fn FinishKey::finish(Self) -> Finish
+pub impl FinishRef for FinishKey
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FinishSpec {
+  One(AppliedFinish)
+  Many(Array[AppliedFinish])
+}
+pub fn FinishSpec::repr(Self) -> String
+pub fn FinishSpec::to_array(Self) -> Array[AppliedFinish]
+pub impl IntoFinish for FinishSpec
+pub impl Show for FinishSpec
+
+#derive(@debug.Debug)
+pub(all) struct FinishedMaterial {
+  material : Material
+  mut finish : FinishSpec?
+  mut color : ColorInput?
+  mut thickness_mm : Double?
+  mut opacity : Double?
+  mut roughness : Double?
+  mut scale : (Double, Double)
+  mut rotation : Double
+  mut process : AppliedProcess?
+  // private fields
+}
+pub fn FinishedMaterial::has_pbr_override(Self) -> Bool
+pub fn FinishedMaterial::name(Self) -> String
+pub fn FinishedMaterial::new(Material, finish? : &IntoFinish, color? : &IntoColor, thickness_mm? : Double, opacity? : Double, roughness? : Double, scale? : (Double, Double), rotation? : Double, process? : &IntoProcess, pbr? : PbrProperties) -> Self raise MaterialError
+pub fn FinishedMaterial::pbr(Self) -> PbrProperties raise MaterialError
+pub fn FinishedMaterial::repr(Self) -> String
+pub fn FinishedMaterial::set_pbr(Self, PbrProperties) -> Unit
+pub fn FinishedMaterial::to_string(Self) -> String
+pub impl IntoFinishedMaterial for FinishedMaterial
+pub impl MaterialLike for FinishedMaterial
+pub impl Show for FinishedMaterial
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Flexible {
+  GENERIC
+}
+pub fn Flexible::all() -> Array[Self]
+pub fn Flexible::material(Self) -> Material
+pub fn Flexible::name(Self) -> String
+pub impl Show for Flexible
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Foamboard {
+  GENERIC
+}
+pub fn Foamboard::all() -> Array[Self]
+pub fn Foamboard::material(Self) -> Material
+pub fn Foamboard::name(Self) -> String
+pub impl Show for Foamboard
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Gold {
+  PURE
+}
+pub fn Gold::all() -> Array[Self]
+pub fn Gold::material(Self) -> Material
+pub fn Gold::name(Self) -> String
+pub impl Show for Gold
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Hardwood {
+  GENERIC
+  AMERICAN_CHERRY
+  ASH
+  BEECH
+  BIRCH
+  MAPLE
+  OAK
+  WALNUT
+}
+pub fn Hardwood::all() -> Array[Self]
+pub fn Hardwood::material(Self) -> Material
+pub fn Hardwood::name(Self) -> String
+pub impl Show for Hardwood
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HighTemp {
+  GENERIC
+}
+pub fn HighTemp::all() -> Array[Self]
+pub fn HighTemp::material(Self) -> Material
+pub fn HighTemp::name(Self) -> String
+pub impl Show for HighTemp
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Leather {
+  GENERIC
+}
+pub fn Leather::all() -> Array[Self]
+pub fn Leather::material(Self) -> Material
+pub fn Leather::name(Self) -> String
+pub impl Show for Leather
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Magnesium {
+  GENERIC_STRUCTURAL
+}
+pub fn Magnesium::all() -> Array[Self]
+pub fn Magnesium::material(Self) -> Material
+pub fn Magnesium::name(Self) -> String
+pub impl Show for Magnesium
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Marking {
+  LASER_ENGRAVING
+  ETCHING
+  SILKSCREEN
+}
+pub impl FinishRef for Marking
+
+#derive(@debug.Debug)
+pub struct Material {
+  name : String
+  density : Double
+  category : Category
+  family : String?
+  transparent : Bool
+  hardness_scale : String
+  areal_density : Range?
+  compressive_strength_parallel : Range?
+  elongation_at_break : Range?
+  hardness : Range?
+  janka_hardness : Range?
+  modulus_of_elasticity : Range?
+  modulus_of_rupture : Range?
+  poisson_ratio : Range?
+  shear_modulus : Range?
+  shear_strength : Range?
+  tensile_strength : Range?
+  thickness : Range?
+  yield_strength : Range?
+  glass_transition_temperature : Range?
+  heat_deflection_temperature : Range?
+  max_service_temp : Range?
+  melting_temperature : Range?
+  specific_heat_capacity : Range?
+  thermal_conductivity : Range?
+  thermal_expansion : Range?
+}
+pub fn Material::get(Self, String) -> Range??
+pub fn Material::mass(Self, Double) -> Double
+pub fn Material::new(Category, String, Double, family? : String, transparent? : Bool, hardness_scale? : String, areal_density? : Range, compressive_strength_parallel? : Range, elongation_at_break? : Range, hardness? : Range, janka_hardness? : Range, modulus_of_elasticity? : Range, modulus_of_rupture? : Range, poisson_ratio? : Range, shear_modulus? : Range, shear_strength? : Range, tensile_strength? : Range, thickness? : Range, yield_strength? : Range, glass_transition_temperature? : Range, heat_deflection_temperature? : Range, max_service_temp? : Range, melting_temperature? : Range, specific_heat_capacity? : Range, thermal_conductivity? : Range, thermal_expansion? : Range) -> Self raise MaterialError
+pub fn Material::repr(Self) -> String
+pub fn Material::to_string(Self) -> String
+pub impl IntoFinishedMaterial for Material
+pub impl MaterialLike for Material
+pub impl Show for Material
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Mechanical {
+  BEAD_BLAST
+  BRUSHED
+  FINE_SANDING
+  SMOOTH_MACHINING
+  ELECTROPOLISHED
+}
+pub impl FinishRef for Mechanical
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MetalPlating {
+  CHROME_PLATING
+  GOLD_PLATING
+  NICKEL_PLATING
+  SILVER_PLATING
+  TIN_PLATING
+  PVD
+  ZINC_PLATING
+  VACUUM_PLATING
+}
+pub impl FinishRef for MetalPlating
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MildSteel {
+  PLAIN_CARBON_GENERIC
+  G1018_COLD_DRAWN
+  G1045_COLD_DRAWN
+  GA36_HOT_ROLLED
+}
+pub fn MildSteel::all() -> Array[Self]
+pub fn MildSteel::material(Self) -> Material
+pub fn MildSteel::name(Self) -> String
+pub impl Show for MildSteel
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Nylon {
+  PA6
+  PA12
+  PA12_SINTERED
+  PA12_GF35
+}
+pub fn Nylon::all() -> Array[Self]
+pub fn Nylon::material(Self) -> Material
+pub fn Nylon::name(Self) -> String
+pub impl Show for Nylon
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PC {
+  GENERIC
+}
+pub fn PC::all() -> Array[Self]
+pub fn PC::material(Self) -> Material
+pub fn PC::name(Self) -> String
+pub impl Show for PC
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PE {
+  HDPE
+}
+pub fn PE::all() -> Array[Self]
+pub fn PE::material(Self) -> Material
+pub fn PE::name(Self) -> String
+pub impl Show for PE
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PETG {
+  GENERIC
+  CF
+}
+pub fn PETG::all() -> Array[Self]
+pub fn PETG::material(Self) -> Material
+pub fn PETG::name(Self) -> String
+pub impl Show for PETG
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PLA {
+  GENERIC
+  CARBON_FILLED
+}
+pub fn PLA::all() -> Array[Self]
+pub fn PLA::material(Self) -> Material
+pub fn PLA::name(Self) -> String
+pub impl Show for PLA
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PMMA {
+  GENERIC
+}
+pub fn PMMA::all() -> Array[Self]
+pub fn PMMA::material(Self) -> Material
+pub fn PMMA::name(Self) -> String
+pub impl Show for PMMA
+
+#derive(Eq, @debug.Debug)
+pub(all) enum POM {
+  GENERIC
+}
+pub fn POM::all() -> Array[Self]
+pub fn POM::material(Self) -> Material
+pub fn POM::name(Self) -> String
+pub impl Show for POM
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PP {
+  GENERIC
+}
+pub fn PP::all() -> Array[Self]
+pub fn PP::material(Self) -> Material
+pub fn PP::name(Self) -> String
+pub impl Show for PP
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PPS {
+  CF
+}
+pub fn PPS::all() -> Array[Self]
+pub fn PPS::material(Self) -> Material
+pub fn PPS::name(Self) -> String
+pub impl Show for PPS
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PTFE {
+  GENERIC
+}
+pub fn PTFE::all() -> Array[Self]
+pub fn PTFE::material(Self) -> Material
+pub fn PTFE::name(Self) -> String
+pub impl Show for PTFE
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Paper {
+  OFFICE
+}
+pub fn Paper::all() -> Array[Self]
+pub fn Paper::material(Self) -> Material
+pub fn Paper::name(Self) -> String
+pub impl Show for Paper
+
+#derive(Default, Eq, @debug.Debug)
+pub(all) struct PbrMaps {
+  color : String?
+  metalness : String?
+  roughness : String?
+  normal : String?
+  emissive : String?
+  ao : String?
+  opacity : String?
+  clearcoat : String?
+  clearcoat_roughness : String?
+  clearcoat_normal : String?
+  transmission : String?
+  sheen_color : String?
+  sheen_roughness : String?
+  anisotropy : String?
+  iridescence : String?
+  specular_intensity : String?
+  specular_color : String?
+  thickness : String?
+  displacement : String?
+  metallic_roughness : String?
+}
+pub fn PbrMaps::empty() -> Self
+
+#derive(@debug.Debug)
+pub struct PbrProperties {
+  id : String
+  name : String
+  source : String
+  url : String
+  license : String
+  values : PbrValues
+  maps : PbrMaps
+  texture_repeat : (Double, Double)?
+  texture_rotation : Double?
+  normalize_uvs : Bool
+  maps_dir : String?
+}
+pub fn PbrProperties::interpolate_color(Self, override_color? : &IntoColor) -> (Double, Double, Double, Double) raise MaterialError
+pub fn PbrProperties::new(String, name? : String, source? : String, url? : String, license? : String, values? : PbrValues, maps? : PbrMaps, texture_repeat? : (Double, Double), texture_rotation? : Double, normalize_uvs? : Bool, maps_dir? : String) -> Self
+pub fn PbrProperties::overridden(Self, color? : &IntoColor, roughness? : Double, metalness? : Double, ior? : Double, transmission? : Double, opacity? : Double, transparent? : Bool, alpha_test? : Double, clearcoat? : Double, clearcoat_roughness? : Double, sheen? : Double, sheen_color? : &IntoColor, sheen_roughness? : Double, anisotropy? : Double, anisotropy_rotation? : Double, specular_intensity? : Double, specular_color? : &IntoColor, emissive? : &IntoColor, emissive_intensity? : Double, attenuation_color? : &IntoColor, attenuation_distance? : Double, thickness? : Double, iridescence? : Double, iridescence_ior? : Double, dispersion? : Double, displacement_scale? : Double, side? : Int32) -> Self raise MaterialError
+pub fn PbrProperties::scale(Self, Double, Double, fixed? : Bool, rotation? : Double) -> Self
+pub impl Show for PbrProperties
+
+#derive(Default, Eq, @debug.Debug)
+pub(all) struct PbrValues {
+  color : Array[Double]?
+  metalness : Double?
+  roughness : Double?
+  ior : Double?
+  normal_scale : Array[Double]?
+  emissive : Array[Double]?
+  emissive_intensity : Double?
+  transmission : Double?
+  opacity : Double?
+  transparent : Bool?
+  alpha_test : Double?
+  clearcoat : Double?
+  clearcoat_roughness : Double?
+  sheen : Double?
+  sheen_color : Array[Double]?
+  sheen_roughness : Double?
+  anisotropy : Double?
+  anisotropy_rotation : Double?
+  specular_intensity : Double?
+  specular_color : Array[Double]?
+  attenuation_color : Array[Double]?
+  attenuation_distance : Double?
+  thickness : Double?
+  iridescence : Double?
+  iridescence_ior : Double?
+  iridescence_thickness_range : Array[Double]?
+  dispersion : Double?
+  displacement_scale : Double?
+  side : Int32?
+}
+pub fn PbrValues::empty() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Peek {
+  MOLDED
+  PRINTED
+}
+pub fn Peek::all() -> Array[Self]
+pub fn Peek::material(Self) -> Material
+pub fn Peek::name(Self) -> String
+pub impl Show for Peek
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Phenolic {
+  BAKELITE
+}
+pub fn Phenolic::all() -> Array[Self]
+pub fn Phenolic::material(Self) -> Material
+pub fn Phenolic::name(Self) -> String
+pub impl Show for Phenolic
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Process {
+  FDM
+  SLS
+  MJF
+  SLM
+  VAT
+  MOLDED
+  MACHINED
+  CAST
+  WROUGHT
+}
+pub fn Process::name(Self) -> String
+pub fn Process::value(Self) -> String
+pub impl IntoProcess for Process
+pub impl Show for Process
+
+#derive(@debug.Debug)
+pub(all) struct Range {
+  min : Double
+  max : Double
+}
+pub fn Range::exact(Double) -> Self
+pub fn Range::is_not_suitable(Self) -> Bool
+pub fn Range::new(Double, Double) -> Self raise MaterialError
+pub fn Range::repr(Self) -> String
+pub fn Range::value_at(Self, Double) -> Double
+pub impl RangeInput for Range
+pub impl Eq for Range
+pub impl Show for Range
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RgbSpec {
+  Str(String)
+  Tuple(Double, Double, Double)
+}
+pub impl IntoColor for RgbSpec
+pub impl Show for RgbSpec
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Rubber {
+  GENERIC
+}
+pub fn Rubber::all() -> Array[Self]
+pub fn Rubber::material(Self) -> Material
+pub fn Rubber::name(Self) -> String
+pub impl Show for Rubber
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Sheen {
+  GLOSS
+  MATTE
+}
+pub impl Show for Sheen
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Silver {
+  PURE
+}
+pub fn Silver::all() -> Array[Self]
+pub fn Silver::material(Self) -> Material
+pub fn Silver::name(Self) -> String
+pub impl Show for Silver
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SodaLime {
+  GENERIC
+}
+pub fn SodaLime::all() -> Array[Self]
+pub fn SodaLime::material(Self) -> Material
+pub fn SodaLime::name(Self) -> String
+pub impl Show for SodaLime
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Softwood {
+  GENERIC
+  SPRUCE
+  PINE
+}
+pub fn Softwood::all() -> Array[Self]
+pub fn Softwood::material(Self) -> Material
+pub fn Softwood::name(Self) -> String
+pub impl Show for Softwood
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SpringSteel {
+  GENERIC_QUENCHED_TEMPERED
+}
+pub fn SpringSteel::all() -> Array[Self]
+pub fn SpringSteel::material(Self) -> Material
+pub fn SpringSteel::name(Self) -> String
+pub impl Show for SpringSteel
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Stainless {
+  G304_ANNEALED
+  G316L_ANNEALED
+  G316L_AS_BUILT
+  G303_ANNEALED
+  G430_ANNEALED
+  G430_COLD_WORKED
+  G201_ANNEALED
+}
+pub fn Stainless::all() -> Array[Self]
+pub fn Stainless::material(Self) -> Material
+pub fn Stainless::name(Self) -> String
+pub impl Show for Stainless
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Standard {
+  GENERIC
+}
+pub fn Standard::all() -> Array[Self]
+pub fn Standard::material(Self) -> Material
+pub fn Standard::name(Self) -> String
+pub impl Show for Standard
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TPU {
+  SHORE_95A
+  SINTERED
+}
+pub fn TPU::all() -> Array[Self]
+pub fn TPU::material(Self) -> Material
+pub fn TPU::name(Self) -> String
+pub impl Show for TPU
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Titanium {
+  GR5_ANNEALED
+  TC4_AS_BUILT
+}
+pub fn Titanium::all() -> Array[Self]
+pub fn Titanium::material(Self) -> Material
+pub fn Titanium::name(Self) -> String
+pub impl Show for Titanium
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ToolSteel {
+  D2_HARDENED
+  A2_HARDENED
+  O1_HARDENED
+  A3_HARDENED
+  S7_HARDENED
+  H13_HARDENED
+  GENERIC_AS_BUILT
+}
+pub fn ToolSteel::all() -> Array[Self]
+pub fn ToolSteel::material(Self) -> Material
+pub fn ToolSteel::name(Self) -> String
+pub impl Show for ToolSteel
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Tough {
+  GENERIC
+}
+pub fn Tough::all() -> Array[Self]
+pub fn Tough::material(Self) -> Material
+pub fn Tough::name(Self) -> String
+pub impl Show for Tough
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Transparent {
+  GENERIC
+}
+pub fn Transparent::all() -> Array[Self]
+pub fn Transparent::material(Self) -> Material
+pub fn Transparent::name(Self) -> String
+pub impl Show for Transparent
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Woven {
+  GENERIC
+}
+pub fn Woven::all() -> Array[Self]
+pub fn Woven::material(Self) -> Material
+pub fn Woven::name(Self) -> String
+pub impl Show for Woven
 
 // Type aliases
 
 // Traits
+pub(open) trait FinishRef {
+  fn finish_key(Self) -> FinishKey
+}
+
+pub(open) trait IntoColor {
+  fn to_color_input(Self) -> ColorInput
+}
+pub impl IntoColor for Int32
+pub impl IntoColor for String
+pub impl IntoColor for (String, Double)
+pub impl IntoColor for (Double, Double, Double)
+pub impl IntoColor for (Double, Double, Double, Double)
+
+pub(open) trait IntoFinish {
+  fn to_finish_spec(Self) -> FinishSpec
+}
+pub impl IntoFinish for Array[AppliedFinish]
+
+pub(open) trait IntoFinishedMaterial {
+  fn to_finished_material(Self) -> FinishedMaterial raise MaterialError
+}
+pub impl IntoFinishedMaterial for String
+
+pub(open) trait IntoProcess {
+  fn to_applied_process(Self) -> AppliedProcess
+}
+
+pub(open) trait MaterialLike {
+  fn to_material(Self) -> Material
+}
+
+pub(open) trait RangeInput {
+  fn as_range(Self) -> Range
+}
+pub impl RangeInput for Int32
+pub impl RangeInput for Double
