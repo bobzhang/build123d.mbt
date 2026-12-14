@@ -98,3 +98,36 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: _artifact
+
+      - name: Check the live site matches the build
+        # A deploy has reported success while Pages served some of its
+        # files empty, so fetch every file of the site (past the CDN's
+        # cache, which a query string bypasses) and compare it with what
+        # was uploaded. Allow a few minutes for the deploy to settle.
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          mkdir site && tar -xf _artifact/artifact.tar -C site && cd site
+          live="$RUNNER_TEMP/live"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            bad=0
+            for f in $(find . -type f | sed 's|^\./||' | sort); do
+              if ! curl -fsS -o "$live" "${PAGE_URL%/}/$f?check=$GITHUB_RUN_ID-$attempt"; then
+                echo "$f: could not fetch it"; bad=1
+              elif ! cmp -s "$f" "$live"; then
+                echo "$f: served $(wc -c < "$live") bytes, built $(wc -c < "$f")"; bad=1
+              fi
+            done
+            if [ "$bad" -eq 0 ]; then
+              echo "live site matches the build ($(find . -type f | wc -l) files)"; exit 0
+            fi
+            echo "attempt $attempt: live site differs from the build"
+            sleep 30
+          done
+          echo "::error::Pages is serving files that differ from the build; re-run this workflow to redeploy"
+          exit 1
