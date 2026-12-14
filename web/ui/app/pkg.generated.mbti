@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/gallery/app"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+type Msg
+
+#derive(Eq, @debug.Debug)
+type Palette
+
+#derive(Eq, @debug.Debug)
+type State
+
+#derive(Eq, @debug.Debug)
+type Status
+
+#derive(Eq, @debug.Debug)
+type Toggle
+
+// Type aliases
+
+// Traits

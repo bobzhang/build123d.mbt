@@ -23,14 +23,33 @@ extern "C" fn emit_export(path : Bytes) -> Unit = "web_emit_export"
 ///|
 extern "C" fn register(
   rebuild : FuncRef[
-    (Int, Double, Double, Double, Double, Double, Double, Double, Double) -> Unit,
+    (Int, Int, Double, Double, Double, Double, Double, Double, Double, Double) -> Unit,
   ],
-  exporter : FuncRef[(Int) -> Unit],
+  exporter : FuncRef[(Int, Int) -> Unit],
 ) -> Unit = "web_register"
 
 ///|
-/// The last part built, for export.
-let current : Ref[@topology.Shape?] = { val: None }
+/// A part's mesh as the page gets it: flat vertex coordinates, triangles
+/// as vertex indices, and (first triangle, count, finish) per part.
+struct Mesh {
+  vertices : FixedArray[Double]
+  triangles : FixedArray[Double]
+  groups : FixedArray[Double]
+}
+
+///|
+/// The last part built, for export: the shape, its mesh, its model (by
+/// index) and parameters, and whether the mesh is a draft's.
+priv struct Last {
+  shape : @topology.Shape
+  mesh : Mesh
+  index : Int
+  params : Array[Double]
+  draft : Bool
+}
+
+///|
+let current : Ref[Last?] = { val: None }
 
 ///|
 /// A part the parameters can't make, with a message for the page.
@@ -93,16 +112,22 @@ fn flat(points : Array[@geometry.Vector]) -> FixedArray[Double] {
 ///|
 /// Mesh the parts and send them to the page with their measures. Each
 /// part has a finish (Finish::index); `groups` tells the page which run
-/// of triangles has which: (first triangle, count, finish) triples.
-fn show(parts : Array[(@topology.Shape, Int)], angle : Double) -> Unit raise {
-  let whole : @topology.Shape = if parts.length() == 1 {
-    parts[0].0
-  } else {
-    Compound(@topology.Compound::new(parts.map(q => q.0 as &@topology.AnyShape)))
-  }
+/// of triangles has which: (first triangle, count, finish) triples. A
+/// `draft` is meshed four times coarser and leaves out the measures that
+/// take long (volume, area, validity: NaN), so the part can follow a
+/// slider while it is dragged. Without `send`, the mesh is only returned.
+fn show(
+  parts : Array[(@topology.Shape, Int)],
+  angle : Double,
+  draft? : Bool = false,
+  send? : Bool = true,
+) -> Mesh raise {
+  let whole = whole_of(parts)
   let bb = whole.bounding_box()
   // a deflection relative to the part's size keeps long swept surfaces light
-  let tolerance = @cmp.maximum(bb.diagonal() * 1.0e-3, 1.0e-3)
+  let tolerance = @cmp.maximum(bb.diagonal() * 1.0e-3, 1.0e-3) *
+    (if draft { 4.0 } else { 1.0 })
+  let angle = if draft { 0.6 } else { angle }
   let vertices = []
   let tri = []
   let groups = []
@@ -130,13 +155,16 @@ fn show(parts : Array[(@topology.Shape, Int)], angle : Double) -> Unit raise {
         segments.push(line[i])
       }
     }
-    volume += part.volume()
-    area += part.area()
-    valid = valid && part.is_valid()
+    if !draft {
+      volume += part.volume()
+      area += part.area()
+      valid = valid && part.is_valid()
+    }
   }
+  let unknown = 0.0 / 0.0
   let stats = FixedArray::from_array([
-    volume,
-    area,
+    if draft { unknown } else { volume },
+    if draft { unknown } else { area },
     whole.faces().length().to_double(),
     whole.edges().length().to_double(),
     whole.vertices().length().to_double(),
@@ -144,23 +172,31 @@ fn show(parts : Array[(@topology.Shape, Int)], angle : Double) -> Unit raise {
     bb.size.y,
     bb.size.z,
     (tri.length() / 3).to_double(),
-    if valid { 1.0 } else { 0.0 },
+    if draft {
+      unknown
+    } else if valid {
+      1.0
+    } else {
+      0.0
+    },
     parts.length().to_double(),
   ])
-  emit_mesh(
-    flat(vertices),
-    FixedArray::from_array(tri),
-    flat(segments),
-    stats,
-    FixedArray::from_array(groups),
-  )
+  let mesh = {
+    vertices: flat(vertices),
+    triangles: FixedArray::from_array(tri),
+    groups: FixedArray::from_array(groups),
+  }
+  if send {
+    emit_mesh(mesh.vertices, mesh.triangles, flat(segments), stats, mesh.groups)
+  }
+  mesh
 }
 
 ///|
 /// Model `index`'s parts with their finishes: the car has many, every
 /// other model one.
 fn model_parts(index : Int, params : Array[Double]) -> Array[(@topology.Shape, Int)] raise {
-  if index == 7 {
+  if @spec.models[index].id == "car" {
     car(params).map(q => (q.0, q.1.index()))
   } else {
     [(build_model(index, params), 0)]
@@ -168,35 +204,96 @@ fn model_parts(index : Int, params : Array[Double]) -> Array[(@topology.Shape, I
 }
 
 ///|
-/// Build model `index` from the page's parameters and send it back.
-fn rebuild(index : Int, params : Array[Double]) -> Unit {
+/// Build model `index` from the page's parameters and send it back. The
+/// parameters are snapped to the ranges of spec/spec.mbt, as the page's
+/// sliders are, so a hand-written link can't ask for more. A `draft` is
+/// a quick preview while a slider is held (see `show`).
+fn rebuild(index : Int, params : Array[Double], draft? : Bool = false) -> Unit {
   try {
+    guard index >= 0 && index < @spec.models.length() else {
+      raise PartError("no model \{index}")
+    }
+    let model = @spec.models[index]
+    guard model.accept(params[:model.params.length()]) is Some(params) else {
+      raise PartError("\{model.name} takes \{model.params.length()} parameters")
+    }
     let parts = model_parts(index, params)
-    // thin tubes (spring, knot) mesh finely enough with coarser angles
-    show(parts, if index == 1 || index == 5 || index == 7 { 0.35 } else { 0.2 })
-    current.val = Some(
-      if parts.length() == 1 {
-        parts[0].0
-      } else {
-        Compound(@topology.Compound::new(parts.map(q => q.0 as &@topology.AnyShape)))
-      },
-    )
+    let mesh = show(parts, angle_for(model), draft~)
+    current.val = Some({ shape: whole_of(parts), mesh, index, params, draft })
   } catch {
     e => emit_error(@utf8.encode(message_of(e)))
   }
 }
 
 ///|
-/// Write the current part to the page's in-memory file system:
-/// 0 = STEP, 1 = STL.
-fn export_part(kind : Int) -> Unit {
-  guard current.val is Some(part) else { return }
-  let path = if kind == 0 { "/part.step" } else { "/part.stl" }
+/// The parts as one shape.
+fn whole_of(parts : Array[(@topology.Shape, Int)]) -> @topology.Shape raise {
+  if parts.length() == 1 {
+    parts[0].0
+  } else {
+    Compound(@topology.Compound::new(parts.map(q => q.0 as &@topology.AnyShape)))
+  }
+}
+
+///|
+/// How finely a model's curves are meshed, as an angle: thin tubes
+/// (spring, knot) and the car mesh finely enough with coarser angles.
+fn angle_for(model : @spec.Model) -> Double {
+  if ["spring", "knot", "car"].contains(model.id) {
+    0.35
+  } else {
+    0.2
+  }
+}
+
+///|
+/// The paint for an export: the colour picked on the page as 0xRRGGBB, or
+/// the model's own when `rgb` is negative.
+fn paint_of(model : @spec.Model, rgb : Int) -> String {
+  if rgb < 0 {
+    return model.color
+  }
+  let hex = "0123456789abcdef"
+  let digits = StringBuilder()
+  for shift in [20, 16, 12, 8, 4, 0] {
+    digits.write_char(hex[(rgb >> shift) & 15].to_int().unsafe_to_char())
+  }
+  "#" + digits.to_string()
+}
+
+///|
+/// The mesh to export as glTF: the one on show, unless that was a draft's
+/// (a slider let go on parameters that failed), which is meshed again in
+/// full.
+fn export_mesh(last : Last) -> Mesh raise {
+  if !last.draft {
+    return last.mesh
+  }
+  let model = @spec.models[last.index]
+  show(model_parts(last.index, last.params), angle_for(model), send=false)
+}
+
+///|
+/// Write the current part to the page's in-memory file system, named
+/// after its model: 0 = STEP, 1 = STL, 2 = glTF (binary, .glb, the mesh
+/// on screen with its finishes, the paint `rgb` as `paint_of` reads it).
+fn export_part(kind : Int, rgb : Int) -> Unit {
+  guard current.val is Some(last) else {
+    emit_error(@utf8.encode("nothing has been built yet"))
+    return
+  }
+  let model = @spec.models[last.index]
+  let path = match kind {
+    0 => "/\{model.id}.step"
+    1 => "/\{model.id}.stl"
+    _ => "/\{model.id}.glb"
+  }
   try {
-    if kind == 0 {
-      @topology.export_step(part, path)
-    } else {
-      @topology.export_stl(part, path, tolerance=1.0e-2)
+    match kind {
+      0 => @topology.export_step(last.shape, path)
+      1 => @topology.export_stl(last.shape, path, tolerance=1.0e-2)
+      _ =>
+        @topology.write_file(path, glb(export_mesh(last), paint_of(model, rgb)))
     }
     emit_export(@utf8.encode(path))
   } catch {
@@ -207,7 +304,9 @@ fn export_part(kind : Int) -> Unit {
 ///|
 fn main {
   register(
-    fn(index, a, b, c, d, e, f, g, h) { rebuild(index, [a, b, c, d, e, f, g, h]) },
-    fn(kind) { export_part(kind) },
+    fn(index, draft, a, b, c, d, e, f, g, h) {
+      rebuild(index, [a, b, c, d, e, f, g, h], draft=draft != 0)
+    },
+    fn(kind, rgb) { export_part(kind, rgb) },
   )
 }

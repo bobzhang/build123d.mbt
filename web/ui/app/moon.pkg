@@ -1,0 +1,23 @@
+// The gallery's page: pick a model, set its parameters; web/worker.js
+// rebuilds the part with the MoonBit models and OpenCascade, and the
+// viewer draws it. Elm-style with rabbita: the state, the messages that
+// change it, and the page drawn from it.
+import {
+  "moonbit-community/rabbita",
+  "moonbit-community/rabbita/cmd",
+  "moonbit-community/rabbita/html",
+  "moonbit-community/rabbita/dom",
+  "bobzhang/build123d/web/spec",
+  "bobzhang/gallery/logic",
+  "bobzhang/gallery/browser",
+  "bobzhang/gallery/viewer",
+  "moonbitlang/core/json",
+}
+
+supported_targets = "js"
+
+pkgtype(kind: "executable")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

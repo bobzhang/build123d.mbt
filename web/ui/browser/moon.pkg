@@ -1,0 +1,4 @@
+// The browser as the page uses it, through JS FFI: the model worker,
+// downloads, the location's hash, keys, fetching, and a few DOM calls for
+// what the viewer draws itself.
+supported_targets = "js"

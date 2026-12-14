@@ -1,0 +1,4 @@
+// The gallery's models as the page shows them: names, parameters with
+// their ranges and defaults, blurbs and colours. src/web builds the models
+// from these parameters and web/ui draws the page from them, so the two
+// can't drift apart. Plain data: it builds for every target.

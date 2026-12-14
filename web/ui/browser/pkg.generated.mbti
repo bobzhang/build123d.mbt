@@ -1,0 +1,96 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/gallery/browser"
+
+// Values
+pub fn active_element() -> Element
+
+pub fn create(String) -> Element
+
+pub fn create_svg(String) -> Element
+
+pub fn download(String, FileBytes) -> Unit
+
+pub fn element_by_id(String) -> Element
+
+pub fn fetch_text(String, (String) -> Unit) -> Unit
+
+pub fn focus_select(String) -> Unit
+
+pub fn get_hash() -> String
+
+pub fn locale_number(Double, Int32) -> String
+
+pub fn next_frame(() -> Unit) -> Unit
+
+pub fn on_hash_change(() -> Unit) -> Unit
+
+pub fn on_palette_key(() -> Unit) -> Unit
+
+pub fn on_undo_keys(() -> Unit, () -> Unit) -> Unit
+
+pub fn replace_hash(String) -> Unit
+
+pub fn scroll_into_view(String) -> Unit
+
+pub fn set_input_value(String, String) -> Unit
+
+pub fn set_title(String) -> Unit
+
+pub fn store_number(String, Double) -> Unit
+
+pub fn stored_number(String) -> Double
+
+pub fn window_height() -> Double
+
+// Errors
+
+// Types and methods
+#external
+pub type Element
+pub fn Element::append(Self, Self) -> Unit
+pub fn Element::box_width(Self) -> Double
+pub fn Element::clear_style(Self, String) -> Unit
+pub fn Element::focus(Self) -> Unit
+pub fn Element::height(Self) -> Double
+pub fn Element::on(Self, String, () -> Unit) -> Unit
+pub fn Element::on_horizontal_drag(Self, () -> Unit, (Double) -> Unit, (Double, Double) -> Unit) -> Unit
+pub fn Element::on_key(Self, (String) -> Unit) -> Unit
+pub fn Element::on_resize(Self, (Double, Double) -> Unit) -> Unit
+pub fn Element::on_transition_end(Self, String, () -> Unit) -> Unit
+pub fn Element::on_vertical_drag(Self, () -> Unit, (Double) -> Unit, (Double, Double) -> Unit) -> Unit
+pub fn Element::outer_height(Self) -> Double
+pub fn Element::remove(Self) -> Unit
+pub fn Element::set_attr(Self, String, String) -> Unit
+pub fn Element::set_hidden(Self, Bool) -> Unit
+pub fn Element::set_style(Self, String, String) -> Unit
+pub fn Element::set_text(Self, String) -> Unit
+pub fn Element::set_value(Self, String) -> Unit
+pub fn Element::top(Self) -> Double
+pub fn Element::value(Self) -> String
+pub fn Element::width(Self) -> Double
+
+#external
+pub type FileBytes
+
+#external
+pub type Mesh
+pub fn Mesh::stats(Self) -> Array[Double]
+
+#external
+pub type Worker
+pub fn Worker::build(Self, Int32, Int32, Array[Double], draft? : Bool) -> Unit
+pub fn Worker::export_file(Self, Int32, paint? : Int32) -> Unit
+pub fn Worker::start(WorkerEvents) -> Self
+
+pub(all) struct WorkerEvents {
+  ready : () -> Unit
+  mesh : (Int32, Double, Mesh) -> Unit
+  error : (Int32, Double, String) -> Unit
+  file : (String, FileBytes) -> Unit
+  failed : (String) -> Unit
+  crashed : (String) -> Unit
+}
+
+// Type aliases
+
+// Traits

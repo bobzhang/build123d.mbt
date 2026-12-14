@@ -171,12 +171,15 @@ The demo gives the same results in Node as natively. The wasm file is 15 MB,
 about 4.8 MB gzipped. It uses no threads, so a plain static host such as
 GitHub Pages can serve it.
 
-The browser gallery is `src/web` (the models in `models.mbt`, in MoonBit)
-and `web/` (the page, with a three.js viewer). The models run in a Web
+The browser gallery is MoonBit too: `src/web` holds the models
+(`models.mbt`, `car.mbt`) and, in `src/web/spec`, their parameters with
+their ranges, defaults and blurbs; `web/ui` is the page, written with
+[rabbita](https://mooncakes.io/docs/moonbit-community/rabbita) on the JS
+backend, with three.js drawing through JS FFI. The models run in a Web
 Worker (`web/worker.js`), so the page stays responsive while a part builds,
 and the page shows each model's MoonBit source, extracted from
 `models.mbt` at build time. Build it into `_build/site` and serve that
-folder:
+folder (`UI_ONLY=1` rebuilds just the page):
 
 ```bash
 moonx web/build.mbtx
@@ -184,6 +187,13 @@ moonx web/build.mbtx
 
 ```bash
 npx http-server _build/site
+```
+
+The page's logic (links, undo, framing, dimension placement) has tests
+that run under Node:
+
+```bash
+moon test --target js -p bobzhang/gallery/logic -p bobzhang/build123d/web/spec
 ```
 
 `.github/workflows/pages.yml` builds and publishes it on every push to

@@ -1,0 +1,165 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/gallery/logic"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn fmt_value(Double) -> String
+
+pub fn format_hash(Int32, Array[Double]) -> String
+
+pub fn fuzzy_score(String, String) -> Int32?
+
+pub fn hex_rgb(String) -> Int32?
+
+pub fn highlight(String) -> Array[(Token, String)]
+
+pub let history_limit : Int32
+
+pub let panel_default : Double
+
+pub let panel_max : Double
+
+pub let panel_min : Double
+
+pub fn panel_width(Double) -> Double
+
+pub fn parse_hash(StringView) -> (Int32, Array[Double])
+
+pub fn parse_number(StringView) -> Double?
+
+pub fn place_dimension(V3, V3, Int32, Double, Double, (V3) -> P2?, offset? : Double, shortest? : Double) -> Placed?
+
+pub fn rank(String, Array[String], also? : Array[String]) -> Array[Int32]
+
+pub fn settle_sheet(Double, Double, Array[Double]) -> Sheet
+
+pub fn sheet_stops(Double) -> Array[Double]
+
+pub let sheets : Array[Sheet]
+
+pub fn view_name(V3) -> String?
+
+pub let views : Array[(String, V3)]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Edits {
+  current : Snapshot
+  committed : Snapshot
+  past : Array[Snapshot]
+  future : Array[Snapshot]
+}
+pub fn Edits::can_redo(Self) -> Bool
+pub fn Edits::can_undo(Self) -> Bool
+pub fn Edits::commit(Self, Snapshot) -> Self
+pub fn Edits::new(Snapshot) -> Self
+pub fn Edits::preview(Self, Snapshot) -> Self
+pub fn Edits::redo(Self) -> Self
+pub fn Edits::settle(Self) -> Self
+pub fn Edits::undo(Self) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Fit {
+  target : V3
+  distance : Double
+}
+
+pub struct Fitter {
+  origin : V3
+  frame : Frame
+  window : Window
+  mut x_hi : Double
+  mut x_lo : Double
+  mut y_hi : Double
+  mut y_lo : Double
+  mut z_hi : Double
+  mut count : Int32
+}
+pub fn Fitter::add(Self, V3) -> Unit
+pub fn Fitter::fit(Self, distance? : Double) -> Fit?
+pub fn Fitter::nearest(Self) -> Double
+pub fn Fitter::new(V3, Frame, Window) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Frame {
+  right : V3
+  up : V3
+  back : V3
+}
+pub fn Frame::looking(V3, up? : V3) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct P2 {
+  x : Double
+  y : Double
+}
+pub fn P2::new(Double, Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Placed {
+  start : P2
+  end : P2
+  extensions : Array[(P2, P2)]
+  label : P2
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Sheet {
+  Peek
+  Half
+  Full
+}
+pub fn Sheet::name(Self) -> String
+pub fn Sheet::next(Self) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Snapshot {
+  model : Int32
+  values : Array[Double]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Token {
+  Comment
+  Str
+  Package
+  Number
+  Keyword
+  TypeName
+  Plain
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct V3 {
+  x : Double
+  y : Double
+  z : Double
+}
+pub fn V3::cross(Self, Self) -> Self
+pub fn V3::dot(Self, Self) -> Double
+pub fn V3::get(Self, Int32) -> Double
+pub fn V3::length(Self) -> Double
+pub fn V3::new(Double, Double, Double) -> Self
+pub fn V3::normalize(Self) -> Self
+pub fn V3::scale(Self, Double) -> Self
+pub fn V3::with_axis(Self, Int32, Double) -> Self
+pub impl Add for V3
+pub impl Sub for V3
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Window {
+  left : Double
+  right : Double
+  bottom : Double
+  top : Double
+}
+pub fn Window::new(Double, Double, Double, left~ : Double, right~ : Double, top~ : Double, bottom~ : Double) -> Self?
+
+// Type aliases
+
+// Traits

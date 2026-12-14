@@ -2,4 +2,5 @@ members = [
   ".",
   "./modules/bd_materials",
   "./modules/ocp_gordon",
+  "./web/ui",
 ]

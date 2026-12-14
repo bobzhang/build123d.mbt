@@ -14,57 +14,9 @@
 </script>
 </head>
 <body>
-<main>
-  <aside>
-    <header>
-      <h1>build123d<span>.mbt</span></h1>
-      <p>Parametric parts modelled with a MoonBit port of
-        <a href="https://github.com/gumyr/build123d">build123d</a>, on
-        OpenCascade compiled to WebAssembly. Every change rebuilds the solid
-        in your browser: sweeps, lofts, booleans, fillets and meshing.</p>
-    </header>
-
-    <nav id="models" aria-label="Models"></nav>
-
-    <section aria-labelledby="model-title">
-      <h2 id="model-title"></h2>
-      <p id="model-blurb" class="blurb"></p>
-      <form id="params"></form>
-    </section>
-
-    <section aria-labelledby="measures-title">
-      <h2 id="measures-title">Measures</h2>
-      <dl id="stats"></dl>
-      <p id="status" role="status"><span class="spinner"></span>Loading OpenCascade (about 5 MB)…</p>
-    </section>
-
-    <section class="actions">
-      <button id="step" type="button" disabled>Download STEP</button>
-      <button id="stl" type="button" disabled>Download STL</button>
-    </section>
-
-    <details id="source">
-      <summary>MoonBit source of this model</summary>
-      <pre><code id="code"></code></pre>
-      <p><a href="https://github.com/bobzhang/build123d.mbt/blob/main/src/web/models.mbt">All models</a>
-        · <a href="https://github.com/bobzhang/build123d.mbt">Repository</a>
-        · <a href="https://mooncakes.io/docs/bobzhang/build123d">Package</a></p>
-    </details>
-  </aside>
-
-  <div id="stage">
-    <div id="view" aria-label="3D view of the part; drag to rotate, scroll to zoom, right-drag to pan"></div>
-    <div id="busy" hidden><span class="spinner"></span>building…</div>
-    <div id="tools" role="toolbar" aria-label="View options">
-      <label class="toggle"><input type="checkbox" id="spin"> Turntable</label>
-      <label class="toggle"><input type="checkbox" id="lines" checked> Edges</label>
-      <label class="toggle"><input type="checkbox" id="xray"> X-ray</label>
-      <label class="section">Section <input type="range" id="cut" min="0" max="100" value="100" aria-label="Section plane position"></label>
-      <span class="swatches" id="swatches" aria-label="Colour"></span>
-      <button type="button" id="fit" title="Frame the part">Fit</button>
-    </div>
-  </div>
-</main>
-<script type="module" src="app.js"></script>
+<!-- The page is MoonBit (web/ui, compiled to ui.js); the models run in
+     worker.js as WebAssembly. -->
+<div id="app"><noscript>This gallery needs JavaScript and WebGL.</noscript></div>
+<script type="module" src="ui.js"></script>
 </body>
 </html>

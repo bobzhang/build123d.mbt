@@ -1,0 +1,50 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/gallery/viewer"
+
+import {
+  "bobzhang/build123d/web/spec",
+  "bobzhang/gallery/browser",
+}
+
+// Values
+pub fn start(view~ : String, dims~ : String, axis~ : String, Events, (Viewer) -> Unit) -> Unit
+
+// Errors
+
+// Types and methods
+type Camera
+
+type Controls
+
+pub(all) struct Events {
+  view_changed : (String) -> Unit
+  edit : (String, Int32, Double) -> Unit
+  failed : (String) -> Unit
+}
+
+type Floats
+
+type Obj
+
+type Renderer
+
+type Scene
+
+type Three
+
+pub struct Viewer {
+  // private fields
+}
+pub fn Viewer::fit(Self, keep_distance? : Bool) -> Unit
+pub fn Viewer::look(Self, String) -> Unit
+pub fn Viewer::set_dimensions(Self, Bool) -> Unit
+pub fn Viewer::set_edges(Self, Bool) -> Unit
+pub fn Viewer::set_paint(Self, String) -> Unit
+pub fn Viewer::set_section(Self, Double) -> Unit
+pub fn Viewer::set_spin(Self, Bool) -> Unit
+pub fn Viewer::set_xray(Self, Bool) -> Unit
+pub fn Viewer::show(Self, @browser.Mesh, @spec.Model, Array[Double], refit~ : Bool) -> Unit
+
+// Type aliases
+
+// Traits

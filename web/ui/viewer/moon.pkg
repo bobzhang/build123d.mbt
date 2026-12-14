@@ -1,0 +1,10 @@
+// The 3D view: three.js, reached through JS FFI, draws the meshes the
+// worker sends; MoonBit frames the part, draws the dimensions and the
+// orientation widget over it, and handles the view options.
+import {
+  "bobzhang/gallery/browser",
+  "bobzhang/gallery/logic",
+  "bobzhang/build123d/web/spec",
+}
+
+supported_targets = "js"
