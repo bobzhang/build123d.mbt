@@ -1,6 +1,6 @@
 name = "bobzhang/ocp_gordon"
 
-version = "0.1.0"
+version = "0.1.1"
 
 description = "Gordon surfaces (curve-network interpolation with B-splines) in pure MoonBit, ported from ocp_gordon"
 
