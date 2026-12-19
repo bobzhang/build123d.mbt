@@ -4,11 +4,11 @@
 ///|
 /// An RGBA colour. Components are sRGB in 0..1; `to_array` reads them back
 /// rounded to 7 decimals, as build123d does.
-pub struct Color {
-  priv r : Float // linear RGB, as OCCT keeps it
-  priv g : Float
-  priv b : Float
-  priv a : Float
+struct Color {
+  r : Float // linear RGB, as OCCT keeps it
+  g : Float
+  b : Float
+  a : Float
 }
 
 ///|
@@ -31,7 +31,12 @@ fn linear_to_srgb(v : Double) -> Double {
 
 ///|
 /// `Color(red, green, blue, alpha)`, sRGB components in 0..1.
-pub fn Color::new(red : Double, green : Double, blue : Double, alpha? : Double = 1.0) -> Color {
+pub fn Color::new(
+  red : Double,
+  green : Double,
+  blue : Double,
+  alpha~ : Double = 1.0,
+) -> Color {
   {
     r: Float::from_double(srgb_to_linear(red)),
     g: Float::from_double(srgb_to_linear(green)),
@@ -58,7 +63,7 @@ pub fn Color::from_array(values : ArrayView[Double]) -> Color raise ValueError {
 
 ///|
 /// `Color(0xRRGGBB, alpha)`: `alpha` is 0..255; omitted (or 1) is opaque.
-pub fn Color::from_code(color_code : Int, alpha? : Int) -> Color {
+pub fn Color::from_code(color_code : Int32, alpha? : Int32) -> Color {
   let red = color_code / 65536
   let rem = color_code % 65536
   let green = rem / 256
@@ -76,17 +81,17 @@ pub fn Color::from_code(color_code : Int, alpha? : Int) -> Color {
 }
 
 ///|
-fn hex_digit(c : Char) -> Int? {
+fn hex_digit(c : Char) -> Int32? {
   match c {
-    '0'..='9' => Some(c.to_int() - '0'.to_int())
-    'a'..='f' => Some(c.to_int() - 'a'.to_int() + 10)
-    'A'..='F' => Some(c.to_int() - 'A'.to_int() + 10)
+    '0'..<='9' => Some(c.to_int() - '0'.to_int())
+    'a'..<='f' => Some(c.to_int() - 'a'.to_int() + 10)
+    'A'..<='F' => Some(c.to_int() - 'A'.to_int() + 10)
     _ => None
   }
 }
 
 ///|
-fn parse_hex(s : String) -> Int raise ValueError {
+fn parse_hex(s : String) -> Int32 raise ValueError {
   let mut v = 0
   for c in s {
     match hex_digit(c) {
@@ -101,14 +106,17 @@ fn parse_hex(s : String) -> Int raise ValueError {
 /// `Color(name, alpha)`: a CSS3 name ("steelblue"), an OCCT/X11 name
 /// ("GRAY50"), or a hex string "#rgb", "#rgba", "#rrggbb", "#rrggbbaa".
 /// An alpha inside a hex string wins over `alpha`.
-pub fn Color::from_name(name : String, alpha? : Double = 1.0) -> Color raise ValueError {
+pub fn Color::from_name(
+  name : String,
+  alpha~ : Double = 1.0,
+) -> Color raise ValueError {
   let name = name.trim(chars=" \t\n\r").to_owned()
-  if !(name.contains("#")) {
+  if !name.contains("#") {
     let lower = name.to_lower()
     match css3_code_of(lower) {
       Some(code) => {
         let c = Color::from_code(code)
-        return { ..c, a: Float::from_double(alpha) }
+        return { ..c, a: Float::from_double(alpha), }
       }
       None => ()
     }
@@ -124,11 +132,13 @@ pub fn Color::from_name(name : String, alpha? : Double = 1.0) -> Color raise Val
         )
       }
     }
-    raise ValueError("'\{name}' is not defined as a named color in CSS3 or OCCT/X11")
+    raise ValueError(
+      "'\{name}' is not defined as a named color in CSS3 or OCCT/X11",
+    )
   }
   // lengths and slices count characters, as Python's do, not UTF-16 units
   let chars = name.to_array()
-  let sub = fn(a : Int, b : Int) { String::from_array(chars[a:b]) }
+  let sub = fn(a : Int32, b : Int32) { String::from_array(chars[a:b]) }
   let mut hex = name
   let mut hex_a = format_hex_lower((alpha * 255.0).to_int())
   match chars.length() {
@@ -146,7 +156,7 @@ pub fn Color::from_name(name : String, alpha? : Double = 1.0) -> Color raise Val
   }
   let a = if hex_a != "" { parse_hex(hex_a).to_double() / 255.0 } else { alpha }
   // webcolors.hex_to_rgb: "#rgb" or "#rrggbb"
-  if !(hex.has_prefix("#")) {
+  if !hex.has_prefix("#") {
     raise ValueError("\"\{name}\" is not a valid hexadecimal color value.")
   }
   let d = hex.to_array()[1:]
@@ -155,11 +165,11 @@ pub fn Color::from_name(name : String, alpha? : Double = 1.0) -> Color raise Val
     6 => parse_hex(String::from_array(d))
     _ => raise ValueError("\"\{name}\" is not a valid hexadecimal color value.")
   }
-  { ..Color::from_code(code), a: Float::from_double(a) }
+  { ..Color::from_code(code), a: Float::from_double(a), }
 }
 
 ///|
-fn format_hex_lower(v : Int) -> String {
+fn format_hex_lower(v : Int32) -> String {
   if v == 0 {
     return "0"
   }
@@ -199,12 +209,12 @@ pub fn Color::to_array(self : Color) -> Array[Double] {
 
 ///|
 /// Equal when the rounded components agree.
-pub impl Eq for Color with equal(self, other) {
+pub impl Eq for Color with fn equal(self, other) {
   self.to_array() == other.to_array()
 }
 
 ///|
-pub impl Hash for Color with hash_combine(self, hasher) {
+pub impl Hash for Color with fn hash_combine(self, hasher) {
   for v in self.to_array() {
     hasher.combine(v + 0.0)
   }
@@ -220,7 +230,9 @@ pub fn Color::repr(self : Color) -> String {
 /// Nearest OCCT colour name (Quantity_Color::Name): squared distance in
 /// sRGB, in single precision, first of equals winning.
 fn Color::nearest_occt_name(self : Color) -> String {
-  let to_srgb = fn(v : Float) { Float::from_double(linear_to_srgb(v.to_double())) }
+  let to_srgb = fn(v : Float) {
+    Float::from_double(linear_to_srgb(v.to_double()))
+  }
   let r = to_srgb(self.r)
   let g = to_srgb(self.g)
   let b = to_srgb(self.b)
@@ -240,7 +252,7 @@ fn Color::nearest_occt_name(self : Color) -> String {
 ///|
 /// build123d's `str(color)`: `Color: (1.0, 0.0, 0.0, 1.0) is 'RED'`, or
 /// `near '...'` with the closest OCCT name when no CSS3 name matches.
-pub impl Show for Color with output(self, logger) {
+pub impl Show for Color with fn output(self, logger) {
   let (r, g, b, _) = self.srgba()
   let to255 = fn(v : Double) { py_round(v * 255.0, 0).to_int() }
   let code = to255(r) * 65536 + to255(g) * 256 + to255(b)
@@ -268,7 +280,11 @@ fn py_mod(x : Double, m : Double) -> Double {
 
 ///|
 /// colorsys.hls_to_rgb
-pub fn hls_to_rgb(h : Double, l : Double, s : Double) -> (Double, Double, Double) {
+pub fn hls_to_rgb(
+  h : Double,
+  l : Double,
+  s : Double,
+) -> (Double, Double, Double) {
   if s == 0.0 {
     return (l, l, l)
   }
@@ -291,7 +307,11 @@ pub fn hls_to_rgb(h : Double, l : Double, s : Double) -> (Double, Double, Double
 
 ///|
 /// colorsys.rgb_to_hls
-pub fn rgb_to_hls(r : Double, g : Double, b : Double) -> (Double, Double, Double) {
+pub fn rgb_to_hls(
+  r : Double,
+  g : Double,
+  b : Double,
+) -> (Double, Double, Double) {
   let maxc = r.max(g).max(b)
   let minc = r.min(g).min(b)
   let sumc = maxc + minc
@@ -318,9 +338,9 @@ pub fn rgb_to_hls(r : Double, g : Double, b : Double) -> (Double, Double, Double
 /// Evenly spaced, perceptually balanced colours for categories, starting at
 /// hue `starting_hue` (0..1). `alphas`, if given, needs one value per colour.
 pub fn Color::categorical_set(
-  color_count : Int,
-  starting_hue? : Double = 0.0,
-  alpha? : Double = 1.0,
+  color_count : Int32,
+  starting_hue~ : Double = 0.0,
+  alpha~ : Double = 1.0,
   alphas? : Array[Double],
 ) -> Array[Color] raise ValueError {
   if !(starting_hue >= 0.0 && starting_hue <= 1.0) {
@@ -328,9 +348,7 @@ pub fn Color::categorical_set(
   }
   if color_count < 0 && alphas is None {
     // numpy.linspace's error
-    raise ValueError(
-      "Number of samples, \{color_count}, must be non-negative.",
-    )
+    raise ValueError("Number of samples, \{color_count}, must be non-negative.")
   }
   let alpha_list = match alphas {
     Some(list) => {
@@ -354,9 +372,9 @@ pub fn Color::categorical_set(
 ///|
 /// `categorical_set` starting from the hue of a colour code (0xRRGGBB).
 pub fn Color::categorical_set_from_code(
-  color_count : Int,
-  starting_color : Int,
-  alpha? : Double = 1.0,
+  color_count : Int32,
+  starting_color : Int32,
+  alpha~ : Double = 1.0,
   alphas? : Array[Double],
 ) -> Array[Color] raise ValueError {
   if starting_color < 0 {

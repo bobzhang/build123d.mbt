@@ -12,7 +12,7 @@ fn vec_almost(
   x : Double,
   y : Double,
   z : Double,
-  places? : Int = 5,
+  places~ : Int32 = 5,
 ) -> Unit raise {
   let tol = 0.5 * @math.pow(10.0, -places.to_double())
   if (v.x - x).abs() > tol || (v.y - y).abs() > tol || (v.z - z).abs() > tol {
@@ -25,9 +25,9 @@ fn loc(
   x : Double,
   y : Double,
   z : Double,
-  rx? : Double = 0,
-  ry? : Double = 0,
-  rz? : Double = 0,
+  rx~ : Double = 0,
+  ry~ : Double = 0,
+  rz~ : Double = 0,
 ) -> @geometry.Location {
   @geometry.Location::new(position=jv(x, y, z), orientation=jv(rx, ry, rz))
 }
@@ -113,7 +113,7 @@ test "a joint with no part is free" {
   assert_true(@build123d.CylindricalJoint(label="test").parent is None)
   assert_true(@build123d.BallJoint(label="test").parent is None)
   inspect(
-    raised(() => { @build123d.RigidJoint(to_part=solid_box(1, 1, 1)) |> ignore }),
+    raised(() => @build123d.RigidJoint(to_part=solid_box(1, 1, 1)) |> ignore),
     content="ValueError: A joint bound to a part needs a label",
   )
 }
@@ -286,7 +286,7 @@ test "revolute joint errors" {
     joint_location=loc(0.5, 0.25, 0),
   )
   inspect(
-    raised(() => { j1.attach(j2, angle=270) }),
+    raised(() => j1.attach(j2, angle=270)),
     content="ValueError: angle (270) must in range of (0, 180)",
   )
   // a revolute joint connects only to a rigid joint
@@ -296,7 +296,7 @@ test "revolute joint errors" {
     angular_range=(0, 180),
   )
   inspect(
-    raised(() => { j1.as_joint().attach(j3, angle=0) }),
+    raised(() => j1.as_joint().attach(j3, angle=0)),
     content="TypeError: other must of type RigidJoint not RevoluteJoint",
   )
 }
@@ -352,20 +352,20 @@ test "linear joint carrying a revolute joint" {
   vec_almost(j2.symbol().location().orientation(), 0, 0, 90, places=6)
   assert_eq(j1.symbol().edges().length(), 2)
   inspect(
-    raised(() => { j1.attach(j2, position=5, angle=90) }),
+    raised(() => j1.attach(j2, position=5, angle=90)),
     content="ValueError: position (5) must in range of (0, 1)",
   )
   inspect(
-    raised(() => { j1.attach(j2, position=0.5, angle=270) }),
+    raised(() => j1.attach(j2, position=0.5, angle=270)),
     content="ValueError: angle (270) must in range of (0, 180)",
   )
   let ball = @build123d.BallJoint(label="b", to_part=solid_box(1, 1, 1))
   inspect(
-    raised(() => { j1.attach(ball, position=0.5, angle=90) }),
+    raised(() => j1.attach(ball, position=0.5, angle=90)),
     content="TypeError: other must of type RigidJoint or RevoluteJoint not BallJoint",
   )
   inspect(
-    raised(() => { j1.relative_to(ball) |> ignore }),
+    raised(() => j1.relative_to(ball) |> ignore),
     content="TypeError: other must of type RigidJoint or RevoluteJoint not BallJoint",
   )
 }
@@ -375,7 +375,7 @@ test "linear joint default range and error message" {
   let j1 = @build123d.LinearJoint(label="one", to_part=@build123d.Box(1, 1, 1))
   let j2 = @build123d.RigidJoint(label="two", to_part=@build123d.Box(1, 1, 1))
   inspect(
-    raised(() => { j1.attach(j2, position=-1) }),
+    raised(() => j1.attach(j2, position=-1)),
     content="ValueError: position (-1) must in range of (0, inf)",
   )
 }
@@ -412,15 +412,15 @@ test "cylindrical joint" {
   vec_almost(j1.symbol().location().orientation(), -180, 0, -180, places=6)
   assert_eq(j1.symbol().edges().length(), 3)
   inspect(
-    raised(() => { j1.attach(j2, position=5, angle=90) }),
+    raised(() => j1.attach(j2, position=5, angle=90)),
     content="ValueError: position (5) must in range of (0, 1)",
   )
   inspect(
-    raised(() => { j1.attach(j2, position=0.5, angle=270) }),
+    raised(() => j1.attach(j2, position=0.5, angle=270)),
     content="ValueError: angle (270) must in range of (0, 90)",
   )
   inspect(
-    raised(() => { j1.as_joint().attach(j1.as_joint(), position=0.5) }),
+    raised(() => j1.as_joint().attach(j1.as_joint(), position=0.5)),
     content="TypeError: other must of type RigidJoint not CylindricalJoint",
   )
 }
@@ -454,11 +454,11 @@ test "cylindrical joint errors" {
     joint_location=loc(0.5, 0.25, 0),
   )
   inspect(
-    raised(() => { j1.attach(j2, position=0.5, angle=270) }),
+    raised(() => j1.attach(j2, position=0.5, angle=270)),
     content="ValueError: angle (270) must in range of (0, 90)",
   )
   inspect(
-    raised(() => { j1.attach(j2, position=4, angle=30) }),
+    raised(() => j1.attach(j2, position=4, angle=30)),
     content="ValueError: position (4) must in range of (0, 1)",
   )
 }
@@ -494,11 +494,11 @@ test "ball joint" {
   vec_almost(j1.symbol().location().position(), 0.5, 0.5, 1, places=6)
   vec_almost(j1.symbol().location().orientation(), 0, 0, 0, places=6)
   inspect(
-    raised(() => { j1.attach(j2, angles=(90, 45, 0)) }),
+    raised(() => j1.attach(j2, angles=(90, 45, 0))),
     content="ValueError: angles ((90, 45, 0)) must in range of ((-45, 45), (-45, 45), (0, 360))",
   )
   inspect(
-    raised(() => { j1.as_joint().attach(j1.as_joint(), angles=(0, 0, 0)) }),
+    raised(() => j1.as_joint().attach(j1.as_joint(), angles=(0, 0, 0))),
     content="TypeError: other must of type RigidJoint not BallJoint",
   )
 }
@@ -508,8 +508,18 @@ test "ball joint angles are checked as given" {
   // compared as the numbers asked for, not as they read back from the
   // rotation, where Z returns within +/-180 and Y within +/-90
   let rod = @build123d.RigidJoint(label="rod", to_part=@build123d.Box(1, 1, 1))
-  for angles in [(0.0, 0.0, 270.0), (350, 0, 0), (0, 100, 0), (0, 0, 0), (0, 0, 360)] {
-    let ball = @build123d.BallJoint(label="ball", to_part=@build123d.Box(1, 1, 1))
+  for
+    angles in [
+      (0.0, 0.0, 270.0),
+      (350, 0, 0),
+      (0, 100, 0),
+      (0, 0, 0),
+      (0, 0, 360),
+    ] {
+    let ball = @build123d.BallJoint(
+      label="ball",
+      to_part=@build123d.Box(1, 1, 1),
+    )
     let placed = ball.relative_to(rod, angles~)
     assert_true(
       placed == @geometry.Location::rotation(x=angles.0, y=angles.1, z=angles.2),
@@ -518,7 +528,7 @@ test "ball joint angles are checked as given" {
   let ball = @build123d.BallJoint(label="ball", to_part=@build123d.Box(1, 1, 1))
   for angles in [(0.0, 0.0, -10.0), (-10, 0, 0)] {
     assert_true(
-      raised(() => { ball.relative_to(rod, angles~) |> ignore }).has_prefix(
+      raised(() => ball.relative_to(rod, angles~) |> ignore).has_prefix(
         "ValueError: angles (",
       ),
     )
@@ -563,8 +573,7 @@ test "ball joint angle types" {
   )
   let identity = @geometry.Location::identity()
   assert_true(
-    ball.relative_to(rigid, rotation=@geometry.Location::rotation()) ==
-    identity,
+    ball.relative_to(rigid, rotation=@geometry.Location::rotation()) == identity,
   )
   assert_true(ball.relative_to(rigid, angles=(0, 0, 0)) == identity)
   assert_true(ball.relative_to(rigid) == identity)
@@ -679,10 +688,7 @@ test "joint order rigid-revolute" {
     to_part=@build123d.Box(1, 1, 1),
     joint_location=loc(1, 2, 3),
   )
-  let j2 = @build123d.RevoluteJoint(
-    label="two",
-    to_part=@build123d.Sphere(0.5),
-  )
+  let j2 = @build123d.RevoluteJoint(label="two", to_part=@build123d.Sphere(0.5))
   j1.attach(j2, angle=0)
   vec_almost(parent_position(j1), 0, 0, 0)
   vec_almost(parent_position(j2), 1, 2, 3)
@@ -691,10 +697,7 @@ test "joint order rigid-revolute" {
     to_part=@build123d.Box(1, 1, 1),
     joint_location=loc(1, 2, 3),
   )
-  let j2 = @build123d.RevoluteJoint(
-    label="two",
-    to_part=@build123d.Sphere(0.5),
-  )
+  let j2 = @build123d.RevoluteJoint(label="two", to_part=@build123d.Sphere(0.5))
   j2.attach(j1, angle=0)
   vec_almost(parent_position(j2), 0, 0, 0)
   vec_almost(parent_position(j1), -1, -2, -3)
@@ -773,7 +776,9 @@ test "a free joint has its own location" {
   assert_true(free.symbol().bounding_box().diagonal() > 0.0)
   inspect(
     raised(() => {
-      free.attach(@build123d.RigidJoint(joint_location=@geometry.Location::identity()))
+      free.attach(
+        @build123d.RigidJoint(joint_location=@geometry.Location::identity()),
+      )
     }),
     content="ValueError: A free joint cannot be connected; bind it to a part first",
   )
@@ -812,9 +817,12 @@ test "joint dict methods attach and free" {
   let b = @build123d.RigidJoint(joint_location=loc(0, 0, 1))
   joints["a"] = a.as_joint()
   joints["b"] = b.as_joint()
-  inspect(joints.labels(), content=(
-    #|[a, b]
-  ))
+  inspect(
+    joints.labels(),
+    content=(
+      #|[a, b]
+    ),
+  )
   assert_true(a.parent is Some(_) && b.parent is Some(_))
   assert_true(joints.remove("a") == Some(a.as_joint()))
   assert_true(a.parent is None)
@@ -833,9 +841,12 @@ test "update takes labelled joints placed by locations" {
     @build123d.RigidJoint(label="pin", joint_location=loc(0, 0, 1)),
   ).at_each(@build123d.GridLocations(10, 0, 2, 1))
   joints.update(pins)
-  inspect(joints.labels(), content=(
-    #|[pin0, pin1]
-  ))
+  inspect(
+    joints.labels(),
+    content=(
+      #|[pin0, pin1]
+    ),
+  )
   assert_true(joints["pin0"] == pins[0])
   vec_almost(pins[1].location().position(), 5, 0, 1)
   // a taken label is replaced, the earlier joint freed where it was
@@ -846,7 +857,7 @@ test "update takes labelled joints placed by locations" {
   vec_almost(pins[0].location().position(), -5, 0, 1)
   // every joint labelled, labels distinct
   inspect(
-    raised(() => { joints.update([@build123d.RigidJoint()]) }),
+    raised(() => joints.update([@build123d.RigidJoint()])),
     content="ValueError: A joint added to a part needs a label",
   )
   inspect(
@@ -858,9 +869,12 @@ test "update takes labelled joints placed by locations" {
     }),
     content="ValueError: Joint labels must be unique, got ['x', 'x']",
   )
-  inspect(joints.labels(), content=(
-    #|[pin0, pin1]
-  ))
+  inspect(
+    joints.labels(),
+    content=(
+      #|[pin0, pin1]
+    ),
+  )
 }
 
 ///|
@@ -880,9 +894,9 @@ test "moving a free joint places copies" {
     ),
   )
   vec_almost(grid[0].location().position(), -30, -30, 1)
-  let turned = @build123d.Joint::Revolute(@build123d.RevoluteJoint(axis=@geometry.Axis::z())).moved(
-    @geometry.Plane::xz(),
-  )
+  let turned = @build123d.Joint::Revolute(
+    @build123d.RevoluteJoint(axis=@geometry.Axis::z()),
+  ).moved(@geometry.Plane::xz())
   guard turned is Revolute(r) else { fail("not revolute") }
   vec_almost(r.relative_axis.direction, 0, -1, 0)
   let bound = @build123d.Box(1, 1, 1)
@@ -892,7 +906,7 @@ test "moving a free joint places copies" {
     joint_location=loc(0, 0, 0.5),
   )
   inspect(
-    raised(() => { top.as_joint().moved(loc(1, 0, 0)) |> ignore }),
+    raised(() => top.as_joint().moved(loc(1, 0, 0)) |> ignore),
     content="ValueError: Joint 'top' is bound to a part and cannot be moved; make a free joint at its location instead",
   )
 }
@@ -951,9 +965,12 @@ test "a joint set again under its label replaces the earlier one" {
   let second = @build123d.RigidJoint(joint_location=loc(0, 0, 1, rx=180))
   joints["b"] = second.as_joint()
   assert_true(joints["b"] == second.as_joint())
-  inspect(joints.labels(), content=(
-    #|[b]
-  ))
+  inspect(
+    joints.labels(),
+    content=(
+      #|[b]
+    ),
+  )
   vec_almost(second.location().z_axis().direction, 0, 0, -1)
   // the earlier joint is freed where it was
   assert_true(first.parent is None)
@@ -1023,7 +1040,11 @@ fn jointed_part() -> (@build123d.Box, @build123d.JointDict) raise {
   let part = @build123d.Box(10, 10, 2).moved(loc(20, 0, 0))
   let joints = @build123d.JointDict::new(part)
   joints.update([
-    @build123d.RigidJoint(label="top", to_part=part, joint_location=loc(22, 3, 1, ry=30)).as_joint(),
+    @build123d.RigidJoint(
+      label="top",
+      to_part=part,
+      joint_location=loc(22, 3, 1, ry=30),
+    ).as_joint(),
     @build123d.RevoluteJoint(
       label="hinge",
       to_part=part,
@@ -1095,18 +1116,20 @@ test "mirror method" {
 ///|
 test "mirror across each principal plane" {
   let (part, joints) = jointed_part()
-  for plane in [
-    @geometry.Plane::xy(),
-    @geometry.Plane::xz(),
-    @geometry.Plane::yz(),
-  ] {
+  for
+    plane in [
+      @geometry.Plane::xy(),
+      @geometry.Plane::xz(),
+      @geometry.Plane::yz(),
+    ] {
     let mirrored = part.mirror(mirror_plane=plane)
     let mj = joints.mirror_to(mirrored, mirror_plane=plane)
     assert_true(mj["top"].location() == joints["top"].location().mirror(plane))
     let hinge = mj["hinge"]
     let n = plane.z_dir
-    let mirror_point = (p : @geometry.Vector) => p -
-      n.multiply(2.0 * (p - plane.origin).dot(n))
+    let mirror_point = (p : @geometry.Vector) => {
+      p - n.multiply(2.0 * (p - plane.origin).dot(n))
+    }
     let mirror_dir = (d : @geometry.Vector) => d - n.multiply(2.0 * d.dot(n))
     let expected = mirror_point(jv(25, 0, 1))
     vec_almost(hinge.location().position(), expected.x, expected.y, expected.z)
@@ -1126,15 +1149,20 @@ test "mirrored hinge motion" {
   // the negated angle does
   let connected_frame = fn(base : @build123d.JointDict, angle : Double) raise {
     let peg = @build123d.Box(1, 1, 6)
-    let p = @build123d.RigidJoint(label="p", to_part=peg, joint_location=loc(0, 0, -3))
+    let p = @build123d.RigidJoint(
+      label="p",
+      to_part=peg,
+      joint_location=loc(0, 0, -3),
+    )
     base["h"].attach(p, angle~)
     @geometry.Plane::from_location(p.location())
   }
   let mirror_x = (v : @geometry.Vector) => jv(-v.x, v.y, v.z)
-  for case in [
-    (ax(0, 0, 1, 1, 0, 0), jv(0, 0, 1)), // normal to Plane.YZ
-    (ax(0, 0, 1, 0, 0, 1), jv(1, 0, 0)), // lies in Plane.YZ
-  ] {
+  for
+    case in [
+      (ax(0, 0, 1, 1, 0, 0), jv(0, 0, 1)), // normal to Plane.YZ
+      (ax(0, 0, 1, 0, 0, 1), jv(1, 0, 0)), // lies in Plane.YZ
+    ] {
     let base = @build123d.Box(10, 10, 2)
     let joints = @build123d.JointDict::of(base, [
       @build123d.RevoluteJoint(
@@ -1173,7 +1201,11 @@ test "mirrored linear joint motion" {
   let mj = joints.mirror_to(mirrored, mirror_plane=@geometry.Plane::yz())
   for case in [(joints, 4.0), (mj, -4.0)] {
     let peg = @build123d.Box(1, 1, 1)
-    let p = @build123d.RigidJoint(label="p", to_part=peg, joint_location=loc(0, 0, 0))
+    let p = @build123d.RigidJoint(
+      label="p",
+      to_part=peg,
+      joint_location=loc(0, 0, 0),
+    )
     case.0["slide"].attach(p, position=4)
     vec_almost(peg.center(), case.1, 0, 1)
   }
@@ -1188,7 +1220,9 @@ test "frames after locate, rotate and copy" {
   vec_almost(joints.copy_to(rotated)["top"].location().position(), -3, 22, 1)
   let copied = part.moved(@geometry.Location::identity())
   let cj = joints.copy_to(copied)
-  assert_true(cj["top"].parent().unwrap().is_same(@topology.Shape::of_any(copied)))
+  assert_true(
+    cj["top"].parent().unwrap().is_same(@topology.Shape::of_any(copied)),
+  )
   assert_true(cj["top"].location() == joints["top"].location())
 }
 
@@ -1248,15 +1282,18 @@ test "joints through booleans: algebra mode" {
   let joints = @build123d.JointDict::of(b, [
     @build123d.RigidJoint(label="top", to_part=b, joint_location=loc(0, 0, 1)),
   ])
-  for other in [
-    @build123d.Box(1, 1, 3),
-    @build123d.Box(1, 1, 1).moved(loc(0, 0, 1.5)),
-    @build123d.Box(1, 1, 1).moved(loc(50, 0, 0)),
-  ] {
+  for
+    other in [
+      @build123d.Box(1, 1, 3),
+      @build123d.Box(1, 1, 1).moved(loc(0, 0, 1.5)),
+      @build123d.Box(1, 1, 1).moved(loc(50, 0, 0)),
+    ] {
     let fused = b.add(other)
     let fj = joints.rebind_to(fused)
     vec_almost(fj["top"].location().position(), 0, 0, 1)
-    assert_true(fj["top"].parent().unwrap().is_same(@topology.Shape::of_any(fused)))
+    assert_true(
+      fj["top"].parent().unwrap().is_same(@topology.Shape::of_any(fused)),
+    )
   }
 }
 
@@ -1265,7 +1302,11 @@ test "joints survive an empty result and cutters' joints stay off" {
   // test_joints_survive_an_empty_result
   let part = @build123d.Box(10, 10, 2).moved(loc(20, 0, 0))
   let joints = @build123d.JointDict::of(part, [
-    @build123d.RigidJoint(label="top", to_part=part, joint_location=loc(22, 3, 1)),
+    @build123d.RigidJoint(
+      label="top",
+      to_part=part,
+      joint_location=loc(22, 3, 1),
+    ),
   ])
   let nothing = part.intersect(@build123d.Box(1, 1, 1))
   assert_true(nothing.is_empty())
@@ -1275,7 +1316,11 @@ test "joints survive an empty result and cutters' joints stay off" {
   // test_cutter_joints_stay_off_the_result
   let part = @build123d.Box(10, 10, 2)
   let joints = @build123d.JointDict::of(part, [
-    @build123d.RigidJoint(label="top", to_part=part, joint_location=loc(0, 0, 1)),
+    @build123d.RigidJoint(
+      label="top",
+      to_part=part,
+      joint_location=loc(0, 0, 1),
+    ),
   ])
   let cutter = @build123d.Cylinder(1, 5)
   let _tool = @build123d.JointDict::of(cutter, [
@@ -1299,7 +1344,10 @@ test "joints through operations rebuilding a solid" {
     ])
     (part, joints)
   }
-  let check = fn(result : &@topology.AnyShape, joints : @build123d.JointDict) raise {
+  let check = fn(
+    result : &@topology.AnyShape,
+    joints : @build123d.JointDict,
+  ) raise {
     let kept = joints.rebind_to(result)
     assert_true(
       kept["top"].parent().unwrap().is_same(@topology.Shape::of_any(result)),
@@ -1308,9 +1356,15 @@ test "joints through operations rebuilding a solid" {
     vec_almost(kept["top"].location().orientation(), 0, 30, 0)
   }
   let (p, j) = jointed()
-  check(p.fillet(1, p.edges().filter_by_axis(@geometry.Axis::z()).to_array()), j)
+  check(
+    p.fillet(1, p.edges().filter_by_axis(@geometry.Axis::z()).to_array()),
+    j,
+  )
   let (p, j) = jointed()
-  check(p.chamfer(1, p.edges().filter_by_axis(@geometry.Axis::z()).to_array()), j)
+  check(
+    p.chamfer(1, p.edges().filter_by_axis(@geometry.Axis::z()).to_array()),
+    j,
+  )
   let (p, j) = jointed()
   check(p.split(ByPlane(@geometry.Plane::xy()))[0], j)
   let (p, j) = jointed()

@@ -5,14 +5,16 @@
 fn count_kinds(
   vertices : @topology.ShapeList[@topology.Vertex],
   kind : @enums.Convexity,
-) -> Int raise {
+) -> Int32 raise {
   vertices.filter_by_convexity(kind).length()
 }
 
 ///|
 fn ell() -> @topology.Face raise {
   let outline = @build123d.Rectangle(10, 10, align=Some((Min, Min))).sub(
-    @build123d.Rectangle(5, 5, align=Some((Min, Min))).at(@build123d.Pos(x=5, y=5)),
+    @build123d.Rectangle(5, 5, align=Some((Min, Min))).at(
+      @build123d.Pos(x=5, y=5),
+    ),
   )
   @topology.Face::new(outline.faces()[0].outer_wire())
 }
@@ -101,7 +103,11 @@ test "Vertex.convexity: a corner on a curved face" {
   assert_true(concave.to_array().all(v => close(v.to_vector().z, 8.0)))
   // a seam vertex has no single corner in the face's parameters
   let seam = tube.vertices().sort_by(@geometry.Axis::z())[-1]
-  let message = seam.convexity() catch { e => "\{e}" } noraise { _ => "" }
+  let message = try seam.convexity() catch {
+    e => "\{e}"
+  } noraise {
+    _ => ""
+  }
   assert_true(message.contains("expected 2"))
 }
 
@@ -157,16 +163,22 @@ test "Vertex.convexity: the inner corner of a cross is a saddle" {
 ///|
 test "Vertex.convexity: sketches and lone vertices" {
   let outline = @build123d.Rectangle(10, 10, align=Some((Min, Min))).sub(
-    @build123d.Rectangle(5, 5, align=Some((Min, Min))).at(@build123d.Pos(x=5, y=5)),
+    @build123d.Rectangle(5, 5, align=Some((Min, Min))).at(
+      @build123d.Pos(x=5, y=5),
+    ),
   )
   let via_sketch = outline.vertices().filter_by_convexity(Concave)
   let via_face = outline.faces()[0].vertices().filter_by_convexity(Concave)
   assert_eq(via_sketch.length(), 1)
   assert_true(via_sketch[0].is_same(via_face[0]))
   let lone = @topology.Vertex::new(1, 2, 3)
-  let message = lone.convexity() catch { e => "\{e}" } noraise { _ => "" }
+  let message = try lone.convexity() catch {
+    e => "\{e}"
+  } noraise {
+    _ => ""
+  }
   assert_true(message.contains("not selected from a shape"))
-  let empty = @topology.Face::make_rect(1, 1).convexity() catch {
+  let empty = try @topology.Face::make_rect(1, 1).convexity() catch {
     e => "\{e}"
   } noraise {
     _ => "no error"
@@ -179,7 +191,9 @@ test "Face.interior_point" {
   let square = @topology.Face::make_rect(10, 10)
   assert_true(at(square.interior_point(), 0, 0, 0))
   // the centre of a ring is in its hole
-  let ring = @build123d.Rectangle(10, 10).sub(@build123d.Rectangle(4, 4)).faces()[0]
+  let ring = @build123d.Rectangle(10, 10)
+    .sub(@build123d.Rectangle(4, 4))
+    .faces()[0]
   assert_false(ring.is_inside(ring.center()))
   assert_true(ring.is_inside(ring.interior_point()))
   // and of a crescent off to its concave side

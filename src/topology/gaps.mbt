@@ -11,8 +11,8 @@
 /// One face's share of the atlas: where its uvs start, how many, and the
 /// arc lengths giving its size.
 priv struct UVRange {
-  start : Int
-  count : Int
+  start : Int32
+  count : Int32
   w : Double
   h : Double
 }
@@ -24,12 +24,12 @@ priv struct UVRange {
 /// which each face keeps the aspect ratio of the arc lengths of its
 /// iso-curves, inset by `atlas_gutter` on every side. Returns the vertices,
 /// the triangles, the normals and the uvs.
-impl ShapeLike with tessellate_with_uvs(
+impl ShapeLike with fn tessellate_with_uvs(
   self,
   tolerance,
-  angular_tolerance? = 0.1,
-  atlas_packing? = true,
-  atlas_gutter? = 0.0,
+  angular_tolerance~ = 0.1,
+  atlas_packing~ = true,
+  atlas_gutter~ = 0.0,
 ) {
   if self.is_empty() {
     raise value_error("Cannot tessellate an empty shape")
@@ -38,7 +38,7 @@ impl ShapeLike with tessellate_with_uvs(
     raw_gaps_tessellate_uvs(raw_of(self), tolerance, angular_tolerance),
   )
   let vertices : Array[@geometry.Vector] = []
-  let triangles : Array[(Int, Int, Int)] = []
+  let triangles : Array[(Int32, Int32, Int32)] = []
   let normals : Array[@geometry.Vector] = []
   let uvs : Array[(Double, Double)] = []
   let ranges : Array[UVRange] = []
@@ -61,7 +61,7 @@ impl ShapeLike with tessellate_with_uvs(
     }
     at += 3 * n
     if has_uv {
-      ranges.push({ start: uvs.length(), count: n, w: arc_w, h: arc_h })
+      ranges.push({ start: uvs.length(), count: n, w: arc_w, h: arc_h, })
       for i in 0..<n {
         uvs.push((buf[at + 2 * i], buf[at + 2 * i + 1]))
       }
@@ -70,14 +70,16 @@ impl ShapeLike with tessellate_with_uvs(
       for _ in 0..<n {
         uvs.push((0.0, 0.0))
       }
-      ranges.push({ start: uvs.length() - n, count: n, w: 1.0, h: 1.0 })
+      ranges.push({ start: uvs.length() - n, count: n, w: 1.0, h: 1.0, })
     }
     for i in 0..<nt {
-      triangles.push((
-        buf[at + 3 * i].to_int() + offset,
-        buf[at + 3 * i + 1].to_int() + offset,
-        buf[at + 3 * i + 2].to_int() + offset,
-      ))
+      triangles.push(
+        (
+          buf[at + 3 * i].to_int() + offset,
+          buf[at + 3 * i + 1].to_int() + offset,
+          buf[at + 3 * i + 2].to_int() + offset,
+        ),
+      )
     }
     at += 3 * nt
   }
@@ -134,11 +136,11 @@ pub fn Face::uv_face_with_map(
     raise value_error(last_error())
   }
   let parts = raw_children(raw)
-  let face : Face = { data: ShapeData::new(parts[0]) }
+  let face : Face = { data: ShapeData::new(parts[0]), }
   let map : Map[Int64, (Edge, Edge)] = {}
   for i = 1; i + 1 < parts.length(); i = i + 2 {
-    let source : Edge = { data: ShapeData::new(parts[i]) }
-    let uv : Edge = { data: ShapeData::new(parts[i + 1]) }
+    let source : Edge = { data: ShapeData::new(parts[i]), }
+    let uv : Edge = { data: ShapeData::new(parts[i + 1]), }
     map.set(source.hash_code(), (source, uv))
   }
   (face, map)
@@ -178,7 +180,7 @@ fn wrap_strip_through_uv_frame(
     Face,
     "wrap_strip",
   )
-  let turn = (angle.abs() * @math.PI / 180.0) / allowance
+  let turn = angle.abs() * @math.PI / 180.0 / allowance
   let to_angle = @geometry.Matrix::from_rows([
     [turn, 0.0, 0.0, 0.0],
     [0.0, 1.0, 0.0, 0.0],
@@ -186,9 +188,7 @@ fn wrap_strip_through_uv_frame(
   ])
   let written = UVFrame::new(cylinder, Affine(to_angle)).write_face(flat)
   guard written.length() == 1 else {
-    raise OcctError(
-      "rolling the strip made \{written.length()} faces, not one",
-    )
+    raise OcctError("rolling the strip made \{written.length()} faces, not one")
   }
   written[0]
 }
@@ -216,7 +216,7 @@ fn strip_goes_round(
       high = high.max(x)
     }
   }
-  let turn = (angle.abs() * @math.PI / 180.0) / allowance
+  let turn = angle.abs() * @math.PI / 180.0 / allowance
   (high - low) * turn * surface_radius >=
   2.0 * @math.PI * surface_radius - @geometry.tolerance
 }

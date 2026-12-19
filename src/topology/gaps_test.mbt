@@ -13,9 +13,9 @@ test "Face.uv_face_with_map" {
     1.0,
     plane=@geometry.Plane::new(origin=v(-0.5, -0.5, 0)),
   )
-  let domed_box = box.common([dome]).sub([
-    @topology.Solid::make_cylinder(0.1, 1.0),
-  ])
+  let domed_box = box
+    .common([dome])
+    .sub([@topology.Solid::make_cylinder(0.1, 1.0)])
   let spherical_face = domed_box.faces().filter_by_geom_type(Sphere)[0]
   let (mapped_uv_face, edge_map) = spherical_face.uv_face_with_map()
   assert_true(mapped_uv_face.is_valid())
@@ -76,20 +76,22 @@ test "wrap_strip a whole turn round" {
     v(arc * 0.625, 0, 0),
   )
   inspect(
-    failure(() => longer.wrap_strip(
-      v(0, 0, 0),
-      v(1, 0, 0),
-      v(0, 0, 1),
-      450,
-      2,
-      arc * 1.25,
-    )),
+    failure(() => {
+      longer.wrap_strip(v(0, 0, 0), v(1, 0, 0), v(0, 0, 1), 450, 2, arc * 1.25)
+    }),
     content="the shape would overlap itself wrapped around the face: it spans a whole turn or more where it is not sheared",
   )
   // short of a whole turn the strip is written directly, as before
   let half = @topology.Face::make_rect(arc / 2.0, 10).translate(
     v(arc / 4.0, 0, 0),
   )
-  let bent = half.wrap_strip(v(0, 0, 0), v(1, 0, 0), v(0, 0, 1), 180, 2, arc / 2.0)
+  let bent = half.wrap_strip(
+    v(0, 0, 0),
+    v(1, 0, 0),
+    v(0, 0, 1),
+    180,
+    2,
+    arc / 2.0,
+  )
   assert_true(near(bent.area(), 2.0 * @math.PI * 10.0, tol=1.0e-5))
 }

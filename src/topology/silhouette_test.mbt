@@ -48,7 +48,9 @@ test "silhouette: contour edges" {
   assert_true(near(total, 2.0 * pi * 10.0, tol=1.0e-5))
   for e in edges {
     inspect(e.geom_type(), content="<GeomType.CIRCLE>")
-    assert_true(sphere.distance_to(@topology.Vertex::at(e.position_at(0.3))) < 1.0e-6)
+    assert_true(
+      sphere.distance_to(@topology.Vertex::at(e.position_at(0.3))) < 1.0e-6,
+    )
   }
   let side = @topology.Solid::make_cylinder(5, 20)
     .faces()
@@ -66,7 +68,9 @@ test "silhouette: contour edges" {
   assert_true(edges.length() > 1)
   for e in edges {
     for t in [0.1, 0.5, 0.9] {
-      assert_true(torus.distance_to(@topology.Vertex::at(e.position_at(t))) < 1.0e-5)
+      assert_true(
+        torus.distance_to(@topology.Vertex::at(e.position_at(t))) < 1.0e-5,
+      )
     }
   }
   inspect(
@@ -158,7 +162,9 @@ test "silhouette: holes, perspective, fillets and placement" {
   // area 2 pi r^2 (1 - r / d)
   let eye = v(30, 10, 5)
   let (area, _) = sil_front(@topology.Solid::make_sphere(10), At(eye))
-  assert_true(near(area, 2.0 * pi * 100.0 * (1.0 - 10.0 / eye.length()), tol=0.05))
+  assert_true(
+    near(area, 2.0 * pi * 100.0 * (1.0 - 10.0 / eye.length()), tol=0.05),
+  )
   let (area, split) = sil_front(
     @topology.Solid::make_cone(10, 3, 15),
     sil_along(1, 0.2, 0.1),
@@ -166,7 +172,10 @@ test "silhouette: holes, perspective, fillets and placement" {
   inspect(split.faces().length(), content="5")
   assert_true(area > 0.0)
   let box = sil_box(10)
-  let rounded = box.fillet(2.0, box.edges().filter_by_axis(@geometry.Axis::z()).to_array())
+  let rounded = box.fillet(
+    2.0,
+    box.edges().filter_by_axis(@geometry.Axis::z()).to_array(),
+  )
   let (area, split) = sil_front(rounded, sil_along(1, 0.4, 0.2))
   inspect(split.faces().length(), content="12")
   assert_true(near(area, rounded.area() / 2.0, tol=0.01))
@@ -184,11 +193,12 @@ test "silhouette: holes, perspective, fillets and placement" {
 ///|
 test "silhouette: fragments meet the view only along their edges" {
   let viewer = sil_along(1, 0.3, 0.2)
-  for shape in [
-    @topology.Solid::make_sphere(10),
-    @topology.Solid::make_torus(10, 3),
-    @topology.Solid::make_cone(10, 3, 15),
-  ] {
+  for
+    shape in [
+      @topology.Solid::make_sphere(10),
+      @topology.Solid::make_torus(10, 3),
+      @topology.Solid::make_cone(10, 3, 15),
+    ] {
     let (split, _) = @topology.split_by_silhouette(shape, viewer)
     for fragment in split.faces() {
       inspect(
@@ -217,7 +227,9 @@ test "silhouette: Face.silhouette_edges" {
   // seen along Y the seam at +X is itself a silhouette line, left out
   inspect(side.silhouette_edges(direction=v(0, 1, 0)).length(), content="1")
   inspect(
-    @topology.Face::make_rect(5, 5).silhouette_edges(direction=v(1, 1, 1)).length(),
+    @topology.Face::make_rect(5, 5)
+    .silhouette_edges(direction=v(1, 1, 1))
+    .length(),
     content="0",
   )
   // seen from nearby the silhouette is a smaller circle, nearer the eye
@@ -243,8 +255,14 @@ test "silhouette: front facing ring" {
     .sub([@topology.Face::make_rect(4, 4)])
     .faces()[0]
   let faces = @topology.ShapeList::new([ring])
-  inspect(@topology.front_facing(faces, sil_along(0, 0, -1)).length(), content="1")
-  inspect(@topology.front_facing(faces, sil_along(0, 0, 1)).length(), content="0")
+  inspect(
+    @topology.front_facing(faces, sil_along(0, 0, -1)).length(),
+    content="1",
+  )
+  inspect(
+    @topology.front_facing(faces, sil_along(0, 0, 1)).length(),
+    content="0",
+  )
 }
 
 ///|
@@ -273,7 +291,11 @@ fn sil_stepped() -> @topology.Shape raise {
 ///|
 test "silhouette: visible regions and curves" {
   let stepped = sil_stepped()
-  let label = @topology.Face::make_rect(10, 10, plane=@geometry.Plane::xy().offset(20.0))
+  let label = @topology.Face::make_rect(
+    10,
+    10,
+    plane=@geometry.Plane::xy().offset(20.0),
+  )
   let regions = @topology.visible_regions(label, stepped, v(0, 0, -1))
   let areas = regions.to_array().map(f => (f.area() * 1.0e6).round() / 1.0e6)
   inspect(areas.map(x => x.to_string()).join(","), content="40,30,30")
@@ -285,7 +307,9 @@ test "silhouette: visible regions and curves" {
   // and through Face.project_to_shape
   let landed = label.project_to_shape(stepped, v(0, 0, -1), hit=Visible)
   inspect(landed.length(), content="3")
-  let line = @topology.Wire::new([@topology.Edge::make_line(v(-5, 0, 20), v(5, 0, 20))])
+  let line = @topology.Wire::new([
+    @topology.Edge::make_line(v(-5, 0, 20), v(5, 0, 20)),
+  ])
   let wires = @topology.visible_curves(line, stepped, v(0, 0, -1))
   let lengths = wires.to_array().map(w => (w.length() * 1.0e6).round() / 1.0e6)
   lengths.sort()
@@ -295,7 +319,11 @@ test "silhouette: visible regions and curves" {
     content="0",
   )
   // and through Wire / Edge.project_to_shape
-  let projected = line.project_to_shape(stepped, direction=v(0, 0, -1), hit=Visible)
+  let projected = line.project_to_shape(
+    stepped,
+    direction=v(0, 0, -1),
+    hit=Visible,
+  )
   inspect(projected.length(), content="3")
   let edges = line.edges()[0].project_to_shape(
     stepped,
@@ -304,7 +332,9 @@ test "silhouette: visible regions and curves" {
   )
   inspect(edges.length(), content="3")
   inspect(
-    failure(() => line.project_to_shape(stepped, center=v(0, 0, 50), hit=Visible)),
+    failure(() => {
+      line.project_to_shape(stepped, center=v(0, 0, 50), hit=Visible)
+    }),
     content="Hit.VISIBLE needs a direction, not a center",
   )
 }
@@ -331,16 +361,21 @@ test "silhouette: on a plane" {
   )
   assert_true(near(sil_area(cone.to_array()), 13.0 * 15.0, tol=1.0e-3))
   let pillars = @topology.Compound::new(
-    [-7.0, 0.0, 7.0].map(x => (
-      @topology.Solid::make_box(4, 4, 10).translate(v(x - 2.0, -2, -5)) : &@topology.AnyShape
-    )),
+    [-7.0, 0.0, 7.0].map(x => {
+      (
+        @topology.Solid::make_box(4, 4, 10).translate(v(x - 2.0, -2, -5)) :
+        &@topology.AnyShape)
+    }),
   )
   inspect(
     @topology.silhouette_on_plane(pillars, @geometry.Plane::xy()).length(),
     content="3",
   )
   inspect(
-    @topology.silhouette_on_plane(@topology.Face::make_rect(5, 5), @geometry.Plane::xy()).length(),
+    @topology.silhouette_on_plane(
+      @topology.Face::make_rect(5, 5),
+      @geometry.Plane::xy(),
+    ).length(),
     content="0",
   )
 }
@@ -349,14 +384,15 @@ test "silhouette: on a plane" {
 test "silhouette: shadows" {
   // a hemisphere's shadow straight down is a disc of its radius
   let dome = @topology.Solid::make_sphere(5).faces()[0]
-  let screen = @topology.Face::make_rect(40, 40, plane=@geometry.Plane::xy().offset(-20.0))
+  let screen = @topology.Face::make_rect(
+    40,
+    40,
+    plane=@geometry.Plane::xy().offset(-20.0),
+  )
   let shadow = @topology.face_shadow(dome, screen, v(0, 0, -1))
   assert_true(near(sil_area(shadow.to_array()), pi * 25.0, tol=1.0e-3))
   // a circle seen edge-on casts its diameter
-  let circle = @topology.Edge::make_circle(
-    2.0,
-    plane=@geometry.Plane::xz(),
-  )
+  let circle = @topology.Edge::make_circle(2.0, plane=@geometry.Plane::xz())
   let edges = @topology.curve_shadow(circle, @geometry.Plane::xy(), v(0, 0, -1))
   inspect(edges.length(), content="1")
   assert_true(near(edges[0].length(), 4.0, tol=1.0e-6))

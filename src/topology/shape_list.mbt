@@ -4,8 +4,8 @@
 
 ///|
 /// An ordered list of shapes of one type (build123d `ShapeList`).
-pub struct ShapeList[T] {
-  priv items : Array[T]
+struct ShapeList[T] {
+  items : Array[T]
 }
 
 ///|
@@ -14,7 +14,7 @@ pub fn[T] ShapeList::new(items : Array[T]) -> ShapeList[T] {
 }
 
 ///|
-pub fn[T] ShapeList::length(self : ShapeList[T]) -> Int {
+pub fn[T] ShapeList::length(self : ShapeList[T]) -> Int32 {
   self.items.length()
 }
 
@@ -25,7 +25,7 @@ pub fn[T] ShapeList::is_empty(self : ShapeList[T]) -> Bool {
 
 ///|
 #alias("_[_]")
-pub fn[T] ShapeList::at(self : ShapeList[T], index : Int) -> T {
+pub fn[T] ShapeList::at(self : ShapeList[T], index : Int32) -> T {
   let i = if index < 0 { self.items.length() + index } else { index }
   self.items[i]
 }
@@ -60,22 +60,25 @@ pub fn[T] ShapeList::last(self : ShapeList[T]) -> T raise {
 
 ///|
 /// build123d's `+`: both lists, one after the other.
-pub fn[T] ShapeList::concat(self : ShapeList[T], other : ShapeList[T]) -> ShapeList[T] {
-  { items: [..self.items, ..other.items] }
+pub fn[T] ShapeList::concat(
+  self : ShapeList[T],
+  other : ShapeList[T],
+) -> ShapeList[T] {
+  { items: [..self.items, ..other.items], }
 }
 
 ///|
-pub impl[T] Add for ShapeList[T] with add(self, other) {
+pub impl[T] Add for ShapeList[T] with fn add(self, other) {
   self.concat(other)
 }
 
 ///|
-pub impl[T : ShapeLike] Sub for ShapeList[T] with sub(self, other) {
+pub impl[T : ShapeLike] Sub for ShapeList[T] with fn sub(self, other) {
   self.difference(other)
 }
 
 ///|
-pub impl[T : ShapeLike] BitAnd for ShapeList[T] with land(self, other) {
+pub impl[T : ShapeLike] BitAnd for ShapeList[T] with fn land(self, other) {
   self.intersection(other)
 }
 
@@ -85,7 +88,11 @@ pub fn[T : ShapeLike] ShapeList::difference(
   self : ShapeList[T],
   other : ShapeList[T],
 ) -> ShapeList[T] {
-  { items: self.items.filter(x => !other.items.iter().any(y => shapes_equal(x, y))) }
+  {
+    items: self.items.filter(x => {
+      !other.items.iter().any(y => shapes_equal(x, y))
+    }),
+  }
 }
 
 ///|
@@ -94,7 +101,11 @@ pub fn[T : ShapeLike] ShapeList::intersection(
   self : ShapeList[T],
   other : ShapeList[T],
 ) -> ShapeList[T] {
-  { items: self.items.filter(x => other.items.iter().any(y => shapes_equal(x, y))) }
+  {
+    items: self.items.filter(x => {
+      other.items.iter().any(y => shapes_equal(x, y))
+    }),
+  }
 }
 
 ///|
@@ -102,7 +113,7 @@ pub fn[T : ShapeLike] ShapeList::intersection(
 pub fn[T] ShapeList::filter_by(
   self : ShapeList[T],
   predicate : (T) -> Bool raise?,
-  reverse? : Bool = false,
+  reverse~ : Bool = false,
 ) -> ShapeList[T] raise? {
   let out = []
   for x in self.items {
@@ -110,7 +121,7 @@ pub fn[T] ShapeList::filter_by(
       out.push(x)
     }
   }
-  { items: out }
+  { items: out, }
 }
 
 ///|
@@ -148,7 +159,12 @@ fn[T : ShapeLike] shape_axis(shape : T) -> @geometry.Axis? raise {
         let out = FixedArray::make(6, 0.0)
         raw_edge_d1(raw, range[0], out)
         let dir = @geometry.Vector::new(out[3], out[4], out[5]).normalized()
-        Some(@geometry.Axis::new(@geometry.Vector::new(out[0], out[1], out[2]), dir))
+        Some(
+          @geometry.Axis::new(
+            @geometry.Vector::new(out[0], out[1], out[2]),
+            dir,
+          ),
+        )
       } else {
         None
       }
@@ -162,12 +178,14 @@ fn[T : ShapeLike] shape_axis(shape : T) -> @geometry.Axis? raise {
 pub fn[T : ShapeLike] ShapeList::filter_by_axis(
   self : ShapeList[T],
   axis : @geometry.Axis,
-  reverse? : Bool = false,
-  tolerance? : Double = 1.0e-5,
+  reverse~ : Bool = false,
+  tolerance~ : Double = 1.0e-5,
 ) -> ShapeList[T] raise {
-  self.filter_by(reverse~, s => match shape_axis(s) {
-    Some(a) => axis.is_parallel(a, angular_tolerance=tolerance)
-    None => false
+  self.filter_by(reverse~, s => {
+    match shape_axis(s) {
+      Some(a) => axis.is_parallel(a, angular_tolerance=tolerance)
+      None => false
+    }
   })
 }
 
@@ -177,8 +195,8 @@ pub fn[T : ShapeLike] ShapeList::filter_by_axis(
 pub fn[T : ShapeLike] ShapeList::filter_by_plane(
   self : ShapeList[T],
   plane : @geometry.Plane,
-  reverse? : Bool = false,
-  tolerance? : Double = 1.0e-5,
+  reverse~ : Bool = false,
+  tolerance~ : Double = 1.0e-5,
 ) -> ShapeList[T] raise {
   let plane_axis = @geometry.Axis::new(plane.origin, plane.z_dir)
   self.filter_by(reverse~, s => {
@@ -191,7 +209,10 @@ pub fn[T : ShapeLike] ShapeList::filter_by_plane(
     let out = FixedArray::make(6, 0.0)
     raw_face_normal_uv_min(raw, out)
     let normal = @geometry.Vector::new(out[3], out[4], out[5]).normalized()
-    plane_axis.is_parallel(@geometry.Axis::new(s.center(), normal), angular_tolerance=tolerance)
+    plane_axis.is_parallel(
+      @geometry.Axis::new(s.center(), normal),
+      angular_tolerance=tolerance,
+    )
   })
 }
 
@@ -200,7 +221,7 @@ pub fn[T : ShapeLike] ShapeList::filter_by_plane(
 pub fn[T : ShapeLike] ShapeList::filter_by_geom_type(
   self : ShapeList[T],
   geom_type : @enums.GeomType,
-  reverse? : Bool = false,
+  reverse~ : Bool = false,
 ) -> ShapeList[T] raise {
   self.filter_by(reverse~, s => s.geom_type() == geom_type)
 }
@@ -223,7 +244,7 @@ pub fn[T : ShapeLike] ShapeList::filter_by_position(
   axis : @geometry.Axis,
   minimum : Double,
   maximum : Double,
-  inclusive? : (Bool, Bool) = (true, true),
+  inclusive~ : (Bool, Bool) = (true, true),
 ) -> ShapeList[T] raise {
   let plane = @geometry.Plane::from_axis(axis)
   let (lo_in, hi_in) = inclusive
@@ -243,8 +264,8 @@ pub fn[T] ShapeList::filter_by_value(
   self : ShapeList[T],
   measure : (T) -> Double raise?,
   value : Double,
-  tolerance? : Double = @geometry.tolerance,
-  reverse? : Bool = false,
+  tolerance~ : Double = @geometry.tolerance,
+  reverse~ : Bool = false,
 ) -> ShapeList[T] raise? {
   self.filter_by(reverse~, o => (measure(o) - value).abs() <= tolerance)
 }
@@ -257,10 +278,12 @@ fn[T, K : Compare] sorted_by_key(
   reverse : Bool,
 ) -> Array[T] raise? {
   let keyed = FixedArray::makei(items.length(), i => (key(items[i]), i))
-  keyed.stable_sort_by((a, b) => if reverse {
-    b.0.compare(a.0)
-  } else {
-    a.0.compare(b.0)
+  keyed.stable_sort_by((a, b) => {
+    if reverse {
+      b.0.compare(a.0)
+    } else {
+      a.0.compare(b.0)
+    }
   })
   Array::makei(items.length(), i => items[keyed[i].1])
 }
@@ -271,10 +294,10 @@ fn[T, K : Compare] sorted_by_key(
 pub fn[T : ShapeLike] ShapeList::sort_by(
   self : ShapeList[T],
   axis : @geometry.Axis,
-  reverse? : Bool = false,
+  reverse~ : Bool = false,
 ) -> ShapeList[T] raise {
   let inverse = axis.location().inverse()
-  { items: sorted_by_key(self.items, o => axis_key(inverse, o), reverse) }
+  { items: sorted_by_key(self.items, o => axis_key(inverse, o), reverse), }
 }
 
 ///|
@@ -282,9 +305,9 @@ pub fn[T : ShapeLike] ShapeList::sort_by(
 pub fn[T, K : Compare] ShapeList::sort_by_key(
   self : ShapeList[T],
   key : (T) -> K raise?,
-  reverse? : Bool = false,
+  reverse~ : Bool = false,
 ) -> ShapeList[T] raise? {
-  { items: sorted_by_key(self.items, key, reverse) }
+  { items: sorted_by_key(self.items, key, reverse), }
 }
 
 ///|
@@ -293,26 +316,32 @@ pub fn[T, K : Compare] ShapeList::sort_by_key(
 pub fn[T : ShapeLike] ShapeList::sort_by_distance(
   self : ShapeList[T],
   point : @geometry.Vector,
-  reverse? : Bool = false,
+  reverse~ : Bool = false,
 ) -> ShapeList[T] raise {
-  { items: sorted_by_key(self.items, o => (o.center() - point).length(), reverse) }
+  {
+    items: sorted_by_key(
+      self.items,
+      o => (o.center() - point).length(),
+      reverse,
+    ),
+  }
 }
 
 ///|
 /// Shapes grouped by a key, in key order (build123d `GroupBy`).
-pub struct GroupBy[T] {
-  priv keys : Array[Double]
-  priv groups : Array[ShapeList[T]]
+struct GroupBy[T] {
+  keys : Array[Double]
+  groups : Array[ShapeList[T]]
 }
 
 ///|
-pub fn[T] GroupBy::length(self : GroupBy[T]) -> Int {
+pub fn[T] GroupBy::length(self : GroupBy[T]) -> Int32 {
   self.groups.length()
 }
 
 ///|
 #alias("_[_]")
-pub fn[T] GroupBy::at(self : GroupBy[T], index : Int) -> ShapeList[T] {
+pub fn[T] GroupBy::at(self : GroupBy[T], index : Int32) -> ShapeList[T] {
   let i = if index < 0 { self.groups.length() + index } else { index }
   self.groups[i]
 }
@@ -370,7 +399,7 @@ fn[T] group_sorted(
       groups.push([kx.1])
     }
   }
-  { keys, groups: groups.map(ShapeList::new) }
+  { keys, groups: groups.map(ShapeList::new), }
 }
 
 ///|
@@ -378,9 +407,9 @@ fn[T] group_sorted(
 /// `tol_digits` decimals (build123d `group_by(Axis)`).
 pub fn[T : ShapeLike] ShapeList::group_by(
   self : ShapeList[T],
-  axis? : @geometry.Axis = @geometry.Axis::z(),
-  reverse? : Bool = false,
-  tol_digits? : Int = @geometry.tol_digits,
+  axis~ : @geometry.Axis = @geometry.Axis::z(),
+  reverse~ : Bool = false,
+  tol_digits~ : Int32 = @geometry.tol_digits,
 ) -> GroupBy[T] raise {
   let inverse = axis.location().inverse()
   group_sorted(
@@ -396,8 +425,8 @@ pub fn[T : ShapeLike] ShapeList::group_by(
 pub fn[T] ShapeList::group_by_key(
   self : ShapeList[T],
   key : (T) -> Double raise?,
-  reverse? : Bool = false,
-  tol_digits? : Int = @geometry.tol_digits,
+  reverse~ : Bool = false,
+  tol_digits~ : Int32 = @geometry.tol_digits,
 ) -> GroupBy[T] raise? {
   group_sorted(self.items, o => @geometry.py_round(key(o), tol_digits), reverse)
 }
@@ -411,43 +440,57 @@ fn[T, U] flat_map_shapes(
   for x in self.items {
     out.append(f(x).items)
   }
-  { items: out }
+  { items: out, }
 }
 
 ///|
-pub fn[T : ShapeLike] ShapeList::vertices(self : ShapeList[T]) -> ShapeList[Vertex] raise {
+pub fn[T : ShapeLike] ShapeList::vertices(
+  self : ShapeList[T],
+) -> ShapeList[Vertex] raise {
   flat_map_shapes(self, s => s.vertices())
 }
 
 ///|
-pub fn[T : ShapeLike] ShapeList::edges(self : ShapeList[T]) -> ShapeList[Edge] raise {
+pub fn[T : ShapeLike] ShapeList::edges(
+  self : ShapeList[T],
+) -> ShapeList[Edge] raise {
   flat_map_shapes(self, s => s.edges())
 }
 
 ///|
-pub fn[T : ShapeLike] ShapeList::wires(self : ShapeList[T]) -> ShapeList[Wire] raise {
+pub fn[T : ShapeLike] ShapeList::wires(
+  self : ShapeList[T],
+) -> ShapeList[Wire] raise {
   flat_map_shapes(self, s => s.wires())
 }
 
 ///|
-pub fn[T : ShapeLike] ShapeList::faces(self : ShapeList[T]) -> ShapeList[Face] raise {
+pub fn[T : ShapeLike] ShapeList::faces(
+  self : ShapeList[T],
+) -> ShapeList[Face] raise {
   flat_map_shapes(self, s => s.faces())
 }
 
 ///|
-pub fn[T : ShapeLike] ShapeList::shells(self : ShapeList[T]) -> ShapeList[Shell] raise {
+pub fn[T : ShapeLike] ShapeList::shells(
+  self : ShapeList[T],
+) -> ShapeList[Shell] raise {
   flat_map_shapes(self, s => s.shells())
 }
 
 ///|
-pub fn[T : ShapeLike] ShapeList::solids(self : ShapeList[T]) -> ShapeList[Solid] raise {
+pub fn[T : ShapeLike] ShapeList::solids(
+  self : ShapeList[T],
+) -> ShapeList[Solid] raise {
   flat_map_shapes(self, s => s.solids())
 }
 
 ///|
 /// The items as `Shape` values (for lists of mixed types).
-pub fn[T : ShapeLike] ShapeList::to_shapes(self : ShapeList[T]) -> ShapeList[Shape] {
-  { items: self.items.map(s => s.as_shape()) }
+pub fn[T : ShapeLike] ShapeList::to_shapes(
+  self : ShapeList[T],
+) -> ShapeList[Shape] {
+  { items: self.items.map(s => s.as_shape()), }
 }
 
 ///|

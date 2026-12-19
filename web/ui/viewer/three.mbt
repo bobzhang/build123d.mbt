@@ -34,7 +34,10 @@ type Obj
 type Floats
 
 ///|
-extern "js" fn load_three(done : (Three) -> Unit, failed : (String) -> Unit) -> Unit =
+extern "js" fn load_three(
+  done : (Three) -> Unit,
+  failed : (String) -> Unit,
+) -> Unit =
   #|(done, failed) => Promise.all([
   #|  import("three"),
   #|  import("three/addons/controls/OrbitControls.js"),
@@ -73,7 +76,12 @@ extern "js" fn make_camera(t : Three, fov : Double) -> Camera =
   #|(T, fov) => { const c = new T.PerspectiveCamera(fov, 1, 0.1, 10000); c.up.set(0, 0, 1); return c; }
 
 ///|
-extern "js" fn make_controls(t : Three, c : Camera, r : Renderer, start : () -> Unit) -> Controls =
+extern "js" fn make_controls(
+  t : Three,
+  c : Camera,
+  r : Renderer,
+  start : () -> Unit,
+) -> Controls =
   #|(T, c, r, start) => {
   #|  const o = new T.OrbitControls(c, r.domElement);
   #|  o.enableDamping = true;
@@ -145,7 +153,11 @@ fn make_finishes(t : Three, cut : Obj, paint : String) -> FixedArray[Obj] {
     make_finish(
       t,
       cut,
-      if f.color == "" { paint } else { f.color },
+      if f.color == "" {
+        paint
+      } else {
+        f.color
+      },
       f.metalness,
       f.roughness,
       f.emissive,
@@ -202,10 +214,10 @@ extern "js" fn part_box(p : Obj) -> FixedArray[Double] = "(p) => p.box"
 extern "js" fn part_positions(p : Obj) -> Floats = "(p) => p.positions"
 
 ///|
-extern "js" fn Floats::length(self : Floats) -> Int = "(a) => a.length"
+extern "js" fn Floats::length(self : Floats) -> Int32 = "(a) => a.length"
 
 ///|
-extern "js" fn Floats::at(self : Floats, i : Int) -> Double = "(a, i) => a[i]"
+extern "js" fn Floats::at(self : Floats, i : Int32) -> Double = "(a, i) => a[i]"
 
 ///|
 extern "js" fn add_part(s : Scene, p : Obj) -> Unit =
@@ -216,11 +228,20 @@ extern "js" fn remove_part(s : Scene, p : Obj) -> Unit =
   #|(s, p) => { s.remove(p.mesh, p.back, p.edges); p.mesh.geometry.dispose(); p.edges.geometry.dispose(); }
 
 ///|
-extern "js" fn set_part_visibility(p : Obj, edges : Bool, inside : Bool) -> Unit =
+extern "js" fn set_part_visibility(
+  p : Obj,
+  edges : Bool,
+  inside : Bool,
+) -> Unit =
   #|(p, edges, inside) => { p.edges.visible = edges; p.back.visible = inside; }
 
 ///|
-extern "js" fn set_position(o : Obj, x : Double, y : Double, z : Double) -> Unit =
+extern "js" fn set_position(
+  o : Obj,
+  x : Double,
+  y : Double,
+  z : Double,
+) -> Unit =
   #|(o, x, y, z) => o.position.set(x, y, z)
 
 ///|
@@ -252,7 +273,11 @@ extern "js" fn set_cut_constant(cut : Obj, c : Double) -> Unit =
   #|(cut, c) => { cut.constant = c; }
 
 ///|
-extern "js" fn set_xray(finishes : FixedArray[Obj], edge_material : Obj, on : Bool) -> Unit =
+extern "js" fn set_xray(
+  finishes : FixedArray[Obj],
+  edge_material : Obj,
+  on : Bool,
+) -> Unit =
   #|(finishes, edgeMaterial, on) => {
   #|  for (const m of finishes) {
   #|    Object.assign(m, { transparent: on, opacity: on ? 0.35 : 1, depthWrite: !on });
@@ -266,7 +291,12 @@ extern "js" fn set_color(material : Obj, color : String) -> Unit =
   #|(m, c) => m.color.set(c)
 
 ///|
-extern "js" fn set_size(r : Renderer, c : Camera, w : Double, h : Double) -> Unit =
+extern "js" fn set_size(
+  r : Renderer,
+  c : Camera,
+  w : Double,
+  h : Double,
+) -> Unit =
   #|(r, c, w, h) => { r.setSize(w, h); c.aspect = w / h; c.updateProjectionMatrix(); }
 
 ///|

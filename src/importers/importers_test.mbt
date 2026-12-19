@@ -388,7 +388,11 @@ test "import_stl: a mesh face has an area and centre but no surface" {
   // used to crash: the centre comes from the triangles
   let c = f.center()
   assert_true((c.z - 20.0).abs() < 1.0e-3)
-  let message = f.normal_at() catch { e => "\{e}" } noraise { _ => "" }
+  let message = try f.normal_at() catch {
+    e => "\{e}"
+  } noraise {
+    _ => ""
+  }
   inspect(
     message,
     content="OcctError: face_uv_bounds: the face has no surface (it is a mesh, as from import_stl)",

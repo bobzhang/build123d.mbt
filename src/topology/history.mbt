@@ -35,11 +35,11 @@
 ///
 /// Shared, like a Python object: `merge` and `with_inputs` change it in
 /// place for every holder.
-pub struct ShapeHistory {
-  priv raw : RawShape
-  priv mut before : Array[RawShape]
-  priv mut brought : Array[RawShape]
-  priv mut traces : (Trace, Trace)?
+struct ShapeHistory {
+  raw : RawShape
+  mut before : Array[RawShape]
+  mut brought : Array[RawShape]
+  mut traces : (Trace, Trace)?
 }
 
 ///|
@@ -47,12 +47,12 @@ pub struct ShapeHistory {
 /// (build123d `Trace`): for any sub-shape of the result, whether it was one
 /// of the inputs' sub-shapes left untouched, was modified from one, or was
 /// generated from one.
-pub struct Trace {
-  priv raw : RawShape
+struct Trace {
+  raw : RawShape
 }
 
 ///|
-pub impl Show for ShapeHistory with output(self, logger) {
+pub impl Show for ShapeHistory with fn output(self, logger) {
   let has = raw_history_has(self.raw)
   logger.write_string(
     "ShapeHistory(modified=\{(has & 1) != 0}, generated=\{(has & 2) != 0}, removed=\{(has & 4) != 0})",
@@ -65,7 +65,7 @@ fn ShapeHistory::of_raw(
   before : Array[RawShape],
   brought : Array[RawShape],
 ) -> ShapeHistory {
-  { raw, before, brought, traces: None }
+  { raw, before, brought, traces: None, }
 }
 
 ///|
@@ -76,8 +76,8 @@ fn raws_of_any(shapes : Array[&AnyShape]) -> Array[RawShape] {
 ///|
 /// An empty record: every sub-shape of the inputs untouched.
 pub fn ShapeHistory::new(
-  before? : Array[&AnyShape] = [],
-  brought? : Array[&AnyShape] = [],
+  before~ : Array[&AnyShape] = [],
+  brought~ : Array[&AnyShape] = [],
 ) -> ShapeHistory {
   ShapeHistory::of_raw(
     raw_history_new(),
@@ -337,7 +337,7 @@ fn ShapeHistory::raw_trace(
   self : ShapeHistory,
   inputs : Array[RawShape],
 ) -> Trace {
-  { raw: raw_history_trace(self.raw, FixedArray::from_array(inputs)) }
+  { raw: raw_history_trace(self.raw, FixedArray::from_array(inputs)), }
 }
 
 ///|
@@ -350,7 +350,7 @@ pub fn ShapeHistory::trace(
 }
 
 ///|
-fn Trace::query(self : Trace, raw : RawShape) -> Int {
+fn Trace::query(self : Trace, raw : RawShape) -> Int32 {
   if raw_is_null(self.raw) {
     0
   } else {

@@ -2,7 +2,7 @@
 // build123d uses), alphabetical, with their 24-bit sRGB values.
 
 ///|
-let css3_colors : FixedArray[(String, Int)] = [
+let css3_colors : FixedArray[(String, Int32)] = [
   ("aliceblue", 0xf0f8ff),
   ("antiquewhite", 0xfaebd7),
   ("aqua", 0x00ffff),
@@ -155,7 +155,7 @@ let css3_colors : FixedArray[(String, Int)] = [
 ///|
 /// CSS3 name for a 24-bit colour, as webcolors.rgb_to_name gives it: the
 /// last alphabetical name for duplicates, except that "gray" spellings win.
-fn css3_name_of(code : Int) -> String? {
+fn css3_name_of(code : Int32) -> String? {
   let mut found : String? = None
   for entry in css3_colors {
     if entry.1 == code {
@@ -163,13 +163,14 @@ fn css3_name_of(code : Int) -> String? {
     }
   }
   match found {
-    Some(name) if name.contains("grey") => Some(name.replace(old="grey", new="gray"))
+    Some(name) if name.contains("grey") =>
+      Some(name.replace(old="grey", new="gray"))
     other => other
   }
 }
 
 ///|
-fn css3_code_of(name : String) -> Int? {
+fn css3_code_of(name : String) -> Int32? {
   for entry in css3_colors {
     if entry.0 == name {
       return Some(entry.1)

@@ -71,7 +71,10 @@ pub fn contour_edges(face : Face, viewer : Viewer) -> ShapeList[Edge] raise {
 ///|
 /// _off_the_boundary: the contour edges not running along the face's own
 /// edges.
-fn off_the_boundary(face : Face, edges : ShapeList[Edge]) -> ShapeList[Edge] raise {
+fn off_the_boundary(
+  face : Face,
+  edges : ShapeList[Edge],
+) -> ShapeList[Edge] raise {
   let boundary = face.edges().to_array()
   let kept = []
   for edge in edges {
@@ -101,7 +104,10 @@ fn off_the_boundary(face : Face, edges : ShapeList[Edge]) -> ShapeList[Edge] rai
 ///|
 /// The silhouette of the face for the view: its contour, less any edge
 /// running along one the face already has (build123d `silhouette_edges`).
-pub fn silhouette_edges_of(face : Face, viewer : Viewer) -> ShapeList[Edge] raise {
+pub fn silhouette_edges_of(
+  face : Face,
+  viewer : Viewer,
+) -> ShapeList[Edge] raise {
   let edges = off_the_boundary(face, contour_edges(face, viewer))
   if edges.length() == 0 {
     let (eye, view) = viewer.raw()
@@ -162,7 +168,10 @@ pub fn split_by_silhouette(
 
 ///|
 /// The faces that look toward the viewer (build123d `front_facing`).
-pub fn front_facing(faces : ShapeList[Face], viewer : Viewer) -> ShapeList[Face] raise {
+pub fn front_facing(
+  faces : ShapeList[Face],
+  viewer : Viewer,
+) -> ShapeList[Face] raise {
   let (eye, view) = viewer.raw()
   let kept = []
   for face in faces {
@@ -180,7 +189,10 @@ pub fn front_facing(faces : ShapeList[Face], viewer : Viewer) -> ShapeList[Face]
 ///|
 /// The faces of the shape, split along its silhouette, that look toward
 /// the viewer (build123d `visible_faces`).
-pub fn visible_faces(shape : &AnyShape, viewer : Viewer) -> ShapeList[Face] raise {
+pub fn visible_faces(
+  shape : &AnyShape,
+  viewer : Viewer,
+) -> ShapeList[Face] raise {
   front_facing(split_by_silhouette(shape, viewer).0.faces(), viewer)
 }
 
@@ -327,16 +339,14 @@ pub fn silhouette_on_plane(
   }
   let to_plane = @geometry.Location::from_plane(plane)
   let footprint = s.moved(to_plane.inverse()).bounding_box(optimal=false)
-  let depth = if above {
-    footprint.min.z - 1.0
-  } else {
-    footprint.max.z + 1.0
-  }
+  let depth = if above { footprint.min.z - 1.0 } else { footprint.max.z + 1.0 }
   let half_width = footprint.size.x + 0.5
   let half_height = footprint.size.y + 0.5
   let fc = footprint.center()
   let screen = Face::make_rect(2.0 * half_width, 2.0 * half_height)
-    .moved(@geometry.Location::new(position=@geometry.Vector::new(fc.x, fc.y, depth)))
+    .moved(
+      @geometry.Location::new(position=@geometry.Vector::new(fc.x, fc.y, depth)),
+    )
     .moved(to_plane)
   let flat = []
   for fragment in front {
@@ -350,7 +360,9 @@ pub fn silhouette_on_plane(
     return ShapeList::new([])
   }
   let union = if flat.length() > 1 {
-    flat[0].fuse(flat.iter().drop(1).map(f => (f : &AnyShape)).collect()).clean()
+    flat[0]
+    .fuse(flat.iter().drop(1).map(f => (f : &AnyShape)).collect())
+    .clean()
   } else {
     Shape::Face(flat[0])
   }
@@ -427,7 +439,7 @@ pub fn curve_shadow(
   }
   let raw = raw_curve_shadow(edge.data.raw, ax2_of(plane), pnt(direction))
   guard optional_raw(raw) is Some(raw) else { return [] }
-  let shadow : Edge = { data: ShapeData::new(raw) }
+  let shadow : Edge = { data: ShapeData::new(raw), }
   if shadow.length() < @geometry.tolerance {
     return []
   }
@@ -443,7 +455,13 @@ pub fn curve_shadow(
     let b = shadow.position_at(1.0)
     let (ka, kb) = (key(a), key(b))
     let in_order = ka.0 < kb.0 || (ka.0 == kb.0 && ka.1 <= kb.1)
-    return [if in_order { Edge::make_line(a, b) } else { Edge::make_line(b, a) }]
+    return [
+      if in_order {
+        Edge::make_line(a, b)
+      } else {
+        Edge::make_line(b, a)
+      },
+    ]
   }
   [shadow]
 }

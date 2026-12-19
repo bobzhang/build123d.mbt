@@ -59,15 +59,23 @@ fn check_brass_material(gltf : Json) -> Unit raise {
   }
   assert_eq(node, "brass_box")
   let look = @bd_materials.brass().pbr()
-  assert_true((number(pbr.get("metallicFactor")) - look.values.metalness.unwrap()).abs() < 1.0e-6)
-  assert_true((number(pbr.get("roughnessFactor")) - look.values.roughness.unwrap()).abs() < 1.0e-6)
+  assert_true(
+    (number(pbr.get("metallicFactor")) - look.values.metalness.unwrap()).abs() <
+    1.0e-6,
+  )
+  assert_true(
+    (number(pbr.get("roughnessFactor")) - look.values.roughness.unwrap()).abs() <
+    1.0e-6,
+  )
   guard pbr.get("baseColorFactor") is Some(Array(base)) else {
     fail("no baseColorFactor")
   }
   assert_eq(base.length(), 4)
   let color = look.values.color.unwrap()
   for i in 0..<3 {
-    assert_true((number(Some(base[i])) - srgb_to_linear(color[i])).abs() < 1.0e-12)
+    assert_true(
+      (number(Some(base[i])) - srgb_to_linear(color[i])).abs() < 1.0e-12,
+    )
   }
   assert_true((number(Some(base[3])) - 1.0).abs() < 1.0e-12)
   // the brass look's specular extension, and the node's primitives use it
@@ -81,7 +89,8 @@ fn check_brass_material(gltf : Json) -> Unit raise {
   }
   assert_true(used.contains(Json::string("KHR_materials_specular")))
   guard meshes is Array(meshes) &&
-    meshes[mesh.to_int()] is { "primitives": [{ "material": Number(m, ..), .. }, ..], .. } else {
+    meshes[mesh.to_int()]
+    is { "primitives": [{ "material": Number(m, ..), .. }, ..], .. } else {
     fail("no primitive material")
   }
   assert_eq(m, 0.0)
@@ -107,7 +116,12 @@ test "export_gltf writes the node's PBR material into the GLB" {
 test "an assembly's children inherit its material in the glTF" {
   let plain = @topology.Solid::make_box(1, 1, 1)
   plain.set_label("plain")
-  let pane = @topology.Solid::make_box(1, 1, 1, plane=@geometry.Plane::xy().offset(5))
+  let pane = @topology.Solid::make_box(
+    1,
+    1,
+    1,
+    plane=@geometry.Plane::xy().offset(5),
+  )
   pane.set_label("pane")
   pane.set_material(Some(@bd_materials.pc(thickness_mm=4)))
   let assembly = @topology.Assembly::new(
@@ -118,7 +132,13 @@ test "an assembly's children inherit its material in the glTF" {
   let file = tmp("assembly.gltf")
   assert_true(@exporters.export_gltf_assembly(assembly, file))
   let gltf = @json.parse(text_of(file))
-  guard gltf is { "nodes": Array(nodes), "meshes": Array(meshes), "materials": Array(materials), .. } else {
+  guard gltf
+    is {
+      "nodes": Array(nodes),
+      "meshes": Array(meshes),
+      "materials": Array(materials),
+      ..
+    } else {
     fail("unexpected glTF")
   }
   // node -> name of the material its mesh uses
@@ -127,7 +147,8 @@ test "an assembly's children inherit its material in the glTF" {
     guard node is { "name": String(name), "mesh": Number(mesh, ..), .. } else {
       continue
     }
-    guard meshes[mesh.to_int()] is { "primitives": [{ "material": Number(m, ..), .. }, ..], .. } else {
+    guard meshes[mesh.to_int()]
+      is { "primitives": [{ "material": Number(m, ..), .. }, ..], .. } else {
       continue
     }
     guard materials[m.to_int()] is { "name": String(material), .. } else {
@@ -138,15 +159,20 @@ test "an assembly's children inherit its material in the glTF" {
   assert_eq(by_node.get("plain"), Some("walnut"))
   assert_eq(by_node.get("pane"), Some("acrylic"))
   // the transmissive pane: transmission, ior and volume extensions
-  let acrylic = materials.iter().find_first(m => m is { "name": "acrylic", .. }).unwrap()
+  let acrylic = materials
+    .iter()
+    .find_first(m => m is { "name": "acrylic", .. })
+    .unwrap()
   guard acrylic is { "extensions": Object(ext), .. } else {
     fail("no extensions")
   }
-  guard ext.get("KHR_materials_transmission") is Some({ "transmissionFactor": Number(t, ..), .. }) else {
+  guard ext.get("KHR_materials_transmission")
+    is Some({ "transmissionFactor": Number(t, ..), .. }) else {
     fail("no transmission")
   }
   assert_eq(t, 1.0)
-  guard ext.get("KHR_materials_volume") is Some({ "thicknessFactor": Number(th, ..), .. }) else {
+  guard ext.get("KHR_materials_volume")
+    is Some({ "thicknessFactor": Number(th, ..), .. }) else {
     fail("no volume")
   }
   assert_eq(th, 4.0)

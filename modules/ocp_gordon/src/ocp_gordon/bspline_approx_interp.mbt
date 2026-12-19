@@ -22,22 +22,22 @@ pub fn ApproxResult::error(self : ApproxResult) -> Double {
 
 ///|
 /// Approximation and interpolation of points by a B-spline curve.
-pub struct BSplineApproxInterp {
-  priv pnts : Array[Pnt]
-  priv index_of_approximated : Array[Int]
-  priv index_of_interpolated : Array[Int]
-  priv index_of_kinks : Array[Int]
-  priv degree : Int
-  priv ncp : Int
-  priv c2_continuous : Bool
+struct BSplineApproxInterp {
+  pnts : Array[Pnt]
+  index_of_approximated : Array[Int32]
+  index_of_interpolated : Array[Int32]
+  index_of_kinks : Array[Int32]
+  degree : Int32
+  ncp : Int32
+  c2_continuous : Bool
 }
 
 ///|
 pub fn BSplineApproxInterp::new(
   points : Array[Pnt],
-  n_control_points : Int,
-  degree? : Int = 3,
-  continuous_if_closed? : Bool = false,
+  n_control_points : Int32,
+  degree~ : Int32 = 3,
+  continuous_if_closed~ : Bool = false,
 ) -> BSplineApproxInterp {
   {
     pnts: points.copy(),
@@ -54,8 +54,8 @@ pub fn BSplineApproxInterp::new(
 /// Interpolates point `point_index` exactly instead of approximating it.
 pub fn BSplineApproxInterp::interpolate_point(
   self : BSplineApproxInterp,
-  point_index : Int,
-  with_kink? : Bool = false,
+  point_index : Int32,
+  with_kink~ : Bool = false,
 ) -> Unit raise GordonError {
   match self.index_of_approximated.search(point_index) {
     None =>
@@ -148,9 +148,9 @@ fn BSplineApproxInterp::compute_parameters(
 /// inserted to full multiplicity.
 fn BSplineApproxInterp::compute_knots(
   self : BSplineApproxInterp,
-  ncp : Int,
+  ncp : Int32,
   params : Array[Double],
-) -> (Array[Double], Array[Int]) raise GordonError {
+) -> (Array[Double], Array[Int32]) raise GordonError {
   let order = self.degree + 1
   if ncp < order {
     raise error("Number of control points too small!", code=MathError)
@@ -166,7 +166,7 @@ fn BSplineApproxInterp::compute_knots(
   knots[0] = umin
   mults[0] = order
   let n = ncp - order
-  for i in 1..=n {
+  for i in 1..<=n {
     knots[i] = umin + (umax - umin) * i.to_double() / (n + 1).to_double()
     mults[i] = 1
   }
@@ -189,7 +189,7 @@ fn BSplineApproxInterp::compute_knots(
 /// Fits the curve with the given (or centripetal) parameters.
 pub fn BSplineApproxInterp::fit_curve(
   self : BSplineApproxInterp,
-  initial_params? : Array[Double] = [],
+  initial_params~ : Array[Double] = [],
 ) -> ApproxResult raise GordonError {
   let params = if initial_params.length() > 0 {
     initial_params
@@ -209,8 +209,8 @@ pub fn BSplineApproxInterp::fit_curve(
 /// `initial_params` is updated with the final parameters.
 pub fn BSplineApproxInterp::fit_curve_optimal(
   self : BSplineApproxInterp,
-  initial_params? : Array[Double] = [],
-  max_iter? : Int = 10,
+  initial_params~ : Array[Double] = [],
+  max_iter~ : Int32 = 10,
 ) -> ApproxResult raise GordonError {
   let params = if initial_params.length() > 0 {
     initial_params
@@ -225,8 +225,7 @@ pub fn BSplineApproxInterp::fit_curve_optimal(
   let mut result = self.solve(params, knots, mults)
   let mut old_error = result.error * 2.0
   while result.error > 0.0 &&
-        (old_error - result.error) / @cmp.maximum(result.error, 1.0e-6) >
-        1.0e-3 &&
+        (old_error - result.error) / @cmp.maximum(result.error, 1.0e-6) > 1.0e-3 &&
         iteration < max_iter {
     old_error = result.error
     self.optimize_parameters(result.curve, params)
@@ -275,15 +274,15 @@ fn project_on_curve(
 /// are interpolated, C0 between the curve's start and end).
 fn BSplineApproxInterp::continuity_matrix(
   self : BSplineApproxInterp,
-  n_ctr_pnts : Int,
-  contin_cons : Int,
+  n_ctr_pnts : Int32,
+  contin_cons : Int32,
   params : Array[Double],
   flat_knots : Array[Double],
 ) -> Array[Array[Double]] {
   let entries = zeros(contin_cons, n_ctr_pnts)
   let p1 = [params[0]]
   let p2 = [params[params.length() - 1]]
-  let row = (order : Int) => {
+  let row = (order : Int32) => {
     let a = bspline_basis_mat(self.degree, flat_knots, p1, deriv_order=order)
     let b = bspline_basis_mat(self.degree, flat_knots, p2, deriv_order=order)
     Array::makei(n_ctr_pnts, j => a[0][j] - b[0][j])
@@ -303,7 +302,7 @@ fn BSplineApproxInterp::solve(
   self : BSplineApproxInterp,
   params : Array[Double],
   knots : Array[Double],
-  mults : Array[Int],
+  mults : Array[Int32],
 ) -> ApproxResult raise GordonError {
   let flat = knot_sequence(knots, mults)
   let n_approximated = self.index_of_approximated.length()
@@ -385,14 +384,16 @@ fn BSplineApproxInterp::solve(
   let cp = solve_linear(lhs, rhs) catch {
     _ => raise error("Singular Matrix", code=MathError)
   }
-  let poles = Array::makei(n_ctr_pnts, i => Pnt::new(cp[i][0], cp[i][1], cp[i][2]))
+  let poles = Array::makei(n_ctr_pnts, i => {
+    Pnt::new(cp[i][0], cp[i][1], cp[i][2])
+  })
   let curve = BSplineCurve::new(poles, knots, mults, self.degree)
   let mut max_error = 0.0
   for idx in self.index_of_approximated {
     let e = curve.value(params[idx]).distance(self.pnts[idx])
     max_error = @cmp.maximum(max_error, e)
   }
-  { curve, error: max_error }
+  { curve, error: max_error, }
 }
 
 ///|

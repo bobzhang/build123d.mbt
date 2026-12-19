@@ -3,7 +3,7 @@
 /// returns to.
 #derive(Eq, Debug)
 pub(all) struct Snapshot {
-  model : Int
+  model : Int32
   values : Array[Double]
 }
 
@@ -21,17 +21,17 @@ pub(all) struct Edits {
 
 ///|
 /// How many steps undo remembers.
-pub let history_limit : Int = 100
+pub let history_limit : Int32 = 100
 
 ///|
 pub fn Edits::new(start : Snapshot) -> Edits {
-  { current: start, committed: start, past: [], future: [] }
+  { current: start, committed: start, past: [], future: [], }
 }
 
 ///|
 /// Show `s` without making it a step yet (a slider being dragged).
 pub fn Edits::preview(self : Edits, s : Snapshot) -> Edits {
-  { ..self, current: s }
+  { ..self, current: s, }
 }
 
 ///|
@@ -45,7 +45,7 @@ pub fn Edits::settle(self : Edits) -> Edits {
   if past.length() > history_limit {
     past.remove(0) |> ignore
   }
-  { current: self.current, committed: self.current, past, future: [] }
+  { current: self.current, committed: self.current, past, future: [], }
 }
 
 ///|
@@ -73,18 +73,16 @@ pub fn Edits::undo(self : Edits) -> Edits {
   past.pop() |> ignore
   let future = e.future.copy()
   future.push(e.current)
-  { current: back, committed: back, past, future }
+  { current: back, committed: back, past, future, }
 }
 
 ///|
 /// Forward one step, after an undo.
 pub fn Edits::redo(self : Edits) -> Edits {
-  guard self.can_redo() && self.future.last() is Some(next) else {
-    return self
-  }
+  guard self.can_redo() && self.future.last() is Some(next) else { return self }
   let future = self.future.copy()
   future.pop() |> ignore
   let past = self.past.copy()
   past.push(self.current)
-  { current: next, committed: next, past, future }
+  { current: next, committed: next, past, future, }
 }

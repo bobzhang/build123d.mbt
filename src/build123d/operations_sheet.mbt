@@ -46,20 +46,24 @@ fn g4(value : Double) -> String {
     let text = strip_zeros(m.to_string())
     let e = if exponent < 0 { "-" } else { "+" }
     let digits = exponent.abs()
-    return text + "e" + e + (if digits < 10 { "0" } else { "" }) + digits.to_string()
+    return text +
+      "e" +
+      e +
+      (if digits < 10 { "0" } else { "" }) +
+      digits.to_string()
   }
   let decimals = @cmp.maximum(0, 3 - exponent)
   strip_zeros(fixed(value, decimals))
 }
 
 ///|
-fn round_to(value : Double, decimals : Int) -> Double {
+fn round_to(value : Double, decimals : Int32) -> Double {
   let scale = @math.pow(10.0, decimals.to_double())
   @math.round(value * scale) / scale
 }
 
 ///|
-fn fixed(value : Double, decimals : Int) -> String {
+fn fixed(value : Double, decimals : Int32) -> String {
   let r = round_to(value, decimals)
   let negative = r < 0.0
   let a = r.abs()
@@ -111,7 +115,9 @@ fn orient_face(
   face : @topology.Face,
   desired_normal : @geometry.Vector,
 ) -> @topology.Face raise {
-  if face.normal_at(surface_point=face.center()).dot(desired_normal.normalized()) <
+  if face
+    .normal_at(surface_point=face.center())
+    .dot(desired_normal.normalized()) <
     0.0 {
     face.negate()
   } else {
@@ -259,7 +265,8 @@ fn target_shell(
     Some(Face(f)) => @topology.Shell::from_face(f)
     Some(Compound(c)) if c.faces().length() > 0 =>
       @topology.Shell::make_sheet(c.faces().to_array())
-    _ => raise sheet_error("edges must belong to a sheet Face, Sketch, or Shell")
+    _ =>
+      raise sheet_error("edges must belong to a sheet Face, Sketch, or Shell")
   }
 }
 
@@ -294,7 +301,9 @@ fn negligible_area(face : @topology.Face) -> Double raise {
 ///|
 /// The faces a boolean on planar faces left, slivers dropped. A face is
 /// taken as it is, record and all (build123d `_faces_of`).
-fn planar_pieces(shapes : Array[@topology.Shape]) -> Array[@topology.Face] raise {
+fn planar_pieces(
+  shapes : Array[@topology.Shape],
+) -> Array[@topology.Face] raise {
   let out = []
   for s in shapes {
     let faces = match s {
@@ -385,7 +394,7 @@ fn apply_faces(
   ctx : BuildSheet?,
   target : @topology.Shell,
   additions : Array[@topology.Face],
-  replaced? : Array[@topology.Face] = [],
+  replaced~ : Array[@topology.Face] = [],
 ) -> @topology.Shell raise {
   let kept = target
     .faces()
@@ -454,7 +463,7 @@ fn oblique_reach(
   zone : BendZone,
   setback : Double,
   gap : Double,
-  end : Int,
+  end : Int32,
 ) -> Double raise {
   if gap > 0.0 {
     return 0.0
@@ -597,7 +606,10 @@ fn bend_axis(
   radius : Double,
 ) -> @geometry.Axis raise {
   let sign = if angle > 0.0 { 1.0 } else { -1.0 }
-  @geometry.Axis::new(near + normal.multiply(radius * sign), across.cross(normal))
+  @geometry.Axis::new(
+    near + normal.multiply(radius * sign),
+    across.cross(normal),
+  )
 }
 
 ///|
@@ -658,7 +670,7 @@ fn roll(
       ),
     )
   }
-  (faces, { shift: -across.multiply(allowance), axis, angle })
+  (faces, { shift: -across.multiply(allowance), axis, angle, })
 }
 
 ///|
@@ -733,8 +745,8 @@ fn flange_faces(
   angle : Double,
   leg_length : Double,
   parameters : SheetMetalParameters,
-  gaps? : (Double, Double) = (0.0, 0.0),
-  position? : @enums.BendPosition = BendOutside,
+  gaps~ : (Double, Double) = (0.0, 0.0),
+  position~ : @enums.BendPosition = BendOutside,
 ) -> (Array[@topology.Face], Array[@topology.Face]) raise {
   let radius = reference_radius(inside_radius, parameters, angle)
   let allowance = bend_allowance(inside_radius, angle, parameters)
@@ -969,12 +981,12 @@ fn flange_impl(
 pub fn flange(
   edges : Array[@topology.Edge],
   length~ : Double,
-  angle? : Double = 90.0,
+  angle~ : Double = 90.0,
   radius? : Double,
-  gaps? : (Double, Double) = (0.0, 0.0),
-  position? : @enums.BendPosition = BendOutside,
-  length_mode? : @enums.LengthMode = Diagonal,
-  length_from? : @enums.LengthFrom = Tangent,
+  gaps~ : (Double, Double) = (0.0, 0.0),
+  position~ : @enums.BendPosition = BendOutside,
+  length_mode~ : @enums.LengthMode = Diagonal,
+  length_from~ : @enums.LengthFrom = Tangent,
   sheet_parameters? : SheetMetalParameters,
 ) -> @topology.Shell raise {
   flange_impl(
@@ -1414,7 +1426,9 @@ fn bend_impl(
     "the face bend_line came from",
   )
   let face = fold_face(target, bend_line, "bend_line")
-  let result = fold(target, face, bend_line, angle, radius, position, parameters)
+  let result = fold(
+    target, face, bend_line, angle, radius, position, parameters,
+  )
   publish(ctx, result)
 }
 
@@ -1426,9 +1440,9 @@ fn bend_impl(
 /// the far side swings through `angle`.
 pub fn bend(
   bend_line : @topology.Edge,
-  angle? : Double = 90.0,
+  angle~ : Double = 90.0,
   radius? : Double,
-  position? : @enums.BendPosition = BendOutside,
+  position~ : @enums.BendPosition = BendOutside,
   sheet_parameters? : SheetMetalParameters,
 ) -> @topology.Shell raise {
   bend_impl(None, bend_line, angle, radius, position, sheet_parameters)
@@ -1505,7 +1519,7 @@ fn jog_faces(
   across : @geometry.Vector,
   normal : @geometry.Vector,
   profile : JogProfile,
-  carried? : Array[@topology.Face] = [],
+  carried~ : Array[@topology.Face] = [],
 ) -> (Array[@topology.Face], @geometry.Vector) raise {
   let (start_2, start_3, end) = profile.stations()
   let spin = spin_axis(across.cross(normal))
@@ -1527,7 +1541,8 @@ fn jog_faces(
     run.push(incline.apply(piece))
   }
   let axis_1 = bend_axis(near, across, normal, profile.angle, profile.surface_1)
-  let foot = axis_1.position + (near - axis_1.position).rotate(spin, profile.angle)
+  let foot = axis_1.position +
+    (near - axis_1.position).rotate(spin, profile.angle)
   let near_2 = foot + climb.multiply(profile.run)
   let second = []
   for piece in band(flat, near, across, start_3, None) {
@@ -1674,15 +1689,23 @@ fn jog_impl(
 pub fn jog(
   edges : Array[@topology.Edge],
   offset~ : Double,
-  angle? : Double = 90.0,
+  angle~ : Double = 90.0,
   length? : Double,
   radius? : Double,
-  gaps? : (Double, Double) = (0.0, 0.0),
-  position? : @enums.BendPosition = BendOutside,
+  gaps~ : (Double, Double) = (0.0, 0.0),
+  position~ : @enums.BendPosition = BendOutside,
   sheet_parameters? : SheetMetalParameters,
 ) -> @topology.Shell raise {
   jog_impl(
-    None, edges, offset, angle, length, radius, gaps, position, sheet_parameters,
+    None,
+    edges,
+    offset,
+    angle,
+    length,
+    radius,
+    gaps,
+    position,
+    sheet_parameters,
   )
 }
 
@@ -1846,17 +1869,18 @@ pub fn hem_parameters(
         }
         return (radius - opening, 270.0, radius)
       }
-      let equation = (leg : Double) => leg -
+      let equation = (leg : Double) => {
+        leg -
         width +
         bend_width +
         thickness * @math.sin(2.0 * @math.atan(radius / leg))
+      }
       let leg = brentq(
         equation,
         width - bend_width - thickness,
         width - bend_width,
       ) catch {
-        _ =>
-          raise sheet_error("Teardrop hem has unexpected incorrect geometry")
+        _ => raise sheet_error("Teardrop hem has unexpected incorrect geometry")
       }
       if opening == 0.0 {
         let theta = @math.atan(radius / leg)
@@ -1963,7 +1987,7 @@ fn hem_impl(
 /// `roll_angle`.
 pub fn hem(
   edges : Array[@topology.Edge],
-  hem_type? : @enums.HemType = Flat,
+  hem_type~ : @enums.HemType = Flat,
   width? : Double,
   opening? : Double,
   radius? : Double,
@@ -1971,7 +1995,14 @@ pub fn hem(
   sheet_parameters? : SheetMetalParameters,
 ) -> @topology.Shell raise {
   hem_impl(
-    None, edges, hem_type, width, opening, radius, roll_angle, sheet_parameters,
+    None,
+    edges,
+    hem_type,
+    width,
+    opening,
+    radius,
+    roll_angle,
+    sheet_parameters,
   )
 }
 
@@ -1993,7 +2024,10 @@ fn unfold_impl(
   if sheet.is_empty() || sheet.faces().length() == 0 {
     raise sheet_error("Can't unfold an empty sheet Shell")
   }
-  let output = unfold_sheet(sheet, resolve_sheet_parameters(ctx, sheet_parameters))
+  let output = unfold_sheet(
+    sheet,
+    resolve_sheet_parameters(ctx, sheet_parameters),
+  )
   // one value aligns the pattern in x and y alike
   let align = if align.length() == 1 { [align[0], align[0]] } else { align }
   let offset = @geometry.Location::new(
@@ -2003,14 +2037,14 @@ fn unfold_impl(
   for face in output.face_map.faces() {
     let record = output.face_map.at(face)
     let moved = match record.bend_line {
-      Some(line) => { ..record, bend_line: Some(line.moved(offset)) }
+      Some(line) => { ..record, bend_line: Some(line.moved(offset)), }
       None => record
     }
     // the move keeps each face's kernel shape, so lookups match either way;
     // keyed on the moved face, `faces()` gives the pattern's own faces
     aligned.set(face.moved(offset), moved)
   }
-  { flat: output.flat.moved(offset), face_map: aligned }
+  { flat: output.flat.moved(offset), face_map: aligned, }
 }
 
 ///|
@@ -2022,7 +2056,7 @@ fn unfold_impl(
 pub fn unfold(
   sheet : @topology.Shell,
   sheet_parameters~ : SheetMetalParameters,
-  align? : Array[@enums.Align] = [NoAlign],
+  align~ : Array[@enums.Align] = [NoAlign],
 ) -> UnfoldOutput raise {
   unfold_impl(None, Some(sheet), Some(sheet_parameters), align)
 }
@@ -2147,7 +2181,7 @@ fn flat_pairs(
 pub fn sheet_shells(
   solid : &@topology.AnyShape,
   thickness? : Double,
-  tolerance? : Double = 1.0e-4,
+  tolerance~ : Double = 1.0e-4,
 ) -> (@topology.Shell, @topology.Shell, Double) raise {
   if tolerance <= 0.0 {
     raise sheet_error("tolerance must be positive")
@@ -2215,7 +2249,12 @@ pub fn sheet_shells(
   }
   let thickness = match thickness {
     Some(t) => t
-    None => if bends.length() > 0 { agreed(bends, false) } else { agreed(flats, true) }
+    None =>
+      if bends.length() > 0 {
+        agreed(bends, false)
+      } else {
+        agreed(flats, true)
+      }
   }
   let sheet_faces : Array[@topology.Face] = []
   for item in bends + flats {

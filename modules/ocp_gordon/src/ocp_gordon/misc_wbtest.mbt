@@ -5,11 +5,13 @@
 
 ///|
 fn bfgs_test_curves() -> (Array[BSplineCurve], Array[BSplineCurve]) raise {
-  let pts = Array::makei(3, i => Array::makei(4, j => {
-    let u = i.to_double() * 8.0 / 2.0
-    let v = j.to_double() * 5.0 / 3.0
-    p3(u, v, 0.5 * @math.sin(u * 0.5) * @math.cos(v * 0.5))
-  }))
+  let pts = Array::makei(3, i => {
+    Array::makei(4, j => {
+      let u = i.to_double() * 8.0 / 2.0
+      let v = j.to_double() * 5.0 / 3.0
+      p3(u, v, 0.5 * @math.sin(u * 0.5) * @math.cos(v * 0.5))
+    })
+  })
   let profiles = pts.map(row => approx_curve(row))
   let guides = Array::makei(4, j => approx_curve(pts.map(row => row[j])))
   (profiles, guides)
@@ -52,10 +54,9 @@ test "math_bfgs curve-curve distance" {
 
 ///|
 test "math_bfgs quadratic function" {
-  let f = (x : Array[Double]) => (
-    x[0] * x[0] + x[1] * x[1],
-    [2.0 * x[0], 2.0 * x[1]],
-  )
+  let f = (x : Array[Double]) => {
+    (x[0] * x[0] + x[1] * x[1], [2.0 * x[0], 2.0 * x[1]])
+  }
   let x = [3.0, 4.0]
   assert_true(math_bfgs(f, x, 1.0e-6))
   assert_true(x[0].abs() < 0.1 && x[1].abs() < 0.1)

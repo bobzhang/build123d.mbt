@@ -34,7 +34,7 @@ pub extern "js" fn fetch_text(url : String, ok : (String) -> Unit) -> Unit =
 
 ///|
 /// `x` as the reader's locale writes it, with at most `digits` decimals.
-pub extern "js" fn locale_number(x : Double, digits : Int) -> String =
+pub extern "js" fn locale_number(x : Double, digits : Int32) -> String =
   #|(x, d) => x.toLocaleString(undefined, { maximumFractionDigits: d })
 
 ///|

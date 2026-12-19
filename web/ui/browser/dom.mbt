@@ -24,11 +24,19 @@ pub extern "js" fn Element::remove(self : Element) -> Unit =
   #|(e) => e.remove()
 
 ///|
-pub extern "js" fn Element::set_attr(self : Element, name : String, value : String) -> Unit =
+pub extern "js" fn Element::set_attr(
+  self : Element,
+  name : String,
+  value : String,
+) -> Unit =
   #|(e, n, v) => { if (e.getAttribute(n) !== v) e.setAttribute(n, v); }
 
 ///|
-pub extern "js" fn Element::set_style(self : Element, name : String, value : String) -> Unit =
+pub extern "js" fn Element::set_style(
+  self : Element,
+  name : String,
+  value : String,
+) -> Unit =
   #|(e, n, v) => { if (e.style.getPropertyValue(n) !== v) e.style.setProperty(n, v); }
 
 ///|
@@ -65,17 +73,27 @@ pub extern "js" fn Element::outer_height(self : Element) -> Double =
   #|(e) => e ? e.offsetHeight : 0
 
 ///|
-pub extern "js" fn Element::on(self : Element, event : String, f : () -> Unit) -> Unit =
+pub extern "js" fn Element::on(
+  self : Element,
+  event : String,
+  f : () -> Unit,
+) -> Unit =
   #|(e, ev, f) => e.addEventListener(ev, () => f())
 
 ///|
 /// Call `f` with the key pressed while `self` has focus.
-pub extern "js" fn Element::on_key(self : Element, f : (String) -> Unit) -> Unit =
+pub extern "js" fn Element::on_key(
+  self : Element,
+  f : (String) -> Unit,
+) -> Unit =
   #|(e, f) => e.addEventListener("keydown", (x) => f(x.key))
 
 ///|
 /// Call `f` with the element's new size whenever it changes.
-pub extern "js" fn Element::on_resize(self : Element, f : (Double, Double) -> Unit) -> Unit =
+pub extern "js" fn Element::on_resize(
+  self : Element,
+  f : (Double, Double) -> Unit,
+) -> Unit =
   #|(e, f) => new ResizeObserver(() => f(e.clientWidth, e.clientHeight)).observe(e)
 
 ///|

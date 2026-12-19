@@ -6,7 +6,7 @@
 fn vt_almost_vec(
   a : @geometry.Vector,
   b : @geometry.Vector,
-  places? : Int = 7,
+  places~ : Int32 = 7,
 ) -> Unit raise {
   if a == b {
     return
@@ -19,7 +19,7 @@ fn vt_almost_vec(
 
 ///|
 /// unittest's assertAlmostEqual for floats.
-fn vt_almost(a : Double, b : Double, places? : Int = 7) -> Unit raise {
+fn vt_almost(a : Double, b : Double, places~ : Int32 = 7) -> Unit raise {
   if a == b {
     return
   }
@@ -108,7 +108,10 @@ test "Vector: test_vector_constructors (four values)" {
 test "Vector: test_vector_rotate" {
   let vector_x = @geometry.Vector::new(1, 0, 1).rotate(@geometry.Axis::x(), 45)
   let vector_y = @geometry.Vector::new(1, 2, 1).rotate(@geometry.Axis::y(), 45)
-  let vector_z = @geometry.Vector::new(-1, -1, 3).rotate(@geometry.Axis::z(), 45)
+  let vector_z = @geometry.Vector::new(-1, -1, 3).rotate(
+    @geometry.Axis::z(),
+    45,
+  )
   let s = 2.0.sqrt()
   vt_almost_vec(vector_x, @geometry.Vector::new(1, -s / 2, s / 2), places=7)
   vt_almost_vec(vector_y, @geometry.Vector::new(s, 2, 0), places=7)
@@ -218,24 +221,24 @@ test "Vector: test_is_parallel_normal_opposite_tolerance (is_opposite)" {
 test "Vector: test_is_parallel_normal_opposite_zero_vector (is_normal)" {
   let zero = @geometry.Vector::new(0, 0, 0)
   let x = @geometry.Vector::new(1, 0, 0)
-  vt_expect_value_error(() => { zero.is_normal(x) |> ignore })
-  vt_expect_value_error(() => { x.is_normal(zero) |> ignore })
+  vt_expect_value_error(() => zero.is_normal(x) |> ignore)
+  vt_expect_value_error(() => x.is_normal(zero) |> ignore)
 }
 
 ///|
 test "Vector: test_is_parallel_normal_opposite_zero_vector (is_opposite)" {
   let zero = @geometry.Vector::new(0, 0, 0)
   let x = @geometry.Vector::new(1, 0, 0)
-  vt_expect_value_error(() => { zero.is_opposite(x) |> ignore })
-  vt_expect_value_error(() => { x.is_opposite(zero) |> ignore })
+  vt_expect_value_error(() => zero.is_opposite(x) |> ignore)
+  vt_expect_value_error(() => x.is_opposite(zero) |> ignore)
 }
 
 ///|
 test "Vector: test_is_parallel_normal_opposite_zero_vector (is_parallel)" {
   let zero = @geometry.Vector::new(0, 0, 0)
   let x = @geometry.Vector::new(1, 0, 0)
-  vt_expect_value_error(() => { zero.is_parallel(x) |> ignore })
-  vt_expect_value_error(() => { x.is_parallel(zero) |> ignore })
+  vt_expect_value_error(() => zero.is_parallel(x) |> ignore)
+  vt_expect_value_error(() => x.is_parallel(zero) |> ignore)
 }
 
 ///|
@@ -299,7 +302,11 @@ test "Vector: test_vector_sets" {
   // Check that equal and hash work the same way to enable sets
   let a = @geometry.Vector::new(1, 2, 3)
   for i in 1..<8 {
-    let v = @geometry.Vector::new(a.x + 1.0 / @math.pow(10.0, i.to_double()), a.y, a.z)
+    let v = @geometry.Vector::new(
+      a.x + 1.0 / @math.pow(10.0, i.to_double()),
+      a.y,
+      a.z,
+    )
     let set : Map[@geometry.Vector, Unit] = Map([])
     set[a] = ()
     set[v] = ()
@@ -364,14 +371,22 @@ test "Vector: test_vector_project" {
 
 ///|
 test "Vector: test_vector_special_methods" {
-  assert_eq(@geometry.Vector::new(1, 2, 3).format(".3f"), "(1.000, 2.000, 3.000)")
+  assert_eq(
+    @geometry.Vector::new(1, 2, 3).format(".3f"),
+    "(1.000, 2.000, 3.000)",
+  )
   assert_eq(@geometry.Vector::new(1, 2, 3).format(".3g"), "(1, 2, 3)")
   assert_eq(@geometry.Vector::new(1, 2, 3).format(".3t"), "(1.0, 2.0, 3.0)")
   assert_eq(@geometry.Vector::new(1, 2, 3).repr(), "Vector(1, 2, 3)")
-  assert_eq(Show::to_string(@geometry.Vector::new(1, 2, 3)), "Vector: (X=1, Y=2, Z=3)")
+  assert_eq(
+    Show::to_string(@geometry.Vector::new(1, 2, 3)),
+    "Vector: (X=1, Y=2, Z=3)",
+  )
   assert_eq(
     Show::to_string(
-      @geometry.Vector::new(9.99999999999999, -23.649999999999995, -7.37188088351e-15),
+      @geometry.Vector::new(
+        9.99999999999999, -23.649999999999995, -7.37188088351e-15,
+      ),
     ),
     "Vector: (X=10, Y=-23.65, Z=0)",
   )
@@ -433,10 +448,7 @@ test "Vector: test_vector_transform" {
   let pxy = @geometry.Plane::xy()
   let pxy_o1 = @geometry.Plane::xy().offset(1)
   vt_eq(a.transform(pxy.forward_transform(), is_direction=false), a)
-  vt_eq(
-    a.transform(pxy.forward_transform(), is_direction=true),
-    a.normalized(),
-  )
+  vt_eq(a.transform(pxy.forward_transform(), is_direction=true), a.normalized())
   vt_eq(
     a.transform(pxy_o1.forward_transform(), is_direction=false),
     @geometry.Vector::new(1, 2, 2),

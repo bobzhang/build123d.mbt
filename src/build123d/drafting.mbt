@@ -54,9 +54,9 @@ pub struct Drafting {
   /// show the units after numbers
   display_units : Bool
   /// decimal places of numbers
-  decimal_precision : Int
+  decimal_precision : Int32
   /// largest fraction denominator, a power of 2
-  fractional_precision : Int
+  fractional_precision : Int32
   /// gap between the point measured and the start of an extension line
   extension_gap : Double
 }
@@ -65,19 +65,19 @@ pub struct Drafting {
 /// Dimension settings (build123d `Drafting(...)`); `fractional_precision`
 /// must be a power of 2.
 pub fn Drafting::Drafting(
-  font_size? : Double = 5.0,
-  font? : String = "Arial",
-  font_style? : @enums.FontStyle = Regular,
-  head_type? : @enums.HeadType = Curved,
-  arrow_length? : Double = 3.0,
-  line_width? : Double = 0.5,
-  pad_around_text? : Double = 2.0,
-  unit? : @enums.Units = MM,
-  number_display? : @enums.NumberDisplay = Decimal,
-  display_units? : Bool = true,
-  decimal_precision? : Int = 2,
-  fractional_precision? : Int = 64,
-  extension_gap? : Double = 2.0,
+  font_size~ : Double = 5.0,
+  font~ : String = "Arial",
+  font_style~ : @enums.FontStyle = Regular,
+  head_type~ : @enums.HeadType = Curved,
+  arrow_length~ : Double = 3.0,
+  line_width~ : Double = 0.5,
+  pad_around_text~ : Double = 2.0,
+  unit~ : @enums.Units = MM,
+  number_display~ : @enums.NumberDisplay = Decimal,
+  display_units~ : Bool = true,
+  decimal_precision~ : Int32 = 2,
+  fractional_precision~ : Int32 = 64,
+  extension_gap~ : Double = 2.0,
 ) -> Drafting raise {
   if fractional_precision <= 0 ||
     (fractional_precision & (fractional_precision - 1)) != 0 {
@@ -121,7 +121,7 @@ fn Drafting::round_to_str(self : Drafting, number : Double) -> String {
 }
 
 ///|
-fn gcd(a : Int, b : Int) -> Int {
+fn gcd(a : Int32, b : Int32) -> Int32 {
   if b == 0 {
     a.abs()
   } else {
@@ -168,9 +168,9 @@ pub fn Drafting::number_with_units(
   let precision = self.fractional_precision
   let mut whole_part = (number / IN).floor()
   let mut numerator = @geometry.py_round(
-      (number / IN - whole_part) * precision.to_double(),
-      0,
-    ).to_int()
+    (number / IN - whole_part) * precision.to_double(),
+    0,
+  ).to_int()
   if numerator == precision {
     // the fraction rounded up to a whole inch: carry it over
     whole_part += 1.0
@@ -203,31 +203,31 @@ pub(all) enum PathInput {
 /// build123d's PathDescriptor: a path given as an Edge, a Wire or a list
 /// of points.
 pub(open) trait PathDescriptor {
-  path_input(Self) -> PathInput raise
+  fn path_input(Self) -> PathInput raise
 }
 
 ///|
-pub impl PathDescriptor for @topology.Edge with path_input(self) {
+pub impl PathDescriptor for @topology.Edge with fn path_input(self) {
   PathCurve(Edge(self))
 }
 
 ///|
-pub impl PathDescriptor for @topology.Wire with path_input(self) {
+pub impl PathDescriptor for @topology.Wire with fn path_input(self) {
   PathCurve(Wire(self))
 }
 
 ///|
-pub impl PathDescriptor for @topology.Shape with path_input(self) {
+pub impl PathDescriptor for @topology.Shape with fn path_input(self) {
   PathCurve(self)
 }
 
 ///|
-pub impl[P : VectorLike] PathDescriptor for Array[P] with path_input(self) {
+pub impl[P : VectorLike] PathDescriptor for Array[P] with fn path_input(self) {
   PathPoints(vectors(self))
 }
 
 ///|
-pub impl PathDescriptor for @topology.ShapeList[@topology.Vertex] with path_input(
+pub impl PathDescriptor for @topology.ShapeList[@topology.Vertex] with fn path_input(
   self,
 ) {
   PathPoints(self.to_array().map(p => p.center()))
@@ -367,7 +367,8 @@ fn Drafting::label_to_str_path(
             "label_angle requested but the path is not part of a circle",
           )
         }
-        let arc_size = 360.0 * line_length /
+        let arc_size = 360.0 *
+          line_length /
           (2.0 * @math.PI * arc_edges[0].radius())
         "\{self.round_to_str(arc_size)}°"
       } else {
@@ -401,7 +402,7 @@ pub fn[P : PathDescriptor] Drafting::label_to_str(
 fn sketch_location(
   path : Path1,
   u_value : Double,
-  flip? : Bool = false,
+  flip~ : Bool = false,
 ) -> @geometry.Location raise {
   let angle = path.tangent_angle_at(u_value) + (if flip { 180.0 } else { 0.0 })
   @geometry.Location::from_axis_angle(path.position_at(u_value), angle)
@@ -411,22 +412,34 @@ fn sketch_location(
 // Arrows
 
 ///|
-fn arrow_head_sketch(size : Double, head_type : @enums.HeadType) -> Sketch raise {
+fn arrow_head_sketch(
+  size : Double,
+  head_type : @enums.HeadType,
+) -> Sketch raise {
   match head_type {
     Curved => {
-      let side = TangentArc((0.0, 0.0), (-size, size / 3.0), tangent=(
-          -size,
-          size / 6.0,
-        )).as_edge()
+      let side = TangentArc(
+        (0.0, 0.0),
+        (-size, size / 3.0),
+        tangent=(-size, size / 6.0),
+      ).as_edge()
       let line = @topology.Edge::make_line(
         side.position_at(1.0),
         v3(-7.0 * size / 8.0, 0, 0),
       )
       let xz = @geometry.Plane::xz()
-      make_face([side, line, side.mirror(mirror_plane=xz), line.mirror(mirror_plane=xz)])
+      make_face([
+        side,
+        line,
+        side.mirror(mirror_plane=xz),
+        line.mirror(mirror_plane=xz),
+      ])
     }
     Straight =>
-      Polygon([(-size, size / 3.0), (-size, -size / 3.0), (0.0, 0.0)], align=None).sketch()
+      Polygon(
+        [(-size, size / 3.0), (-size, -size / 3.0), (0.0, 0.0)],
+        align=None,
+      ).sketch()
     Filleted => {
       let curved = arrow_head_sketch(size, Curved)
       let corners = curved
@@ -442,10 +455,10 @@ fn arrow_head_sketch(size : Double, head_type : @enums.HeadType) -> Sketch raise
 /// pointing along +x before `rotation` (degrees about z).
 pub fn ArrowHead::ArrowHead(
   size : Double,
-  head_type? : @enums.HeadType = Curved,
-  rotation? : Double = 0.0,
+  head_type~ : @enums.HeadType = Curved,
+  rotation~ : Double = 0.0,
 ) -> ArrowHead raise {
-  { base: sketch_object(arrow_head_sketch(size, head_type), rotation, None) }
+  { base: sketch_object(arrow_head_sketch(size, head_type), rotation, None), }
 }
 
 ///|
@@ -456,12 +469,14 @@ pub fn[P : PathDescriptor] Arrow::Arrow(
   arrow_size : Double,
   shaft_path : P,
   shaft_width : Double,
-  head_at_start? : Bool = true,
-  head_type? : @enums.HeadType = Curved,
+  head_at_start~ : Bool = true,
+  head_type~ : @enums.HeadType = Curved,
 ) -> Arrow raise {
   let path = process_path(shaft_path.path_input())
-  let arrow = make_arrow(arrow_size, path, shaft_width, head_at_start, head_type)
-  { base: sketch_object(arrow, 0.0, None) }
+  let arrow = make_arrow(
+    arrow_size, path, shaft_width, head_at_start, head_type,
+  )
+  { base: sketch_object(arrow, 0.0, None), }
 }
 
 ///|
@@ -532,13 +547,15 @@ fn make_dimension_line(
   )
   let label_length = label_shape.bounding_box().size.x
   // Calculate the arrow shaft length for up to three types
-  let arrow_count = (if arrows.0 { 1 } else { 0 }) + (if arrows.1 { 1 } else { 0 })
+  let arrow_count = (if arrows.0 { 1 } else { 0 }) +
+    (if arrows.1 { 1 } else { 0 })
   if arrow_count == 0 {
     raise @geometry.ValueError("No output - no arrows selected")
   }
   let mut shaft_length = (path_length - label_length) / 2.0 -
     draft.pad_around_text
-  let shaft_pair = if label_length + arrow_count.to_double() * draft.arrow_length <
+  let shaft_pair = if label_length +
+    arrow_count.to_double() * draft.arrow_length <
     path_length &&
     shaft_length > draft.arrow_length / 2.0 {
     [
@@ -569,7 +586,13 @@ fn make_dimension_line(
     let u = i.to_double()
     let flip_head = (shaft.position_at(u) != path.position_at(u)) == (i == 1)
     arrow_shapes.push(
-      make_arrow(draft.arrow_length, shaft, draft.line_width, flip_head, draft.head_type),
+      make_arrow(
+        draft.arrow_length,
+        shaft,
+        draft.line_width,
+        flip_head,
+        draft.head_type,
+      ),
     )
   }
   // The possible places for the label
@@ -629,13 +652,15 @@ pub fn[P : PathDescriptor] DimensionLine::DimensionLine(
   draft : Drafting,
   sketch? : Sketch,
   label? : String,
-  arrows? : (Bool, Bool) = (true, true),
+  arrows~ : (Bool, Bool) = (true, true),
   tolerance? : DimensionTolerance,
-  label_angle? : Bool = false,
+  label_angle~ : Bool = false,
 ) -> DimensionLine raise {
   let input = path.path_input()
   if input is PathPoints(pts) && pts.length() > 2 {
-    raise @geometry.ValueError("Only two points are allowed for dimension lines")
+    raise @geometry.ValueError(
+      "Only two points are allowed for dimension lines",
+    )
   }
   let (d_line, dimension, label_str) = make_dimension_line(
     process_path(input),
@@ -646,7 +671,7 @@ pub fn[P : PathDescriptor] DimensionLine::DimensionLine(
     tolerance,
     label_angle,
   )
-  { base: sketch_object(d_line, 0.0, None), dimension, label_str }
+  { base: sketch_object(d_line, 0.0, None), dimension, label_str, }
 }
 
 ///|
@@ -661,31 +686,31 @@ pub(all) enum DimensionOffset {
 /// Values usable as an ExtensionLine offset: Double, (x, y), (x, y, z),
 /// Vector.
 pub(open) trait OffsetLike {
-  to_offset(Self) -> DimensionOffset
+  fn to_offset(Self) -> DimensionOffset
 }
 
 ///|
-pub impl OffsetLike for Double with to_offset(self) {
+pub impl OffsetLike for Double with fn to_offset(self) {
   Distance(self)
 }
 
 ///|
-pub impl OffsetLike for DimensionOffset with to_offset(self) {
+pub impl OffsetLike for DimensionOffset with fn to_offset(self) {
   self
 }
 
 ///|
-pub impl OffsetLike for @geometry.Vector with to_offset(self) {
+pub impl OffsetLike for @geometry.Vector with fn to_offset(self) {
   Displacement(self)
 }
 
 ///|
-pub impl OffsetLike for (Double, Double) with to_offset(self) {
+pub impl OffsetLike for (Double, Double) with fn to_offset(self) {
   Displacement(VectorLike::to_vector(self))
 }
 
 ///|
-pub impl OffsetLike for (Double, Double, Double) with to_offset(self) {
+pub impl OffsetLike for (Double, Double, Double) with fn to_offset(self) {
   Displacement(VectorLike::to_vector(self))
 }
 
@@ -708,9 +733,9 @@ pub fn[P : PathDescriptor, O : OffsetLike] ExtensionLine::ExtensionLine(
   draft : Drafting,
   sketch? : Sketch,
   label? : String,
-  arrows? : (Bool, Bool) = (true, true),
+  arrows~ : (Bool, Bool) = (true, true),
   tolerance? : DimensionTolerance,
-  label_angle? : Bool = false,
+  label_angle~ : Bool = false,
   measurement_direction? : @geometry.Vector,
 ) -> ExtensionLine raise {
   let tol = @geometry.tolerance
@@ -776,10 +801,8 @@ pub fn[P : PathDescriptor, O : OffsetLike] ExtensionLine::ExtensionLine(
     (_, Some(o)) => {
       // reduce the vector to a signed distance: its sign against the
       // in-plane right normal (path direction × Z) picks the side
-      let path_direction = (
-        object_to_dimension.position_at(1.0) -
-        object_to_dimension.position_at(0.0)
-      ).normalized()
+      let path_direction = (object_to_dimension.position_at(1.0) -
+      object_to_dimension.position_at(0.0)).normalized()
       let along_line = o.normalized().dot(path_direction)
       if along_line.abs() > offset_angular_dot_tol {
         raise @geometry.ValueError(
@@ -788,7 +811,7 @@ pub fn[P : PathDescriptor, O : OffsetLike] ExtensionLine::ExtensionLine(
       }
       let right_normal = path_direction.cross(v(0, 0, 1))
       let side_dot = o.dot(right_normal)
-      if side_dot < 0.0 || (side_dot == 0.0 && (1.0 / side_dot) < 0.0) {
+      if side_dot < 0.0 || (side_dot == 0.0 && 1.0 / side_dot < 0.0) {
         -o.length()
       } else {
         o.length()
@@ -796,38 +819,42 @@ pub fn[P : PathDescriptor, O : OffsetLike] ExtensionLine::ExtensionLine(
     }
     _ => abort("unreachable")
   }
-  let dimension_side : @enums.Side = if signed_offset < 0.0 { Left } else { Right }
+  let dimension_side : @enums.Side = if signed_offset < 0.0 {
+    Left
+  } else {
+    Right
+  }
   let dimension_path = object_to_dimension.offset_2d(
-    signed_offset,
-    dimension_side,
+    signed_offset, dimension_side,
   )
   let dimension_label_str = match label {
     Some(l) => l
     None =>
-      draft.label_to_str_path(
-        None,
-        object_to_dimension,
-        label_angle,
-        tolerance,
-      )
+      draft.label_to_str_path(None, object_to_dimension, label_angle, tolerance)
   }
-  let mut extension_lines = [0.0, 1.0].map(e => @topology.Edge::make_line(
-    object_to_measure.position_at(e),
-    dimension_path.position_at(e),
-  ))
+  let mut extension_lines = [0.0, 1.0].map(e => {
+    @topology.Edge::make_line(
+      object_to_measure.position_at(e),
+      dimension_path.position_at(e),
+    )
+  })
   // If the dimension path was created backwards, flip the extension lines
   if (extension_lines[0].length() - signed_offset.abs()).abs() > 1.0e-4 {
-    extension_lines = [0.0, 1.0].map(e => @topology.Edge::make_line(
-      object_to_measure.position_at(e),
-      dimension_path.position_at(1.0 - e),
-    ))
+    extension_lines = [0.0, 1.0].map(e => {
+      @topology.Edge::make_line(
+        object_to_measure.position_at(e),
+        dimension_path.position_at(1.0 - e),
+      )
+    })
   }
   // Move the extension lines away from the object
-  extension_lines = extension_lines.map(line => line.moved(
-    @geometry.Location::new(
-      position=line.tangent_at(position=0.0).multiply(draft.extension_gap),
-    ),
-  ))
+  extension_lines = extension_lines.map(line => {
+    line.moved(
+      @geometry.Location::new(
+        position=line.tangent_at(position=0.0).multiply(draft.extension_gap),
+      ),
+    )
+  })
   // Build the extension line sketch
   let e_lines : Array[&@topology.AnyShape] = []
   for extension_line in extension_lines {
@@ -848,7 +875,7 @@ pub fn[P : PathDescriptor, O : OffsetLike] ExtensionLine::ExtensionLine(
     e_lines.push(f)
   }
   let e_line_sketch = Sketch(e_lines)
-  { base: sketch_object(e_line_sketch, 0.0, None), dimension, label_str }
+  { base: sketch_object(e_line_sketch, 0.0, None), dimension, label_str, }
 }
 
 // ---------------------------------------------------------------------------
@@ -909,16 +936,16 @@ fn page_text(
 /// title block (build123d `TechnicalDrawing`). `design_date` is an ISO date
 /// (default today, UTC); `drawing_scale` shows as 1:value.
 pub fn TechnicalDrawing::TechnicalDrawing(
-  designed_by? : String = "build123d",
+  designed_by~ : String = "build123d",
   design_date? : String,
-  page_size? : @enums.PageSize = A4,
-  title? : String = "Title",
-  sub_title? : String = "Sub Title",
-  drawing_number? : String = "B3D-1",
-  sheet_number? : Int,
-  drawing_scale? : Double = 1.0,
-  nominal_text_size? : Double = 10.0,
-  line_width? : Double = 0.5,
+  page_size~ : @enums.PageSize = A4,
+  title~ : String = "Title",
+  sub_title~ : String = "Sub Title",
+  drawing_number~ : String = "B3D-1",
+  sheet_number? : Int32,
+  drawing_scale~ : Double = 1.0,
+  nominal_text_size~ : Double = 10.0,
+  line_width~ : Double = 0.5,
 ) -> TechnicalDrawing raise {
   let design_date = match design_date {
     Some(d) => d
@@ -1048,5 +1075,5 @@ pub fn TechnicalDrawing::TechnicalDrawing(
     }
   }
   let technical_drawing = Sketch([frame, ticks, grid_labels, box_frame, labels])
-  { base: sketch_object(technical_drawing, 0.0, None) }
+  { base: sketch_object(technical_drawing, 0.0, None), }
 }

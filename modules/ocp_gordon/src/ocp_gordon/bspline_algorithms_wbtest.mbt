@@ -3,7 +3,11 @@
 // module's gordon_test.mbt).
 
 ///|
-fn assert_list_near(a : Array[Double], b : Array[Double], tol? : Double = 1.0e-7) -> Unit raise {
+fn assert_list_near(
+  a : Array[Double],
+  b : Array[Double],
+  tol~ : Double = 1.0e-7,
+) -> Unit raise {
   assert_eq(a.length(), b.length())
   for i in 0..<a.length() {
     assert_near(a[i], b[i], tol~)
@@ -35,15 +39,39 @@ test "linspace_with_breaks" {
 
 ///|
 test "is_u_dir_closed / is_v_dir_closed" {
-  assert_true(is_u_dir_closed([[p3(0, 0, 0), p3(1, 0, 0)], [p3(0, 0, 0), p3(1, 0, 0)]], 1.0e-6))
-  assert_true(!is_u_dir_closed([[p3(0, 0, 0), p3(1, 0, 0)], [p3(0, 1, 0), p3(1, 1, 0)]], 1.0e-6))
-  assert_true(is_v_dir_closed([[p3(0, 0, 0), p3(0, 0, 0)], [p3(0, 1, 0), p3(0, 1, 0)]], 1.0e-6))
-  assert_true(!is_v_dir_closed([[p3(0, 0, 0), p3(1, 0, 0)], [p3(0, 1, 0), p3(1, 1, 0)]], 1.0e-6))
+  assert_true(
+    is_u_dir_closed(
+      [[p3(0, 0, 0), p3(1, 0, 0)], [p3(0, 0, 0), p3(1, 0, 0)]],
+      1.0e-6,
+    ),
+  )
+  assert_true(
+    !is_u_dir_closed(
+      [[p3(0, 0, 0), p3(1, 0, 0)], [p3(0, 1, 0), p3(1, 1, 0)]],
+      1.0e-6,
+    ),
+  )
+  assert_true(
+    is_v_dir_closed(
+      [[p3(0, 0, 0), p3(0, 0, 0)], [p3(0, 1, 0), p3(0, 1, 0)]],
+      1.0e-6,
+    ),
+  )
+  assert_true(
+    !is_v_dir_closed(
+      [[p3(0, 0, 0), p3(1, 0, 0)], [p3(0, 1, 0), p3(1, 1, 0)]],
+      1.0e-6,
+    ),
+  )
 }
 
 ///|
 test "compute_params_bspline_curve" {
-  let params = compute_params_bspline_curve([p3(0, 0, 0), p3(1, 0, 0), p3(2, 0, 0)])
+  let params = compute_params_bspline_curve([
+    p3(0, 0, 0),
+    p3(1, 0, 0),
+    p3(2, 0, 0),
+  ])
   assert_list_near(params, [0.0, 0.5, 1.0])
   let params = compute_params_bspline_curve([
     p3(0, 0, 0),
@@ -130,7 +158,12 @@ test "to_bsplines and scale" {
   assert_true(b[0].is_equal(c, 1.0e-12))
   let s = scale_curve(c)
   assert_true(s > 0.0 && s < 10.0)
-  let line = BSplineCurve::new([p3(0, 0, 0), p3(10, 0, 0)], [0.0, 1.0], [2, 2], 1)
+  let line = BSplineCurve::new(
+    [p3(0, 0, 0), p3(10, 0, 0)],
+    [0.0, 1.0],
+    [2, 2],
+    1,
+  )
   assert_near(scale_curves([c, line]), 10.0, tol=1.0)
 }
 
@@ -161,13 +194,17 @@ test "knots_from_curve_parameters" {
   let knots = knots_from_curve_parameters(params.copy(), 3, closed_curve=true)
   assert_eq(knots.length(), 11)
   assert_true(knots[0] <= knots[1] && knots[10] >= knots[9])
-  let e = error_of(fn() raise GordonError { knots_from_curve_parameters([0.0], 2) |> ignore })
+  let e = error_of(fn() raise GordonError {
+    knots_from_curve_parameters([0.0], 2) |> ignore
+  })
   assert_eq(e, ValueError("Parameters must contain two or more elements."))
 }
 
 ///|
 test "compute_params_bspline_surf" {
-  let pts = Array::makei(3, i => Array::makei(3, j => p3(j.to_double(), i.to_double(), 0.0)))
+  let pts = Array::makei(3, i => {
+    Array::makei(3, j => p3(j.to_double(), i.to_double(), 0.0))
+  })
   let (pu, pv) = compute_params_bspline_surf(pts)
   assert_list_near(pu, [0.0, 0.5, 1.0])
   assert_list_near(pv, [0.0, 0.5, 1.0])
@@ -181,13 +218,21 @@ test "insert_knot_with_multiplicity" {
   insert_knot_with_multiplicity(0.5, 3, 3, knots, mults)
   assert_eq(knots, [0.0, 0.25, 0.5, 1.0])
   assert_eq(mults, [4, 3, 3, 4])
-  let e = error_of(fn() raise GordonError { insert_knot_with_multiplicity(2.0, 1, 3, knots, mults) })
+  let e = error_of(fn() raise GordonError {
+    insert_knot_with_multiplicity(2.0, 1, 3, knots, mults)
+  })
   assert_eq(e, Error("knot out of range", InvalidArgument))
 }
 
 ///|
 test "reparametrize_bspline_continuously_approx" {
-  let c = create_bspline_curve([p3(0, 0, 0), p3(1, 1, 0), p3(2, 0.5, 0), p3(3, 0, 1), p3(4, 1, 0)])
+  let c = create_bspline_curve([
+    p3(0, 0, 0),
+    p3(1, 1, 0),
+    p3(2, 0.5, 0),
+    p3(3, 0, 1),
+    p3(4, 1, 0),
+  ])
   reparametrize_bspline(c, 0.0, 1.0)
   let old_p = [0.0, 0.3, 0.6, 1.0]
   let new_p = [0.0, 0.5, 0.7, 1.0]
@@ -198,7 +243,8 @@ test "reparametrize_bspline_continuously_approx" {
   }
   assert_true(r.error() < 1.0e-3)
   let e = error_of(fn() raise GordonError {
-    reparametrize_bspline_continuously_approx(c, [0.0, 1.0], [0.0], 20) |> ignore
+    reparametrize_bspline_continuously_approx(c, [0.0, 1.0], [0.0], 20)
+    |> ignore
   })
   assert_eq(e, Error("parameter sizes dont match", GenericError))
 }

@@ -29,7 +29,10 @@ test "create_3mf_mesh: -0.0 and 0.0 are one vertex" {
 ///|
 test "xml_unescape: surrogate pairs and bad character references" {
   // a non-BMP character next to an entity survives whole
-  inspect(xml_unescape("\u{1F600}&amp;\u{1F600}"), content="\u{1F600}&\u{1F600}")
+  inspect(
+    xml_unescape("\u{1F600}&amp;\u{1F600}"),
+    content="\u{1F600}&\u{1F600}",
+  )
   inspect(xml_unescape("&#x41;&#66;"), content="AB")
   inspect(
     xml_unescape("&#xD800;&#x110000;&#-5;"),
@@ -80,9 +83,11 @@ test "read_stl: tabs between the words, -0.0 and bad numbers" {
   inspect(m.meshes[0].triangles.length(), content="2")
   inspect(m.meshes[0].vertices.length(), content="4")
   inspect(
-    wb_failure(() => Mesher::new().read_stl(
-      @utf8.encode("solid t\nvertex 1 x 0\nvertex 1 0 0\nvertex 0 1 0\n"),
-    )),
+    wb_failure(() => {
+      Mesher::new().read_stl(
+        @utf8.encode("solid t\nvertex 1 x 0\nvertex 1 0 0\nvertex 0 1 0\n"),
+      )
+    }),
     content="Invalid STL vertex coordinate x",
   )
 }

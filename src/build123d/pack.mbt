@@ -26,7 +26,7 @@ pub fn[T] pack2d(
 pub fn[S : @topology.ShapeLike] pack(
   objects : Array[S],
   padding : Double,
-  align_z? : Bool = false,
+  align_z~ : Bool = false,
 ) -> Array[S] raise {
   let boxes = objects.map(o => o.bounding_box())
   let sizes = boxes.map(b => (b.size.x + padding, b.size.y + padding))

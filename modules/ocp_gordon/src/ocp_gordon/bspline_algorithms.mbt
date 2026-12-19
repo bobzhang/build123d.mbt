@@ -19,7 +19,11 @@ pub(all) enum SurfaceDirection {
 }
 
 ///|
-fn is_inside_tolerance(value : Double, target : Double, tolerance : Double) -> Bool {
+fn is_inside_tolerance(
+  value : Double,
+  target : Double,
+  tolerance : Double,
+) -> Bool {
   (value - target).abs() < tolerance
 }
 
@@ -29,7 +33,7 @@ fn is_inside_tolerance(value : Double, target : Double, tolerance : Double) -> B
 pub fn linspace_with_breaks(
   umin : Double,
   umax : Double,
-  n_values : Int,
+  n_values : Int32,
   breaks : Array[Double],
 ) -> Array[Double] {
   if n_values < 2 {
@@ -152,7 +156,7 @@ pub fn trim_curve(
 /// Centripetal (alpha = 0.5) parameters of the points, in [0, 1].
 pub fn compute_params_bspline_curve(
   points : Array[Pnt],
-  alpha? : Double = 0.5,
+  alpha~ : Double = 0.5,
 ) -> Array[Double] {
   let n = points.length()
   if n < 2 {
@@ -196,7 +200,7 @@ pub fn match_degree(bsplines : Array[BSplineCurve]) -> Unit raise GordonError {
 /// Matches the parameter range of all curves to the first one (in place).
 pub fn match_parameter_range(
   bsplines : Array[BSplineCurve],
-  tolerance? : Double = 1.0e-15,
+  tolerance~ : Double = 1.0e-15,
 ) -> Unit raise GordonError {
   if bsplines.length() == 0 {
     return
@@ -214,8 +218,12 @@ pub fn match_parameter_range(
 
 ///|
 /// The multiplicity of the knot within `tol` of `knot` (0 if none).
-fn get_knot_multiplicity(spline : BSplineCurve, knot : Double, tol : Double) -> Int {
-  for i in 1..=spline.nb_knots() {
+fn get_knot_multiplicity(
+  spline : BSplineCurve,
+  knot : Double,
+  tol : Double,
+) -> Int32 {
+  for i in 1..<=spline.nb_knots() {
     if (spline.knot(i) - knot).abs() < tol {
       return spline.multiplicity(i)
     }
@@ -229,7 +237,7 @@ fn get_knot_multiplicity(spline : BSplineCurve, knot : Double, tol : Double) -> 
 fn insert_knots_into(
   spline : BSplineCurve,
   knots : Array[Double],
-  mults : Array[Int],
+  mults : Array[Int32],
   tol : Double,
 ) -> BSplineCurve raise GordonError {
   let s = spline.copy()
@@ -237,7 +245,7 @@ fn insert_knots_into(
     let knot = knots[k]
     let mult = mults[k]
     let mut exists = false
-    for i in 1..=s.nb_knots() {
+    for i in 1..<=s.nb_knots() {
       if (s.knot(i) - knot).abs() < tol {
         exists = true
         s.increase_multiplicity(i, mult)
@@ -263,7 +271,7 @@ pub fn create_common_knots_vector_curve(
   }
   let all : Array[Double] = []
   for s in splines {
-    for i in 1..=s.nb_knots() {
+    for i in 1..<=s.nb_knots() {
       let k = s.knot(i)
       if !all.contains(k) {
         all.push(k)
@@ -307,7 +315,7 @@ pub fn to_bsplines(curves : Array[BSplineCurve]) -> Array[BSplineCurve] {
 pub fn scale_curve(spline : BSplineCurve) -> Double {
   let mut s = 0.0
   let first = spline.pole(1)
-  for i in 2..=spline.nb_poles() {
+  for i in 2..<=spline.nb_poles() {
     s = @cmp.maximum(s, first.distance(spline.pole(i)))
   }
   if s > 0.0 {
@@ -362,13 +370,13 @@ pub fn scale_points(points : Array[Pnt]) -> Double {
 pub fn intersections(
   spline1 : BSplineCurve,
   spline2 : BSplineCurve,
-  tolerance? : Double = 3.0e-4,
+  tolerance~ : Double = 3.0e-4,
 ) -> Array[(Double, Double)] raise GordonError {
   let splines_scale = (scale_curve(spline1) + scale_curve(spline2)) / 2.0
-  intersect_bsplines(spline1, spline2, tolerance=tolerance * splines_scale).map(r => (
-    r.parm_on_curve1,
-    r.parm_on_curve2,
-  ))
+  intersect_bsplines(spline1, spline2, tolerance=tolerance * splines_scale).map(r => {
+      (r.parm_on_curve1, r.parm_on_curve2)
+    },
+  )
 }
 
 ///|
@@ -379,7 +387,7 @@ pub fn reparametrize_bspline_continuously_approx(
   spline : BSplineCurve,
   old_parameters : Array[Double],
   new_parameters : Array[Double],
-  n_control_pnts : Int,
+  n_control_pnts : Int32,
 ) -> ApproxResult raise GordonError {
   if old_parameters.length() != new_parameters.length() {
     raise error("parameter sizes dont match")
@@ -404,7 +412,9 @@ pub fn reparametrize_bspline_continuously_approx(
       reparametrizing_spline,
     )
   }
-  breaks = breaks.filter(b => !kinks.iter().any(k => is_inside_tolerance(b, k, par_tol)))
+  breaks = breaks.filter(b => {
+    !kinks.iter().any(k => is_inside_tolerance(b, k, par_tol))
+  })
   let parameters = linspace_with_breaks(
     new_parameters[0],
     new_parameters[new_parameters.length() - 1],
@@ -419,7 +429,9 @@ pub fn reparametrize_bspline_continuously_approx(
     }
     parameters.insert(pos, kink)
   }
-  let points = parameters.map(t => spline.value(reparametrizing_spline.value(t).x))
+  let points = parameters.map(t => {
+    spline.value(reparametrizing_spline.value(t).x)
+  })
   let make_continuous = spline.is_closed() &&
     spline
     .dn(spline.first_parameter(), 1)
@@ -485,8 +497,8 @@ pub fn reparametrize_bspline_simple(
 /// Park (2000); `params` is shifted for closed curves of even degree.
 pub fn knots_from_curve_parameters(
   params : Array[Double],
-  degree : Int,
-  closed_curve? : Bool = false,
+  degree : Int32,
+  closed_curve~ : Bool = false,
 ) -> Array[Double] raise GordonError {
   if params.length() < 2 {
     raise ValueError("Parameters must contain two or more elements.")
@@ -561,10 +573,10 @@ pub fn knots_from_curve_parameters(
 /// functions on flat `knots` at `params` (rows: parameters, columns:
 /// control points).
 pub fn bspline_basis_mat(
-  degree : Int,
+  degree : Int32,
   knots : Array[Double],
   params : Array[Double],
-  deriv_order? : Int = 0,
+  deriv_order~ : Int32 = 0,
 ) -> Array[Array[Double]] {
   let n_cp = knots.length() - degree - 1
   let mat = zeros(params.length(), n_cp)
@@ -572,10 +584,14 @@ pub fn bspline_basis_mat(
     let u = params[i]
     let span = find_span(knots, degree, u)
     let ders = basis_derivatives(span, u, degree, deriv_order, knots)
-    for j in 0..=degree {
+    for j in 0..<=degree {
       let col = span - degree + j
       if col >= 0 && col < n_cp {
-        mat[i][col] = if deriv_order <= degree { ders[deriv_order][j] } else { 0.0 }
+        mat[i][col] = if deriv_order <= degree {
+          ders[deriv_order][j]
+        } else {
+          0.0
+        }
       }
     }
   }
@@ -597,7 +613,10 @@ pub fn max_distance_of_bounding_box(points : Array[Pnt]) -> Double {
 ///|
 /// Whether the point sequence is closed (first and last point within
 /// 1e-6 of its size) and C2 continuity is requested.
-pub fn is_closed_points(points : Array[Pnt], c2_continuous? : Bool = false) -> Bool {
+pub fn is_closed_points(
+  points : Array[Pnt],
+  c2_continuous~ : Bool = false,
+) -> Bool {
   let error_val = 1.0e-6 * max_distance_of_bounding_box(points)
   points[0].is_equal(points[points.length() - 1], error_val) && c2_continuous
 }
@@ -607,7 +626,7 @@ pub fn is_closed_points(points : Array[Pnt], c2_continuous? : Bool = false) -> B
 /// (BSplineAlgorithms.compute_params_bspline_surf).
 pub fn compute_params_bspline_surf(
   points : Array[Array[Pnt]],
-  alpha? : Double = 0.5,
+  alpha~ : Double = 0.5,
 ) -> (Array[Double], Array[Double]) {
   let rows = points.length()
   let cols = points[0].length()
@@ -650,11 +669,11 @@ pub fn flip_surface(surface : BSplineSurface) -> BSplineSurface {
 /// the distinct knots and multiplicities (in place).
 pub fn insert_knot_with_multiplicity(
   knot : Double,
-  count : Int,
-  degree : Int,
+  count : Int32,
+  degree : Int32,
   knots : Array[Double],
-  mults : Array[Int],
-  tol? : Double = 1.0e-5,
+  mults : Array[Int32],
+  tol~ : Double = 1.0e-5,
 ) -> Unit raise GordonError {
   if !(knots[0] - tol <= knot && knot <= knots[knots.length() - 1] + tol) {
     raise error("knot out of range", code=InvalidArgument)
@@ -678,7 +697,10 @@ pub fn insert_knot_with_multiplicity(
 /// (BSplineAlgorithms.have_same_range for curves; like the Python it
 /// compares knot(1) and knot(nb_knots), which are the parameter range only
 /// for clamped curves).
-pub fn have_same_range(splines : Array[BSplineCurve], par_tolerance : Double) -> Bool {
+pub fn have_same_range(
+  splines : Array[BSplineCurve],
+  par_tolerance : Double,
+) -> Bool {
   if splines.length() == 0 {
     return true
   }

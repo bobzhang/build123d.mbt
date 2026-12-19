@@ -11,82 +11,82 @@
 /// Something that gives a location: a Location, Pos, Rot or Plane
 /// (build123d accepts any of them where a location is expected).
 pub(open) trait Placement {
-  location(Self) -> @geometry.Location
+  fn location(Self) -> @geometry.Location
 }
 
 ///|
-pub impl Placement for @geometry.Location with location(self) {
+pub impl Placement for @geometry.Location with fn location(self) {
   self
 }
 
 ///|
-pub impl Placement for @geometry.Plane with location(self) {
+pub impl Placement for @geometry.Plane with fn location(self) {
   @geometry.Location::from_plane(self)
 }
 
 ///|
 /// A translation (build123d `Pos`).
-pub struct Pos {
-  priv loc : @geometry.Location
+struct Pos {
+  loc : @geometry.Location
 }
 
 ///|
 /// `Pos(x=1, y=2, z=3)`.
-pub fn Pos::Pos(x? : Double = 0.0, y? : Double = 0.0, z? : Double = 0.0) -> Pos {
-  { loc: @geometry.Location::pos(x~, y~, z~) }
+pub fn Pos::Pos(x~ : Double = 0.0, y~ : Double = 0.0, z~ : Double = 0.0) -> Pos {
+  { loc: @geometry.Location::pos(x~, y~, z~), }
 }
 
 ///|
 /// A translation by a vector.
 pub fn Pos::of(v : @geometry.Vector) -> Pos {
-  { loc: @geometry.Location::new(position=v) }
+  { loc: @geometry.Location::new(position=v), }
 }
 
 ///|
-pub impl Placement for Pos with location(self) {
+pub impl Placement for Pos with fn location(self) {
   self.loc
 }
 
 ///|
-pub impl Mul for Pos with mul(self, other) {
-  { loc: self.loc * other.loc }
+pub impl Mul for Pos with fn mul(self, other) {
+  { loc: self.loc * other.loc, }
 }
 
 ///|
-pub impl Show for Pos with output(self, logger) {
+pub impl Show for Pos with fn output(self, logger) {
   logger.write_string("Pos(\{self.loc})")
 }
 
 ///|
 /// A rotation by Euler angles in degrees, intrinsic XYZ by default
 /// (build123d `Rot` / `Rotation`).
-pub struct Rot {
-  priv loc : @geometry.Location
+struct Rot {
+  loc : @geometry.Location
 }
 
 ///|
 /// `Rot(z=45)`.
 pub fn Rot::Rot(
-  x? : Double = 0.0,
-  y? : Double = 0.0,
-  z? : Double = 0.0,
-  ordering? : @enums.RotationOrder = IntrinsicXYZ,
+  x~ : Double = 0.0,
+  y~ : Double = 0.0,
+  z~ : Double = 0.0,
+  ordering~ : @enums.RotationOrder = IntrinsicXYZ,
 ) -> Rot {
-  { loc: @geometry.Location::rotation(x~, y~, z~, ordering~) }
+  { loc: @geometry.Location::rotation(x~, y~, z~, ordering~), }
 }
 
 ///|
-pub impl Placement for Rot with location(self) {
+pub impl Placement for Rot with fn location(self) {
   self.loc
 }
 
 ///|
-pub impl Mul for Rot with mul(self, other) {
-  { loc: self.loc * other.loc }
+pub impl Mul for Rot with fn mul(self, other) {
+  { loc: self.loc * other.loc, }
 }
 
 ///|
-pub impl Show for Rot with output(self, logger) {
+pub impl Show for Rot with fn output(self, logger) {
   logger.write_string("Rot(\{self.loc})")
 }
 
@@ -129,37 +129,37 @@ fn compound_of(s : @topology.Shape) -> @topology.Compound raise {
 ///|
 /// A Part holding the shape (build123d `Part(shape)`).
 pub fn Part::from_shape(s : @topology.Shape) -> Part raise {
-  { base: compound_of(s) }
+  { base: compound_of(s), }
 }
 
 ///|
 /// A Sketch holding the shape.
 pub fn Sketch::from_shape(s : @topology.Shape) -> Sketch raise {
-  { base: compound_of(s) }
+  { base: compound_of(s), }
 }
 
 ///|
 /// A Curve holding the shape.
 pub fn Curve::from_shape(s : @topology.Shape) -> Curve raise {
-  { base: compound_of(s) }
+  { base: compound_of(s), }
 }
 
 ///|
 /// A Part of the given shapes (build123d `Part([...])`).
 pub fn Part::Part(children : Array[&@topology.AnyShape]) -> Part raise {
-  { base: @topology.Compound::new(children) }
+  { base: @topology.Compound::new(children), }
 }
 
 ///|
 /// A Sketch of the given shapes.
 pub fn Sketch::Sketch(children : Array[&@topology.AnyShape]) -> Sketch raise {
-  { base: @topology.Compound::new(children) }
+  { base: @topology.Compound::new(children), }
 }
 
 ///|
 /// A Curve of the given shapes.
 pub fn Curve::Curve(children : Array[&@topology.AnyShape]) -> Curve raise {
-  { base: @topology.Compound::new(children) }
+  { base: @topology.Compound::new(children), }
 }
 
 ///|
@@ -177,39 +177,39 @@ fn[T] or_abort(f : () -> T raise) -> T {
 
 ///|
 /// `a + b`: the fuse (aborts on a kernel failure; use `add` to handle it).
-pub impl Add for Part with add(self, other) {
+pub impl Add for Part with fn add(self, other) {
   or_abort(() => self.fuse([other]))
 }
 
 ///|
 /// `a - b`: the cut (aborts on a kernel failure; use `sub` to handle it).
-pub impl Sub for Part with sub(self, other) {
+pub impl Sub for Part with fn sub(self, other) {
   or_abort(() => self.cut([other]))
 }
 
 ///|
-pub impl Add for Sketch with add(self, other) {
+pub impl Add for Sketch with fn add(self, other) {
   or_abort(() => self.fuse([other]))
 }
 
 ///|
-pub impl Sub for Sketch with sub(self, other) {
+pub impl Sub for Sketch with fn sub(self, other) {
   or_abort(() => self.cut([other]))
 }
 
 ///|
 /// `a & b`: the common part (aborts on a kernel failure; use `intersect`).
-pub impl BitAnd for Part with land(self, other) {
+pub impl BitAnd for Part with fn land(self, other) {
   or_abort(() => self.intersect(other))
 }
 
 ///|
-pub impl BitAnd for Sketch with land(self, other) {
+pub impl BitAnd for Sketch with fn land(self, other) {
   or_abort(() => self.intersect(other))
 }
 
 ///|
-pub impl Add for Curve with add(self, other) {
+pub impl Add for Curve with fn add(self, other) {
   or_abort(() => self.fuse([other]))
 }
 
@@ -223,7 +223,11 @@ fn[S : @topology.AnyShape] describe(name : String, _self : S) -> String {
 
 ///|
 /// build123d's `tuplify(align, 3)` default: centred on every axis.
-let center3 : (@enums.Align, @enums.Align, @enums.Align) = (Center, Center, Center)
+let center3 : (@enums.Align, @enums.Align, @enums.Align) = (
+  Center,
+  Center,
+  Center,
+)
 
 ///|
 /// BasePartObject: align the solid's bounding box, then rotate it.
@@ -260,7 +264,7 @@ fn[S : @topology.ShapeLike] sketch_object(
     s = s.moved(@geometry.Location::rotation(z=rotation))
   }
   let faces = s.faces().to_array().map(f => (f : &@topology.AnyShape))
-  { base: @topology.Compound::new(faces) }
+  { base: @topology.Compound::new(faces), }
 }
 
 ///|

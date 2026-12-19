@@ -22,7 +22,7 @@ fn max_deviation(
   u1 : Double,
 ) -> Double {
   let mut m = 0.0
-  for i in 0..=50 {
+  for i in 0..<=50 {
     let u = u0 + (u1 - u0) * i.to_double() / 50.0
     let d = a.value(u).distance(b.value(u))
     if d > m {
@@ -39,7 +39,9 @@ test "interpolate passes through the points" {
   assert_eq(c.nb_poles(), 8)
   let p = c.value(c.knot(3))
   assert_true(p.distance(@ocp_gordon.Pnt::new(2.0, 1.5, -0.5)) < 1.0e-12)
-  assert_true(c.end_point().distance(@ocp_gordon.Pnt::new(5.0, 0.5, 0.2)) < 1.0e-12)
+  assert_true(
+    c.end_point().distance(@ocp_gordon.Pnt::new(5.0, 0.5, 0.2)) < 1.0e-12,
+  )
 }
 
 ///|
@@ -100,7 +102,7 @@ test "rational curve: a quarter circle" {
     weights=[1.0, w, 1.0],
   )
   assert_true(c.is_rational())
-  for i in 0..=10 {
+  for i in 0..<=10 {
     let p = c.value(i.to_double() / 10.0)
     assert_true((p.magnitude() - 1.0).abs() < 1.0e-14)
   }

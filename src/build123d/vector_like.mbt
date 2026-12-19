@@ -3,21 +3,21 @@
 ///|
 /// A point or direction: a Vector, (x, y) or (x, y, z).
 pub(open) trait VectorLike {
-  to_vector(Self) -> @geometry.Vector
+  fn to_vector(Self) -> @geometry.Vector
 }
 
 ///|
-pub impl VectorLike for @geometry.Vector with to_vector(self) {
+pub impl VectorLike for @geometry.Vector with fn to_vector(self) {
   self
 }
 
 ///|
-pub impl VectorLike for (Double, Double) with to_vector(self) {
+pub impl VectorLike for (Double, Double) with fn to_vector(self) {
   @geometry.Vector::new(self.0, self.1, 0.0)
 }
 
 ///|
-pub impl VectorLike for (Double, Double, Double) with to_vector(self) {
+pub impl VectorLike for (Double, Double, Double) with fn to_vector(self) {
   @geometry.Vector::new(self.0, self.1, self.2)
 }
 

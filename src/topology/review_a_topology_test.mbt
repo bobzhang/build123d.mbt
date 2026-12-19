@@ -23,7 +23,9 @@ let review_a_compsolid_brep : String = "0a4f70656e204341534341444520546f706f6c6f
 
 ///|
 test "loads_as takes a CompSolid as a Solid or a Shape" {
-  let shape = @topology.deserialize_shape(review_a_bytes(review_a_compsolid_brep))
+  let shape = @topology.deserialize_shape(
+    review_a_bytes(review_a_compsolid_brep),
+  )
   inspect(shape.shape_type(), content="CompSolid")
   let data = @topology.dumps(shape)
   let solid : @topology.Solid = @topology.loads_as(data)
@@ -108,11 +110,9 @@ test "is_last and is_new say no for an empty shape" {
 ///|
 test "Face::revolve of an empty edge is a ValueError" {
   inspect(
-    failure(() => @topology.Face::revolve(
-      @topology.Edge::empty(),
-      90,
-      @geometry.Axis::z(),
-    )),
+    failure(() => {
+      @topology.Face::revolve(@topology.Edge::empty(), 90, @geometry.Axis::z())
+    }),
     content="An empty Edge has no profile",
   )
 }

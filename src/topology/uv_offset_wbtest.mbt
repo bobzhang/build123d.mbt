@@ -67,13 +67,17 @@ test "uv_offset: the geodesic fallback on surfaces that unroll" {
   assert_true(inset[0].is_valid())
   assert_eq(inset[0].uv_face().edges().length() - inset[0].edges().length(), 1)
   assert_true(inset[0].area() < wall.area() - 2.0 * 4.0 * @math.PI * 0.9)
-  let plate = Face::make_rect(8, 5).sub([Face::new(Wire::make_circle(1.0))]).faces()[0]
+  let plate = Face::make_rect(8, 5)
+    .sub([Face::new(Wire::make_circle(1.0))])
+    .faces()[0]
   let cone = Solid::make_cone(
-    7.0,
-    4.0,
-    12.0,
-    plane=@geometry.Plane::new(origin=@geometry.Vector::new(0, 0, -6)),
-  ).faces().filter_by_geom_type(Cone)[0]
+      7.0,
+      4.0,
+      12.0,
+      plane=@geometry.Plane::new(origin=@geometry.Vector::new(0, 0, -6)),
+    )
+    .faces()
+    .filter_by_geom_type(Cone)[0]
   let on_the_cone = match cone.wrap(plate, cone.location_at_uv(0.3, 0.5)) {
     Face(face) => face
     _ => fail("not a face")
@@ -88,10 +92,14 @@ test "uv_offset: the geodesic fallback on surfaces that unroll" {
   }
   // nor is the apex of a cone stepped over
   let pointed = Solid::make_cone(
-    4.0,
-    0.5,
-    6.0,
-    plane=@geometry.Plane::new(origin=@geometry.Vector::new(0, 0, -3)),
-  ).faces().filter_by_geom_type(Cone)[0]
-  assert_true(uow_message(() => ignore(pointed.offset_2d(2.0))).contains("apex"))
+      4.0,
+      0.5,
+      6.0,
+      plane=@geometry.Plane::new(origin=@geometry.Vector::new(0, 0, -3)),
+    )
+    .faces()
+    .filter_by_geom_type(Cone)[0]
+  assert_true(
+    uow_message(() => ignore(pointed.offset_2d(2.0))).contains("apex"),
+  )
 }

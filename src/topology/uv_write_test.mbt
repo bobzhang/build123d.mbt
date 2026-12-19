@@ -28,7 +28,10 @@ fn uw_frame(
 
 ///|
 /// Arc length by dense sampling, independent of GProp.
-fn uw_length(shape : &@topology.AnyShape, samples? : Int = 2000) -> Double raise {
+fn uw_length(
+  shape : &@topology.AnyShape,
+  samples~ : Int32 = 2000,
+) -> Double raise {
   let mut total = 0.0
   for edge in @topology.Shape::of_any(shape).edges() {
     let points = Array::makei(samples + 1, i => {
@@ -46,11 +49,11 @@ fn uw_length(shape : &@topology.AnyShape, samples? : Int = 2000) -> Double raise
 fn uw_gap(
   shape : &@topology.AnyShape,
   surface : @topology.Face,
-  samples? : Int = 50,
+  samples~ : Int32 = 50,
 ) -> Double raise {
   let mut gap = 0.0
   for edge in @topology.Shape::of_any(shape).edges() {
-    for i in 0..=samples {
+    for i in 0..<=samples {
       let p = edge.position_at(i.to_double() / samples.to_double())
       gap = gap.max(surface.distance_to(@topology.Vertex::at(p)))
     }
@@ -99,9 +102,7 @@ test "uv_write: a cylinder's map is the unrolling" {
 test "uv_write: curve images stay analytic" {
   let surface = uw_side(uw_cylinder())
   let frame = uw_frame(surface, 0.5, v(1, 0, 0))
-  let kind = (edge : @topology.Edge) => {
-    frame.write_edge(edge).geom_type()
-  }
+  let kind = (edge : @topology.Edge) => frame.write_edge(edge).geom_type()
   // a line along neither parameter, a circle and an ellipse unroll to a
   // line and ellipses on the plane, whose images on the cylinder are
   // B-splines in 3D; their pcurves are checked through the uv face
@@ -154,7 +155,12 @@ test "uv_write: edges keep their length and lie on the surface" {
     uw_circle_edge(1, 1, 2),
     @topology.Edge::make_three_point_arc(v(0, 0, 0), v(1, 1, 0), v(2, 0, 0)),
     @topology.Edge::make_ellipse(2, 1, start_angle=30, end_angle=300),
-    @topology.Edge::make_spline([v(0, 0, 0), v(1, 1, 0), v(2, -1, 0), v(3, 0, 0)]),
+    @topology.Edge::make_spline([
+      v(0, 0, 0),
+      v(1, 1, 0),
+      v(2, -1, 0),
+      v(3, 0, 0),
+    ]),
   ]
   for edge in edges {
     let written = frame.write_edge(edge)
@@ -174,7 +180,11 @@ test "uv_write: a closed wire closes exactly" {
   assert_true(written.is_closed())
   assert_true(near(uw_length(written), uw_length(outline), tol=1.0e-4))
   assert_true(
-    near((written.position_at(0.0) - written.position_at(1.0)).length(), 0, tol=1.0e-9),
+    near(
+      (written.position_at(0.0) - written.position_at(1.0)).length(),
+      0,
+      tol=1.0e-9,
+    ),
   )
 }
 
@@ -208,13 +218,16 @@ fn uw_u_range(face : @topology.Face) -> (Double, Double) raise {
 ///|
 /// How many seam edges the face has: each is used twice in its wire, and
 /// comes out of the uv face as two edges.
-fn uw_seams(face : @topology.Face) -> Int raise {
+fn uw_seams(face : @topology.Face) -> Int32 raise {
   face.uv_face().edges().length() - face.edges().length()
 }
 
 ///|
 /// One valid face over the surface's own range, its two sides seam edges.
-fn uw_goes_round(written : @topology.Face, seam_edges? : Int = 1) -> Bool raise {
+fn uw_goes_round(
+  written : @topology.Face,
+  seam_edges~ : Int32 = 1,
+) -> Bool raise {
   let (u_min, u_max) = uw_u_range(written)
   written.is_valid() &&
   uw_seams(written) == seam_edges &&
@@ -290,7 +303,9 @@ test "uv_write: crossing the seam is one face" {
   )
   let cut = cylinder.cut([@topology.Solid::thicken(written, -0.5)])
   assert_true(cut.is_valid())
-  assert_true(near(cut.volume(), cylinder.volume() - planar.area() * 0.5, tol=0.5))
+  assert_true(
+    near(cut.volume(), cylinder.volume() - planar.area() * 0.5, tol=0.5),
+  )
   // and on the surface itself it comes out of the face it was written on
   let remainder = surface.cut([written])
   assert_true(remainder.is_valid())
@@ -392,9 +407,7 @@ test "uv_write: a whole turn gets a seam edge" {
         ),
       )
       let rest = surface.cut([written])
-      assert_true(
-        near(rest.area(), surface.area() - band.area(), tol=1.0e-4),
-      )
+      assert_true(near(rest.area(), surface.area() - band.area(), tol=1.0e-4))
     }
   }
 }
@@ -431,7 +444,7 @@ test "uv_write: a whole turn keeps its curves" {
     total += uw_length(piece)
   }
   assert_true(near(total, uw_length(top), tol=1.0e-4))
-  for i in 0..=20 {
+  for i in 0..<=20 {
     let flat = top.position_at(i.to_double() / 20.0)
     let uv = frame.to_uv(flat.x, flat.y)
     // the cylinder's point at (u, v): its axis is z from z = -5
@@ -494,12 +507,9 @@ test "uv_write: a whole turn with a hole touching the seam" {
   let turn = 10.0 * pi
   let band = uw_band(turn, 4)
   let seam_x = (2.0 * pi - 1.0) * 5.0 // the seam's flat x with the sides at u = 1
-  let tip = (x : Double) => uw_polygon([
-    (x, 0.0),
-    (x + 1.0, 1.0),
-    (x + 2.0, 0.0),
-    (x + 1.0, -1.0),
-  ])
+  let tip = (x : Double) => {
+    uw_polygon([(x, 0.0), (x + 1.0, 1.0), (x + 2.0, 0.0), (x + 1.0, -1.0)])
+  }
   let cases = [
     (1.0, uv_cut(band, [uv_circle(1, x=seam_x - 1.0)])),
     (1.0, uv_cut(band, [uv_circle(1, x=seam_x + 1.0)])),
@@ -725,7 +735,9 @@ test "uv_write: a plane is rigid" {
     )
     .faces()
     .sort_by(@geometry.Axis::z())[-1]
-  let frame = surface.uv_frame(surface.location_at_uv(0.5, 0.5, x_dir=v(1, 0, 0)))
+  let frame = surface.uv_frame(
+    surface.location_at_uv(0.5, 0.5, x_dir=v(1, 0, 0)),
+  )
   let planar = uw_star()
   let written = frame.write_face(planar)[0]
   assert_true(written.is_valid())
@@ -779,7 +791,11 @@ test "uv_write cone: a closed wire closes" {
   let written = frame.write_wire(uw_star().outer_wire())
   assert_true(written.is_closed())
   assert_true(
-    near((written.position_at(0.0) - written.position_at(1.0)).length(), 0, tol=1.0e-9),
+    near(
+      (written.position_at(0.0) - written.position_at(1.0)).length(),
+      0,
+      tol=1.0e-9,
+    ),
   )
 }
 
@@ -805,8 +821,8 @@ test "uv_write cone: a closed edge across the seam is written as two" {
     let big = frame.write_face(uv_rot_z(uv_circle(1.0), turn))[0]
     let small = frame.write_face(@topology.Face::new(round_wire))[0]
     let plate = frame.write_face(
-      @topology.Face::new(square, inner_wires=[round_wire]),
-    )[0]
+        @topology.Face::new(square, inner_wires=[round_wire]),
+      )[0]
     assert_eq(big.edges().length(), 2)
     assert_eq(plate.edges().length(), 6)
     assert_true(big.is_valid() && plate.is_valid())
@@ -969,7 +985,10 @@ test "uv_write: refusals" {
   )
   // an interpolated image that cannot be brought within the tolerance
   let sphere = @topology.Solid::make_sphere(5.0).faces()[0]
-  let frame = sphere.uv_frame(sphere.location_at_uv(0.3, 0.6), tolerance=1.0e-15)
+  let frame = sphere.uv_frame(
+    sphere.location_at_uv(0.3, 0.6),
+    tolerance=1.0e-15,
+  )
   assert_true(
     failure(() => frame.write_edge(@topology.Edge::make_circle(2.0))).contains(
       "over the tolerance",
@@ -1066,7 +1085,10 @@ test "uv_write: a torus map of one's own crosses both seams" {
 ///|
 /// Largest distance from the shape's edges, sampled more coarsely, to the
 /// surface (test_face.py's surface_gap).
-fn uw_gap20(shape : &@topology.AnyShape, surface : @topology.Face) -> Double raise {
+fn uw_gap20(
+  shape : &@topology.AnyShape,
+  surface : @topology.Face,
+) -> Double raise {
   uw_gap(shape, surface, samples=20)
 }
 
@@ -1130,7 +1152,9 @@ test "Face.wrap" {
         tol=1.0e-4,
       ),
     )
-    assert_true(near(surface.wrap(star, target).area(), star.area(), tol=1.0e-4))
+    assert_true(
+      near(surface.wrap(star, target).area(), star.area(), tol=1.0e-4),
+    )
   }
   let target = surfaces[0].location_at_uv(0.5, 0.5, x_dir=v(0, 0, 1))
   assert_true(
@@ -1152,7 +1176,9 @@ test "Face.wrap across the seam" {
   let surface = uw_side(cylinder)
   let target = surface.location_at_uv(0.0, 0.5, x_dir=v(0, 1, 0))
   let planar = uv_cut(uv_rect(6, 3), [uv_circle(0.8)])
-  guard surface.wrap(planar, target) is Face(wrapped) else { fail("not a face") }
+  guard surface.wrap(planar, target) is Face(wrapped) else {
+    fail("not a face")
+  }
   assert_true(near(wrapped.area(), planar.area(), tol=1.0e-4))
   let raised = @topology.Solid::thicken(wrapped, 0.5)
   assert_true(raised.is_valid())
@@ -1163,7 +1189,9 @@ test "Face.wrap across the seam" {
   )
   // a helical band running over a turn is a shell of a face per period
   let band = uw_polygon([(0.0, 0.0), (3.0, 0.0), (43.0, 4.0), (40.0, 4.0)])
-  guard surface.wrap(band, target) is Shell(helical) else { fail("not a shell") }
+  guard surface.wrap(band, target) is Shell(helical) else {
+    fail("not a shell")
+  }
   assert_eq(helical.faces().length(), 2)
   assert_true(near(helical.area(), band.area(), tol=1.0e-4))
   // a wire gets a vertex where it crosses the seam
@@ -1179,12 +1207,19 @@ test "Face.wrap across the seam" {
 ///|
 test "Face.wrap_faces" {
   let sphere = @topology.Solid::make_sphere(50.0).faces()[0]
-  let tool = @topology.Solid::make_cylinder(80.0, 100.0, plane=@geometry.Plane::yz())
-    .locate(@geometry.Location::new(position=v(-50, 0, -70)))
+  let tool = @topology.Solid::make_cylinder(
+    80.0,
+    100.0,
+    plane=@geometry.Plane::yz(),
+  ).locate(@geometry.Location::new(position=v(-50, 0, -70)))
   let path = sphere.cut([tool]).edges().sort_by(@geometry.Axis::z())[0].reversed()
   let text = @topology.Compound::make_text("ei", 15.0, align=(Min, Center))
   let before = text.faces().to_array().map(f => f.center())
-  let wrapped_faces = sphere.wrap_faces(text.faces().to_array(), path, start=0.2)
+  let wrapped_faces = sphere.wrap_faces(
+    text.faces().to_array(),
+    path,
+    start=0.2,
+  )
   assert_eq(wrapped_faces.length(), 3)
   for f in wrapped_faces {
     assert_true(f.is_planar() is None)
@@ -1234,9 +1269,9 @@ test "Face.uv_face" {
     1.0,
     plane=@geometry.Plane::new(origin=v(-0.5, -0.5, 0)),
   )
-  let domed_box = box.common([dome]).sub([
-    @topology.Solid::make_cylinder(0.1, 1.0),
-  ])
+  let domed_box = box
+    .common([dome])
+    .sub([@topology.Solid::make_cylinder(0.1, 1.0)])
   let spherical_face = domed_box.faces().filter_by_geom_type(Sphere)[0]
   let uv_face = spherical_face.uv_face()
   assert_true(uv_face.is_valid())

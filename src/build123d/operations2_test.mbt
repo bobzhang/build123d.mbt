@@ -14,14 +14,24 @@ test "draft" {
   })
   assert_true(close(built.part().volume(), drafted.volume(), tol=1.0e-6))
   let sphere = @build123d.Sphere(1)
-  let message = @build123d.draft(sphere, sphere.faces().to_array(), @geometry.Plane::xy(), 5) catch {
+  let message = try
+    @build123d.draft(
+      sphere,
+      sphere.faces().to_array(),
+      @geometry.Plane::xy(),
+      5,
+    )
+  catch {
     e => "\{e}"
   } noraise {
     _ => ""
   }
-  inspect(message, content=(
-    #|ValueError: Draft not supported on face(s) with geometry: SPHERE
-  ))
+  inspect(
+    message,
+    content=(
+      #|ValueError: Draft not supported on face(s) with geometry: SPHERE
+    ),
+  )
 }
 
 ///|

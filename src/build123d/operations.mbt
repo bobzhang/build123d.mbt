@@ -9,7 +9,9 @@ fn shape(s : &@topology.AnyShape) -> @topology.Shape {
 }
 
 ///|
-fn faces_of(objects : Array[&@topology.AnyShape]) -> Array[@topology.Face] raise {
+fn faces_of(
+  objects : Array[&@topology.AnyShape],
+) -> Array[@topology.Face] raise {
   let out = []
   for o in objects {
     out.append(shape(o).faces().to_array())
@@ -18,7 +20,9 @@ fn faces_of(objects : Array[&@topology.AnyShape]) -> Array[@topology.Face] raise
 }
 
 ///|
-fn edges_of(objects : Array[&@topology.AnyShape]) -> Array[@topology.Edge] raise {
+fn edges_of(
+  objects : Array[&@topology.AnyShape],
+) -> Array[@topology.Edge] raise {
   let out = []
   for o in objects {
     out.append(shape(o).edges().to_array())
@@ -32,7 +36,7 @@ fn[S : @topology.AnyShape] anys(xs : Array[S]) -> Array[&@topology.AnyShape] {
 }
 
 ///|
-fn dim_of(s : &@topology.AnyShape) -> Int? {
+fn dim_of(s : &@topology.AnyShape) -> Int32? {
   match shape(s) {
     Vertex(_) => Some(0)
     Edge(_) | Wire(_) => Some(1)
@@ -43,7 +47,7 @@ fn dim_of(s : &@topology.AnyShape) -> Int? {
 }
 
 ///|
-fn all_dim(objects : Array[&@topology.AnyShape], d : Int) -> Bool {
+fn all_dim(objects : Array[&@topology.AnyShape], d : Int32) -> Bool {
   objects.length() > 0 && objects.iter().all(o => dim_of(o) == Some(d))
 }
 
@@ -60,15 +64,24 @@ pub fn extrude(
   dir? : @geometry.Vector,
   until? : @enums.Until,
   target? : &@topology.AnyShape,
-  both? : Bool = false,
-  taper? : Double = 0.0,
-  clean? : Bool = true,
+  both~ : Bool = false,
+  taper~ : Double = 0.0,
+  clean~ : Bool = true,
 ) -> Part raise {
   let faces = faces_of([to_extrude])
   Part::from_shape(
     @topology.Compound::new(
       anys(
-        extrude_faces(faces, amount?, dir?, until?, target?, both~, taper~, clean~),
+        extrude_faces(
+          faces,
+          amount?,
+          dir?,
+          until?,
+          target?,
+          both~,
+          taper~,
+          clean~,
+        ),
       ),
     ).as_shape(),
   )
@@ -81,9 +94,9 @@ fn extrude_faces(
   dir? : @geometry.Vector,
   until? : @enums.Until,
   target? : &@topology.AnyShape,
-  both? : Bool = false,
-  taper? : Double = 0.0,
-  clean? : Bool = true,
+  both~ : Bool = false,
+  taper~ : Double = 0.0,
+  clean~ : Bool = true,
 ) -> Array[@topology.Solid] raise {
   let directions = []
   for face in faces {
@@ -114,7 +127,9 @@ fn extrude_faces(
           )
         None => {
           guard until is Some(until) else {
-            raise @geometry.ValueError("Either amount or until must be provided")
+            raise @geometry.ValueError(
+              "Either amount or until must be provided",
+            )
           }
           guard target is Some(target) else {
             raise @geometry.ValueError("A target object must be provided")
@@ -148,9 +163,9 @@ fn extrude_faces(
 /// Revolve the faces of `profiles` `revolution_arc` degrees about `axis`.
 pub fn revolve(
   profiles : &@topology.AnyShape,
-  axis? : @geometry.Axis = @geometry.Axis::z(),
-  revolution_arc? : Double = 360.0,
-  clean? : Bool = true,
+  axis~ : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc~ : Double = 360.0,
+  clean~ : Bool = true,
 ) -> Part raise {
   let solids = revolve_faces(
     faces_of([profiles]),
@@ -164,9 +179,9 @@ pub fn revolve(
 ///|
 fn revolve_faces(
   faces : Array[@topology.Face],
-  axis? : @geometry.Axis = @geometry.Axis::z(),
-  revolution_arc? : Double = 360.0,
-  clean? : Bool = true,
+  axis~ : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc~ : Double = 360.0,
+  clean~ : Bool = true,
 ) -> Array[@topology.Solid] raise {
   if faces.is_empty() {
     raise @geometry.ValueError("No profiles provided")
@@ -191,8 +206,8 @@ fn revolve_faces(
 /// at the ends); matching holes are lofted and cut away.
 pub fn loft(
   sections : Array[&@topology.AnyShape],
-  ruled? : Bool = false,
-  clean? : Bool = true,
+  ruled~ : Bool = false,
+  clean~ : Bool = true,
 ) -> Part raise {
   Part::from_shape(loft_sections(sections, ruled~, clean~).as_shape())
 }
@@ -200,8 +215,8 @@ pub fn loft(
 ///|
 fn loft_sections(
   sections : Array[&@topology.AnyShape],
-  ruled? : Bool = false,
-  clean? : Bool = true,
+  ruled~ : Bool = false,
+  clean~ : Bool = true,
 ) -> @topology.Solid raise {
   if sections.is_empty() {
     raise @geometry.ValueError("No sections provided")
@@ -282,15 +297,15 @@ fn loft_sections(
 fn best_matching(
   chains : Array[Array[@topology.Wire]],
   inner : Array[@topology.Wire],
-) -> Array[Int] raise {
+) -> Array[Int32] raise {
   let n = chains.length()
   let ends = chains.map(c => c[c.length() - 1].center())
   let centers = inner.map(w => w.center())
-  let mut best : Array[Int] = Array::makei(n, i => i)
+  let mut best : Array[Int32] = Array::makei(n, i => i)
   let mut best_quality = @double.infinity
   let perm = Array::makei(n, i => i)
   let used = Array::make(n, false)
-  fn search(depth : Int, quality : Double) -> Unit {
+  fn search(depth : Int32, quality : Double) -> Unit {
     if quality >= best_quality {
       return
     }
@@ -318,14 +333,22 @@ fn best_matching(
 /// along their normals.
 pub fn section(
   obj : &@topology.AnyShape,
-  section_by? : Array[@geometry.Plane] = [@geometry.Plane::xz()],
-  height? : Double = 0.0,
-  clean? : Bool = true,
+  section_by~ : Array[@geometry.Plane] = [@geometry.Plane::xz()],
+  height~ : Double = 0.0,
+  clean~ : Bool = true,
 ) -> Sketch raise {
   let target = shape(obj)
   let bbox = target.bounding_box()
   let mut max_size = 0.0
-  for v in [bbox.min.x, bbox.min.y, bbox.min.z, bbox.max.x, bbox.max.y, bbox.max.z] {
+  for
+    v in [
+      bbox.min.x,
+      bbox.min.y,
+      bbox.min.z,
+      bbox.max.x,
+      bbox.max.y,
+      bbox.max.z,
+    ] {
     max_size = @cmp.maximum(max_size, v.abs())
   }
   max_size += bbox.diagonal()
@@ -340,16 +363,10 @@ pub fn section(
       ),
     )
     for piece in target.intersect([cutter]) {
-      found.push(
-        if clean {
-          piece.clean().as_any()
-        } else {
-          piece.as_any()
-        },
-      )
+      found.push(if clean { piece.clean().as_any() } else { piece.as_any() })
     }
   }
-  { base: @topology.Compound::new(found) }
+  { base: @topology.Compound::new(found), }
 }
 
 ///|
@@ -359,8 +376,8 @@ pub fn thicken(
   to_thicken : &@topology.AnyShape,
   amount : Double,
   normal_override? : @geometry.Vector,
-  both? : Bool = false,
-  clean? : Bool = true,
+  both~ : Bool = false,
+  clean~ : Bool = true,
 ) -> Part raise {
   let solids = thicken_faces(
     faces_of([to_thicken]),
@@ -370,7 +387,7 @@ pub fn thicken(
   )
   let solids = if solids.length() > 1 {
     let first = solids[0]
-    first.fuse(anys(solids[1:].to_array())).solids().to_array()
+    first.fuse(anys(solids[1:].to_owned())).solids().to_array()
   } else {
     solids
   }
@@ -383,7 +400,7 @@ fn thicken_faces(
   faces : Array[@topology.Face],
   amount : Double,
   normal_override? : @geometry.Vector,
-  both? : Bool = false,
+  both~ : Bool = false,
 ) -> Array[@topology.Solid] raise {
   let solids = []
   for face in faces {
@@ -422,7 +439,7 @@ pub fn bounding_box(objects : Array[&@topology.AnyShape]) -> Compound3 raise {
         ]),
       )
     })
-    return Sketch2({ base: @topology.Compound::new(anys(faces)) })
+    return Sketch2({ base: @topology.Compound::new(anys(faces)), })
   }
   let boxes = []
   for o in objects {
@@ -439,7 +456,7 @@ pub fn bounding_box(objects : Array[&@topology.AnyShape]) -> Compound3 raise {
       ),
     )
   }
-  Part3({ base: @topology.Compound::new(anys(boxes)) })
+  Part3({ base: @topology.Compound::new(anys(boxes)), })
 }
 
 ///|
@@ -485,11 +502,11 @@ fn compound3(
 ) -> Compound3 raise {
   let c = @topology.Compound::new(made)
   if all_dim(objects, 3) {
-    Part3({ base: c })
+    Part3({ base: c, })
   } else if all_dim(objects, 2) {
-    Sketch2({ base: c })
+    Sketch2({ base: c, })
   } else {
-    Curve1({ base: c })
+    Curve1({ base: c, })
   }
 }
 
@@ -497,7 +514,7 @@ fn compound3(
 /// Mirror copies of `objects` about the plane `about`.
 pub fn mirror(
   objects : Array[&@topology.AnyShape],
-  about? : @geometry.Plane = @geometry.Plane::xz(),
+  about~ : @geometry.Plane = @geometry.Plane::xz(),
 ) -> Compound3 raise {
   let made = objects.map(o => shape(o).mirror(mirror_plane=about).as_any())
   compound3(objects, made)
@@ -558,7 +575,7 @@ pub fn chamfer_vertices(
 fn recorded_sketch(faces : Array[@topology.Face]) -> Sketch raise {
   let c = @topology.Compound::new(anys(faces))
   @topology.made_by(c, @topology.ShapeHistory::of(anys(faces)))
-  { base: c }
+  { base: c, }
 }
 
 ///|
@@ -584,10 +601,10 @@ fn chamfer_length2(
 pub fn offset(
   objects : Array[&@topology.AnyShape],
   amount : Double,
-  openings? : Array[@topology.Face] = [],
-  kind? : @enums.Kind = Arc,
-  side? : @enums.Side = Both,
-  closed? : Bool = true,
+  openings~ : Array[@topology.Face] = [],
+  kind~ : @enums.Kind = Arc,
+  side~ : @enums.Side = Both,
+  closed~ : Bool = true,
 ) -> Compound3 raise {
   let faces = []
   let solids = []
@@ -600,7 +617,8 @@ pub fn offset(
       Wire(w) => edges.append(w.edges().to_array())
       Compound(c) =>
         // however deeply nested (build123d `get_type`)
-        for child in c.get_type(Edge) +
+        for
+          child in c.get_type(Edge) +
           c.get_type(Wire) +
           c.get_type(Face) +
           c.get_type(Solid) {
@@ -642,8 +660,8 @@ pub fn offset(
 /// `split`; Keep.Both keeps both sides).
 pub fn split(
   objects : Array[&@topology.AnyShape],
-  bisect_by? : @topology.SplitTool = ByPlane(@geometry.Plane::xz()),
-  keep? : @enums.Keep = Top,
+  bisect_by~ : @topology.SplitTool = ByPlane(@geometry.Plane::xz()),
+  keep~ : @enums.Keep = Top,
 ) -> Compound3 raise {
   let made : Array[&@topology.AnyShape] = []
   for o in objects {
@@ -677,13 +695,13 @@ pub fn split(
 pub fn sweep(
   sections : Array[&@topology.AnyShape],
   path : &@topology.AnyShape,
-  multisection? : Bool = false,
-  transition? : @enums.Transition = Transformed,
-  frame? : @enums.SweepFrame = Corrected,
+  multisection~ : Bool = false,
+  transition~ : @enums.Transition = Transformed,
+  frame~ : @enums.SweepFrame = Corrected,
   normal? : @geometry.Vector,
   binormal? : @geometry.Vector,
-  tolerance? : Double = @geometry.tolerance,
-  clean? : Bool = true,
+  tolerance~ : Double = @geometry.tolerance,
+  clean~ : Bool = true,
 ) -> Compound3 raise {
   if sections.is_empty() {
     raise @geometry.ValueError("No sections provided")
@@ -758,7 +776,7 @@ pub fn sweep(
       made.push(if clean { s.clean() } else { s })
     }
   }
-  Sketch2({ base: @topology.Compound::new(made) })
+  Sketch2({ base: @topology.Compound::new(made), })
 }
 
 // ---------------------------------------------------------------------------
@@ -782,7 +800,7 @@ pub fn make_face(edges : Array[@topology.Edge]) -> Sketch raise {
   }
   let wire = @topology.Wire::combine(anys(edges))[0]
   let face = up_face(@topology.Face::new(wire))
-  { base: @topology.Compound::new([face]) }
+  { base: @topology.Compound::new([face]), }
 }
 
 ///|
@@ -805,14 +823,14 @@ pub fn make_hull(limits : Array[&@topology.AnyShape]) -> Sketch raise {
   let face = up_face(
     @topology.Face::new(@topology.Wire::make_convex_hull(hull_edges)),
   )
-  { base: @topology.Compound::new([face]) }
+  { base: @topology.Compound::new([face]), }
 }
 
 ///|
 /// Faces tracing `lines` with a pen `line_width` wide (build123d `trace`).
 pub fn trace(
   lines : Array[&@topology.AnyShape],
-  line_width? : Double = 1.0,
+  line_width~ : Double = 1.0,
 ) -> Sketch raise {
   let wires = @topology.Wire::combine(anys(edges_of(lines)))
   let faces : Array[@topology.Face] = []
@@ -823,10 +841,10 @@ pub fn trace(
     )
   }
   if faces.is_empty() {
-    return { base: @topology.Compound::empty() }
+    return { base: @topology.Compound::empty(), }
   }
   let combined = if faces.length() > 1 {
-    faces[0].fuse(anys(faces[1:].to_array()))
+    faces[0].fuse(anys(faces[1:].to_owned()))
   } else {
     faces[0].as_shape()
   }

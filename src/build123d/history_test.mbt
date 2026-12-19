@@ -15,7 +15,7 @@ fn cmin3() -> (@enums.Align, @enums.Align, @enums.Align)? {
 
 ///|
 fn h_failure(f : () -> Unit raise) -> String {
-  f() catch {
+  try f() catch {
     e => "\{e}"
   } noraise {
     _ => ""
@@ -182,8 +182,13 @@ test "BuildPart: select LAST vertices, edges, faces, solids" {
   let boss = @build123d.BuildPart(b => {
     b.add(@build123d.Box(10, 10, 10))
     assert_eq(b.faces().length(), 6)
-    let top = b.faces().filter_by_axis(@geometry.Axis::z()).sort_by(@geometry.Axis::z())[-1]
-    ignore(b.sketch(s => s.add(@build123d.Rectangle(5, 5)), on=[top.to_plane()]))
+    let top = b
+      .faces()
+      .filter_by_axis(@geometry.Axis::z())
+      .sort_by(@geometry.Axis::z())[-1]
+    ignore(
+      b.sketch(s => s.add(@build123d.Rectangle(5, 5)), on=[top.to_plane()]),
+    )
     ignore(b.extrude(amount=5))
   })
   assert_eq(boss.faces().length(), 11)
@@ -372,11 +377,13 @@ test "sheet: a hole and a split make edges, not faces" {
       )
       assert_eq(b.faces(select=Last).length(), 2)
       // a hole makes no face, only an edge that no input had
-      b.sub(@topology.Solid::make_cylinder(
-        3,
-        20,
-        plane=@geometry.Plane::new(origin=@geometry.Vector::new(0, 0, -10)),
-      ))
+      b.sub(
+        @topology.Solid::make_cylinder(
+          3,
+          20,
+          plane=@geometry.Plane::new(origin=@geometry.Vector::new(0, 0, -10)),
+        ),
+      )
       assert_eq(b.faces(select=Last).length(), 0)
       let last = b.edges(select=Last)
       assert_eq(last.length(), 1)
@@ -415,7 +422,9 @@ test "sheet: a second flange round a box makes eight faces last" {
         ),
       )
       let top = b.rims().group_by(axis=@geometry.Axis::z())
-      ignore(b.flange(top.at(top.length() - 1).to_array(), length=25, gaps=(1, 1)))
+      ignore(
+        b.flange(top.at(top.length() - 1).to_array(), length=25, gaps=(1, 1)),
+      )
       assert_eq(b.faces(select=Last).length(), 8)
       let flats = b.flats().group_by(axis=@geometry.Axis::z())
       assert_eq(flats.at(flats.length() - 1).length(), 4)

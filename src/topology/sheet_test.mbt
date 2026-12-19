@@ -5,7 +5,7 @@
 ///|
 /// The message a failing call raises, or "" when it succeeds.
 fn sheet_failure(f : () -> Unit raise) -> String {
-  f() catch {
+  try f() catch {
     e => "\{e}"
   } noraise {
     _ => ""
@@ -16,11 +16,12 @@ fn sheet_failure(f : () -> Unit raise) -> String {
 test "material_side reads the face, not the edge given" {
   let face = @topology.Face::make_rect(20, 10)
   let right = face.edges().sort_by(@geometry.Axis::x())[-1]
-  for candidate in [
-    right,
-    right.reversed(),
-    face.translate(v(7, 0, 0)).edges().sort_by(@geometry.Axis::x())[-1],
-  ] {
+  for
+    candidate in [
+      right,
+      right.reversed(),
+      face.translate(v(7, 0, 0)).edges().sort_by(@geometry.Axis::x())[-1],
+    ] {
     assert_true(vec_near(face.material_side(candidate), -1, 0, 0))
   }
   // a hole's edges run the other way, and the material is outside them
@@ -56,9 +57,7 @@ test "Shell::make_sheet: one face, and faces that do not connect" {
   assert_eq(shell.faces().length(), 1)
   assert_true(
     sheet_failure(() => {
-      ignore(
-        @topology.Shell::make_sheet([face, face.translate(v(5, 0, 0))]),
-      )
+      ignore(@topology.Shell::make_sheet([face, face.translate(v(5, 0, 0))]))
     }).contains("one connected shell"),
   )
   // coplanar faces merge only when asked
@@ -108,9 +107,7 @@ test "unfold_shell: validation" {
   // a box is closed too, but its faces meet at 90° with no bend
   assert_true(
     sheet_failure(() => {
-      ignore(
-        @topology.unfold_shell(@topology.Solid::make_box(1, 1, 1).shell()),
-      )
+      ignore(@topology.unfold_shell(@topology.Solid::make_box(1, 1, 1).shell()))
     }).contains("joins two flats at 90° with no bend"),
   )
 }

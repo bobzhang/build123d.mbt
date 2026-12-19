@@ -34,12 +34,12 @@ pub fn points_to_surface(
 pub fn create_common_knots_vector_surface(
   surfaces : Array[BSplineSurface],
   direction : SurfaceDirection,
-  tol? : Double = 1.0e-7,
+  tol~ : Double = 1.0e-7,
 ) -> Array[BSplineSurface] raise GordonError {
   let result = surfaces.map(s => s.copy())
   let common = (
     knots_of : (BSplineSurface) -> Array[Double],
-    mults_of : (BSplineSurface) -> Array[Int],
+    mults_of : (BSplineSurface) -> Array[Int32],
   ) => {
     let all : Array[Double] = []
     for s in result {
@@ -86,13 +86,13 @@ pub fn create_common_knots_vector_surface(
 /// meeting guide j at intersection_params_spline_u[j], guides along V
 /// meeting profile i at intersection_params_spline_v[i]
 /// (GordonSurfaceBuilder).
-pub struct GordonSurfaceBuilder {
-  priv profiles : Array[BSplineCurve]
-  priv guides : Array[BSplineCurve]
-  priv intersection_params_spline_u : Array[Double]
-  priv intersection_params_spline_v : Array[Double]
-  priv tolerance : Double
-  priv mut result : (BSplineSurface, BSplineSurface, BSplineSurface, BSplineSurface)?
+struct GordonSurfaceBuilder {
+  profiles : Array[BSplineCurve]
+  guides : Array[BSplineCurve]
+  intersection_params_spline_u : Array[Double]
+  intersection_params_spline_v : Array[Double]
+  tolerance : Double
+  mut result : (BSplineSurface, BSplineSurface, BSplineSurface, BSplineSurface)?
 }
 
 ///|
@@ -180,7 +180,8 @@ fn GordonSurfaceBuilder::check_curve_network_compatibility(
   let pu = self.intersection_params_spline_u
   let pv = self.intersection_params_spline_v
   let tol = self.tolerance
-  let splines_scale = 0.5 * (scale_curves(self.profiles) + scale_curves(self.guides))
+  let splines_scale = 0.5 *
+    (scale_curves(self.profiles) + scale_curves(self.guides))
   if pu[0].abs() > splines_scale * tol ||
     (pu[pu.length() - 1] - 1.0).abs() > splines_scale * tol {
     raise error(
@@ -242,10 +243,9 @@ fn GordonSurfaceBuilder::create_gordon_surface(
   let pu = self.intersection_params_spline_u
   let pv = self.intersection_params_spline_v
   // intersection_points[iu][iv] = profile iv at pu[iu]
-  let intersection_points = Array::makei(pu.length(), iu => Array::makei(
-    pv.length(),
-    iv => profiles[iv].value(pu[iu]),
-  ))
+  let intersection_points = Array::makei(pu.length(), iu => {
+    Array::makei(pv.length(), iv => profiles[iv].value(pu[iu]))
+  })
   let curve_u_tolerance = REL_TOL_CLOSED * scale_curves(guides)
   let curve_v_tolerance = REL_TOL_CLOSED * scale_curves(profiles)
   let tp_tolerance = REL_TOL_CLOSED * scale_points_matrix(intersection_points)
@@ -259,7 +259,11 @@ fn GordonSurfaceBuilder::create_gordon_surface(
     continuous_if_closed=make_v_closed,
   ).surface()
   let surf_guides = flip_surface(
-    CurvesToSurface::new(guides, parameters=pu, continuous_if_closed=make_u_closed).surface(),
+    CurvesToSurface::new(
+      guides,
+      parameters=pu,
+      continuous_if_closed=make_u_closed,
+    ).surface(),
   )
   let tensor_prod_surf = points_to_surface(
     intersection_points, pu, pv, make_u_closed, make_v_closed,
@@ -289,8 +293,8 @@ fn GordonSurfaceBuilder::create_gordon_surface(
     raise error("The skinning surfaces are incompatible.", code=MathError)
   }
   let gordon = s_profiles.copy()
-  for i in 1..=gordon.nb_u_poles() {
-    for j in 1..=gordon.nb_v_poles() {
+  for i in 1..<=gordon.nb_u_poles() {
+    for j in 1..<=gordon.nb_v_poles() {
       gordon.set_pole(
         i,
         j,

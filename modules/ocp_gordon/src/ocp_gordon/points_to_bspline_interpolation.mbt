@@ -26,11 +26,11 @@ pub fn trimmed_to_bspline(
 
 ///|
 /// Interpolates points by a B-spline (PointsToBSplineInterpolation).
-pub struct PointsToBSplineInterpolation {
-  priv pnts : Array[Pnt]
-  priv params : Array[Double]
-  priv max_degree : Int
-  priv c2_continuous : Bool
+struct PointsToBSplineInterpolation {
+  pnts : Array[Pnt]
+  params : Array[Double]
+  max_degree : Int32
+  c2_continuous : Bool
 }
 
 ///|
@@ -39,8 +39,8 @@ pub struct PointsToBSplineInterpolation {
 pub fn PointsToBSplineInterpolation::new(
   points : Array[Pnt],
   parameters? : Array[Double],
-  max_degree? : Int = 3,
-  continuous_if_closed? : Bool = false,
+  max_degree~ : Int32 = 3,
+  continuous_if_closed~ : Bool = false,
 ) -> PointsToBSplineInterpolation raise GordonError {
   let params = match parameters {
     Some(p) => p
@@ -59,12 +59,7 @@ pub fn PointsToBSplineInterpolation::new(
       "Number of parameters \{params.length()} and points \{points.length()} don't match in PointsToBSplineInterpolation",
     )
   }
-  {
-    pnts: points,
-    params,
-    max_degree,
-    c2_continuous: continuous_if_closed,
-  }
+  { pnts: points, params, max_degree, c2_continuous: continuous_if_closed, }
 }
 
 ///|
@@ -72,7 +67,7 @@ pub fn PointsToBSplineInterpolation::new(
 /// number of points.
 pub fn PointsToBSplineInterpolation::degree(
   self : PointsToBSplineInterpolation,
-) -> Int raise GordonError {
+) -> Int32 raise GordonError {
   let mut max_degree = self.pnts.length() - 1
   if self.is_closed() {
     max_degree -= 1
@@ -113,7 +108,9 @@ pub fn PointsToBSplineInterpolation::curve(
   }
   let bspl_mat = bspline_basis_mat(degree, knots, params)
   let n_params = params.length()
-  let lhs = Array::makei(n_params, i => Array::makei(n_params, j => bspl_mat[i][j]))
+  let lhs = Array::makei(n_params, i => {
+    Array::makei(n_params, j => bspl_mat[i][j])
+  })
   if closed {
     for j in 0..<degree {
       for i in 0..<n_params {
@@ -148,7 +145,11 @@ pub fn PointsToBSplineInterpolation::curve(
   let (uknots, mults) = knots_of_sequence(knots)
   let result = BSplineCurve::new(poles, uknots, mults, degree)
   if closed {
-    trimmed_to_bspline(result, self.params[0], self.params[self.params.length() - 1])
+    trimmed_to_bspline(
+      result,
+      self.params[0],
+      self.params[self.params.length() - 1],
+    )
   } else {
     result
   }

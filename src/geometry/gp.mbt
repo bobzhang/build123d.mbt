@@ -21,28 +21,28 @@ priv struct Mat3 {
 
 ///|
 fn Mat3::identity() -> Mat3 {
-  { a: [1, 0, 0, 0, 1, 0, 0, 0, 1] }
+  { a: [1, 0, 0, 0, 1, 0, 0, 0, 1], }
 }
 
 ///|
 fn Mat3::from_rows(r1 : Vector, r2 : Vector, r3 : Vector) -> Mat3 {
-  { a: [r1.x, r1.y, r1.z, r2.x, r2.y, r2.z, r3.x, r3.y, r3.z] }
+  { a: [r1.x, r1.y, r1.z, r2.x, r2.y, r2.z, r3.x, r3.y, r3.z], }
 }
 
 ///|
 fn Mat3::from_cols(c1 : Vector, c2 : Vector, c3 : Vector) -> Mat3 {
-  { a: [c1.x, c2.x, c3.x, c1.y, c2.y, c3.y, c1.z, c2.z, c3.z] }
+  { a: [c1.x, c2.x, c3.x, c1.y, c2.y, c3.y, c1.z, c2.z, c3.z], }
 }
 
 ///|
 /// 1-based access, like gp_Mat::Value.
-fn Mat3::at(self : Mat3, r : Int, c : Int) -> Double {
+fn Mat3::at(self : Mat3, r : Int32, c : Int32) -> Double {
   self.a[(r - 1) * 3 + (c - 1)]
 }
 
 ///|
-fn Mat3::col(self : Mat3, c : Int) -> Vector {
-  { x: self.at(1, c), y: self.at(2, c), z: self.at(3, c) }
+fn Mat3::col(self : Mat3, c : Int32) -> Vector {
+  { x: self.at(1, c), y: self.at(2, c), z: self.at(3, c), }
 }
 
 ///|
@@ -55,7 +55,7 @@ fn Mat3::mul(self : Mat3, o : Mat3) -> Mat3 {
         self.a[i * 3 + 2] * o.a[6 + j]
     }
   }
-  { a: r }
+  { a: r, }
 }
 
 ///|
@@ -72,12 +72,12 @@ fn Mat3::apply(self : Mat3, v : Vector) -> Vector {
 ///|
 fn Mat3::transpose(self : Mat3) -> Mat3 {
   let a = self.a
-  { a: [a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8]] }
+  { a: [a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8]], }
 }
 
 ///|
 fn Mat3::scaled(self : Mat3, s : Double) -> Mat3 {
-  { a: FixedArray::from_iter(self.a.iter().map(fn(v) { v * s })) }
+  { a: FixedArray::from_iter(self.a.iter().map(fn(v) { v * s })), }
 }
 
 ///|
@@ -106,7 +106,8 @@ fn Mat3::rotation(axis : Vector, angle : Double) -> Mat3 {
 ///|
 fn Mat3::determinant(self : Mat3) -> Double {
   let a = self.a
-  a[0] * (a[4] * a[8] - a[5] * a[7]) - a[1] * (a[3] * a[8] - a[5] * a[6]) +
+  a[0] * (a[4] * a[8] - a[5] * a[7]) -
+  a[1] * (a[3] * a[8] - a[5] * a[6]) +
   a[2] * (a[3] * a[7] - a[4] * a[6])
 }
 
@@ -122,12 +123,12 @@ priv struct Trsf {
 
 ///|
 fn Trsf::identity() -> Trsf {
-  { scale: 1.0, rot: Mat3::identity(), loc: Vector::zero() }
+  { scale: 1.0, rot: Mat3::identity(), loc: Vector::zero(), }
 }
 
 ///|
 fn Trsf::translation(v : Vector) -> Trsf {
-  { scale: 1.0, rot: Mat3::identity(), loc: v }
+  { scale: 1.0, rot: Mat3::identity(), loc: v, }
 }
 
 ///|
@@ -136,23 +137,23 @@ fn Trsf::rotation_about(point : Vector, dir : Vector, angle : Double) -> Trsf {
   let rot = Mat3::rotation(dir, angle)
   // loc = P - R * P
   let rp = rot.apply(point)
-  { scale: 1.0, rot, loc: point - rp }
+  { scale: 1.0, rot, loc: point - rp, }
 }
 
 ///|
 /// gp_Trsf::SetRotation(gp_Quaternion).
 fn Trsf::from_quaternion(q : Quaternion) -> Trsf {
-  { scale: 1.0, rot: q.to_matrix(), loc: Vector::zero() }
+  { scale: 1.0, rot: q.to_matrix(), loc: Vector::zero(), }
 }
 
 ///|
 fn Trsf::with_translation(self : Trsf, v : Vector) -> Trsf {
-  { ..self, loc: v }
+  { ..self, loc: v, }
 }
 
 ///|
 /// Value(r, c) of the 3x4 matrix, 1-based (gp_Trsf::Value).
-fn Trsf::value(self : Trsf, r : Int, c : Int) -> Double {
+fn Trsf::value(self : Trsf, r : Int32, c : Int32) -> Double {
   if c == 4 {
     match r {
       1 => self.loc.x
@@ -180,12 +181,12 @@ fn Trsf::inverse(self : Trsf) -> Trsf {
   let rt = self.rot.transpose()
   let s = 1.0 / self.scale
   let l = rt.apply(self.loc).multiply(s)
-  { scale: s, rot: rt, loc: -l }
+  { scale: s, rot: rt, loc: -l, }
 }
 
 ///|
 /// TopLoc_Location::Powered.
-fn Trsf::power(self : Trsf, n : Int) -> Trsf {
+fn Trsf::power(self : Trsf, n : Int32) -> Trsf {
   if n == 0 {
     return Trsf::identity()
   }
@@ -231,7 +232,7 @@ fn Trsf::rotation_quaternion(self : Trsf) -> Quaternion {
 /// gp_Trsf::SetTransformation(ToA3): global coordinates to the frame's local ones.
 fn Trsf::to_frame(frame : Frame) -> Trsf {
   let m = Mat3::from_rows(frame.x_dir, frame.y_dir, frame.z_dir)
-  { scale: 1.0, rot: m, loc: -m.apply(frame.origin) }
+  { scale: 1.0, rot: m, loc: -m.apply(frame.origin), }
 }
 
 ///|
@@ -241,7 +242,7 @@ fn Trsf::between(from : Frame, to : Frame) -> Trsf {
   let loc = -m.apply(to.origin)
   let ma1 = Mat3::from_cols(from.x_dir, from.y_dir, from.z_dir)
   let ma1loc = m.apply(from.origin)
-  { scale: 1.0, rot: m.mul(ma1), loc: loc + ma1loc }
+  { scale: 1.0, rot: m.mul(ma1), loc: loc + ma1loc, }
 }
 
 // ---------------------------------------------------------------------------
@@ -259,9 +260,9 @@ priv struct Quaternion {
 /// OCCT's gp_EulerSequence_Parameters: first axis i (1-based), parity,
 /// repeated-axis flag and whether rotations are about fixed axes.
 priv struct EulerParams {
-  i : Int
-  j : Int
-  k : Int
+  i : Int32
+  j : Int32
+  k : Int32
   odd : Bool
   two : Bool
   extrinsic : Bool
@@ -297,14 +298,7 @@ fn euler_params(order : @enums.RotationOrder) -> EulerParams {
     IntrinsicZYZ => (3, true, true, false)
   }
   let p = if odd { 1 } else { 0 }
-  {
-    i,
-    j: 1 + (i + p) % 3,
-    k: 1 + (i + 1 - p) % 3,
-    odd,
-    two,
-    extrinsic,
-  }
+  { i, j: 1 + (i + p) % 3, k: 1 + (i + 1 - p) % 3, odd, two, extrinsic, }
 }
 
 ///|
@@ -346,13 +340,13 @@ fn Quaternion::from_euler(
   if o.odd {
     v[o.j] = -v[o.j]
   }
-  { x: v[1], y: v[2], z: v[3], w: v[0] }
+  { x: v[1], y: v[2], z: v[3], w: v[0], }
 }
 
 ///|
 /// gp_Quaternion::GetMatrix.
 fn Quaternion::to_matrix(self : Quaternion) -> Mat3 {
-  let { x, y, z, w } = self
+  let { x, y, z, w, } = self
   let s = 2.0 / (x * x + y * y + z * z + w * w)
   let x2 = x * s
   let y2 = y * s
@@ -416,7 +410,7 @@ fn Quaternion::from_matrix(m : Mat3) -> Quaternion {
   }
   let n = (x * x + y * y + z * z + w * w).sqrt()
   let s = 1.0 / n
-  { x: x * s, y: y * s, z: z * s, w: w * s }
+  { x: x * s, y: y * s, z: z * s, w: w * s, }
 }
 
 ///|
@@ -507,21 +501,25 @@ fn default_x_dir(n : Vector) -> Vector {
 
 ///|
 /// gp_Ax3(P, N, Vx): X is Vx projected onto the plane normal to N.
-fn Frame::new(origin : Vector, n : Vector, vx : Vector) -> Frame raise ValueError {
+fn Frame::new(
+  origin : Vector,
+  n : Vector,
+  vx : Vector,
+) -> Frame raise ValueError {
   let z = n.normalized_unchecked()
   let xr = z.cross(vx.normalized_unchecked().cross(z))
   if xr.length() <= gp_resolution {
     raise ValueError("x_dir must not be parallel to z_dir")
   }
   let x = xr.normalized_unchecked()
-  { origin, x_dir: x, y_dir: z.cross(x).normalized_unchecked(), z_dir: z }
+  { origin, x_dir: x, y_dir: z.cross(x).normalized_unchecked(), z_dir: z, }
 }
 
 ///|
 fn Frame::from_normal(origin : Vector, n : Vector) -> Frame {
   let z = n.normalized_unchecked()
   let x = default_x_dir(z)
-  { origin, x_dir: x, y_dir: z.cross(x).normalized_unchecked(), z_dir: z }
+  { origin, x_dir: x, y_dir: z.cross(x).normalized_unchecked(), z_dir: z, }
 }
 
 ///|

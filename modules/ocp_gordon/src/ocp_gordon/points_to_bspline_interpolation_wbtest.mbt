@@ -3,15 +3,22 @@
 ///|
 test "PointsToBSplineInterpolation validation" {
   let e = error_of(fn() raise GordonError {
-    PointsToBSplineInterpolation::new([p3(0, 0, 0), p3(1, 1, 0)], max_degree=0) |> ignore
+    PointsToBSplineInterpolation::new([p3(0, 0, 0), p3(1, 1, 0)], max_degree=0)
+    |> ignore
   })
-  assert_eq(e, ValueError("Degree must be larger than 1 in PointsToBSplineInterpolation!"))
+  assert_eq(
+    e,
+    ValueError("Degree must be larger than 1 in PointsToBSplineInterpolation!"),
+  )
   let e = error_of(fn() raise GordonError {
     PointsToBSplineInterpolation::new([p3(0, 0, 0)]) |> ignore
   })
   assert_eq(e, ValueError("Too few points in PointsToBSplineInterpolation"))
   let e = error_of(fn() raise GordonError {
-    PointsToBSplineInterpolation::new([p3(0, 0, 0), p3(1, 1, 0)], parameters=[0.0]) |> ignore
+    PointsToBSplineInterpolation::new([p3(0, 0, 0), p3(1, 1, 0)], parameters=[
+      0.0,
+    ])
+    |> ignore
   })
   assert_eq(
     e,
@@ -49,7 +56,11 @@ test "PointsToBSplineInterpolation open curves" {
 ///|
 test "PointsToBSplineInterpolation closed curve" {
   let pts = [p3(0, 0, 0), p3(1, 0, 0), p3(1, 1, 0), p3(0, 1, 0), p3(0, 0, 0)]
-  let interp = PointsToBSplineInterpolation::new(pts, max_degree=3, continuous_if_closed=true)
+  let interp = PointsToBSplineInterpolation::new(
+    pts,
+    max_degree=3,
+    continuous_if_closed=true,
+  )
   let curve = interp.curve()
   assert_true(curve.is_closed())
   assert_true(interp.is_closed())
@@ -69,7 +80,11 @@ test "PointsToBSplineInterpolation degree, closed and shifting" {
   assert_eq(PointsToBSplineInterpolation::new(pts, max_degree=2).degree(), 2)
   assert_eq(PointsToBSplineInterpolation::new(pts, max_degree=4).degree(), 4)
   let square = [p3(0, 0, 0), p3(1, 0, 0), p3(1, 1, 0), p3(0, 1, 0), p3(0, 0, 0)]
-  let closed = PointsToBSplineInterpolation::new(square, max_degree=3, continuous_if_closed=true)
+  let closed = PointsToBSplineInterpolation::new(
+    square,
+    max_degree=3,
+    continuous_if_closed=true,
+  )
   assert_eq(closed.degree(), 3)
   assert_true(closed.is_closed())
   assert_true(!closed.needs_shifting())
@@ -77,8 +92,12 @@ test "PointsToBSplineInterpolation degree, closed and shifting" {
     !PointsToBSplineInterpolation::new([p3(0, 0, 0), p3(1, 1, 0), p3(2, 0, 0)]).is_closed(),
   )
   let tri = [p3(0, 0, 0), p3(1, 0, 0), p3(1, 1, 0), p3(0, 0, 0)]
-  assert_true(PointsToBSplineInterpolation::new(tri, continuous_if_closed=true).is_closed())
-  assert_true(!PointsToBSplineInterpolation::new(tri, continuous_if_closed=false).is_closed())
+  assert_true(
+    PointsToBSplineInterpolation::new(tri, continuous_if_closed=true).is_closed(),
+  )
+  assert_true(
+    !PointsToBSplineInterpolation::new(tri, continuous_if_closed=false).is_closed(),
+  )
   let open = PointsToBSplineInterpolation::new(
     [p3(0, 0, 0), p3(1, 1, 0), p3(2, 0, 0), p3(3, 1, 0)],
     max_degree=3,
@@ -99,5 +118,9 @@ test "PointsToBSplineInterpolation degree, closed and shifting" {
   for i, p in [p3(0, 0, 0), p3(1, 0, 0), p3(0.5, 1, 0), p3(0, 0, 0)] {
     assert_pnt_near(c.value(even.params[i]), p, tol=1.0e-9)
   }
-  assert_pnt_near(c.dn(c.first_parameter(), 1), c.dn(c.last_parameter(), 1), tol=1.0e-9)
+  assert_pnt_near(
+    c.dn(c.first_parameter(), 1),
+    c.dn(c.last_parameter(), 1),
+    tol=1.0e-9,
+  )
 }

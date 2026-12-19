@@ -143,7 +143,7 @@ fn fdm_scale(
   base : PbrProperties,
   pitch_mm : Double?,
   texture : String,
-  mm_per_uv? : Double = 1.0,
+  mm_per_uv~ : Double = 1.0,
 ) -> (Double, Double) {
   match base.texture_repeat {
     None => (1.0, 1.0)
@@ -391,8 +391,8 @@ pub fn get_pbr_properties(
   thickness_mm? : Double,
   opacity? : Double,
   roughness? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
   pbr? : PbrProperties,
 ) -> PbrProperties raise MaterialError {
   if pbr is Some(p) {
@@ -464,7 +464,10 @@ pub fn get_pbr_properties(
         Some(t) if fdm_authored_pitch(t) is Some(_) => {
           let baked_rotation = result.texture_rotation.unwrap_or(0.0)
           (
-            (fdm_scale(result, p.pitch_mm, t, mm_per_uv=p.mm_per_uv), p.rotation),
+            (
+              fdm_scale(result, p.pitch_mm, t, mm_per_uv=p.mm_per_uv),
+              p.rotation,
+            ),
             (fdm_scale(result, None, t), baked_rotation),
           )
         }

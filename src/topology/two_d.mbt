@@ -1609,7 +1609,9 @@ pub fn Face::project_to_shape(
   }
   if hit == Visible {
     return ShapeList::new(
-      visible_regions(self, target_object, direction).to_array().map(f => Face(f)),
+      visible_regions(self, target_object, direction)
+      .to_array()
+      .map(f => Face(f)),
     )
   }
   let target = Shape::cast_raw(any_raw(target_object))

@@ -48,7 +48,7 @@ pub impl Show for Finish with fn output(self, logger) {
 
 ///|
 fn finish(name : String, notes? : String) -> Finish {
-  { name, notes }
+  { name, notes, }
 }
 
 // ---------------------------------------------------------------------------
@@ -298,10 +298,10 @@ fn applied(
   f : Finish,
   color? : ColorInput,
   sheen? : Sheen,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> AppliedFinish {
-  { finish: f, color, sheen, scale, rotation }
+  { finish: f, color, sheen, scale, rotation, }
 }
 
 ///|
@@ -359,21 +359,21 @@ pub impl Show for FinishSpec with fn output(self, logger) {
 /// Anything accepted as `finish=`: an AppliedFinish, an array of them, or a
 /// FinishSpec.
 pub(open) trait IntoFinish {
-  to_finish_spec(Self) -> FinishSpec
+  fn to_finish_spec(Self) -> FinishSpec
 }
 
 ///|
-pub impl IntoFinish for AppliedFinish with to_finish_spec(self) {
+pub impl IntoFinish for AppliedFinish with fn to_finish_spec(self) {
   One(self)
 }
 
 ///|
-pub impl IntoFinish for Array[AppliedFinish] with to_finish_spec(self) {
+pub impl IntoFinish for Array[AppliedFinish] with fn to_finish_spec(self) {
   Many(self)
 }
 
 ///|
-pub impl IntoFinish for FinishSpec with to_finish_spec(self) {
+pub impl IntoFinish for FinishSpec with fn to_finish_spec(self) {
   self
 }
 
@@ -390,7 +390,7 @@ fn into_finish(f : &IntoFinish?) -> FinishSpec? {
 ///|
 /// Bead-blasted matte finish; `scale` tiles the blast grain (isotropic, so
 /// no rotation).
-pub fn bead_blast(scale? : (Double, Double) = (1.0, 1.0)) -> AppliedFinish {
+pub fn bead_blast(scale~ : (Double, Double) = (1.0, 1.0)) -> AppliedFinish {
   applied(mechanical_finish(BEAD_BLAST), scale~)
 }
 
@@ -398,15 +398,15 @@ pub fn bead_blast(scale? : (Double, Double) = (1.0, 1.0)) -> AppliedFinish {
 /// Brushed directional-satin finish; `scale` tiles the brush grain,
 /// `rotation` (degrees, counterclockwise) turns the brush lines.
 pub fn brushed(
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> AppliedFinish {
   applied(mechanical_finish(BRUSHED), scale~, rotation~)
 }
 
 ///|
 /// Fine-sanded smooth-matte finish; `scale` tiles the grain.
-pub fn fine_sanding(scale? : (Double, Double) = (1.0, 1.0)) -> AppliedFinish {
+pub fn fine_sanding(scale~ : (Double, Double) = (1.0, 1.0)) -> AppliedFinish {
   applied(mechanical_finish(FINE_SANDING), scale~)
 }
 
@@ -523,7 +523,10 @@ pub fn zinc_plate(color? : &IntoColor) -> AppliedFinish {
 
 ///|
 /// Vacuum-metallised plating in `color`, gloss (default) or matte.
-pub fn vacuum_plating(color : &IntoColor, sheen? : Sheen = GLOSS) -> AppliedFinish {
+pub fn vacuum_plating(
+  color : &IntoColor,
+  sheen~ : Sheen = GLOSS,
+) -> AppliedFinish {
   applied(
     metal_plating_finish(VACUUM_PLATING),
     color=color.to_color_input(),
@@ -535,13 +538,13 @@ pub fn vacuum_plating(color : &IntoColor, sheen? : Sheen = GLOSS) -> AppliedFini
 
 ///|
 /// Powder coat in `color`, gloss (default) or matte.
-pub fn powder_coat(color : &IntoColor, sheen? : Sheen = GLOSS) -> AppliedFinish {
+pub fn powder_coat(color : &IntoColor, sheen~ : Sheen = GLOSS) -> AppliedFinish {
   applied(coating_finish(POWDER_COAT), color=color.to_color_input(), sheen~)
 }
 
 ///|
 /// Spray paint in `color`, gloss (default) or matte.
-pub fn spray_paint(color : &IntoColor, sheen? : Sheen = GLOSS) -> AppliedFinish {
+pub fn spray_paint(color : &IntoColor, sheen~ : Sheen = GLOSS) -> AppliedFinish {
   applied(coating_finish(SPRAY_PAINT), color=color.to_color_input(), sheen~)
 }
 

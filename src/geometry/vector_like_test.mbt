@@ -6,7 +6,7 @@
 fn vlt_almost_vec(
   a : @geometry.Vector,
   b : @geometry.Vector,
-  places? : Int = 7,
+  places~ : Int32 = 7,
 ) -> Unit raise {
   if a == b {
     return

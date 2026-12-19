@@ -13,7 +13,9 @@ fn gordon_curve(shape : &AnyShape) -> @ocp_gordon.BSplineCurve raise {
       let vertex : Vertex = ShapeLike::from_data(shape.shape_data())
       let v = vertex.to_vector()
       let p = @ocp_gordon.Pnt::new(v.x, v.y, v.z)
-      gordon_check(() => @ocp_gordon.BSplineCurve::new([p, p], [0.0, 1.0], [2, 2], 1))
+      gordon_check(() => {
+        @ocp_gordon.BSplineCurve::new([p, p], [0.0, 1.0], [2, 2], 1)
+      })
     }
     Edge => {
       if any_is_empty(shape) {
@@ -29,23 +31,30 @@ fn gordon_curve(shape : &AnyShape) -> @ocp_gordon.BSplineCurve raise {
       let mults = Array::makei(nk, i => buf[5 + nk + i].to_int())
       let at = 5 + 2 * nk
       let poles = Array::makei(np, i => {
-        @ocp_gordon.Pnt::new(buf[at + 3 * i], buf[at + 3 * i + 1], buf[at + 3 * i + 2])
+        @ocp_gordon.Pnt::new(
+          buf[at + 3 * i],
+          buf[at + 3 * i + 1],
+          buf[at + 3 * i + 2],
+        )
       })
       let weights = if rational {
         Some(Array::makei(np, i => buf[at + 3 * np + i]))
       } else {
         None
       }
-      gordon_check(() => @ocp_gordon.BSplineCurve::new(
-        poles,
-        knots,
-        mults,
-        degree,
-        weights?,
-        periodic~,
-      ))
+      gordon_check(() => {
+        @ocp_gordon.BSplineCurve::new(
+          poles,
+          knots,
+          mults,
+          degree,
+          weights?,
+          periodic~,
+        )
+      })
     }
-    _ => raise value_error("profiles and guides must be points (Vertex) or Edges")
+    _ =>
+      raise value_error("profiles and guides must be points (Vertex) or Edges")
   }
 }
 
@@ -72,15 +81,13 @@ fn[T] gordon_check(f : () -> T raise @ocp_gordon.GordonError) -> T raise {
 pub fn Face::make_gordon_surface(
   profiles : Array[&AnyShape],
   guides : Array[&AnyShape],
-  tolerance? : Double = 3.0e-4,
+  tolerance~ : Double = 3.0e-4,
 ) -> Face raise {
   let ucurves = profiles.map(gordon_curve)
   let vcurves = guides.map(gordon_curve)
-  let surface = gordon_check(() => @ocp_gordon.interpolate_curve_network(
-    ucurves,
-    vcurves,
-    tolerance~,
-  ))
+  let surface = gordon_check(() => {
+    @ocp_gordon.interpolate_curve_network(ucurves, vcurves, tolerance~)
+  })
   let nuk = surface.nb_u_knots()
   let nvk = surface.nb_v_knots()
   let nup = surface.nb_u_poles()
@@ -104,5 +111,9 @@ pub fn Face::make_gordon_surface(
       data.push(p.z)
     }
   }
-  typed(raw_make_bspline_face(FixedArray::from_array(data)), Face, "make_gordon_surface")
+  typed(
+    raw_make_bspline_face(FixedArray::from_array(data)),
+    Face,
+    "make_gordon_surface",
+  )
 }

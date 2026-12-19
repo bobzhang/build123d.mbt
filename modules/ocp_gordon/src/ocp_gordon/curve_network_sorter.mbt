@@ -4,9 +4,12 @@
 
 ///|
 /// Whether all poles of the curve are within `tol` of the first.
-pub fn is_zero_length_curve(curve : BSplineCurve, tol? : Double = 1.0e-9) -> Bool {
+pub fn is_zero_length_curve(
+  curve : BSplineCurve,
+  tol~ : Double = 1.0e-9,
+) -> Bool {
   let first = curve.pole(1)
-  for i in 2..=curve.nb_poles() {
+  for i in 2..<=curve.nb_poles() {
     if first.distance(curve.pole(i)) > tol {
       return false
     }
@@ -16,7 +19,7 @@ pub fn is_zero_length_curve(curve : BSplineCurve, tol? : Double = 1.0e-9) -> Boo
 
 ///|
 /// The index of the first curve that is not a point (-1 if none).
-pub fn find_first_non_zero_length_index(curves : Array[BSplineCurve]) -> Int {
+pub fn find_first_non_zero_length_index(curves : Array[BSplineCurve]) -> Int32 {
   for i, c in curves {
     if !is_zero_length_curve(c) {
       return i
@@ -28,14 +31,14 @@ pub fn find_first_non_zero_length_index(curves : Array[BSplineCurve]) -> Int {
 ///|
 /// Sorts a curve network (CurveNetworkSorter). The matrices are indexed
 /// [profile][guide]; the curves and matrices are updated in place.
-pub struct CurveNetworkSorter {
-  priv profiles : Array[BSplineCurve]
-  priv guides : Array[BSplineCurve]
-  priv parms_inters_profiles : Array[Array[Double]]
-  priv parms_inters_guides : Array[Array[Double]]
-  priv prof_idx : Array[String]
-  priv guid_idx : Array[String]
-  priv mut has_performed : Bool
+struct CurveNetworkSorter {
+  profiles : Array[BSplineCurve]
+  guides : Array[BSplineCurve]
+  parms_inters_profiles : Array[Array[Double]]
+  parms_inters_guides : Array[Array[Double]]
+  prof_idx : Array[String]
+  guid_idx : Array[String]
+  mut has_performed : Bool
 }
 
 ///|
@@ -71,12 +74,16 @@ pub fn CurveNetworkSorter::new(
 }
 
 ///|
-pub fn CurveNetworkSorter::profiles(self : CurveNetworkSorter) -> Array[BSplineCurve] {
+pub fn CurveNetworkSorter::profiles(
+  self : CurveNetworkSorter,
+) -> Array[BSplineCurve] {
   self.profiles
 }
 
 ///|
-pub fn CurveNetworkSorter::guides(self : CurveNetworkSorter) -> Array[BSplineCurve] {
+pub fn CurveNetworkSorter::guides(
+  self : CurveNetworkSorter,
+) -> Array[BSplineCurve] {
   self.guides
 }
 
@@ -95,24 +102,28 @@ pub fn CurveNetworkSorter::parms_inters_guides(
 }
 
 ///|
-pub fn CurveNetworkSorter::n_profiles(self : CurveNetworkSorter) -> Int {
+pub fn CurveNetworkSorter::n_profiles(self : CurveNetworkSorter) -> Int32 {
   self.profiles.length()
 }
 
 ///|
-pub fn CurveNetworkSorter::n_guides(self : CurveNetworkSorter) -> Int {
+pub fn CurveNetworkSorter::n_guides(self : CurveNetworkSorter) -> Int32 {
   self.guides.length()
 }
 
 ///|
 /// The original index of each profile, "-" marking a reversed one.
-pub fn CurveNetworkSorter::profile_indices(self : CurveNetworkSorter) -> Array[String] {
+pub fn CurveNetworkSorter::profile_indices(
+  self : CurveNetworkSorter,
+) -> Array[String] {
   self.prof_idx
 }
 
 ///|
 /// The original index of each guide, "-" marking a reversed one.
-pub fn CurveNetworkSorter::guide_indices(self : CurveNetworkSorter) -> Array[String] {
+pub fn CurveNetworkSorter::guide_indices(
+  self : CurveNetworkSorter,
+) -> Array[String] {
   self.guid_idx
 }
 
@@ -122,8 +133,8 @@ pub fn CurveNetworkSorter::guide_indices(self : CurveNetworkSorter) -> Array[Str
 pub fn CurveNetworkSorter::max_row_index(
   self : CurveNetworkSorter,
   m : Array[Array[Double]],
-  irow : Int,
-) -> Int {
+  irow : Int32,
+) -> Int32 {
   let mut best = -1
   for j in 0..<m[irow].length() {
     if is_zero_length_curve(self.guides[j]) {
@@ -140,8 +151,8 @@ pub fn CurveNetworkSorter::max_row_index(
 pub fn CurveNetworkSorter::max_col_index(
   self : CurveNetworkSorter,
   m : Array[Array[Double]],
-  jcol : Int,
-) -> Int {
+  jcol : Int32,
+) -> Int32 {
   let mut best = -1
   for i in 0..<m.length() {
     if is_zero_length_curve(self.profiles[i]) {
@@ -158,8 +169,8 @@ pub fn CurveNetworkSorter::max_col_index(
 pub fn CurveNetworkSorter::min_row_index(
   self : CurveNetworkSorter,
   m : Array[Array[Double]],
-  irow : Int,
-) -> Int {
+  irow : Int32,
+) -> Int32 {
   let mut best = -1
   for j in 0..<m[irow].length() {
     if is_zero_length_curve(self.guides[j]) {
@@ -176,8 +187,8 @@ pub fn CurveNetworkSorter::min_row_index(
 pub fn CurveNetworkSorter::min_col_index(
   self : CurveNetworkSorter,
   m : Array[Array[Double]],
-  jcol : Int,
-) -> Int {
+  jcol : Int32,
+) -> Int32 {
   let mut best = -1
   for i in 0..<m.length() {
     if is_zero_length_curve(self.profiles[i]) {
@@ -192,7 +203,9 @@ pub fn CurveNetworkSorter::min_col_index(
 
 ///|
 /// Sorts and orients the network.
-pub fn CurveNetworkSorter::perform(self : CurveNetworkSorter) -> Unit raise GordonError {
+pub fn CurveNetworkSorter::perform(
+  self : CurveNetworkSorter,
+) -> Unit raise GordonError {
   if self.has_performed {
     return
   }
@@ -235,7 +248,8 @@ pub fn CurveNetworkSorter::perform(self : CurveNetworkSorter) -> Unit raise Gord
     }
   }
   for j in 1..<n_guides {
-    if self.parms_inters_guides[0][j] > self.parms_inters_guides[n_profiles - 1][j] {
+    if self.parms_inters_guides[0][j] >
+      self.parms_inters_guides[n_profiles - 1][j] {
       self.reverse_guide(j)
     }
   }
@@ -245,8 +259,8 @@ pub fn CurveNetworkSorter::perform(self : CurveNetworkSorter) -> Unit raise Gord
 ///|
 pub fn CurveNetworkSorter::swap_profiles(
   self : CurveNetworkSorter,
-  idx1 : Int,
-  idx2 : Int,
+  idx1 : Int32,
+  idx2 : Int32,
 ) -> Unit {
   if idx1 == idx2 {
     return
@@ -260,8 +274,8 @@ pub fn CurveNetworkSorter::swap_profiles(
 ///|
 pub fn CurveNetworkSorter::swap_guides(
   self : CurveNetworkSorter,
-  idx1 : Int,
-  idx2 : Int,
+  idx1 : Int32,
+  idx2 : Int32,
 ) -> Unit {
   if idx1 == idx2 {
     return
@@ -281,7 +295,7 @@ pub fn CurveNetworkSorter::swap_guides(
 /// must be reversed.
 pub fn CurveNetworkSorter::get_start_curve_indices(
   self : CurveNetworkSorter,
-) -> (Int, Int, Bool) raise GordonError {
+) -> (Int32, Int32, Bool) raise GordonError {
   for irow in 0..<self.n_profiles() {
     if is_zero_length_curve(self.profiles[irow]) {
       continue
@@ -321,7 +335,7 @@ pub fn CurveNetworkSorter::get_start_curve_indices(
 ///|
 pub fn CurveNetworkSorter::reverse_profile(
   self : CurveNetworkSorter,
-  profile_idx : Int,
+  profile_idx : Int32,
 ) -> Unit {
   let profile = self.profiles[profile_idx]
   let last = profile.last_parameter()
@@ -337,7 +351,7 @@ pub fn CurveNetworkSorter::reverse_profile(
 ///|
 pub fn CurveNetworkSorter::reverse_guide(
   self : CurveNetworkSorter,
-  guide_idx : Int,
+  guide_idx : Int32,
 ) -> Unit {
   let guide = self.guides[guide_idx]
   let last = guide.last_parameter()

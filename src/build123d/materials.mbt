@@ -36,7 +36,10 @@ pub fn BuildPart::set_material(
 
 ///|
 /// Assign a material to the builder's output object by name.
-pub fn BuildPart::set_material_name(self : BuildPart, name : String) -> Unit raise {
+pub fn BuildPart::set_material_name(
+  self : BuildPart,
+  name : String,
+) -> Unit raise {
   self.core.set_material_name(name)
 }
 
@@ -84,6 +87,9 @@ pub fn BuildLine::set_material(
 
 ///|
 /// Assign a material to the builder's output object by name.
-pub fn BuildLine::set_material_name(self : BuildLine, name : String) -> Unit raise {
+pub fn BuildLine::set_material_name(
+  self : BuildLine,
+  name : String,
+) -> Unit raise {
   self.core.set_material_name(name)
 }

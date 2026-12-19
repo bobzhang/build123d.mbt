@@ -14,22 +14,24 @@ fn check_close(
   tol : Double,
 ) -> Unit raise {
   for i in 0..<got.length() {
-    if !(close(got[i], want[i], tol)) {
-      fail("\{what}: component \{i} got \{got[i]} want \{want[i]}\n  got  \{row_str(got[:])}\n  want \{row_str(want)}")
+    if !close(got[i], want[i], tol) {
+      fail(
+        "\{what}: component \{i} got \{got[i]} want \{want[i]}\n  got  \{row_str(got[:])}\n  want \{row_str(want)}",
+      )
     }
   }
 }
 
 ///|
-fn v3(r : Array[Double], at : Int) -> Vector {
+fn v3(r : Array[Double], at : Int32) -> Vector {
   Vector::new(r[at], r[at + 1], r[at + 2])
 }
 
 ///|
 fn trsf_values(t : Trsf) -> Array[Double] {
   let out = []
-  for r in 1..=3 {
-    for c in 1..=4 {
+  for r in 1..<=3 {
+    for c in 1..<=4 {
       out.push(t.value(r, c))
     }
   }
@@ -37,7 +39,7 @@ fn trsf_values(t : Trsf) -> Array[Double] {
 }
 
 ///|
-fn euler_trsf(order : Int, a : Double, b : Double, c : Double) -> Trsf {
+fn euler_trsf(order : Int32, a : Double, b : Double, c : Double) -> Trsf {
   Trsf::from_quaternion(
     Quaternion::from_euler(
       @enums.RotationOrder::from_index(order),
@@ -72,21 +74,45 @@ fn euler_tol(middle : Double) -> Double {
 test "OCCT: Euler angles <-> quaternion, all 24 orders" {
   for r in ref_euler {
     let order = @enums.RotationOrder::from_index(r[0].to_int())
-    let q = Quaternion::from_euler(order, radians(r[1]), radians(r[2]), radians(r[3]))
-    check_close("quaternion \{order} \{row_str(r[1:4])}", [q.x, q.y, q.z, q.w], r[4:8], 1.0e-15)
+    let q = Quaternion::from_euler(
+      order,
+      radians(r[1]),
+      radians(r[2]),
+      radians(r[3]),
+    )
+    check_close(
+      "quaternion \{order} \{row_str(r[1:4])}",
+      [q.x, q.y, q.z, q.w],
+      r[4:8],
+      1.0e-15,
+    )
     let (a, b, c) = q.to_euler(order)
-    check_close("euler back \{order} \{row_str(r[1:4])}", [a, b, c], r[8:11], euler_tol(r[9]))
+    check_close(
+      "euler back \{order} \{row_str(r[1:4])}",
+      [a, b, c],
+      r[8:11],
+      euler_tol(r[9]),
+    )
     let (i0, i1, i2) = Trsf::from_quaternion(q)
       .rotation_quaternion()
       .to_euler(IntrinsicXYZ)
-    check_close("intrinsic XYZ \{order} \{row_str(r[1:4])}", [i0, i1, i2], r[11:14], euler_tol(r[12]))
+    check_close(
+      "intrinsic XYZ \{order} \{row_str(r[1:4])}",
+      [i0, i1, i2],
+      r[11:14],
+      euler_tol(r[12]),
+    )
   }
 }
 
 ///|
 test "OCCT: rotation about an axis through a point" {
   for r in ref_axis_rotation {
-    let t = Trsf::rotation_about(v3(r, 0), v3(r, 3).normalized_unchecked(), radians(r[6]))
+    let t = Trsf::rotation_about(
+      v3(r, 0),
+      v3(r, 3).normalized_unchecked(),
+      radians(r[6]),
+    )
     check_close("rotation \{row_str(r[0:7])}", trsf_values(t), r[7:19], 1.0e-14)
   }
 }
@@ -94,8 +120,12 @@ test "OCCT: rotation about an axis through a point" {
 ///|
 test "OCCT: compose, invert and power locations" {
   for r in ref_trsf_ops {
-    let f = euler_trsf(r[0].to_int(), r[1], r[2], r[3]).with_translation(v3(r, 4))
-    let g = euler_trsf(r[7].to_int(), r[8], r[9], r[10]).with_translation(v3(r, 11))
+    let f = euler_trsf(r[0].to_int(), r[1], r[2], r[3]).with_translation(
+      v3(r, 4),
+    )
+    let g = euler_trsf(r[7].to_int(), r[8], r[9], r[10]).with_translation(
+      v3(r, 11),
+    )
     check_close("product", trsf_values(f.mul(g)), r[14:26], 1.0e-13)
     check_close("inverse", trsf_values(f.inverse()), r[26:38], 1.0e-13)
     check_close("power 3", trsf_values(f.power(3)), r[38:50], 1.0e-12)
@@ -136,19 +166,33 @@ test "OCCT: angles between vectors" {
     let b = v3(r, 3)
     let an = a.normalized_unchecked()
     let bn = b.normalized_unchecked()
-    check_close("angle \{row_str(r[0:6])}", [dir_angle(an, bn)], r[6:7], 1.0e-15)
+    check_close(
+      "angle \{row_str(r[0:6])}",
+      [dir_angle(an, bn)],
+      r[6:7],
+      1.0e-15,
+    )
     // When a×b is perpendicular to the reference, the sign rests on the
     // rounding of a ~1e-17 cross-product term (OCCT's build fuses it into an
     // FMA), so those rows say nothing about the port.
     let degenerate = fn(rf : Vector) { an.cross(bn).dot(rf).abs() < 1.0e-15 }
-    if r[7] != 1.0e300 && !(degenerate(Vector::new(0, 0, -1))) {
+    if r[7] != 1.0e300 && !degenerate(Vector::new(0, 0, -1)) {
       let w = dir_angle_with_ref(an, bn, Vector::new(0, 0, -1))
       check_close("angle_with_ref z \{row_str(r[0:6])}", [w], r[7:8], 1.0e-15)
     }
     if r[8] != 1.0e300 &&
-      !(degenerate(Vector::new(1, 2, 3).normalized_unchecked())) {
-      let w = dir_angle_with_ref(an, bn, Vector::new(1, 2, 3).normalized_unchecked())
-      check_close("angle_with_ref (1,2,3) \{row_str(r[0:6])}", [w], r[8:9], 1.0e-15)
+      !degenerate(Vector::new(1, 2, 3).normalized_unchecked()) {
+      let w = dir_angle_with_ref(
+        an,
+        bn,
+        Vector::new(1, 2, 3).normalized_unchecked(),
+      )
+      check_close(
+        "angle_with_ref (1,2,3) \{row_str(r[0:6])}",
+        [w],
+        r[8:9],
+        1.0e-15,
+      )
     }
   }
 }
@@ -194,7 +238,13 @@ test "OCCT: line / plane intersection point" {
       }
     } else {
       match got {
-        Some(Vec(p)) => check_close("line/plane \{row_str(r[0:12])}", p.to_array(), r[13:16], 1.0e-12)
+        Some(Vec(p)) =>
+          check_close(
+            "line/plane \{row_str(r[0:12])}",
+            p.to_array(),
+            r[13:16],
+            1.0e-12,
+          )
         other => fail("expected a point, got \{opt_str(other)}")
       }
     }
@@ -204,15 +254,22 @@ test "OCCT: line / plane intersection point" {
 ///|
 test "OCCT: plane of a location (moved face)" {
   for r in ref_plane_from_location {
-    let t = euler_trsf(r[0].to_int(), r[1], r[2], r[3]).with_translation(v3(r, 4))
+    let t = euler_trsf(r[0].to_int(), r[1], r[2], r[3]).with_translation(
+      v3(r, 4),
+    )
     let x = t.apply_dir(Vector::new(1, 0, 0))
     let z = t.apply_dir(Vector::new(0, 0, 1))
-    check_close("plane from location \{row_str(r[0:7])}", x.to_array() + z.to_array(), r[7:13], 1.0e-14)
+    check_close(
+      "plane from location \{row_str(r[0:7])}",
+      x.to_array() + z.to_array(),
+      r[7:13],
+      1.0e-14,
+    )
   }
 }
 
 ///|
-fn bnd(r : Array[Double], at : Int, gap : Double) -> BndBox {
+fn bnd(r : Array[Double], at : Int32, gap : Double) -> BndBox {
   BndBox::empty(gap~).add_point(v3(r, at)).add_point(v3(r, at + 3))
 }
 
@@ -229,9 +286,19 @@ test "OCCT: bounding box gap, add, distance, transform" {
     let b = bnd(r, 7, r[13])
     let c = BndBox::empty(gap=r[14]).add_box(a).add_box(b)
     check_close("bnd add \{row_str(r[0:15])}", bnd_get(c), r[15:21], 1.0e-15)
-    check_close("bnd distance \{row_str(r[0:14])}", [a.distance(b)], r[21:22], 1.0e-15)
+    check_close(
+      "bnd distance \{row_str(r[0:14])}",
+      [a.distance(b)],
+      r[21:22],
+      1.0e-15,
+    )
     let t = euler_trsf(4, 10, 20, 30).with_translation(Vector::new(1, 2, 3))
-    check_close("bnd transformed \{row_str(r[0:7])}", bnd_get(a.transformed(t)), r[22:28], 1.0e-14)
+    check_close(
+      "bnd transformed \{row_str(r[0:7])}",
+      bnd_get(a.transformed(t)),
+      r[22:28],
+      1.0e-14,
+    )
   }
   for r in ref_bnd_point {
     let a = bnd(r, 0, r[6])
@@ -270,7 +337,10 @@ test "OCCT: colour names and nearest name" {
           1.0e-15,
         )
       (false, None) => ()
-      _ => fail("lookup \{query}: OCCT found=\{found}, port found=\{hit is Some(_)}")
+      _ =>
+        fail(
+          "lookup \{query}: OCCT found=\{found}, port found=\{hit is Some(_)}",
+        )
     }
   }
   for row in ref_color_nearest {

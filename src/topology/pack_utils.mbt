@@ -15,15 +15,15 @@ priv struct PackNode {
 
 ///|
 fn PackNode::new(
-  x? : Double = 0.0,
-  y? : Double = 0.0,
-  w? : Double = 0.0,
-  h? : Double = 0.0,
-  used? : Bool = false,
+  x~ : Double = 0.0,
+  y~ : Double = 0.0,
+  w~ : Double = 0.0,
+  h~ : Double = 0.0,
+  used~ : Bool = false,
   down? : PackNode,
   right? : PackNode,
 ) -> PackNode {
-  { used, x, y, w, h, down, right }
+  { used, x, y, w, h, down, right, }
 }
 
 ///|
@@ -44,7 +44,9 @@ fn find_node(start : PackNode?, w : Double, h : Double) -> PackNode? {
 ///|
 fn split_node(node : PackNode, w : Double, h : Double) -> PackNode {
   node.used = true
-  node.down = Some(PackNode::new(x=node.x, y=node.y + h, w=node.w, h=node.h - h))
+  node.down = Some(
+    PackNode::new(x=node.x, y=node.y + h, w=node.w, h=node.h - h),
+  )
   node.right = Some(PackNode::new(x=node.x + w, y=node.y, w=node.w - w, h~))
   node
 }
@@ -108,9 +110,10 @@ pub fn[T] pack2d(
     split_node(node, w, h)
   }
 
-  let translations : Array[(Double, Double)] = Array::make(objects.length(), (
-    0.0, 0.0,
-  ))
+  let translations : Array[(Double, Double)] = Array::make(
+    objects.length(),
+    (0.0, 0.0),
+  )
   for item in sized {
     let (i, w, h) = item
     let node = match find_node(Some(root), w, h) {
@@ -137,4 +140,3 @@ pub fn[T] pack2d(
   }
   translations
 }
-

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/ocp_gordon/ocp_gordon"
 
 import {
@@ -114,17 +114,13 @@ pub struct ApproxResult {
 pub fn ApproxResult::curve(Self) -> BSplineCurve
 pub fn ApproxResult::error(Self) -> Double
 
-pub struct BSplineApproxInterp {
-  // private fields
-}
+type BSplineApproxInterp
 pub fn BSplineApproxInterp::fit_curve(Self, initial_params? : Array[Double]) -> ApproxResult raise GordonError
 pub fn BSplineApproxInterp::fit_curve_optimal(Self, initial_params? : Array[Double], max_iter? : Int32) -> ApproxResult raise GordonError
 pub fn BSplineApproxInterp::interpolate_point(Self, Int32, with_kink? : Bool) -> Unit raise GordonError
 pub fn BSplineApproxInterp::new(Array[Pnt], Int32, degree? : Int32, continuous_if_closed? : Bool) -> Self
 
-pub struct BSplineCurve {
-  // private fields
-}
+type BSplineCurve
 pub fn BSplineCurve::copy(Self) -> Self
 pub fn BSplineCurve::d1(Self, Double) -> (Pnt, Pnt)
 pub fn BSplineCurve::d2(Self, Double) -> (Pnt, Pnt, Pnt)
@@ -162,9 +158,7 @@ pub fn BSplineCurve::value(Self, Double) -> Pnt
 pub fn BSplineCurve::weight(Self, Int32) -> Double
 pub fn BSplineCurve::weights(Self) -> Array[Double]
 
-pub struct BSplineSurface {
-  // private fields
-}
+type BSplineSurface
 pub fn BSplineSurface::bounds(Self) -> (Double, Double, Double, Double)
 pub fn BSplineSurface::copy(Self) -> Self
 pub fn BSplineSurface::d1(Self, Double, Double) -> (Pnt, Pnt, Pnt)
@@ -194,9 +188,7 @@ pub fn BSplineSurface::v_multiplicities(Self) -> Array[Int32]
 pub fn BSplineSurface::v_multiplicity(Self, Int32) -> Int32
 pub fn BSplineSurface::value(Self, Double, Double) -> Pnt
 
-pub struct CurveNetworkSorter {
-  // private fields
-}
+type CurveNetworkSorter
 pub fn CurveNetworkSorter::get_start_curve_indices(Self) -> (Int32, Int32, Bool) raise GordonError
 pub fn CurveNetworkSorter::guide_indices(Self) -> Array[String]
 pub fn CurveNetworkSorter::guides(Self) -> Array[BSplineCurve]
@@ -217,9 +209,7 @@ pub fn CurveNetworkSorter::reverse_profile(Self, Int32) -> Unit
 pub fn CurveNetworkSorter::swap_guides(Self, Int32, Int32) -> Unit
 pub fn CurveNetworkSorter::swap_profiles(Self, Int32, Int32) -> Unit
 
-pub struct CurvesToSurface {
-  // private fields
-}
+type CurvesToSurface
 pub fn CurvesToSurface::get_parameters(Self) -> Array[Double]
 pub fn CurvesToSurface::new(Array[BSplineCurve], parameters? : Array[Double], continuous_if_closed? : Bool, tolerance? : Double) -> Self raise GordonError
 pub fn CurvesToSurface::set_max_degree(Self, Int32) -> Unit raise GordonError
@@ -234,18 +224,14 @@ pub(all) enum ErrorCode {
   InvalidArgument
 }
 
-pub struct GordonSurfaceBuilder {
-  // private fields
-}
+type GordonSurfaceBuilder
 pub fn GordonSurfaceBuilder::new(Array[BSplineCurve], Array[BSplineCurve], Array[Double], Array[Double], Double) -> Self
 pub fn GordonSurfaceBuilder::surface_gordon(Self) -> BSplineSurface raise GordonError
 pub fn GordonSurfaceBuilder::surface_guides(Self) -> BSplineSurface raise GordonError
 pub fn GordonSurfaceBuilder::surface_intersections(Self) -> BSplineSurface raise GordonError
 pub fn GordonSurfaceBuilder::surface_profiles(Self) -> BSplineSurface raise GordonError
 
-pub struct InterpolateCurveNetwork {
-  // private fields
-}
+type InterpolateCurveNetwork
 pub fn InterpolateCurveNetwork::new(Array[BSplineCurve], Array[BSplineCurve], Double) -> Self raise GordonError
 pub fn InterpolateCurveNetwork::parameters_guides(Self) -> Array[Double] raise GordonError
 pub fn InterpolateCurveNetwork::parameters_profiles(Self) -> Array[Double] raise GordonError
@@ -284,9 +270,7 @@ pub impl Add for Pnt
 pub impl Show for Pnt
 pub impl Sub for Pnt
 
-pub struct PointsToBSplineInterpolation {
-  // private fields
-}
+type PointsToBSplineInterpolation
 pub fn PointsToBSplineInterpolation::curve(Self) -> BSplineCurve raise GordonError
 pub fn PointsToBSplineInterpolation::degree(Self) -> Int32 raise GordonError
 pub fn PointsToBSplineInterpolation::is_closed(Self) -> Bool

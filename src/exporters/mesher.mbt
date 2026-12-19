@@ -30,11 +30,11 @@ priv struct MetaData {
 
 ///|
 /// 3MF and STL export and import (build123d `Mesher`).
-pub struct Mesher {
-  priv mut unit : @enums.MeasureUnit
-  priv meshes : Array[MeshObject]
-  priv metadata : Array[MetaData]
-  priv warnings : Array[String]
+struct Mesher {
+  mut unit : @enums.MeasureUnit
+  meshes : Array[MeshObject]
+  metadata : Array[MetaData]
+  warnings : Array[String]
 }
 
 ///|
@@ -117,7 +117,7 @@ pub fn Mesher::add_code_to_metadata(
   source_code : String,
 ) -> Unit {
   let base = match file_name.rev_find("/") {
-    Some(i) => file_name[i + 1:].to_string()
+    Some(i) => file_name[i + 1:].to_owned()
     None => file_name
   }
   self.add_meta_data("build123d", base, source_code, "python", false)
@@ -370,7 +370,8 @@ fn Mesher::add_placed(
         // the mesh number in the high bits: distinct meshes, distinct seeds
         None =>
           make_uuid(
-            (self.meshes.length().to_int64() << 32) | vertices.length().to_int64(),
+            (self.meshes.length().to_int64() << 32) |
+            vertices.length().to_int64(),
           )
       },
       vertices,
@@ -581,11 +582,11 @@ fn Mesher::to_stl(self : Mesher) -> Bytes {
 ///|
 fn file_extension(path : String) -> String {
   let base = match path.rev_find("/") {
-    Some(i) => path[i + 1:].to_string()
+    Some(i) => path[i + 1:].to_owned()
     None => path
   }
   match base.rev_find(".") {
-    Some(i) if i > 0 => base[i:].to_string()
+    Some(i) if i > 0 => base[i:].to_owned()
     _ => ""
   }
 }
@@ -626,7 +627,7 @@ fn xml_unescape(s : String) -> String {
     out.write_view(rest.view(end_offset=i))
     rest = rest.view(start_offset=i)
     guard rest.find(";") is Some(j) else { break }
-    let entity = rest.view(start_offset=1, end_offset=j).to_string()
+    let entity = rest.view(start_offset=1, end_offset=j).to_owned()
     match entity {
       "amp" => out.write_char('&')
       "lt" => out.write_char('<')
@@ -679,7 +680,7 @@ fn parse_xml(text : String) -> XmlNode raise {
         i += 1
       }
       stack[stack.length() - 1].text.write_string(
-        xml_unescape(text[start:i].to_string()),
+        xml_unescape(text[start:i].to_owned()),
       )
       continue
     }
@@ -725,7 +726,7 @@ fn parse_xml(text : String) -> XmlNode raise {
       i += 1
     }
     let node = {
-      tag: text[start:i].to_string(),
+      tag: text[start:i].to_owned(),
       attrs: Map([]),
       children: [],
       text: StringBuilder(),
@@ -755,7 +756,7 @@ fn parse_xml(text : String) -> XmlNode raise {
             text[i] != '/' {
         i += 1
       }
-      let name = text[name_start:i].to_string()
+      let name = text[name_start:i].to_owned()
       while i < n && (is_space(text[i]) || text[i] == '=') {
         i += 1
       }
@@ -769,7 +770,7 @@ fn parse_xml(text : String) -> XmlNode raise {
         if i >= n {
           raise value_error("unterminated attribute value")
         }
-        node.attrs[name] = xml_unescape(text[value_start:i].to_string())
+        node.attrs[name] = xml_unescape(text[value_start:i].to_owned())
         i += 1
       }
     }
@@ -785,7 +786,7 @@ fn parse_xml(text : String) -> XmlNode raise {
 /// The local name of a possibly prefixed tag or attribute.
 fn local(name : String) -> String {
   match name.find(":") {
-    Some(i) => name[i + 1:].to_string()
+    Some(i) => name[i + 1:].to_owned()
     None => name
   }
 }
@@ -836,7 +837,7 @@ fn Mesher::read_3mf(self : Mesher, data : Bytes) -> Unit raise {
           t.has_suffix("/3dmodel") &&
           rel.attrs.get("Target") is Some(target) {
           model_path = if target.has_prefix("/") {
-            target[1:].to_string()
+            target[1:].to_owned()
           } else {
             target
           }
@@ -857,7 +858,7 @@ fn Mesher::read_3mf(self : Mesher, data : Bytes) -> Unit raise {
   let prefixes : Map[String, String] = Map([])
   for k, v in model.attrs {
     if k.has_prefix("xmlns:") {
-      prefixes[k[6:].to_string()] = v
+      prefixes[k[6:].to_owned()] = v
     }
   }
   for m in model.children {
@@ -866,8 +867,8 @@ fn Mesher::read_3mf(self : Mesher, data : Bytes) -> Unit raise {
       let (name_space, name) = match full.find(":") {
         Some(i) =>
           (
-            prefixes.get(full[:i].to_string()).unwrap_or(full[:i].to_string()),
-            full[i + 1:].to_string(),
+            prefixes.get(full[:i].to_owned()).unwrap_or(full[:i].to_owned()),
+            full[i + 1:].to_owned(),
           )
         None => ("", full)
       }

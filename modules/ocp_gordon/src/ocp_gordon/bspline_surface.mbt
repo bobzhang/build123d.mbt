@@ -4,15 +4,15 @@
 // has U index i and V index j.
 
 ///|
-pub struct BSplineSurface {
-  priv mut u_degree : Int
-  priv mut v_degree : Int
-  priv mut u_knots : Array[Double]
-  priv mut v_knots : Array[Double]
-  priv mut u_mults : Array[Int]
-  priv mut v_mults : Array[Int]
+struct BSplineSurface {
+  mut u_degree : Int32
+  mut v_degree : Int32
+  mut u_knots : Array[Double]
+  mut v_knots : Array[Double]
+  mut u_mults : Array[Int32]
+  mut v_mults : Array[Int32]
   // poles[i][j]: U index i, V index j (0-based)
-  priv mut poles : Array[Array[Pnt]]
+  mut poles : Array[Array[Pnt]]
 }
 
 ///|
@@ -22,10 +22,10 @@ pub fn BSplineSurface::new(
   poles : Array[Array[Pnt]],
   u_knots : Array[Double],
   v_knots : Array[Double],
-  u_mults : Array[Int],
-  v_mults : Array[Int],
-  u_degree : Int,
-  v_degree : Int,
+  u_mults : Array[Int32],
+  v_mults : Array[Int32],
+  u_degree : Int32,
+  v_degree : Int32,
 ) -> BSplineSurface raise GordonError {
   if poles.length() == 0 {
     raise Occt("BSpline surface: no poles")
@@ -64,52 +64,58 @@ pub fn BSplineSurface::copy(self : BSplineSurface) -> BSplineSurface {
 }
 
 ///|
-pub fn BSplineSurface::u_degree(self : BSplineSurface) -> Int {
+pub fn BSplineSurface::u_degree(self : BSplineSurface) -> Int32 {
   self.u_degree
 }
 
 ///|
-pub fn BSplineSurface::v_degree(self : BSplineSurface) -> Int {
+pub fn BSplineSurface::v_degree(self : BSplineSurface) -> Int32 {
   self.v_degree
 }
 
 ///|
-pub fn BSplineSurface::nb_u_poles(self : BSplineSurface) -> Int {
+pub fn BSplineSurface::nb_u_poles(self : BSplineSurface) -> Int32 {
   self.poles.length()
 }
 
 ///|
-pub fn BSplineSurface::nb_v_poles(self : BSplineSurface) -> Int {
+pub fn BSplineSurface::nb_v_poles(self : BSplineSurface) -> Int32 {
   self.poles[0].length()
 }
 
 ///|
-pub fn BSplineSurface::nb_u_knots(self : BSplineSurface) -> Int {
+pub fn BSplineSurface::nb_u_knots(self : BSplineSurface) -> Int32 {
   self.u_knots.length()
 }
 
 ///|
-pub fn BSplineSurface::nb_v_knots(self : BSplineSurface) -> Int {
+pub fn BSplineSurface::nb_v_knots(self : BSplineSurface) -> Int32 {
   self.v_knots.length()
 }
 
 ///|
-pub fn BSplineSurface::u_knot(self : BSplineSurface, i : Int) -> Double {
+pub fn BSplineSurface::u_knot(self : BSplineSurface, i : Int32) -> Double {
   self.u_knots[i - 1]
 }
 
 ///|
-pub fn BSplineSurface::v_knot(self : BSplineSurface, i : Int) -> Double {
+pub fn BSplineSurface::v_knot(self : BSplineSurface, i : Int32) -> Double {
   self.v_knots[i - 1]
 }
 
 ///|
-pub fn BSplineSurface::u_multiplicity(self : BSplineSurface, i : Int) -> Int {
+pub fn BSplineSurface::u_multiplicity(
+  self : BSplineSurface,
+  i : Int32,
+) -> Int32 {
   self.u_mults[i - 1]
 }
 
 ///|
-pub fn BSplineSurface::v_multiplicity(self : BSplineSurface, i : Int) -> Int {
+pub fn BSplineSurface::v_multiplicity(
+  self : BSplineSurface,
+  i : Int32,
+) -> Int32 {
   self.v_mults[i - 1]
 }
 
@@ -124,18 +130,18 @@ pub fn BSplineSurface::v_knots(self : BSplineSurface) -> Array[Double] {
 }
 
 ///|
-pub fn BSplineSurface::u_multiplicities(self : BSplineSurface) -> Array[Int] {
+pub fn BSplineSurface::u_multiplicities(self : BSplineSurface) -> Array[Int32] {
   self.u_mults.copy()
 }
 
 ///|
-pub fn BSplineSurface::v_multiplicities(self : BSplineSurface) -> Array[Int] {
+pub fn BSplineSurface::v_multiplicities(self : BSplineSurface) -> Array[Int32] {
   self.v_mults.copy()
 }
 
 ///|
 /// The pole of 1-based indices (i, j).
-pub fn BSplineSurface::pole(self : BSplineSurface, i : Int, j : Int) -> Pnt {
+pub fn BSplineSurface::pole(self : BSplineSurface, i : Int32, j : Int32) -> Pnt {
   self.poles[i - 1][j - 1]
 }
 
@@ -148,8 +154,8 @@ pub fn BSplineSurface::poles(self : BSplineSurface) -> Array[Array[Pnt]] {
 ///|
 pub fn BSplineSurface::set_pole(
   self : BSplineSurface,
-  i : Int,
-  j : Int,
+  i : Int32,
+  j : Int32,
   p : Pnt,
 ) -> Unit {
   self.poles[i - 1][j - 1] = p
@@ -172,7 +178,11 @@ pub fn BSplineSurface::bounds(
 
 ///|
 /// The point at (u, v).
-pub fn BSplineSurface::value(self : BSplineSurface, u : Double, v : Double) -> Pnt {
+pub fn BSplineSurface::value(
+  self : BSplineSurface,
+  u : Double,
+  v : Double,
+) -> Pnt {
   self.derivatives(u, v, 0).0
 }
 
@@ -191,7 +201,7 @@ fn BSplineSurface::derivatives(
   self : BSplineSurface,
   u : Double,
   v : Double,
-  n : Int,
+  n : Int32,
 ) -> (Pnt, Pnt, Pnt) {
   let fu = knot_sequence(self.u_knots, self.u_mults)
   let fv = knot_sequence(self.v_knots, self.v_mults)
@@ -202,8 +212,8 @@ fn BSplineSurface::derivatives(
   let mut p = Pnt::new(0.0, 0.0, 0.0)
   let mut du = Pnt::new(0.0, 0.0, 0.0)
   let mut dv = Pnt::new(0.0, 0.0, 0.0)
-  for i in 0..=self.u_degree {
-    for j in 0..=self.v_degree {
+  for i in 0..<=self.u_degree {
+    for j in 0..<=self.v_degree {
       let q = self.poles[su - self.u_degree + i][sv - self.v_degree + j]
       p = p + q.scale(bu[0][i] * bv[0][j])
       if n >= 1 {
@@ -235,7 +245,10 @@ pub fn BSplineSurface::exchange_uv(self : BSplineSurface) -> Unit {
 ///|
 /// The poles flattened as a curve along U (each U row is one "pole" of
 /// dimension 3 * NbVPoles), or along V.
-fn BSplineSurface::flat_poles(self : BSplineSurface, along_u : Bool) -> Array[Double] {
+fn BSplineSurface::flat_poles(
+  self : BSplineSurface,
+  along_u : Bool,
+) -> Array[Double] {
   let nu = self.poles.length()
   let nv = self.poles[0].length()
   let out = []
@@ -266,17 +279,21 @@ fn BSplineSurface::set_flat_poles(
   self : BSplineSurface,
   flat : Array[Double],
   along_u : Bool,
-  other_count : Int,
+  other_count : Int32,
 ) -> Unit {
   let count = flat.length() / (3 * other_count)
-  let at = (a : Int, b : Int) => {
+  let at = (a : Int32, b : Int32) => {
     let k = 3 * (a * other_count + b)
     Pnt::new(flat[k], flat[k + 1], flat[k + 2])
   }
   if along_u {
-    self.poles = Array::makei(count, i => Array::makei(other_count, j => at(i, j)))
+    self.poles = Array::makei(count, i => {
+      Array::makei(other_count, j => at(i, j))
+    })
   } else {
-    self.poles = Array::makei(other_count, i => Array::makei(count, j => at(j, i)))
+    self.poles = Array::makei(other_count, i => {
+      Array::makei(count, j => at(j, i))
+    })
   }
 }
 
@@ -284,8 +301,8 @@ fn BSplineSurface::set_flat_poles(
 /// Geom_BSplineSurface::IncreaseDegree.
 pub fn BSplineSurface::increase_degree(
   self : BSplineSurface,
-  u_degree : Int,
-  v_degree : Int,
+  u_degree : Int32,
+  v_degree : Int32,
 ) -> Unit raise GordonError {
   if u_degree != self.u_degree {
     if u_degree < self.u_degree || u_degree > 25 {
@@ -330,9 +347,9 @@ pub fn BSplineSurface::increase_degree(
 pub fn BSplineSurface::insert_u_knots(
   self : BSplineSurface,
   knots : Array[Double],
-  mults : Array[Int],
-  tolerance? : Double = 0.0,
-  add? : Bool = true,
+  mults : Array[Int32],
+  tolerance~ : Double = 0.0,
+  add~ : Bool = true,
 ) -> Unit raise GordonError {
   let nv = self.nb_v_poles()
   match
@@ -361,9 +378,9 @@ pub fn BSplineSurface::insert_u_knots(
 pub fn BSplineSurface::insert_v_knots(
   self : BSplineSurface,
   knots : Array[Double],
-  mults : Array[Int],
-  tolerance? : Double = 0.0,
-  add? : Bool = true,
+  mults : Array[Int32],
+  tolerance~ : Double = 0.0,
+  add~ : Bool = true,
 ) -> Unit raise GordonError {
   let nu = self.nb_u_poles()
   match
@@ -392,8 +409,8 @@ pub fn BSplineSurface::insert_v_knots(
 /// multiplicity `m` if the surface moves by at most `tolerance`.
 pub fn BSplineSurface::remove_u_knot(
   self : BSplineSurface,
-  index : Int,
-  m : Int,
+  index : Int32,
+  m : Int32,
   tolerance : Double,
 ) -> Bool raise GordonError {
   self.remove_knot_dir(true, index, m, tolerance)
@@ -403,8 +420,8 @@ pub fn BSplineSurface::remove_u_knot(
 /// Geom_BSplineSurface::RemoveVKnot.
 pub fn BSplineSurface::remove_v_knot(
   self : BSplineSurface,
-  index : Int,
-  m : Int,
+  index : Int32,
+  m : Int32,
   tolerance : Double,
 ) -> Bool raise GordonError {
   self.remove_knot_dir(false, index, m, tolerance)
@@ -414,8 +431,8 @@ pub fn BSplineSurface::remove_v_knot(
 fn BSplineSurface::remove_knot_dir(
   self : BSplineSurface,
   along_u : Bool,
-  index : Int,
-  m : Int,
+  index : Int32,
+  m : Int32,
   tolerance : Double,
 ) -> Bool raise GordonError {
   if m < 0 {

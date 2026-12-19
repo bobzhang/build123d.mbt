@@ -12,7 +12,7 @@ pub(all) enum ColorInput {
   /// a palette name, CSS name, or "#rrggbb" / "#rrggbbaa" hex
   Named(String)
   /// a packed 0xRRGGBB code
-  Code(Int)
+  Code(Int32)
   /// a (name, alpha) pair
   NamedAlpha(String, Double)
   /// an (r, g, b) tuple, sRGB 0..1
@@ -20,7 +20,7 @@ pub(all) enum ColorInput {
   /// an (r, g, b, a) tuple, sRGB 0..1
   Rgba(Double, Double, Double, Double)
   /// a (0xRRGGBB, alpha) pair
-  CodeAlpha(Int, Double)
+  CodeAlpha(Int32, Double)
 }
 
 ///|
@@ -47,36 +47,36 @@ pub impl Show for ColorInput with fn output(self, logger) {
 /// pair, an RGB(A) tuple or a `ColorInput` (a (code, alpha) pair is
 /// `CodeAlpha(...)`: MoonBit implements a trait for one pair type only).
 pub(open) trait IntoColor {
-  to_color_input(Self) -> ColorInput
+  fn to_color_input(Self) -> ColorInput
 }
 
 ///|
-pub impl IntoColor for ColorInput with to_color_input(self) {
+pub impl IntoColor for ColorInput with fn to_color_input(self) {
   self
 }
 
 ///|
-pub impl IntoColor for String with to_color_input(self) {
+pub impl IntoColor for String with fn to_color_input(self) {
   Named(self)
 }
 
 ///|
-pub impl IntoColor for Int with to_color_input(self) {
+pub impl IntoColor for Int32 with fn to_color_input(self) {
   Code(self)
 }
 
 ///|
-pub impl IntoColor for (String, Double) with to_color_input(self) {
+pub impl IntoColor for (String, Double) with fn to_color_input(self) {
   NamedAlpha(self.0, self.1)
 }
 
 ///|
-pub impl IntoColor for (Double, Double, Double) with to_color_input(self) {
+pub impl IntoColor for (Double, Double, Double) with fn to_color_input(self) {
   Rgb(self.0, self.1, self.2)
 }
 
 ///|
-pub impl IntoColor for (Double, Double, Double, Double) with to_color_input(
+pub impl IntoColor for (Double, Double, Double, Double) with fn to_color_input(
   self,
 ) {
   Rgba(self.0, self.1, self.2, self.3)
@@ -122,7 +122,7 @@ let color_hex : Array[(String, String?)] = [
 
 ///|
 /// "#rrggbb" of a packed colour code.
-fn hex6(code : Int) -> String {
+fn hex6(code : Int32) -> String {
   let v = code & 0xFFFFFF
   let digits = "0123456789abcdef"
   let b = StringBuilder()

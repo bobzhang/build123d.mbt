@@ -4,38 +4,38 @@
 // these will join as their modules are ported.
 
 ///|
-pub struct Vertex {
-  priv data : ShapeData
+struct Vertex {
+  data : ShapeData
 }
 
 ///|
-pub struct Edge {
-  priv data : ShapeData
+struct Edge {
+  data : ShapeData
 }
 
 ///|
-pub struct Wire {
-  priv data : ShapeData
+struct Wire {
+  data : ShapeData
 }
 
 ///|
-pub struct Face {
-  priv data : ShapeData
+struct Face {
+  data : ShapeData
 }
 
 ///|
-pub struct Shell {
-  priv data : ShapeData
+struct Shell {
+  data : ShapeData
 }
 
 ///|
-pub struct Solid {
-  priv data : ShapeData
+struct Solid {
+  data : ShapeData
 }
 
 ///|
-pub struct Compound {
-  priv data : ShapeData
+struct Compound {
+  data : ShapeData
 }
 
 ///|
@@ -70,7 +70,7 @@ fn Shape::cast_raw(raw : RawShape) -> Shape {
 }
 
 ///|
-pub impl AnyShape for Shape with shape_data(self) {
+pub impl AnyShape for Shape with fn shape_data(self) {
   match self {
     Vertex(s) => s.data
     Edge(s) => s.data
@@ -83,7 +83,7 @@ pub impl AnyShape for Shape with shape_data(self) {
 }
 
 ///|
-pub impl AnyShape for Shape with class_type(self) {
+pub impl AnyShape for Shape with fn class_type(self) {
   match self {
     Vertex(_) => Vertex
     Edge(_) => Edge
@@ -96,7 +96,7 @@ pub impl AnyShape for Shape with class_type(self) {
 }
 
 ///|
-pub impl ShapeLike for Shape with from_data(data) {
+pub impl ShapeLike for Shape with fn from_data(data) {
   Shape::cast_raw(data.raw) |> copy_data(data)
 }
 
@@ -113,7 +113,7 @@ fn copy_data(s : Shape, from : ShapeData) -> Shape {
 }
 
 ///|
-pub impl ShapeLike for Shape with dim(self) {
+pub impl ShapeLike for Shape with fn dim(self) {
   match self {
     Vertex(s) => s.dim()
     Edge(s) => s.dim()
@@ -126,12 +126,12 @@ pub impl ShapeLike for Shape with dim(self) {
 }
 
 ///|
-pub impl ShapeLike for Shape with order(self) {
+pub impl ShapeLike for Shape with fn order(self) {
   order_of_type(self.class_type())
 }
 
 ///|
-pub impl ShapeLike for Shape with center(self) {
+pub impl ShapeLike for Shape with fn center(self) {
   match self {
     Vertex(s) => s.center()
     Edge(s) => s.center()
@@ -144,7 +144,7 @@ pub impl ShapeLike for Shape with center(self) {
 }
 
 ///|
-pub impl ShapeLike for Shape with volume(self) {
+pub impl ShapeLike for Shape with fn volume(self) {
   match self {
     Solid(s) => s.volume()
     Shell(s) => s.volume()
@@ -154,13 +154,13 @@ pub impl ShapeLike for Shape with volume(self) {
 }
 
 ///|
-pub impl ShapeLike for Shape with as_shape(self) {
+pub impl ShapeLike for Shape with fn as_shape(self) {
   self
 }
 
 ///|
 /// A compound's own override (itself and the compounds inside it).
-pub impl ShapeLike for Shape with compounds(self) {
+pub impl ShapeLike for Shape with fn compounds(self) {
   match self {
     Compound(s) => s.compounds()
     _ => ShapeList::new([])
@@ -170,7 +170,7 @@ pub impl ShapeLike for Shape with compounds(self) {
 ///|
 /// A wire's own override (its edges in connection order); the rest as any
 /// shape does.
-pub impl ShapeLike for Shape with edges(self, select? = All) {
+pub impl ShapeLike for Shape with fn edges(self, select~ = All) {
   match self {
     Wire(s) => s.edges(select~)
     _ => {
@@ -185,7 +185,7 @@ pub impl ShapeLike for Shape with edges(self, select? = All) {
 }
 
 ///|
-pub impl Show for Shape with output(self, logger) {
+pub impl Show for Shape with fn output(self, logger) {
   match self {
     Vertex(s) => Show::output(s, logger)
     Edge(s) => Show::output(s, logger)
@@ -198,12 +198,12 @@ pub impl Show for Shape with output(self, logger) {
 }
 
 ///|
-pub impl Eq for Shape with equal(self, other) {
+pub impl Eq for Shape with fn equal(self, other) {
   shapes_equal(self, other)
 }
 
 ///|
-pub impl Hash for Shape with hash_combine(self, hasher) {
+pub impl Hash for Shape with fn hash_combine(self, hasher) {
   hasher.combine_int64(self.hash_code())
 }
 
@@ -267,7 +267,10 @@ pub fn Shape::to_compound(self : Shape) -> Compound? {
 ///|
 /// The centre of a shape measured by its GProp properties (build123d's
 /// `center(CenterOf.MASS)` for 2D, 3D and compound shapes).
-fn[S : ShapeLike] mass_center(self : S, t : ShapeType) -> @geometry.Vector raise {
+fn[S : ShapeLike] mass_center(
+  self : S,
+  t : ShapeType,
+) -> @geometry.Vector raise {
   needs_geometry(self, "center")
   match properties_kind(t) {
     Some(kind) => gprops(raw_of(self), kind).center
@@ -297,39 +300,43 @@ fn[S : ShapeLike] bbox_center(self : S) -> @geometry.Vector raise {
 // Vertex
 
 ///|
-pub impl AnyShape for Vertex with shape_data(self) {
+pub impl AnyShape for Vertex with fn shape_data(self) {
   self.data
 }
 
 ///|
-pub impl AnyShape for Vertex with class_type(_) {
+pub impl AnyShape for Vertex with fn class_type(_) {
   Vertex
 }
 
 ///|
-pub impl ShapeLike for Vertex with from_data(data) {
+pub impl ShapeLike for Vertex with fn from_data(data) {
   { data, }
 }
 
 ///|
-pub impl ShapeLike for Vertex with dim(_) {
+pub impl ShapeLike for Vertex with fn dim(_) {
   Some(0)
 }
 
 ///|
-pub impl ShapeLike for Vertex with order(_) {
+pub impl ShapeLike for Vertex with fn order(_) {
   0.0
 }
 
 ///|
-pub impl ShapeLike for Vertex with center(self) {
+pub impl ShapeLike for Vertex with fn center(self) {
   self.to_vector()
 }
 
 ///|
 /// A vertex at a point (build123d `Vertex(x, y, z)`).
-pub fn Vertex::new(x : Double, y : Double, z : Double) -> Vertex raise OcctError {
-  { data: ShapeData::new(check(raw_make_vertex(x, y, z))) }
+pub fn Vertex::new(
+  x : Double,
+  y : Double,
+  z : Double,
+) -> Vertex raise OcctError {
+  { data: ShapeData::new(check(raw_make_vertex(x, y, z))), }
 }
 
 ///|
@@ -371,18 +378,24 @@ pub fn Vertex::to_tuple(self : Vertex) -> (Double, Double, Double) {
 
 ///|
 /// build123d's `vertex + vector`: a vertex moved by `offset`.
-pub fn Vertex::add(self : Vertex, offset : @geometry.Vector) -> Vertex raise OcctError {
+pub fn Vertex::add(
+  self : Vertex,
+  offset : @geometry.Vector,
+) -> Vertex raise OcctError {
   Vertex::at(self.to_vector() + offset)
 }
 
 ///|
 /// build123d's `vertex - vector`.
-pub fn Vertex::sub(self : Vertex, offset : @geometry.Vector) -> Vertex raise OcctError {
+pub fn Vertex::sub(
+  self : Vertex,
+  offset : @geometry.Vector,
+) -> Vertex raise OcctError {
   Vertex::at(self.to_vector() - offset)
 }
 
 ///|
-pub impl Show for Vertex with output(self, logger) {
+pub impl Show for Vertex with fn output(self, logger) {
   let v = self.to_vector()
   logger.write_string(
     "Vertex(\{@geometry.py_repr(v.x)}, \{@geometry.py_repr(v.y)}, \{@geometry.py_repr(v.z)})",
@@ -393,69 +406,69 @@ pub impl Show for Vertex with output(self, logger) {
 // Edges and wires
 
 ///|
-pub impl AnyShape for Edge with shape_data(self) {
+pub impl AnyShape for Edge with fn shape_data(self) {
   self.data
 }
 
 ///|
-pub impl AnyShape for Edge with class_type(_) {
+pub impl AnyShape for Edge with fn class_type(_) {
   Edge
 }
 
 ///|
-pub impl ShapeLike for Edge with from_data(data) {
+pub impl ShapeLike for Edge with fn from_data(data) {
   { data, }
 }
 
 ///|
-pub impl ShapeLike for Edge with dim(_) {
+pub impl ShapeLike for Edge with fn dim(_) {
   Some(1)
 }
 
 ///|
-pub impl ShapeLike for Edge with order(_) {
+pub impl ShapeLike for Edge with fn order(_) {
   1.0
 }
 
 ///|
-pub impl ShapeLike for Edge with center(self) {
+pub impl ShapeLike for Edge with fn center(self) {
   self.center_of(Geometry)
 }
 
 ///|
-pub impl AnyShape for Wire with shape_data(self) {
+pub impl AnyShape for Wire with fn shape_data(self) {
   self.data
 }
 
 ///|
-pub impl AnyShape for Wire with class_type(_) {
+pub impl AnyShape for Wire with fn class_type(_) {
   Wire
 }
 
 ///|
-pub impl ShapeLike for Wire with from_data(data) {
+pub impl ShapeLike for Wire with fn from_data(data) {
   { data, }
 }
 
 ///|
-pub impl ShapeLike for Wire with dim(_) {
+pub impl ShapeLike for Wire with fn dim(_) {
   Some(1)
 }
 
 ///|
-pub impl ShapeLike for Wire with order(_) {
+pub impl ShapeLike for Wire with fn order(_) {
   1.5
 }
 
 ///|
-pub impl ShapeLike for Wire with center(self) {
+pub impl ShapeLike for Wire with fn center(self) {
   self.center_of(Geometry)
 }
 
 ///|
 /// A wire's edges in connection order (BRepTools_WireExplorer), followed by
 /// any it does not reach.
-pub impl ShapeLike for Wire with edges(self, select? = All) {
+pub impl ShapeLike for Wire with fn edges(self, select~ = All) {
   if self.is_empty() {
     return ShapeList::new([])
   }
@@ -476,47 +489,43 @@ pub impl ShapeLike for Wire with edges(self, select? = All) {
 ///|
 /// Behaviour shared by edges and wires (build123d `Mixin1D`).
 pub(open) trait Mixin1D: ShapeLike {
-  length(Self) -> Double = _
-  is_closed(Self) -> Bool raise = _
-  is_forward(Self) -> Bool raise = _
-  center_of(Self, @enums.CenterOf) -> @geometry.Vector raise = _
-  position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
-  start_point(Self) -> @geometry.Vector raise = _
-  end_point(Self) -> @geometry.Vector raise = _
+  fn length(Self) -> Double = _
+  fn is_closed(Self) -> Bool raise = _
+  fn is_forward(Self) -> Bool raise = _
+  fn center_of(Self, @enums.CenterOf) -> @geometry.Vector raise = _
+  fn position_at(Self, Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise
+  fn start_point(Self) -> @geometry.Vector raise = _
+  fn end_point(Self) -> @geometry.Vector raise = _
   // the rest of build123d's Mixin1D is in one_d.mbt
-  param_at(Self, Double) -> Double raise
-  param_at_point(Self, @geometry.Vector, normalize? : Bool) -> Double raise
-  trim(Self, Double, Double) -> Self raise
-  geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int) -> Bool raise
-  derivative_at(
+  fn param_at(Self, Double) -> Double raise
+  fn param_at_point(Self, @geometry.Vector, normalize? : Bool) -> Double raise
+  fn trim(Self, Double, Double) -> Self raise
+  fn geom_equal(Self, Self, tol? : Double, num_interpolation_points? : Int32) -> Bool raise
+  fn derivative_at(
     Self,
     Double,
-    order? : Int,
+    order? : Int32,
     position_mode? : @enums.PositionMode,
   ) -> @geometry.Vector raise = _
-  derivative_at_point(Self, @geometry.Vector, order? : Int) -> @geometry.Vector raise = _
-  tangent_at(
-    Self,
-    position? : Double,
-    position_mode? : @enums.PositionMode,
-  ) -> @geometry.Vector raise = _
-  tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise = _
-  tangent_angle_at(
+  fn derivative_at_point(Self, @geometry.Vector, order? : Int32) -> @geometry.Vector raise = _
+  fn tangent_at(Self, position? : Double, position_mode? : @enums.PositionMode) -> @geometry.Vector raise = _
+  fn tangent_at_point(Self, @geometry.Vector) -> @geometry.Vector raise = _
+  fn tangent_angle_at(
     Self,
     location_param? : Double,
     position_mode? : @enums.PositionMode,
     plane? : @geometry.Plane,
   ) -> Double raise = _
-  normal(Self) -> @geometry.Vector raise = _
-  radius(Self) -> Double raise = _
-  location_at(
+  fn normal(Self) -> @geometry.Vector raise = _
+  fn radius(Self) -> Double raise = _
+  fn location_at(
     Self,
     Double,
     position_mode? : @enums.PositionMode,
     frame_method? : @enums.FrameMethod,
     x_dir? : @geometry.Vector,
   ) -> @geometry.Location raise = _
-  locations(
+  fn locations(
     Self,
     distances? : Array[Double],
     position_mode? : @enums.PositionMode,
@@ -524,26 +533,22 @@ pub(open) trait Mixin1D: ShapeLike {
     x_dir? : @geometry.Vector,
     deflection? : Double,
   ) -> Array[@geometry.Location] raise = _
-  positions(
+  fn positions(
     Self,
     distances? : Array[Double],
     position_mode? : @enums.PositionMode,
     deflection? : Double,
   ) -> Array[@geometry.Vector] raise = _
-  distribute_locations(
+  fn distribute_locations(
     Self,
-    Int,
+    Int32,
     start? : Double,
     stop? : Double,
     positions_only? : Bool,
   ) -> Array[@geometry.Location] raise = _
-  perpendicular_line(Self, Double, Double, plane? : @geometry.Plane) -> Edge raise = _
-  common_plane(
-    Self,
-    lines? : Array[&AnyShape],
-    tolerance? : Double,
-  ) -> @geometry.Plane? raise = _
-  offset_2d(
+  fn perpendicular_line(Self, Double, Double, plane? : @geometry.Plane) -> Edge raise = _
+  fn common_plane(Self, lines? : Array[&AnyShape], tolerance? : Double) -> @geometry.Plane? raise = _
+  fn offset_2d(
     Self,
     Double,
     kind? : @enums.Kind,
@@ -552,21 +557,23 @@ pub(open) trait Mixin1D: ShapeLike {
     plane? : @geometry.Plane,
     as_bspline? : Bool,
   ) -> Shape raise = _
-  curvature_comb(Self, count? : Int, max_tooth_size? : Double) -> ShapeList[Edge] raise = _
-  convexity(Self) -> @enums.Convexity raise = _
-  is_interior(Self) -> Bool raise = _
+  fn curvature_comb(Self, count? : Int32, max_tooth_size? : Double) -> ShapeList[
+    Edge,
+  ] raise = _
+  fn convexity(Self) -> @enums.Convexity raise = _
+  fn is_interior(Self) -> Bool raise = _
 }
 
 ///|
-impl Mixin1D with length(self) {
+impl Mixin1D with fn length(self) {
   if ShapeLike::is_empty(self) {
     return 0.0
   }
-  (try gprops(raw_of(self), 0) catch { _ => return 0.0 }).mass
+  (gprops(raw_of(self), 0) catch { _ => return 0.0 }).mass
 }
 
 ///|
-impl Mixin1D with is_closed(self) {
+impl Mixin1D with fn is_closed(self) {
   if ShapeLike::is_empty(self) {
     raise value_error("Can't determine if empty Edge or Wire is closed")
   }
@@ -574,7 +581,7 @@ impl Mixin1D with is_closed(self) {
 }
 
 ///|
-impl Mixin1D with is_forward(self) {
+impl Mixin1D with fn is_forward(self) {
   if ShapeLike::is_empty(self) {
     raise value_error("Can't determine direction of empty Edge or Wire")
   }
@@ -582,7 +589,7 @@ impl Mixin1D with is_forward(self) {
 }
 
 ///|
-impl Mixin1D with center_of(self, center_of) {
+impl Mixin1D with fn center_of(self, center_of) {
   needs_geometry(self, "center")
   match center_of {
     Geometry => self.position_at(0.5)
@@ -592,12 +599,12 @@ impl Mixin1D with center_of(self, center_of) {
 }
 
 ///|
-impl Mixin1D with start_point(self) {
+impl Mixin1D with fn start_point(self) {
   self.position_at(0.0)
 }
 
 ///|
-impl Mixin1D with end_point(self) {
+impl Mixin1D with fn end_point(self) {
   self.position_at(1.0)
 }
 
@@ -622,7 +629,11 @@ fn Edge::occt_param_at(
 }
 
 ///|
-pub impl Mixin1D for Edge with position_at(self, position, position_mode? = Parameter) {
+pub impl Mixin1D for Edge with fn position_at(
+  self,
+  position,
+  position_mode~ = Parameter,
+) {
   needs_geometry(self, "position")
   let u = self.occt_param_at(position, position_mode)
   let out = FixedArray::make(6, 0.0)
@@ -633,7 +644,11 @@ pub impl Mixin1D for Edge with position_at(self, position, position_mode? = Para
 ///|
 /// Wire._occt_param_at: the edge holding a position along the wire, and
 /// the distance along that edge.
-pub impl Mixin1D for Wire with position_at(self, position, position_mode? = Parameter) {
+pub impl Mixin1D for Wire with fn position_at(
+  self,
+  position,
+  position_mode~ = Parameter,
+) {
   needs_geometry(self, "position")
   let length = self.length()
   let forward = self.is_forward()
@@ -665,12 +680,12 @@ pub impl Mixin1D for Wire with position_at(self, position, position_mode? = Para
 }
 
 ///|
-pub impl Show for Edge with output(self, logger) {
+pub impl Show for Edge with fn output(self, logger) {
   logger.write_string(describe(self))
 }
 
 ///|
-pub impl Show for Wire with output(self, logger) {
+pub impl Show for Wire with fn output(self, logger) {
   logger.write_string(describe(self))
 }
 
@@ -678,32 +693,32 @@ pub impl Show for Wire with output(self, logger) {
 // Faces and shells
 
 ///|
-pub impl AnyShape for Face with shape_data(self) {
+pub impl AnyShape for Face with fn shape_data(self) {
   self.data
 }
 
 ///|
-pub impl AnyShape for Face with class_type(_) {
+pub impl AnyShape for Face with fn class_type(_) {
   Face
 }
 
 ///|
-pub impl ShapeLike for Face with from_data(data) {
+pub impl ShapeLike for Face with fn from_data(data) {
   { data, }
 }
 
 ///|
-pub impl ShapeLike for Face with dim(_) {
+pub impl ShapeLike for Face with fn dim(_) {
   Some(2)
 }
 
 ///|
-pub impl ShapeLike for Face with order(_) {
+pub impl ShapeLike for Face with fn order(_) {
   2.0
 }
 
 ///|
-pub impl ShapeLike for Face with center(self) {
+pub impl ShapeLike for Face with fn center(self) {
   self.center_of(Geometry)
 }
 
@@ -740,7 +755,11 @@ pub fn Face::center_of(
 
 ///|
 /// The point at normalised (u, v) of the face's parameter range.
-pub fn Face::position_at(self : Face, u : Double, v : Double) -> @geometry.Vector raise {
+pub fn Face::position_at(
+  self : Face,
+  u : Double,
+  v : Double,
+) -> @geometry.Vector raise {
   needs_geometry(self, "position")
   let out = FixedArray::make(3, 0.0)
   raw_face_position(self.data.raw, u, v, out)
@@ -768,44 +787,44 @@ pub fn Face::axis_of_rotation(self : Face) -> @geometry.Axis? raise {
 }
 
 ///|
-pub impl Show for Face with output(self, logger) {
+pub impl Show for Face with fn output(self, logger) {
   logger.write_string(describe(self))
 }
 
 ///|
-pub impl AnyShape for Shell with shape_data(self) {
+pub impl AnyShape for Shell with fn shape_data(self) {
   self.data
 }
 
 ///|
-pub impl AnyShape for Shell with class_type(_) {
+pub impl AnyShape for Shell with fn class_type(_) {
   Shell
 }
 
 ///|
-pub impl ShapeLike for Shell with from_data(data) {
+pub impl ShapeLike for Shell with fn from_data(data) {
   { data, }
 }
 
 ///|
-pub impl ShapeLike for Shell with dim(_) {
+pub impl ShapeLike for Shell with fn dim(_) {
   Some(2)
 }
 
 ///|
-pub impl ShapeLike for Shell with order(_) {
+pub impl ShapeLike for Shell with fn order(_) {
   2.5
 }
 
 ///|
 /// As build123d's Shell.center: the centre of its edges' lengths.
-pub impl ShapeLike for Shell with center(self) {
+pub impl ShapeLike for Shell with fn center(self) {
   needs_geometry(self, "center")
   gprops(self.data.raw, 0).center
 }
 
 ///|
-pub impl Show for Shell with output(self, logger) {
+pub impl Show for Shell with fn output(self, logger) {
   logger.write_string(describe(self))
 }
 
@@ -813,64 +832,64 @@ pub impl Show for Shell with output(self, logger) {
 // Solids and compounds
 
 ///|
-pub impl AnyShape for Solid with shape_data(self) {
+pub impl AnyShape for Solid with fn shape_data(self) {
   self.data
 }
 
 ///|
-pub impl AnyShape for Solid with class_type(_) {
+pub impl AnyShape for Solid with fn class_type(_) {
   Solid
 }
 
 ///|
-pub impl ShapeLike for Solid with from_data(data) {
+pub impl ShapeLike for Solid with fn from_data(data) {
   { data, }
 }
 
 ///|
-pub impl ShapeLike for Solid with dim(_) {
+pub impl ShapeLike for Solid with fn dim(_) {
   Some(3)
 }
 
 ///|
-pub impl ShapeLike for Solid with order(_) {
+pub impl ShapeLike for Solid with fn order(_) {
   3.0
 }
 
 ///|
-pub impl ShapeLike for Solid with center(self) {
+pub impl ShapeLike for Solid with fn center(self) {
   self.center_of(Mass)
 }
 
 ///|
-pub impl ShapeLike for Solid with volume(self) {
-  try self.compute_volume() catch {
+pub impl ShapeLike for Solid with fn volume(self) {
+  self.compute_volume() catch {
     _ => 0.0
   }
 }
 
 ///|
-pub impl Show for Solid with output(self, logger) {
+pub impl Show for Solid with fn output(self, logger) {
   logger.write_string(describe(self))
 }
 
 ///|
-pub impl AnyShape for Compound with shape_data(self) {
+pub impl AnyShape for Compound with fn shape_data(self) {
   self.data
 }
 
 ///|
-pub impl AnyShape for Compound with class_type(_) {
+pub impl AnyShape for Compound with fn class_type(_) {
   Compound
 }
 
 ///|
-pub impl ShapeLike for Compound with from_data(data) {
+pub impl ShapeLike for Compound with fn from_data(data) {
   { data, }
 }
 
 ///|
-pub impl ShapeLike for Compound with dim(self) {
+pub impl ShapeLike for Compound with fn dim(self) {
   if self.is_empty() {
     None
   } else {
@@ -879,29 +898,29 @@ pub impl ShapeLike for Compound with dim(self) {
 }
 
 ///|
-pub impl ShapeLike for Compound with order(_) {
+pub impl ShapeLike for Compound with fn order(_) {
   4.0
 }
 
 ///|
-pub impl ShapeLike for Compound with center(self) {
+pub impl ShapeLike for Compound with fn center(self) {
   self.center_of(Mass)
 }
 
 ///|
-pub impl ShapeLike for Compound with volume(self) {
+pub impl ShapeLike for Compound with fn volume(self) {
   self.solids().iter().fold(init=0.0, (sum, s) => sum + s.volume()) catch {
     _ => 0.0
   }
 }
 
 ///|
-pub impl ShapeLike for Compound with compounds(self) {
+pub impl ShapeLike for Compound with fn compounds(self) {
   compounds_of(self)
 }
 
 ///|
-pub impl Show for Compound with output(self, logger) {
+pub impl Show for Compound with fn output(self, logger) {
   logger.write_string(describe(self))
 }
 
@@ -909,13 +928,15 @@ pub impl Show for Compound with output(self, logger) {
 /// A compound of shapes (build123d `Compound(children)`).
 pub fn Compound::new(children : Array[&AnyShape]) -> Compound raise OcctError {
   let raws = children.filter(c => !any_is_empty(c)).map(any_raw)
-  { data: ShapeData::new(check(raw_make_compound(FixedArray::from_array(raws)))) }
+  {
+    data: ShapeData::new(check(raw_make_compound(FixedArray::from_array(raws)))),
+  }
 }
 
 ///|
 /// An empty compound.
 pub fn Compound::empty() -> Compound {
-  { data: ShapeData::empty() }
+  { data: ShapeData::empty(), }
 }
 
 ///|
@@ -944,14 +965,14 @@ fn unwrapped_type(raw : RawShape) -> ShapeType {
 /// Centres of 3D shapes and compounds (build123d `Mixin3D.center`,
 /// `Compound.center`).
 pub(open) trait Mixin3D: ShapeLike {
-  center_of(Self, @enums.CenterOf) -> @geometry.Vector raise = _
-  fillet(Self, Double, Array[Edge]) -> Self raise = _
-  max_fillet(Self, Array[Edge], tolerance? : Double, max_iterations? : Int) -> Double raise = _
-  chamfer(Self, Double, Array[Edge], length2? : Double, face? : Face) -> Self raise = _
+  fn center_of(Self, @enums.CenterOf) -> @geometry.Vector raise = _
+  fn fillet(Self, Double, Array[Edge]) -> Self raise = _
+  fn max_fillet(Self, Array[Edge], tolerance? : Double, max_iterations? : Int32) -> Double raise = _
+  fn chamfer(Self, Double, Array[Edge], length2? : Double, face? : Face) -> Self raise = _
 }
 
 ///|
-impl Mixin3D with center_of(self, center_of) {
+impl Mixin3D with fn center_of(self, center_of) {
   needs_geometry(self, "center")
   match center_of {
     Geometry | Mass => mass_center(self, unwrapped_type(raw_of(self)))
@@ -961,7 +982,11 @@ impl Mixin3D with center_of(self, center_of) {
 
 ///|
 /// build123d's `_make_3d_result`-style check: an invalid result is an error.
-fn[S : Mixin3D] checked_3d(self : S, raw : RawShape, message : String) -> S raise {
+fn[S : Mixin3D] checked_3d(
+  self : S,
+  raw : RawShape,
+  message : String,
+) -> S raise {
   let result = placed(self, check(raw))
   if !ShapeLike::is_valid(result) {
     raise value_error(message)
@@ -988,7 +1013,7 @@ fn[S : AnyShape] fillet_raw(
 
 ///|
 /// Round the given edges to `radius` (build123d `fillet`).
-impl Mixin3D with fillet(self, radius, edges) {
+impl Mixin3D with fn fillet(self, radius, edges) {
   needs_geometry(self, "edges to fillet")
   let raws = FixedArray::from_array(edges.map(e => e.data.raw))
   let raw = raw_fillet_recorded(raw_of(self), raws, radius)
@@ -1006,7 +1031,7 @@ impl Mixin3D with fillet(self, radius, edges) {
 ///|
 /// The largest radius the edges can be filleted with, found by bisection
 /// to within `tolerance` (build123d `max_fillet`; defaults 0.1 and 10).
-impl Mixin3D with max_fillet(self, edges, tolerance?, max_iterations?) {
+impl Mixin3D with fn max_fillet(self, edges, tolerance?, max_iterations?) {
   let tolerance = tolerance.unwrap_or(0.1)
   let max_iterations = max_iterations.unwrap_or(10)
   if !ShapeLike::is_valid(self) {
@@ -1035,7 +1060,7 @@ impl Mixin3D with max_fillet(self, edges, tolerance?, max_iterations?) {
 /// Bevel the given edges (build123d `chamfer`): `length` on the face side,
 /// `length2` (default `length`) on the other; `face` picks the face for
 /// every edge, else each edge's first face.
-impl Mixin3D with chamfer(self, length, edges, length2?, face?) {
+impl Mixin3D with fn chamfer(self, length, edges, length2?, face?) {
   needs_geometry(self, "edges to chamfer")
   let d2 = length2.unwrap_or(length)
   let faces = []
@@ -1091,7 +1116,7 @@ fn radians(degrees : Double) -> Double {
 
 ///|
 fn solid_of(raw : RawShape) -> Solid raise OcctError {
-  { data: ShapeData::new(check(raw)) }
+  { data: ShapeData::new(check(raw)), }
 }
 
 ///|
@@ -1100,7 +1125,7 @@ pub fn Solid::make_box(
   length : Double,
   width : Double,
   height : Double,
-  plane? : @geometry.Plane = @geometry.Plane::xy(),
+  plane~ : @geometry.Plane = @geometry.Plane::xy(),
 ) -> Solid raise OcctError {
   solid_of(raw_make_box(ax2_of(plane), length, width, height))
 }
@@ -1111,11 +1136,17 @@ pub fn Solid::make_cone(
   base_radius : Double,
   top_radius : Double,
   height : Double,
-  plane? : @geometry.Plane = @geometry.Plane::xy(),
-  angle? : Double = 360.0,
+  plane~ : @geometry.Plane = @geometry.Plane::xy(),
+  angle~ : Double = 360.0,
 ) -> Solid raise OcctError {
   solid_of(
-    raw_make_cone(ax2_of(plane), base_radius, top_radius, height, radians(angle)),
+    raw_make_cone(
+      ax2_of(plane),
+      base_radius,
+      top_radius,
+      height,
+      radians(angle),
+    ),
   )
 }
 
@@ -1124,8 +1155,8 @@ pub fn Solid::make_cone(
 pub fn Solid::make_cylinder(
   radius : Double,
   height : Double,
-  plane? : @geometry.Plane = @geometry.Plane::xy(),
-  angle? : Double = 360.0,
+  plane~ : @geometry.Plane = @geometry.Plane::xy(),
+  angle~ : Double = 360.0,
 ) -> Solid raise OcctError {
   solid_of(raw_make_cylinder(ax2_of(plane), radius, height, radians(angle)))
 }
@@ -1134,10 +1165,10 @@ pub fn Solid::make_cylinder(
 /// A sphere, or part of one, centred on the plane's origin.
 pub fn Solid::make_sphere(
   radius : Double,
-  plane? : @geometry.Plane = @geometry.Plane::xy(),
-  angle1? : Double = -90.0,
-  angle2? : Double = 90.0,
-  angle3? : Double = 360.0,
+  plane~ : @geometry.Plane = @geometry.Plane::xy(),
+  angle1~ : Double = -90.0,
+  angle2~ : Double = 90.0,
+  angle3~ : Double = 360.0,
 ) -> Solid raise OcctError {
   solid_of(
     raw_make_sphere(
@@ -1155,10 +1186,10 @@ pub fn Solid::make_sphere(
 pub fn Solid::make_torus(
   major_radius : Double,
   minor_radius : Double,
-  plane? : @geometry.Plane = @geometry.Plane::xy(),
-  start_angle? : Double = 0.0,
-  end_angle? : Double = 360.0,
-  major_angle? : Double = 360.0,
+  plane~ : @geometry.Plane = @geometry.Plane::xy(),
+  start_angle~ : Double = 0.0,
+  end_angle~ : Double = 360.0,
+  major_angle~ : Double = 360.0,
 ) -> Solid raise OcctError {
   solid_of(
     raw_make_torus(
@@ -1182,7 +1213,7 @@ pub fn Solid::make_wedge(
   min_z : Double,
   max_x : Double,
   max_z : Double,
-  plane? : @geometry.Plane = @geometry.Plane::xy(),
+  plane~ : @geometry.Plane = @geometry.Plane::xy(),
 ) -> Solid raise OcctError {
   solid_of(
     raw_make_wedge(
@@ -1208,7 +1239,10 @@ fn c_path(path : String) -> Bytes {
 
 ///|
 /// Write a shape to a STEP file (millimetres).
-pub fn[S : AnyShape] export_step(shape : S, path : String) -> Unit raise OcctError {
+pub fn[S : AnyShape] export_step(
+  shape : S,
+  path : String,
+) -> Unit raise OcctError {
   if !raw_export_step(raw_of(shape), c_path(path)) {
     raise OcctError(last_error())
   }
@@ -1219,9 +1253,9 @@ pub fn[S : AnyShape] export_step(shape : S, path : String) -> Unit raise OcctErr
 pub fn[S : AnyShape] export_stl(
   shape : S,
   path : String,
-  tolerance? : Double = 1.0e-3,
-  angular_tolerance? : Double = 0.1,
-  ascii_format? : Bool = false,
+  tolerance~ : Double = 1.0e-3,
+  angular_tolerance~ : Double = 0.1,
+  ascii_format~ : Bool = false,
 ) -> Unit raise OcctError {
   if !raw_export_stl(
       raw_of(shape),

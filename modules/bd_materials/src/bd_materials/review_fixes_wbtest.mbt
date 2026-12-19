@@ -2,7 +2,7 @@
 
 ///|
 test "py_round rounds the exact binary value, as Python's round()" {
-  let cases : Array[(Double, Int, Double)] = [
+  let cases : Array[(Double, Int32, Double)] = [
     (2.675, 2, 2.67),
     (-2.675, 2, -2.67),
     (1.15, 1, 1.1),
@@ -34,7 +34,7 @@ test "py_round rounds the exact binary value, as Python's round()" {
 
 ///|
 test "py_format_g rounds the exact binary value, as Python's format()" {
-  let cases : Array[(Double, Int, String)] = [
+  let cases : Array[(Double, Int32, String)] = [
     (0.145, 2, "0.14"),
     (2.675, 3, "2.67"),
     (1.15, 2, "1.1"),

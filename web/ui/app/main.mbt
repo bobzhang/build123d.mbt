@@ -5,7 +5,7 @@
 fn follow_sheet(send : (Msg) -> Unit) -> Unit {
   let page = @browser.element_by_id("page")
   let panel = @browser.element_by_id("panel")
-  let from : Ref[Double] = { val: 0.0 }
+  let from : Ref[Double] = { val: 0.0, }
   @browser.element_by_id("sheet-handle").on_vertical_drag(
     () => {
       from.val = @browser.window_height() - panel.top()
@@ -34,25 +34,35 @@ fn follow_splitter(send : (Msg) -> Unit) -> Unit {
   let page = @browser.element_by_id("page")
   let panel = @browser.element_by_id("panel")
   let splitter = @browser.element_by_id("splitter")
-  let from : Ref[Double] = { val: 0.0 }
+  let from : Ref[Double] = { val: 0.0, }
   splitter.on_horizontal_drag(
     () => from.val = panel.box_width(),
-    right => page.set_style("--panel-width", "\{@logic.panel_width(from.val + right)}px"),
+    right => {
+      page.set_style(
+        "--panel-width",
+        "\{@logic.panel_width(from.val + right)}px",
+      )
+    },
     (right, _) => {
       // the width let go at, on the page even when the state keeps the
       // one it had (the page draws nothing new then)
-      page.set_style("--panel-width", "\{@logic.panel_width(from.val + right)}px")
+      page.set_style(
+        "--panel-width",
+        "\{@logic.panel_width(from.val + right)}px",
+      )
       send(PanelWidth(from.val + right))
     },
   )
   splitter.on("dblclick", () => send(PanelWidth(@logic.panel_default)))
-  splitter.on_key(key => match key {
-    "ArrowLeft" => send(PanelBy(-16.0))
-    "ArrowRight" => send(PanelBy(16.0))
-    "Home" => send(PanelWidth(@logic.panel_min))
-    "End" => send(PanelWidth(@logic.panel_max))
-    "Enter" => send(PanelWidth(@logic.panel_default))
-    _ => ()
+  splitter.on_key(key => {
+    match key {
+      "ArrowLeft" => send(PanelBy(-16.0))
+      "ArrowRight" => send(PanelBy(16.0))
+      "Home" => send(PanelWidth(@logic.panel_min))
+      "End" => send(PanelWidth(@logic.panel_max))
+      "Enter" => send(PanelWidth(@logic.panel_default))
+      _ => ()
+    }
   })
 }
 
@@ -61,7 +71,10 @@ fn follow_splitter(send : (Msg) -> Unit) -> Unit {
 /// listeners for the hash and undo keys, the models' sources, and (once
 /// the page is drawn) the 3D view.
 fn start_page(emit : @cmd.Emit[Msg]) -> (State, @cmd.Cmd) {
-  let s = State::new(@browser.get_hash(), panel=@browser.stored_number(panel_key))
+  let s = State::new(
+    @browser.get_hash(),
+    panel=@browser.stored_number(panel_key),
+  )
   let hash = @logic.format_hash(s.edits.current.model, s.edits.current.values)
   let start = @cmd.custom_cmd(scheduler => {
     let send = (m : Msg) => scheduler.add(emit(m))
@@ -106,7 +119,10 @@ fn start_page(emit : @cmd.Emit[Msg]) -> (State, @cmd.Cmd) {
 ///|
 fn main {
   @rabbita.new(() => {
-    let (state, emit) = @rabbita.create_state_with_init(init=start_page, update~)
+    let (state, emit) = @rabbita.create_state_with_init(
+      init=start_page,
+      update~,
+    )
     state.view(s => view(s, emit))
   }).mount("app")
 }

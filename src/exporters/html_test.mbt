@@ -38,7 +38,11 @@ test "to_vtk_poly_data (test_vtk_poly_data.test_to_vtk_poly_data)" {
   let exact = 2.0 * @math.PI * 2.0 + 2.0 * @math.PI
   assert_true(area < exact && area > 0.95 * exact)
   // without normals: the mesher's points, shared within each face
-  let plain = @exporters.to_vtk_poly_data(cylinder, tolerance=0.1, angular_tolerance=0.2)
+  let plain = @exporters.to_vtk_poly_data(
+    cylinder,
+    tolerance=0.1,
+    angular_tolerance=0.2,
+  )
   assert_eq(plain.triangles.length(), data.triangles.length())
   assert_true(plain.points.length() < data.points.length())
   assert_true(plain.point_normals.is_empty() && plain.cell_normals.is_empty())
@@ -56,7 +60,9 @@ test "to_vtk_poly_data: empty shape (test_vtk_poly_data.test_empty_shape)" {
 test "to_vtkpoly_string: VTK XML PolyData" {
   let box = @topology.Solid::make_box(1.0, 2.0, 3.0)
   let xml = @exporters.to_vtkpoly_string(box)
-  assert_true(xml.has_prefix("<?xml version=\"1.0\"?>\n<VTKFile type=\"PolyData\""))
+  assert_true(
+    xml.has_prefix("<?xml version=\"1.0\"?>\n<VTKFile type=\"PolyData\""),
+  )
   // a box: 6 faces of 2 triangles, 3 points each
   assert_true(xml.contains("NumberOfPoints=\"36\""))
   assert_true(xml.contains("NumberOfPolys=\"12\""))
@@ -81,7 +87,9 @@ test "shape_to_html (test_jupyter.test_repr_html)" {
   assert_true(!html.contains("$data") && !html.contains("$div_id"))
   // the data: one actor, the mesh inline as an escaped JSON string
   assert_true(
-    html.contains("const data = [{\"shape\": \"<?xml version=\\\"1.0\\\"?>\\n<VTKFile"),
+    html.contains(
+      "const data = [{\"shape\": \"<?xml version=\\\"1.0\\\"?>\\n<VTKFile",
+    ),
   )
   assert_true(
     html.contains(
@@ -108,5 +116,8 @@ test "to_html and export_html: a whole page" {
   let path = tmp("ball.html")
   @exporters.export_html(ball, path)
   let written = @utf8.decode_lossy(@topology.read_file(path))
-  assert_true(written.contains("function render") && written.contains("<title>build123d</title>"))
+  assert_true(
+    written.contains("function render") &&
+    written.contains("<title>build123d</title>"),
+  )
 }

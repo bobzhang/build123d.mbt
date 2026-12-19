@@ -27,7 +27,7 @@ pub struct SystemFont {
 }
 
 ///|
-fn style_index(style : @enums.FontStyle) -> Int {
+fn style_index(style : @enums.FontStyle) -> Int32 {
   match style {
     Regular => 0
     Bold => 1
@@ -38,12 +38,18 @@ fn style_index(style : @enums.FontStyle) -> Int {
 
 ///|
 let all_font_styles : Array[@enums.FontStyle] = [
-  Regular, Bold, BoldItalic, Italic,
+  Regular,
+  Bold,
+  BoldItalic,
+  Italic,
 ]
 
 ///|
 /// The font's file for `style` ("" if it has none; OCCT `FontPath`).
-pub fn SystemFont::font_path(self : SystemFont, style : @enums.FontStyle) -> String {
+pub fn SystemFont::font_path(
+  self : SystemFont,
+  style : @enums.FontStyle,
+) -> String {
   self.paths[style_index(style)]
 }
 
@@ -57,7 +63,7 @@ pub fn SystemFont::has_font_aspect(
 }
 
 ///|
-pub impl Show for SystemFont with output(self, logger) {
+pub impl Show for SystemFont with fn output(self, logger) {
   logger.write_string("SystemFont(\{repr_str(self.name)})")
 }
 
@@ -71,12 +77,14 @@ pub(all) struct FontInfo {
 
 ///|
 fn repr_str(s : String) -> String {
-  "'" + s.replace_all(old="\\", new="\\\\").replace_all(old="'", new="\\'") + "'"
+  "'" +
+  s.replace_all(old="\\", new="\\\\").replace_all(old="'", new="\\'") +
+  "'"
 }
 
 ///|
 /// build123d's repr: `Font(name='Arial', styles=('REGULAR', 'BOLD'))`.
-pub impl Show for FontInfo with output(self, logger) {
+pub impl Show for FontInfo with fn output(self, logger) {
   let names = self.styles.map(s => {
     let full = s.to_str()
     repr_str(full.split(".").collect()[1].to_owned())
@@ -95,11 +103,11 @@ pub impl Show for FontInfo with output(self, logger) {
 ///|
 priv struct Reader {
   data : FixedArray[Double]
-  mut at : Int
+  mut at : Int32
 }
 
 ///|
-fn Reader::number(self : Reader) -> Int {
+fn Reader::number(self : Reader) -> Int32 {
   let n = self.data[self.at].to_int()
   self.at += 1
   n
@@ -121,7 +129,7 @@ fn Reader::font(self : Reader) -> SystemFont {
   let single_stroke = self.number() != 0
   let name = self.string()
   let paths = Array::makei(4, _ => self.string())
-  { name, paths, single_stroke }
+  { name, paths, single_stroke, }
 }
 
 ///|
@@ -131,12 +139,12 @@ fn Reader::strings(self : Reader) -> Array[String] {
 }
 
 ///|
-fn read_buffer(length : Int) -> Reader raise OcctError {
-  { data: take_buffer(length), at: 0 }
+fn read_buffer(length : Int32) -> Reader raise OcctError {
+  { data: take_buffer(length), at: 0, }
 }
 
 ///|
-fn font_or_none(length : Int) -> SystemFont? raise OcctError {
+fn font_or_none(length : Int32) -> SystemFont? raise OcctError {
   if length == 0 {
     None
   } else {
@@ -154,7 +162,7 @@ pub struct FontManager {}
 
 ///|
 pub fn FontManager::new() -> FontManager {
-  FontManager::{  }
+  FontManager::{ }
 }
 
 ///|
@@ -176,7 +184,7 @@ pub fn FontManager::available_fonts(
 
 ///|
 /// Python's string order: by code point, a prefix first.
-fn lexical_compare(a : String, b : String) -> Int {
+fn lexical_compare(a : String, b : String) -> Int32 {
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<n {
     let c = a.code_unit_at(i).to_int() - b.code_unit_at(i).to_int()
@@ -253,13 +261,15 @@ pub fn available_fonts() -> Array[FontInfo] raise OcctError {
 /// a font is registered first (replacing a font of the same name), and the
 /// face named `font` in it, or its first face, is used.
 pub fn Compound::resolve_font(
-  font? : String = "Arial",
+  font~ : String = "Arial",
   font_path? : String,
-  font_style? : @enums.FontStyle = Regular,
+  font_style~ : @enums.FontStyle = Regular,
 ) -> (String, String, SystemFont) raise {
   let manager = FontManager::new()
   let mut selected = font
-  if font_path is Some(path) && path != "" && manager.check_font(path) is Some(_) {
+  if font_path is Some(path) &&
+    path != "" &&
+    manager.check_font(path) is Some(_) {
     let names = manager.register_font(path, override_=true)
     if !names.is_empty() {
       selected = if names.contains(font) { font } else { names[0] }
@@ -273,7 +283,7 @@ pub fn Compound::resolve_font(
 }
 
 ///|
-fn horizontal_code(align : @enums.TextAlign) -> Int? {
+fn horizontal_code(align : @enums.TextAlign) -> Int32? {
   match align {
     Left => Some(0)
     Center => Some(1)
@@ -283,7 +293,7 @@ fn horizontal_code(align : @enums.TextAlign) -> Int? {
 }
 
 ///|
-fn vertical_code(align : @enums.TextAlign) -> Int? {
+fn vertical_code(align : @enums.TextAlign) -> Int32? {
   match align {
     Bottom => Some(0)
     Center => Some(1)
@@ -296,7 +306,11 @@ fn vertical_code(align : @enums.TextAlign) -> Int? {
 ///|
 /// A glyph moved onto `path` at relative `position` (its bottom centre on
 /// the path, turned to follow it).
-fn position_glyph(glyph : Shape, path : Shape, position : Double) -> Shape raise {
+fn position_glyph(
+  glyph : Shape,
+  path : Shape,
+  position : Double,
+) -> Shape raise {
   let bbox = glyph.bounding_box()
   let face_bottom_center = @geometry.Vector::new(
     (bbox.min.x + bbox.max.x) / 2.0,
@@ -344,14 +358,14 @@ fn up_facing_face(edges : Array[Edge]) -> Face raise {
 pub fn Compound::make_text(
   txt : String,
   font_size : Double,
-  font? : String = "Arial",
+  font~ : String = "Arial",
   font_path? : String,
-  font_style? : @enums.FontStyle = Regular,
-  text_align? : (@enums.TextAlign, @enums.TextAlign) = (Center, Center),
+  font_style~ : @enums.FontStyle = Regular,
+  text_align~ : (@enums.TextAlign, @enums.TextAlign) = (Center, Center),
   align? : (@enums.Align, @enums.Align),
-  position_on_path? : Double = 0.0,
+  position_on_path~ : Double = 0.0,
   text_path? : &AnyShape,
-  single_line_width? : Double = 0.0,
+  single_line_width~ : Double = 0.0,
 ) -> Compound raise {
   let (resolved_font, _, system_font) = Compound::resolve_font(
     font~,
@@ -404,14 +418,18 @@ pub fn Compound::make_text(
     let outline = text_flat
       .edges()
       .to_array()
-      .map(e => up_facing_face(
-        e.offset_2d(single_line_width / 2.0).edges().to_array(),
-      ))
+      .map(e => {
+        up_facing_face(e.offset_2d(single_line_width / 2.0).edges().to_array())
+      })
     // The outlines of neighbouring strokes overlap. They are fused without
     // a fuzzy tolerance, which leaves some of them overlapping.
     text_flat = if outline.length() > 1 {
-      let merged = outline[0].fuse(outline[1:].to_owned().map(f => (f : &AnyShape)))
-      Compound::new(merged.get_top_level_shapes().to_array().map(s => s.as_any()))
+      let merged = outline[0].fuse(
+        outline[1:].to_owned().map(f => (f : &AnyShape)),
+      )
+      Compound::new(
+        merged.get_top_level_shapes().to_array().map(s => s.as_any()),
+      )
     } else {
       Compound::new(outline.map(f => (f : &AnyShape)))
     }
@@ -441,30 +459,32 @@ pub fn Compound::make_triad(axes_scale : Double) -> Compound raise {
     arrow_arc,
     arrow_arc.mirror(mirror_plane=@geometry.Plane::xz()),
   ])
-  let at_end = (e : Edge) => @geometry.Location::new(position=e.position_at(1.0))
+  let at_end = (e : Edge) => {
+    @geometry.Location::new(position=e.position_at(1.0))
+  }
   let x_label = Compound::make_text(
-    "X",
-    axes_scale / 4.0,
-    font="singleline",
-    align=(Min, Center),
-  )
+      "X",
+      axes_scale / 4.0,
+      font="singleline",
+      align=(Min, Center),
+    )
     .moved(at_end(x_axis))
     .edges()
   let y_label = Compound::make_text(
-    "Y",
-    axes_scale / 4.0,
-    font="singleline",
-    align=(Min, Center),
-  )
+      "Y",
+      axes_scale / 4.0,
+      font="singleline",
+      align=(Min, Center),
+    )
     .rotate(@geometry.Axis::z(), 90.0)
     .moved(at_end(y_axis))
     .edges()
   let z_label = Compound::make_text(
-    "Z",
-    axes_scale / 4.0,
-    font="singleline",
-    align=(Center, Min),
-  )
+      "Z",
+      axes_scale / 4.0,
+      font="singleline",
+      align=(Center, Min),
+    )
     .rotate(@geometry.Axis::y(), 90.0)
     .rotate(@geometry.Axis::x(), 90.0)
     .moved(at_end(z_axis))

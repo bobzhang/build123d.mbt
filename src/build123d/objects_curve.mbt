@@ -5,7 +5,7 @@
 ///|
 /// A line from the first point to the second.
 pub fn[P : VectorLike] Line::Line(start : P, end : P) -> Line raise {
-  { base: @topology.Edge::make_line(start.to_vector(), end.to_vector()) }
+  { base: @topology.Edge::make_line(start.to_vector(), end.to_vector()), }
 }
 
 ///|
@@ -13,19 +13,19 @@ pub fn[P : VectorLike] Line::Line(start : P, end : P) -> Line raise {
 /// back to the first.
 pub fn[P : VectorLike] Polyline::Polyline(
   pts : Array[P],
-  close? : Bool = false,
+  close~ : Bool = false,
 ) -> Polyline raise {
   if pts.length() < 2 {
     raise @geometry.ValueError("Polyline requires two or more pts")
   }
   let p = vectors(pts)
-  let edges = Array::makei(p.length() - 1, i => (p[i], p[i + 1])).map(
-    pair => @topology.Edge::make_line(pair.0, pair.1),
-  )
+  let edges = Array::makei(p.length() - 1, i => (p[i], p[i + 1])).map(pair => {
+    @topology.Edge::make_line(pair.0, pair.1)
+  })
   if close && (p[0] - p[p.length() - 1]).length() > 1.0e-5 {
     edges.push(@topology.Edge::make_line(p[p.length() - 1], p[0]))
   }
-  { base: @topology.Wire::new(edges) }
+  { base: @topology.Wire::new(edges), }
 }
 
 ///|
@@ -81,9 +81,9 @@ pub fn[P : VectorLike] EllipticalCenterArc::EllipticalCenterArc(
   center : P,
   x_radius : Double,
   y_radius : Double,
-  start_angle? : Double = 0.0,
-  arc_size? : Double = 90.0,
-  rotation? : Double = 0.0,
+  start_angle~ : Double = 0.0,
+  arc_size~ : Double = 90.0,
+  rotation~ : Double = 0.0,
 ) -> EllipticalCenterArc raise {
   let direction : @enums.AngularDirection = if arc_size >= 0.0 {
     CounterClockwise
@@ -99,8 +99,8 @@ pub fn[P : VectorLike] EllipticalCenterArc::EllipticalCenterArc(
   )
   {
     base: edge
-      .rotate(@geometry.Axis::z(), rotation)
-      .translate(center.to_vector()),
+    .rotate(@geometry.Axis::z(), rotation)
+    .translate(center.to_vector()),
   }
 }
 
@@ -119,7 +119,7 @@ pub fn[P : VectorLike] SagittaArc::SagittaArc(
     .normalized()
     .multiply(sagitta.abs())
     .rotate(@geometry.Axis::z(), if sagitta > 0.0 { 90.0 } else { -90.0 })
-  { base: @topology.Edge::make_three_point_arc(start, mid + offset, end) }
+  { base: @topology.Edge::make_three_point_arc(start, mid + offset, end), }
 }
 
 ///|
@@ -129,7 +129,7 @@ pub fn[P : VectorLike] RadiusArc::RadiusArc(
   start_point : P,
   end_point : P,
   radius : Double,
-  short_sagitta? : Bool = true,
+  short_sagitta~ : Bool = true,
 ) -> RadiusArc raise {
   let start = start_point.to_vector()
   let end = end_point.to_vector()
@@ -154,7 +154,7 @@ pub fn[P : VectorLike] RadiusArc::RadiusArc(
       -sagitta
     },
   )
-  { base: arc.as_edge() }
+  { base: arc.as_edge(), }
 }
 
 ///|
@@ -164,7 +164,7 @@ pub fn[P : VectorLike, T : VectorLike] TangentArc::TangentArc(
   start : P,
   end : P,
   tangent~ : T,
-  tangent_from_first? : Bool = true,
+  tangent_from_first~ : Bool = true,
 ) -> TangentArc raise {
   let t = tangent.to_vector().normalized()
   let (a, b) = if tangent_from_first {
@@ -172,7 +172,7 @@ pub fn[P : VectorLike, T : VectorLike] TangentArc::TangentArc(
   } else {
     (end.to_vector(), start.to_vector())
   }
-  { base: @topology.Edge::make_tangent_arc(a, t, b) }
+  { base: @topology.Edge::make_tangent_arc(a, t, b), }
 }
 
 ///|
@@ -209,18 +209,14 @@ pub fn[P : VectorLike, T : VectorLike] JernArc::JernArc(
     // z x x_dir; reverse it if that is against the tangent
     let leaving = arc_normal.cross((start - center).normalized())
     if leaving.dot(start_tangent) < 0.0 {
-      @topology.Edge::make_circle(
-        radius,
-        plane~,
-        angular_direction=Clockwise,
-      )
+      @topology.Edge::make_circle(radius, plane~, angular_direction=Clockwise)
     } else {
       @topology.Edge::make_circle(radius, plane~)
     }
   } else {
     @topology.Edge::make_tangent_arc(start, start_tangent, end_of_arc)
   }
-  { base: arc }
+  { base: arc, }
 }
 
 ///|
@@ -232,7 +228,7 @@ pub fn[P : VectorLike] PolarLine::PolarLine(
   length : Double,
   angle? : Double,
   direction? : @geometry.Vector,
-  length_mode? : @enums.LengthMode = Diagonal,
+  length_mode~ : @enums.LengthMode = Diagonal,
 ) -> PolarLine raise {
   let start = start.to_vector()
   let (dir, angle) = match (direction, angle) {
@@ -249,7 +245,7 @@ pub fn[P : VectorLike] PolarLine::PolarLine(
     Horizontal => (length / @math.cos(deg(angle))).abs()
     Vertical => (length / @math.sin(deg(angle))).abs()
   }
-  { base: @topology.Edge::make_line(start, start + dir.multiply(scale)) }
+  { base: @topology.Edge::make_line(start, start + dir.multiply(scale)), }
 }
 
 ///|
@@ -259,7 +255,7 @@ pub fn[P : VectorLike] Spline::Spline(
   pts : Array[P],
   tangents? : Array[@geometry.Vector],
   tangent_scalars? : Array[Double],
-  periodic? : Bool = false,
+  periodic~ : Bool = false,
 ) -> Spline raise {
   let ts = match tangents {
     None => []
@@ -288,9 +284,9 @@ pub fn[P : VectorLike] Spline::Spline(
 /// given.
 pub fn[P : VectorLike] Bezier::Bezier(
   points : Array[P],
-  weights? : Array[Double] = [],
+  weights~ : Array[Double] = [],
 ) -> Bezier raise {
-  { base: @topology.Edge::make_bezier(vectors(points), weights~) }
+  { base: @topology.Edge::make_bezier(vectors(points), weights~), }
 }
 
 ///|
@@ -300,10 +296,10 @@ pub fn Helix::Helix(
   pitch : Double,
   height : Double,
   radius : Double,
-  center? : @geometry.Vector = v3(0, 0, 0),
-  direction? : @geometry.Vector = v3(0, 0, 1),
-  cone_angle? : Double = 0.0,
-  lefthand? : Bool = false,
+  center~ : @geometry.Vector = v3(0, 0, 0),
+  direction~ : @geometry.Vector = v3(0, 0, 1),
+  cone_angle~ : Double = 0.0,
+  lefthand~ : Bool = false,
 ) -> Helix raise {
   {
     base: @topology.Edge::make_helix(
@@ -324,9 +320,9 @@ pub fn Helix::Helix(
 pub fn[P : VectorLike] BSpline::BSpline(
   control_points : Array[P],
   knots : Array[Double],
-  degree : Int,
-  weights? : Array[Double] = [],
-  periodic? : Bool = false,
+  degree : Int32,
+  weights~ : Array[Double] = [],
+  periodic~ : Bool = false,
 ) -> BSpline raise {
   {
     base: @topology.Edge::make_bspline(
@@ -345,9 +341,9 @@ pub fn[P : VectorLike] BSpline::BSpline(
 pub fn[P : VectorLike] ParabolicCenterArc::ParabolicCenterArc(
   vertex : P,
   focal_length : Double,
-  start_angle? : Double = 0.0,
-  arc_size? : Double = 90.0,
-  rotation? : Double = 0.0,
+  start_angle~ : Double = 0.0,
+  arc_size~ : Double = 90.0,
+  rotation~ : Double = 0.0,
 ) -> ParabolicCenterArc raise {
   let edge = @topology.Edge::make_parabola(
     focal_length,
@@ -357,8 +353,8 @@ pub fn[P : VectorLike] ParabolicCenterArc::ParabolicCenterArc(
   )
   {
     base: edge
-      .rotate(@geometry.Axis::z(), rotation)
-      .translate(vertex.to_vector()),
+    .rotate(@geometry.Axis::z(), rotation)
+    .translate(vertex.to_vector()),
   }
 }
 
@@ -369,9 +365,9 @@ pub fn[P : VectorLike] HyperbolicCenterArc::HyperbolicCenterArc(
   center : P,
   x_radius : Double,
   y_radius : Double,
-  start_angle? : Double = 0.0,
-  arc_size? : Double = 90.0,
-  rotation? : Double = 0.0,
+  start_angle~ : Double = 0.0,
+  arc_size~ : Double = 90.0,
+  rotation~ : Double = 0.0,
 ) -> HyperbolicCenterArc raise {
   let edge = @topology.Edge::make_hyperbola(
     x_radius,
@@ -382,8 +378,8 @@ pub fn[P : VectorLike] HyperbolicCenterArc::HyperbolicCenterArc(
   )
   {
     base: edge
-      .rotate(@geometry.Axis::z(), rotation)
-      .translate(center.to_vector()),
+    .rotate(@geometry.Axis::z(), rotation)
+    .translate(center.to_vector()),
   }
 }
 
@@ -393,7 +389,7 @@ pub fn[P : VectorLike] HyperbolicCenterArc::HyperbolicCenterArc(
 pub fn[P : VectorLike] FilletPolyline::FilletPolyline(
   pts : Array[P],
   radius : Array[Double],
-  close? : Bool = false,
+  close~ : Bool = false,
 ) -> FilletPolyline raise {
   let p = vectors(pts)
   let mut close = close
@@ -421,7 +417,7 @@ pub fn[P : VectorLike] FilletPolyline::FilletPolyline(
   }
   let mut wire = Polyline::Polyline(p, close~).as_wire()
   // the corners in order: interior points, and both ends when closed
-  let corner_points = if close { p } else { p[1:p.length() - 1].to_array() }
+  let corner_points = if close { p } else { p[1:p.length() - 1].to_owned() }
   for i, point in corner_points {
     if radii[i] == 0.0 {
       continue
@@ -432,5 +428,5 @@ pub fn[P : VectorLike] FilletPolyline::FilletPolyline(
       .filter(v => (v.to_vector() - point).length() < 1.0e-6)
     wire = wire.fillet_2d(radii[i], vertex)
   }
-  { base: wire }
+  { base: wire, }
 }

@@ -118,19 +118,19 @@ test "location power with large exponents" {
 ///|
 test "hex colour names with non-BMP characters raise" {
   for name in ["#😀1", "#12😀", "#😀😀😀", "#1234😀"] {
-    rf_raises(name, () => { @geometry.Color::from_name(name) |> ignore })
+    rf_raises(name, () => @geometry.Color::from_name(name) |> ignore)
   }
 }
 
 ///|
 test "categorical_set with a negative count raises" {
-  rf_raises("count -1", () => { @geometry.Color::categorical_set(-1) |> ignore })
+  rf_raises("count -1", () => @geometry.Color::categorical_set(-1) |> ignore)
   assert_eq(@geometry.Color::categorical_set(0).length(), 0)
 }
 
 ///|
 test "py_round rounds the exact binary value, like Python" {
-  let cases : Array[(Double, Int, Double)] = [
+  let cases : Array[(Double, Int32, Double)] = [
     (0.15, 1, 0.1),
     (0.35, 1, 0.3),
     (0.295, 2, 0.29),
@@ -158,7 +158,7 @@ test "py_round rounds the exact binary value, like Python" {
 
 ///|
 test "py_format_f and py_format_g use the exact binary value" {
-  let f : Array[(Double, Int, String)] = [
+  let f : Array[(Double, Int32, String)] = [
     (2.675, 2, "2.67"),
     (0.15, 1, "0.1"),
     (0.005, 2, "0.01"),
@@ -175,7 +175,7 @@ test "py_format_f and py_format_g use the exact binary value" {
     let (x, p, want) = c
     assert_eq(@geometry.py_format_f(x, p), want)
   }
-  let g : Array[(Double, Int, String)] = [
+  let g : Array[(Double, Int32, String)] = [
     (2.675, 3, "2.67"),
     (0.1, 20, "0.10000000000000000555"),
     (1.0e22, 3, "1e+22"),
@@ -212,7 +212,10 @@ test "svd of generic rank-deficient matrices" {
   let nv = (0.09 + 0.25 + 0.49).sqrt()
   // rank 1: u v^T
   let rank1 = @geometry.Matrix::from_rows(
-    (0).until(3).map(i => [u[i] * v[0], u[i] * v[1], u[i] * v[2], 0.0]).collect(),
+    (0)
+    .until(3)
+    .map(i => [u[i] * v[0], u[i] * v[1], u[i] * v[2], 0.0])
+    .collect(),
   )
   rf_check_svd(rank1, [nu * nv, 0.0, 0.0])
   // rank 2: u v^T + w w^T has singular values from the 2x2 problem; just
@@ -220,12 +223,14 @@ test "svd of generic rank-deficient matrices" {
   let rank2 = @geometry.Matrix::from_rows(
     (0)
     .until(3)
-    .map(i => [
-      u[i] * v[0] + w[i] * w[0],
-      u[i] * v[1] + w[i] * w[1],
-      u[i] * v[2] + w[i] * w[2],
-      0.0,
-    ])
+    .map(i => {
+      [
+        u[i] * v[0] + w[i] * w[0],
+        u[i] * v[1] + w[i] * w[1],
+        u[i] * v[2] + w[i] * w[2],
+        0.0,
+      ]
+    })
     .collect(),
   )
   let (_, s, _) = rank2.svd()

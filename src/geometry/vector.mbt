@@ -12,18 +12,18 @@ pub(all) struct Vector {
 ///|
 /// `Vector(x, y, z)`.
 pub fn Vector::new(x : Double, y : Double, z : Double) -> Vector {
-  { x, y, z }
+  { x, y, z, }
 }
 
 ///|
 /// `Vector(x, y)`: z is 0.
 pub fn Vector::xy(x : Double, y : Double) -> Vector {
-  { x, y, z: 0.0 }
+  { x, y, z: 0.0, }
 }
 
 ///|
 pub fn Vector::zero() -> Vector {
-  { x: 0, y: 0, z: 0 }
+  { x: 0, y: 0, z: 0, }
 }
 
 ///|
@@ -31,7 +31,7 @@ pub fn Vector::zero() -> Vector {
 /// ignored (as Python's `values[0:3]`).
 pub fn Vector::from_array(values : ArrayView[Double]) -> Vector {
   let get = fn(i) { if i < values.length() { values[i] } else { 0.0 } }
-  { x: get(0), y: get(1), z: get(2) }
+  { x: get(0), y: get(1), z: get(2), }
 }
 
 ///|
@@ -82,17 +82,17 @@ pub fn Vector::dot(self : Vector, v : Vector) -> Double {
 
 ///|
 pub fn Vector::add(self : Vector, v : Vector) -> Vector {
-  { x: self.x + v.x, y: self.y + v.y, z: self.z + v.z }
+  { x: self.x + v.x, y: self.y + v.y, z: self.z + v.z, }
 }
 
 ///|
 pub fn Vector::sub(self : Vector, v : Vector) -> Vector {
-  { x: self.x - v.x, y: self.y - v.y, z: self.z - v.z }
+  { x: self.x - v.x, y: self.y - v.y, z: self.z - v.z, }
 }
 
 ///|
 pub fn Vector::multiply(self : Vector, scale : Double) -> Vector {
-  { x: self.x * scale, y: self.y * scale, z: self.z * scale }
+  { x: self.x * scale, y: self.y * scale, z: self.z * scale, }
 }
 
 ///|
@@ -102,17 +102,17 @@ pub fn Vector::divide(self : Vector, denom : Double) -> Vector {
 }
 
 ///|
-pub impl Add for Vector with add(self, other) {
+pub impl Add for Vector with fn add(self, other) {
   Vector::add(self, other)
 }
 
 ///|
-pub impl Sub for Vector with sub(self, other) {
+pub impl Sub for Vector with fn sub(self, other) {
   Vector::sub(self, other)
 }
 
 ///|
-pub impl Neg for Vector with neg(self) {
+pub impl Neg for Vector with fn neg(self) {
   self.multiply(-1.0)
 }
 
@@ -120,7 +120,7 @@ pub impl Neg for Vector with neg(self) {
 /// Unit vector, dividing by the length like gp_Dir.
 fn Vector::normalized_unchecked(self : Vector) -> Vector {
   let d = self.length()
-  { x: self.x / d, y: self.y / d, z: self.z / d }
+  { x: self.x / d, y: self.y / d, z: self.z / d, }
 }
 
 ///|
@@ -153,7 +153,10 @@ fn check_non_null(a : Vector, b : Vector) -> Unit raise ValueError {
 
 ///|
 /// Unsigned angle between vectors, in degrees.
-pub fn Vector::get_angle(self : Vector, vec : Vector) -> Double raise ValueError {
+pub fn Vector::get_angle(
+  self : Vector,
+  vec : Vector,
+) -> Double raise ValueError {
   check_non_null(self, vec)
   degrees(dir_angle(self.normalized_unchecked(), vec.normalized_unchecked()))
 }
@@ -164,7 +167,7 @@ pub fn Vector::get_angle(self : Vector, vec : Vector) -> Double raise ValueError
 pub fn Vector::get_signed_angle(
   self : Vector,
   vec : Vector,
-  normal? : Vector = Vector::new(0, 0, -1),
+  normal~ : Vector = Vector::new(0, 0, -1),
 ) -> Double raise ValueError {
   check_non_null(self, vec)
   if normal.length() <= gp_resolution {
@@ -184,7 +187,7 @@ pub fn Vector::get_signed_angle(
 pub fn Vector::is_normal(
   self : Vector,
   other : Vector,
-  angular_tolerance? : Double = 1.0e-5,
+  angular_tolerance~ : Double = 1.0e-5,
 ) -> Bool raise ValueError {
   check_non_null(self, other)
   dir_is_normal(
@@ -199,7 +202,7 @@ pub fn Vector::is_normal(
 pub fn Vector::is_opposite(
   self : Vector,
   other : Vector,
-  angular_tolerance? : Double = 1.0e-5,
+  angular_tolerance~ : Double = 1.0e-5,
 ) -> Bool raise ValueError {
   check_non_null(self, other)
   dir_is_opposite(
@@ -214,7 +217,7 @@ pub fn Vector::is_opposite(
 pub fn Vector::is_parallel(
   self : Vector,
   other : Vector,
-  angular_tolerance? : Double = 1.0e-5,
+  angular_tolerance~ : Double = 1.0e-5,
 ) -> Bool raise ValueError {
   check_non_null(self, other)
   dir_is_parallel(
@@ -241,7 +244,10 @@ pub fn Vector::distance_to_plane(self : Vector, plane : Plane) -> Double {
 
 ///|
 /// Signed distance from the plane, positive on the side `z_dir` points to.
-pub fn Vector::signed_distance_from_plane(self : Vector, plane : Plane) -> Double {
+pub fn Vector::signed_distance_from_plane(
+  self : Vector,
+  plane : Plane,
+) -> Double {
   (self - plane.origin).dot(plane.z_dir)
 }
 
@@ -256,7 +262,7 @@ pub fn Vector::project_to_plane(self : Vector, plane : Plane) -> Vector {
 
 ///|
 /// Components rounded to `ndigits` decimals (build123d's `round(v, n)`).
-pub fn Vector::round(self : Vector, ndigits : Int) -> Vector {
+pub fn Vector::round(self : Vector, ndigits : Int32) -> Vector {
   {
     x: py_round(self.x, ndigits),
     y: py_round(self.y, ndigits),
@@ -270,7 +276,7 @@ pub fn Vector::round(self : Vector, ndigits : Int) -> Vector {
 pub fn Vector::transform(
   self : Vector,
   affine_transform : Matrix,
-  is_direction? : Bool = false,
+  is_direction~ : Bool = false,
 ) -> Vector raise ValueError {
   let p = affine_transform.apply(self)
   if is_direction {
@@ -297,12 +303,12 @@ fn Vector::key(self : Vector) -> (Double, Double, Double) {
 
 ///|
 /// Vectors are equal when they agree to 5 decimal places, like build123d.
-pub impl Eq for Vector with equal(self, other) {
+pub impl Eq for Vector with fn equal(self, other) {
   self.key() == other.key()
 }
 
 ///|
-pub impl Hash for Vector with hash_combine(self, hasher) {
+pub impl Hash for Vector with fn hash_combine(self, hasher) {
   let (a, b, c) = self.key()
   hasher.combine(a)
   hasher.combine(b)
@@ -310,7 +316,7 @@ pub impl Hash for Vector with hash_combine(self, hasher) {
 }
 
 ///|
-fn trim_float(x : Double, precision : Int) -> Double {
+fn trim_float(x : Double, precision : Int32) -> Double {
   if x.abs() > tolerance {
     py_round(x, precision)
   } else {
@@ -321,13 +327,16 @@ fn trim_float(x : Double, precision : Int) -> Double {
 ///|
 /// Python's `format(v, spec)`: spec is "" (tuple form) or ".Nf" / ".Ng".
 pub fn Vector::format(self : Vector, spec : String) -> String {
-  let last = if spec.length() > 0 { Some(spec[spec.length() - 1]) } else { None }
+  let last = if spec.length() > 0 {
+    Some(spec[spec.length() - 1])
+  } else {
+    None
+  }
   match last {
     Some('f') | Some('g') as c => {
       let is_f = c == Some('f')
       let precision = match spec.find(".") {
-        Some(i) =>
-          parse_small_int(spec[i + 1:spec.length() - 1].to_owned())
+        Some(i) => parse_small_int(spec[i + 1:spec.length() - 1].to_owned())
         None => if is_f { 6 } else { 12 }
       }
       let f = fn(v : Double) {
@@ -352,9 +361,11 @@ pub fn Vector::repr(self : Vector) -> String {
 
 ///|
 /// build123d's `str(v)`: `Vector: (X=1, Y=2, Z=3)`.
-pub impl Show for Vector with output(self, logger) {
+pub impl Show for Vector with fn output(self, logger) {
   let f = fn(v) { py_format_g(trim_float(v, 6), 6) }
-  logger.write_string("Vector: (X=\{f(self.x)}, Y=\{f(self.y)}, Z=\{f(self.z)})")
+  logger.write_string(
+    "Vector: (X=\{f(self.x)}, Y=\{f(self.y)}, Z=\{f(self.z)})",
+  )
 }
 
 ///|

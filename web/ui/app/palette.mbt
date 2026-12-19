@@ -6,7 +6,7 @@ struct Palette {
   /// what has been typed
   query : String
   /// which of the matching commands is picked, from the top
-  selected : Int
+  selected : Int32
 }
 
 ///|
@@ -23,7 +23,7 @@ priv struct Command {
 /// Every command that makes sense for the page as it is now.
 fn commands(s : State) -> Array[Command] {
   let out : Array[Command] = []
-  let add = (label, hint, words, msg) => out.push({ label, hint, words, msg })
+  let add = (label, hint, words, msg) => out.push({ label, hint, words, msg, })
   let m = s.model()
   // the parameters of the model on show, and its choices one by one
   for i, param in m.params {
@@ -38,7 +38,12 @@ fn commands(s : State) -> Array[Command] {
       Choice(options) =>
         for k, option in options {
           if s.values()[i] != k.to_double() {
-            add("\{param.label}: \{option}", m.name, "parameter", Set(i, k.to_double()))
+            add(
+              "\{param.label}: \{option}",
+              m.name,
+              "parameter",
+              Set(i, k.to_double()),
+            )
           }
         }
     }
@@ -64,7 +69,12 @@ fn commands(s : State) -> Array[Command] {
   }
   add("Fit the part", "Camera", "frame zoom view", Fit)
   let toggle = (name : String, on : Bool, t : Toggle) => {
-    add("Turn \{name} \{if on { "off" } else { "on" }}", "View", "toggle show", Flip(t))
+    add(
+      "Turn \{name} \{if on { "off" } else { "on" }}",
+      "View",
+      "toggle show",
+      Flip(t),
+    )
   }
   toggle("turntable", s.spin, Spin)
   toggle("edges", s.edges, Edges)
@@ -84,7 +94,9 @@ fn commands(s : State) -> Array[Command] {
 /// The commands that match what has been typed, best first.
 fn matching(s : State, p : Palette) -> Array[Command] {
   let all = commands(s)
-  @logic.rank(p.query, all.map(c => c.label), also=all.map(c => c.words)).map(i => all[i])
+  @logic.rank(p.query, all.map(c => c.label), also=all.map(c => c.words)).map(i => {
+    all[i]
+  })
 }
 
 ///|
@@ -95,26 +107,28 @@ fn palette_view(s : State, emit : @cmd.Emit[Msg]) -> Html {
     Some(pal) => {
       let found = matching(s, pal)
       let selected = pal.selected.clamp(min=0, max=(found.length() - 1).max(0))
-      let keys = (ev : @dom.KeyboardEvent) => match ev.key() {
-        "ArrowDown" => {
-          ev.prevent_default()
-          emit(PaletteMove(1))
+      let keys = (ev : @dom.KeyboardEvent) => {
+        match ev.key() {
+          "ArrowDown" => {
+            ev.prevent_default()
+            emit(PaletteMove(1))
+          }
+          "ArrowUp" => {
+            ev.prevent_default()
+            emit(PaletteMove(-1))
+          }
+          "Enter" => {
+            ev.prevent_default()
+            emit(PaletteRun(selected))
+          }
+          "Escape" => emit(PaletteClose)
+          // the palette keeps the focus until it closes
+          "Tab" => {
+            ev.prevent_default()
+            @rabbita.none
+          }
+          _ => @rabbita.none
         }
-        "ArrowUp" => {
-          ev.prevent_default()
-          emit(PaletteMove(-1))
-        }
-        "Enter" => {
-          ev.prevent_default()
-          emit(PaletteRun(selected))
-        }
-        "Escape" => emit(PaletteClose)
-        // the palette keeps the focus until it closes
-        "Tab" => {
-          ev.prevent_default()
-          @rabbita.none
-        }
-        _ => @rabbita.none
       }
       let list = if found.is_empty() {
         p(class="palette-empty", "No command matches “\{pal.query}”.")
@@ -128,13 +142,20 @@ fn palette_view(s : State, emit : @cmd.Emit[Msg]) -> Html {
               class="palette-item",
               on_click=emit(PaletteRun(k)),
               attrs=attrs().role("option").aria_selected(yes(k == selected)),
-              [span(class="palette-label", c.label), span(class="palette-hint", c.hint)],
+              [
+                span(class="palette-label", c.label),
+                span(class="palette-hint", c.hint),
+              ],
             )
           }),
         )
       }
       [
-        div(class="palette-backdrop", on_click=emit(PaletteClose), ([] : Array[Html])),
+        div(
+          class="palette-backdrop",
+          on_click=emit(PaletteClose),
+          ([] : Array[Html]),
+        ),
         div(
           class="palette-box",
           attrs=attrs()

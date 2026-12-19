@@ -20,9 +20,15 @@ test "builder material reaches the output, with or without a workplane" {
   })
   for builder in [flat, placed] {
     assert_true(
-      physical_equal(builder.material().unwrap(), builder.part().material().unwrap()),
+      physical_equal(
+        builder.material().unwrap(),
+        builder.part().material().unwrap(),
+      ),
     )
-    assert_eq(builder.part().material().unwrap().name(), "Stainless_G304_ANNEALED")
+    assert_eq(
+      builder.part().material().unwrap().name(),
+      "Stainless_G304_ANNEALED",
+    )
     // the material's colour comes with it
     assert_true(builder.part().color() is Some(_))
   }
@@ -51,7 +57,10 @@ test "builder material wins over one set on the output" {
     },
     workplanes=[@geometry.Plane::xz()],
   )
-  assert_eq(builder.part().material().unwrap().name(), "Stainless_G304_ANNEALED")
+  assert_eq(
+    builder.part().material().unwrap().name(),
+    "Stainless_G304_ANNEALED",
+  )
 }
 
 ///|
@@ -80,10 +89,7 @@ test "sketch and line builders carry the material" {
     s.add(@build123d.Rectangle(1, 1))
   })
   assert_eq(sketch.material().unwrap().name(), "Hardwood_WALNUT")
-  assert_eq(
-    sketch.sketch_local().material().unwrap().name(),
-    "Hardwood_WALNUT",
-  )
+  assert_eq(sketch.sketch_local().material().unwrap().name(), "Hardwood_WALNUT")
   // a sketch has no volume, so no mass
   assert_eq(sketch.sketch_local().mass(), 0.0)
   let line = @build123d.BuildLine(l => {

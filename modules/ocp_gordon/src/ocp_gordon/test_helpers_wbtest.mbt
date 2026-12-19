@@ -15,7 +15,10 @@ fn create_bspline_curve(points : Array[Pnt]) -> BSplineCurve raise {
 ///|
 /// create_bspline_curve_from_poles: a clamped curve with uniform inner
 /// knots on [0, 1].
-fn curve_from_poles(points : Array[Pnt], degree? : Int = 3) -> BSplineCurve raise {
+fn curve_from_poles(
+  points : Array[Pnt],
+  degree~ : Int32 = 3,
+) -> BSplineCurve raise {
   let n = points.length()
   let inner = n - degree - 1
   let knots = [0.0]
@@ -35,14 +38,14 @@ fn pnt_near(a : Pnt, b : Pnt, tol : Double) -> Bool {
 }
 
 ///|
-fn assert_pnt_near(a : Pnt, b : Pnt, tol? : Double = 1.0e-7) -> Unit raise {
+fn assert_pnt_near(a : Pnt, b : Pnt, tol~ : Double = 1.0e-7) -> Unit raise {
   if !pnt_near(a, b, tol) {
     fail("\{a} is not within \{tol} of \{b}")
   }
 }
 
 ///|
-fn assert_near(a : Double, b : Double, tol? : Double = 1.0e-7) -> Unit raise {
+fn assert_near(a : Double, b : Double, tol~ : Double = 1.0e-7) -> Unit raise {
   if (a - b).abs() > tol {
     fail("\{a} is not within \{tol} of \{b}")
   }

@@ -4,8 +4,8 @@
 /// A position and orientation in space (OCCT TopLoc_Location / gp_Trsf).
 /// build123d's `Rotation`/`Rot` and `Pos` are constructors of this type:
 /// `Location::rotation`, `Location::pos`, and the short forms `rot`/`pos`.
-pub struct Location {
-  priv trsf : Trsf
+struct Location {
+  trsf : Trsf
 }
 
 ///|
@@ -16,25 +16,30 @@ fn Location::of_trsf(trsf : Trsf) -> Location {
 ///|
 /// `Location()`: no translation or rotation.
 pub fn Location::identity() -> Location {
-  { trsf: Trsf::identity() }
+  { trsf: Trsf::identity(), }
 }
 
 ///|
 /// `Location(position, orientation, ordering)`: Euler angles in degrees,
 /// applied in `ordering` (default intrinsic XYZ).
 pub fn Location::new(
-  position? : Vector = Vector::zero(),
+  position~ : Vector = Vector::zero(),
   orientation? : Vector,
-  ordering? : @enums.RotationOrder = IntrinsicXYZ,
+  ordering~ : @enums.RotationOrder = IntrinsicXYZ,
 ) -> Location {
   let t = match orientation {
     Some(o) =>
       Trsf::from_quaternion(
-        Quaternion::from_euler(ordering, radians(o.x), radians(o.y), radians(o.z)),
+        Quaternion::from_euler(
+          ordering,
+          radians(o.x),
+          radians(o.y),
+          radians(o.z),
+        ),
       )
     None => Trsf::identity()
   }
-  { trsf: t.with_translation(position) }
+  { trsf: t.with_translation(position), }
 }
 
 ///|
@@ -44,7 +49,7 @@ pub fn Location::new(
 pub fn Location::from_axis_angle(
   position : Vector,
   angle : Double,
-  direction? : Vector = Vector::new(0, 0, 1),
+  direction~ : Vector = Vector::new(0, 0, 1),
 ) -> Location raise ValueError {
   if direction.length() <= gp_resolution {
     raise ValueError("direction must be non null")
@@ -54,24 +59,24 @@ pub fn Location::from_axis_angle(
     direction.normalized_unchecked(),
     radians(angle),
   )
-  { trsf: t.with_translation(position) }
+  { trsf: t.with_translation(position), }
 }
 
 ///|
 /// `Location(plane)`: origin and axes of the plane.
 pub fn Location::from_plane(plane : Plane) -> Location {
   // SetTransformation(ax3) then Invert, in OCCT's operation order
-  { trsf: Trsf::to_frame(plane.frame()).inverse() }
+  { trsf: Trsf::to_frame(plane.frame()).inverse(), }
 }
 
 ///|
 /// `Rotation(X, Y, Z, ordering)` / `Rot(...)`: rotation by Euler angles in
 /// degrees, default intrinsic XYZ.
 pub fn Location::rotation(
-  x? : Double = 0.0,
-  y? : Double = 0.0,
-  z? : Double = 0.0,
-  ordering? : @enums.RotationOrder = IntrinsicXYZ,
+  x~ : Double = 0.0,
+  y~ : Double = 0.0,
+  z~ : Double = 0.0,
+  ordering~ : @enums.RotationOrder = IntrinsicXYZ,
 ) -> Location {
   Location::new(orientation=Vector::new(x, y, z), ordering~)
 }
@@ -83,29 +88,33 @@ pub fn Location::rotation_about(axis : Axis, angle : Double) -> Location {
   if angle == 0.0 {
     return Location::identity()
   }
-  { trsf: Trsf::rotation_about(axis.position, axis.direction, radians(angle)) }
+  { trsf: Trsf::rotation_about(axis.position, axis.direction, radians(angle)), }
 }
 
 ///|
 /// `Pos(X, Y, Z)`: a translation only.
-pub fn Location::pos(x? : Double = 0.0, y? : Double = 0.0, z? : Double = 0.0) -> Location {
+pub fn Location::pos(
+  x~ : Double = 0.0,
+  y~ : Double = 0.0,
+  z~ : Double = 0.0,
+) -> Location {
   Location::new(position=Vector::new(x, y, z))
 }
 
 ///|
 /// Short form of `Location::rotation` (build123d's `Rot`).
 pub fn rot(
-  x? : Double = 0.0,
-  y? : Double = 0.0,
-  z? : Double = 0.0,
-  ordering? : @enums.RotationOrder = IntrinsicXYZ,
+  x~ : Double = 0.0,
+  y~ : Double = 0.0,
+  z~ : Double = 0.0,
+  ordering~ : @enums.RotationOrder = IntrinsicXYZ,
 ) -> Location {
   Location::rotation(x~, y~, z~, ordering~)
 }
 
 ///|
 /// Short form of `Location::pos` (build123d's `Pos`).
-pub fn pos(x? : Double = 0.0, y? : Double = 0.0, z? : Double = 0.0) -> Location {
+pub fn pos(x~ : Double = 0.0, y~ : Double = 0.0, z~ : Double = 0.0) -> Location {
   Location::pos(x~, y~, z~)
 }
 
@@ -138,20 +147,23 @@ pub fn Location::to_tuple(self : Location) -> (Vector, Vector) {
 /// Same orientation, new position (build123d's `position` setter).
 pub fn Location::with_position(self : Location, value : Vector) -> Location {
   let orientation = Trsf::from_quaternion(self.trsf.rotation_quaternion())
-  { trsf: Trsf::translation(value).mul(orientation) }
+  { trsf: Trsf::translation(value).mul(orientation), }
 }
 
 ///|
 /// Same position, new intrinsic XYZ orientation in degrees (build123d's
 /// `orientation` setter).
-pub fn Location::with_orientation(self : Location, rotation : Vector) -> Location {
+pub fn Location::with_orientation(
+  self : Location,
+  rotation : Vector,
+) -> Location {
   let q = Quaternion::from_euler(
     IntrinsicXYZ,
     radians(rotation.x),
     radians(rotation.y),
     radians(rotation.z),
   )
-  { trsf: Trsf::translation(self.trsf.loc).mul(Trsf::from_quaternion(q)) }
+  { trsf: Trsf::translation(self.trsf.loc).mul(Trsf::from_quaternion(q)), }
 }
 
 ///|
@@ -174,23 +186,26 @@ pub fn Location::z_axis(self : Location) -> Axis {
 
 ///|
 pub fn Location::inverse(self : Location) -> Location {
-  { trsf: self.trsf.inverse() }
+  { trsf: self.trsf.inverse(), }
 }
 
 ///|
 /// `self * other`: apply `other` in this location's frame.
 pub fn Location::mul(self : Location, other : Location) -> Location {
-  { trsf: self.trsf.mul(other.trsf) }
+  { trsf: self.trsf.mul(other.trsf), }
 }
 
 ///|
-pub impl Mul for Location with mul(self, other) {
+pub impl Mul for Location with fn mul(self, other) {
   Location::mul(self, other)
 }
 
 ///|
 /// `self * [locations]`.
-pub fn Location::mul_all(self : Location, others : Array[Location]) -> Array[Location] {
+pub fn Location::mul_all(
+  self : Location,
+  others : Array[Location],
+) -> Array[Location] {
   others.map(fn(o) { self * o })
 }
 
@@ -202,8 +217,8 @@ pub fn Location::mul_plane(self : Location, plane : Plane) -> Plane {
 
 ///|
 /// `self ** exponent`.
-pub fn Location::pow(self : Location, exponent : Int) -> Location {
-  { trsf: self.trsf.power(exponent) }
+pub fn Location::pow(self : Location, exponent : Int32) -> Location {
+  { trsf: self.trsf.power(exponent), }
 }
 
 ///|
@@ -213,7 +228,7 @@ pub fn Location::flipped(self : Location) -> Location {
 }
 
 ///|
-pub impl Neg for Location with neg(self) {
+pub impl Neg for Location with fn neg(self) {
   self.flipped()
 }
 
@@ -265,18 +280,23 @@ fn canonical_quaternion_key(q : Quaternion) -> (Double, Double, Double, Double) 
 }
 
 ///|
-fn Location::key(self : Location) -> ((Double, Double, Double), (Double, Double, Double, Double)) {
-  (self.position().key(), canonical_quaternion_key(self.trsf.rotation_quaternion()))
+fn Location::key(
+  self : Location,
+) -> ((Double, Double, Double), (Double, Double, Double, Double)) {
+  (
+    self.position().key(),
+    canonical_quaternion_key(self.trsf.rotation_quaternion()),
+  )
 }
 
 ///|
 /// Equal when positions agree to 5 decimals and so do the rotations.
-pub impl Eq for Location with equal(self, other) {
+pub impl Eq for Location with fn equal(self, other) {
   self.key() == other.key()
 }
 
 ///|
-pub impl Hash for Location with hash_combine(self, hasher) {
+pub impl Hash for Location with fn hash_combine(self, hasher) {
   let (p, q) = self.key()
   hasher.combine(p.0)
   hasher.combine(p.1)
@@ -304,7 +324,7 @@ pub fn Location::repr(self : Location) -> String {
 }
 
 ///|
-pub impl Show for Location with output(self, logger) {
+pub impl Show for Location with fn output(self, logger) {
   let spec = ".\{tol_digits}g"
   logger.write_string(
     "Location: (position=\{self.position().format(spec)}, orientation=\{self.orientation().format(spec)})",

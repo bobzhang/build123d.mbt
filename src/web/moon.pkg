@@ -14,11 +14,7 @@ pkgtype(kind: "executable")
 
 options(
   "native-stub": [ "web_stub.c" ],
-  link: {
-    "native": {
-      "cc-link-flags": "-L./lib -locc_shim -Wl,-rpath,./lib",
-    },
-  },
+  link: { "native": { "cc-link-flags": "-L./lib -locc_shim -Wl,-rpath,./lib" } },
 )
 
 import {

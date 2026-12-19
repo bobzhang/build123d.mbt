@@ -18,7 +18,10 @@ test "links round-trip and clamp" {
   assert_eq(gear, "#gear/24,2,12,20,6,1")
   assert_eq(@logic.parse_hash(gear), (2, [24.0, 2, 12, 20, 6, 1]))
   // out of range and off the step: snapped
-  assert_eq(@logic.parse_hash("#gear/999,2.1,12,20,6,9"), (2, [60.0, 2, 12, 20, 6, 2]))
+  assert_eq(
+    @logic.parse_hash("#gear/999,2.1,12,20,6,9"),
+    (2, [60.0, 2, 12, 20, 6, 2]),
+  )
   // too few, none, unknown model, nothing
   assert_eq(@logic.parse_hash("#gear/24,2"), (2, [24.0, 2, 12, 20, 6, 1]))
   assert_eq(@logic.parse_hash("#vase"), (4, [120.0, 30, 45, 16, 22, 2]))
@@ -32,8 +35,8 @@ test "links round-trip and clamp" {
 }
 
 ///|
-fn snap(model : Int, values : Array[Double]) -> @logic.Snapshot {
-  { model, values }
+fn snap(model : Int32, values : Array[Double]) -> @logic.Snapshot {
+  { model, values, }
 }
 
 ///|
@@ -73,7 +76,7 @@ test "a drag is one step of undo" {
 ///|
 test "undo remembers a hundred steps" {
   let mut e = @logic.Edits::new(snap(0, [0.0]))
-  for i in 1..=150 {
+  for i in 1..<=150 {
     e = e.commit(snap(0, [i.to_double()]))
   }
   assert_eq(e.past.length(), @logic.history_limit)
@@ -175,8 +178,10 @@ test "framing fills the free window and keeps every point in it" {
     assert_true(x0 >= margins.0 - 1.0 && x1 <= w - margins.1 + 1.0)
     assert_true(y0 >= margins.2 - 1.0 && y1 <= h - margins.3 + 1.0)
     // and touching it on two opposite sides: as large as it can be
-    let touches_x = (x0 - margins.0).abs() < 1.0 && (x1 - (w - margins.1)).abs() < 1.0
-    let touches_y = (y0 - margins.2).abs() < 1.0 && (y1 - (h - margins.3)).abs() < 1.0
+    let touches_x = (x0 - margins.0).abs() < 1.0 &&
+      (x1 - (w - margins.1)).abs() < 1.0
+    let touches_y = (y0 - margins.2).abs() < 1.0 &&
+      (y1 - (h - margins.3)).abs() < 1.0
     if !(touches_x || touches_y) {
       fail("\{view.0}: \{x0} \{x1} \{y0} \{y1}")
     }
@@ -206,7 +211,15 @@ test "dimensions sit below the part, outside it" {
   let length = @logic.place_dimension(lo, hi, 0, lo.x, hi.x, project).unwrap()
   // below the centre on screen, and spanning the length
   assert_true(length.label.y > centre.y)
-  let height = @logic.place_dimension(lo, hi, 2, lo.z, hi.z, project, shortest=10.0).unwrap()
+  let height = @logic.place_dimension(
+    lo,
+    hi,
+    2,
+    lo.z,
+    hi.z,
+    project,
+    shortest=10.0,
+  ).unwrap()
   assert_true(height.label.x < centre.x)
   // the label sits on the line, between its ends
   let mid = @logic.P2::new(
@@ -215,7 +228,10 @@ test "dimensions sit below the part, outside it" {
   )
   assert_true((mid.x - length.label.x).abs() < 1.0e-6)
   // too short on screen: not drawn
-  assert_eq(@logic.place_dimension(lo, hi, 2, lo.z, hi.z, project, shortest=500.0), None)
+  assert_eq(
+    @logic.place_dimension(lo, hi, 2, lo.z, hi.z, project, shortest=500.0),
+    None,
+  )
 }
 
 ///|
@@ -288,8 +304,14 @@ test "links naming an unknown model or holding words get the defaults" {
   let plate = [60.0, 40, 10, 5, 1.5, 8, 10]
   assert_eq(@logic.parse_hash("#unknown/10,20,30,40,50,60,70"), (0, plate))
   // nothing shifts into the wrong slot
-  assert_eq(@logic.parse_hash("#gear/24,bad,2,12,20,6,1"), (2, [24.0, 2, 12, 20, 6, 1]))
-  assert_eq(@logic.parse_hash("#gear/30,bad,2,12,20,6"), (2, [24.0, 2, 12, 20, 6, 1]))
+  assert_eq(
+    @logic.parse_hash("#gear/24,bad,2,12,20,6,1"),
+    (2, [24.0, 2, 12, 20, 6, 1]),
+  )
+  assert_eq(
+    @logic.parse_hash("#gear/30,bad,2,12,20,6"),
+    (2, [24.0, 2, 12, 20, 6, 1]),
+  )
   assert_eq(@logic.parse_hash("#plate/100%"), (0, plate))
 }
 

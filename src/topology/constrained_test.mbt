@@ -5,7 +5,12 @@
 // to the polar end point.
 
 ///|
-fn ct_line(x1 : Double, y1 : Double, x2 : Double, y2 : Double) -> @topology.Edge raise {
+fn ct_line(
+  x1 : Double,
+  y1 : Double,
+  x2 : Double,
+  y2 : Double,
+) -> @topology.Edge raise {
   @topology.Edge::make_line(v(x1, y1, 0), v(x2, y2, 0))
 }
 
@@ -59,7 +64,8 @@ fn ct_pt(x : Double, y : Double) -> @topology.Tangent {
 fn ct_dist(t : @topology.Tangent, p : @geometry.Vector) -> Double raise {
   match t {
     OnEdge(e, _) => e.distance_to(@topology.Vertex::at(p))
-    OnAxis(a, _) => @topology.Edge::from_axis(a).distance_to(@topology.Vertex::at(p))
+    OnAxis(a, _) =>
+      @topology.Edge::from_axis(a).distance_to(@topology.Vertex::at(p))
     Through(q) => (q - p).length()
   }
 }
@@ -75,7 +81,9 @@ fn ct_end(e : @topology.Edge) -> @geometry.Vector raise {
 }
 
 ///|
-fn ct_permutations(items : Array[@topology.Tangent]) -> Array[Array[@topology.Tangent]] {
+fn ct_permutations(
+  items : Array[@topology.Tangent],
+) -> Array[Array[@topology.Tangent]] {
   if items.length() <= 1 {
     return [items.copy()]
   }
@@ -98,24 +106,30 @@ fn ct_has_curves(arcs : @topology.ShapeList[@topology.Edge]) -> Bool {
 ///|
 test "constrained arcs: argument processing" {
   let solid = @topology.Solid::make_box(1, 1, 1)
-  assert_true(failure(() => @topology.Tangent::of(solid)).has_prefix("Invalid tangency"))
+  assert_true(
+    failure(() => @topology.Tangent::of(solid)).has_prefix("Invalid tangency"),
+  )
   inspect(
     failure(() => @topology.Edge::make_constrained_arcs([], radius=0.1)),
     content="Provide 1 to 3 tangency targets.",
   )
   inspect(
-    failure(() => @topology.Edge::make_constrained_arcs(
-      [ct_pt(0, 0), ct_pt(0, 0.5)],
-      radius=0.5,
-      center=v(0, 0.25, 0),
-    )),
+    failure(() => {
+      @topology.Edge::make_constrained_arcs(
+        [ct_pt(0, 0), ct_pt(0, 0.5)],
+        radius=0.5,
+        center=v(0, 0.25, 0),
+      )
+    }),
     content="Unsupported or ambiguous combination of constraints.",
   )
   inspect(
-    failure(() => @topology.Edge::make_constrained_arcs(
-      [ct_pt(0, 0), ct_pt(0, 0.5)],
-      radius=-0.5,
-    )),
+    failure(() => {
+      @topology.Edge::make_constrained_arcs(
+        [ct_pt(0, 0), ct_pt(0, 0.5)],
+        radius=-0.5,
+      )
+    }),
     content="radius must be > 0.0",
   )
 }
@@ -130,7 +144,10 @@ test "constrained arcs: two edges and a radius" {
     sagitta=Both,
   )
   inspect(both.length(), content="8")
-  let short = @topology.Edge::make_constrained_arcs([ct(e1), ct(e2)], radius=0.5)
+  let short = @topology.Edge::make_constrained_arcs(
+    [ct(e1), ct(e2)],
+    radius=0.5,
+  )
   inspect(short.length(), content="4")
   assert_true(ct_has_curves(short))
   // every arc is a quarter of a circle of radius 0.5 or three quarters
@@ -149,7 +166,10 @@ test "constrained arcs: two edges and a radius" {
 ///|
 test "constrained arcs: points and a radius" {
   inspect(
-    @topology.Edge::make_constrained_arcs([ct_pt(0, 0), ct_pt(0, 0.5)], radius=0.5).length(),
+    @topology.Edge::make_constrained_arcs(
+      [ct_pt(0, 0), ct_pt(0, 0.5)],
+      radius=0.5,
+    ).length(),
     content="2",
   )
   let arcs = @topology.Edge::make_constrained_arcs(
@@ -171,10 +191,12 @@ test "constrained arcs: points and a radius" {
     content="1",
   )
   inspect(
-    failure(() => @topology.Edge::make_constrained_arcs(
-      [ct_pt(0, 0), ct_pt(10, 0)],
-      radius=2.0,
-    )),
+    failure(() => {
+      @topology.Edge::make_constrained_arcs(
+        [ct_pt(0, 0), ct_pt(10, 0)],
+        radius=2.0,
+      )
+    }),
     content="Unable to find a tangent arc",
   )
 }
@@ -190,12 +212,18 @@ test "constrained arcs: two tangencies with the centre on a curve" {
   )
   let vertical = ct_line(0, -5, 0, 5)
   inspect(
-    @topology.Edge::make_constrained_arcs([ct_pt(0, 3), ct_pt(5, 0)], center_on=vertical).length(),
+    @topology.Edge::make_constrained_arcs(
+      [ct_pt(0, 3), ct_pt(5, 0)],
+      center_on=vertical,
+    ).length(),
     content="1",
   )
   let top = ct_line(-5, 3, 5, 3)
   inspect(
-    @topology.Edge::make_constrained_arcs([ct(top), ct_pt(5, 0)], center_on=vertical).length(),
+    @topology.Edge::make_constrained_arcs(
+      [ct(top), ct_pt(5, 0)],
+      center_on=vertical,
+    ).length(),
     content="1",
   )
   let arcs = @topology.Edge::make_constrained_arcs(
@@ -208,17 +236,21 @@ test "constrained arcs: two tangencies with the centre on a curve" {
   assert_true(near(arc.arc_center().y, -8.0 / 3.0, tol=1.0e-5))
   assert_true(near(arc.radius(), 3.0 + 8.0 / 3.0, tol=1.0e-5))
   inspect(
-    failure(() => @topology.Edge::make_constrained_arcs(
-      [ct(top), ct(ct_line(-5, 0, 5, 0))],
-      center_on=ct_line(-5, -1, 5, -1),
-    )),
+    failure(() => {
+      @topology.Edge::make_constrained_arcs(
+        [ct(top), ct(ct_line(-5, 0, 5, 0))],
+        center_on=ct_line(-5, -1, 5, -1),
+      )
+    }),
     content="Unable to find a tangent arc with center_on constraint",
   )
   inspect(
-    failure(() => @topology.Edge::make_constrained_arcs(
-      [ct(ct_line(0, 0, 5, 0)), ct(ct_line(0, 0, 0, 5))],
-      center_on=ct_line(20, 20, 22, 22),
-    )),
+    failure(() => {
+      @topology.Edge::make_constrained_arcs(
+        [ct(ct_line(0, 0, 5, 0)), ct(ct_line(0, 0, 0, 5))],
+        center_on=ct_line(20, 20, 22, 22),
+      )
+    }),
     content="Unable to find a tangent arc with center_on constraint",
   )
 }
@@ -234,7 +266,10 @@ test "constrained arcs: sagitta with the centre on a curve" {
   )
   assert_true(both.length() >= 2)
   let on = ct_line(3, -10, 3, 10)
-  let short = @topology.Edge::make_constrained_arcs([ct(c1), ct(c2)], center_on=on)
+  let short = @topology.Edge::make_constrained_arcs(
+    [ct(c1), ct(c2)],
+    center_on=on,
+  )
   let long = @topology.Edge::make_constrained_arcs(
     [ct(c1), ct(c2)],
     center_on=on,
@@ -321,11 +356,13 @@ test "constrained arcs: one tangency, a radius and the centre on a curve" {
   assert_true(arcs[0].is_closed())
   assert_true(near(arcs[0].arc_center().y, 0.0))
   assert_true(
-    failure(() => @topology.Edge::make_constrained_arcs(
-      [ct(ct_line(0, 10, 10, 10))],
-      radius=1.0,
-      center_on=@topology.Edge::from_axis(@geometry.Axis::x()),
-    )) !=
+    failure(() => {
+      @topology.Edge::make_constrained_arcs(
+        [ct(ct_line(0, 10, 10, 10))],
+        radius=1.0,
+        center_on=@topology.Edge::from_axis(@geometry.Axis::x()),
+      )
+    }) !=
     "",
   )
 }
@@ -339,23 +376,30 @@ test "constrained arcs: three tangencies" {
   inspect(tan3.length(), content="1")
   assert_false(tan3[0].is_closed())
   inspect(
-    @topology.Edge::make_constrained_arcs([ct(c5), ct(c6), ct(c7)], sagitta=Both).length(),
+    @topology.Edge::make_constrained_arcs(
+      [ct(c5), ct(c6), ct(c7)],
+      sagitta=Both,
+    ).length(),
     content="2",
   )
-  let r = failure(() => @topology.Edge::make_constrained_arcs([
-    ct(ct_line(0, 0, 0, 1)),
-    ct(ct_line(0, 0, 1, 0)),
-    ct(ct_line(0, 0, 0, -1)),
-  ]))
+  let r = failure(() => {
+    @topology.Edge::make_constrained_arcs([
+      ct(ct_line(0, 0, 0, 1)),
+      ct(ct_line(0, 0, 1, 0)),
+      ct(ct_line(0, 0, 0, -1)),
+    ])
+  })
   assert_true(
     r == "" || r == "Unable to find a circle tangent to all three objects",
   )
   inspect(
-    failure(() => @topology.Edge::make_constrained_arcs([
-      ct(ct_line(0, 0, 10, 0)),
-      ct(ct_line(0, 2, 10, 2)),
-      ct(ct_line(0, 5, 10, 5)),
-    ])),
+    failure(() => {
+      @topology.Edge::make_constrained_arcs([
+        ct(ct_line(0, 0, 10, 0)),
+        ct(ct_line(0, 2, 10, 2)),
+        ct(ct_line(0, 5, 10, 5)),
+      ])
+    }),
     content="Unable to find a circle tangent to all three objects",
   )
   inspect(
@@ -383,7 +427,11 @@ test "constrained arcs: run from the first tangency to the second" {
   let c7 = ct(ct_arc(0, 0, 4, 0, 90))
   for sagitta in [@enums.Sagitta::Short, Long, Both] {
     let cases = [
-      (v1, v2, @topology.Edge::make_constrained_arcs([v1, v2], radius=1.0, sagitta~)),
+      (
+        v1,
+        v2,
+        @topology.Edge::make_constrained_arcs([v1, v2], radius=1.0, sagitta~),
+      ),
       (
         v1,
         v2,
@@ -432,7 +480,11 @@ test "constrained arcs: a point before an edge still starts the arc" {
             [ct(edge), point]
           }
           let arcs = if by_radius {
-            @topology.Edge::make_constrained_arcs(tangencies, radius=4.0, sagitta~)
+            @topology.Edge::make_constrained_arcs(
+              tangencies,
+              radius=4.0,
+              sagitta~,
+            )
           } else {
             @topology.Edge::make_constrained_arcs(
               tangencies,
@@ -480,7 +532,7 @@ test "constrained arcs: an axis with a tangency acts as the edge" {
 
 ///|
 test "constrained arcs: three tangencies with points, in any order" {
-  let cases : Array[(Array[@topology.Tangent], Int)] = [
+  let cases : Array[(Array[@topology.Tangent], Int32)] = [
     ([ct(ct_line(0, 0, 10, 0)), ct(ct_line(0, 0, 0, 10)), ct_pt(3, 3)], 2),
     ([ct(ct_line(0, 0, 10, 0)), ct_pt(3, 3), ct_pt(5, 2)], 2),
     (
@@ -493,7 +545,10 @@ test "constrained arcs: three tangencies with points, in any order" {
     ),
     ([ct(ct_arc(0, 0, 5, 0, 360)), ct_pt(1, 0), ct_pt(0, 1)], 4),
     ([ct(ct_arc(0, 0, 5, 0, 360)), ct(ct_line(-4, -1, 4, -1)), ct_pt(0, 1)], 4),
-    ([ct(ct_arc(0, 0, 5, 0, 360)), ct(ct_arc(1, 1, 1, 0, 360)), ct_pt(-1, -1)], 8),
+    (
+      [ct(ct_arc(0, 0, 5, 0, 360)), ct(ct_arc(1, 1, 1, 0, 360)), ct_pt(-1, -1)],
+      8,
+    ),
   ]
   for case in cases {
     let (tangencies, count) = case
@@ -560,7 +615,9 @@ test "constrained arcs: a circular centre locus keeps circles through the point"
         assert_true(
           ((arc.arc_center() - point).length() - arc.radius()).abs() < 1.0e-6,
         )
-        assert_true(center_on.distance_to(@topology.Vertex::at(arc.arc_center())) < 1.0e-6)
+        assert_true(
+          center_on.distance_to(@topology.Vertex::at(arc.arc_center())) < 1.0e-6,
+        )
         let (start, end) = if circle_first {
           (ct_start(arc), ct_end(arc))
         } else {
@@ -576,17 +633,21 @@ test "constrained arcs: a circular centre locus keeps circles through the point"
 ///|
 test "constrained arcs: solver failures" {
   inspect(
-    failure(() => @topology.Edge::make_constrained_arcs(
-      [ct(ct_arc(0, 0, 5, 0, 360)), ct(ct_arc(1, 1, 1, 0, 360))],
-      center_on=ct_line(-20, 0.5, 20, 0.5),
-    )),
+    failure(() => {
+      @topology.Edge::make_constrained_arcs(
+        [ct(ct_arc(0, 0, 5, 0, 360)), ct(ct_arc(1, 1, 1, 0, 360))],
+        center_on=ct_line(-20, 0.5, 20, 0.5),
+      )
+    }),
     content="Unable to find a tangent arc with center_on constraint",
   )
   inspect(
-    failure(() => @topology.Edge::make_constrained_arcs(
-      [OnEdge(ct_line(-5, 0, 5, 0), Enclosing), ct(ct_arc(0, 3, 1, 0, 360))],
-      radius=1.0,
-    )),
+    failure(() => {
+      @topology.Edge::make_constrained_arcs(
+        [OnEdge(ct_line(-5, 0, 5, 0), Enclosing), ct(ct_arc(0, 3, 1, 0, 360))],
+        radius=1.0,
+      )
+    }),
     content="Unable to find a tangent arc",
   )
 }
@@ -596,7 +657,10 @@ test "constrained arcs: centre on a line, trimmed correctly" {
   let c1 = ct_arc(0, 20, 20, -90, 90)
   let ln2 = @topology.Edge::make_line(ct_end(c1), v(10, 20, 0))
   let ln3 = @topology.Edge::make_line(v(10, 10, 0), ct_end(ln2))
-  let arcs = @topology.Edge::make_constrained_arcs([ct(c1), ct(ln2)], center_on=ln3)
+  let arcs = @topology.Edge::make_constrained_arcs(
+    [ct(c1), ct(ln2)],
+    center_on=ln3,
+  )
   let lowest = arcs[0].vertices().sort_by(@geometry.Axis::y())[0]
   assert_true(c1.distance_to(lowest) < 1.0e-6)
 }
@@ -606,9 +670,9 @@ test "constrained arcs: eggplant" {
   let left = ct_arc(-2, 0, 0.75, 0, 360)
   let right = ct_arc(2, 0, 1.0, 0, 360)
   let bottom = @topology.Edge::make_constrained_arcs(
-    [OnEdge(right, Outside), OnEdge(left, Outside)],
-    radius=6.0,
-  ).sort_by(@geometry.Axis::y())[0]
+      [OnEdge(right, Outside), OnEdge(left, Outside)],
+      radius=6.0,
+    ).sort_by(@geometry.Axis::y())[0]
   let top = @topology.Edge::make_constrained_arcs(
     [OnEdge(right, Enclosing), OnEdge(left, Enclosing)],
     radius=8.0,
@@ -629,7 +693,13 @@ test "constrained arcs: eggplant" {
   let egg = @topology.Wire::new([egg_left, top, egg_right, bottom])
   assert_true(egg.is_closed())
   // C1: the arcs meet with matching tangents
-  for pair in [(bottom, egg_right), (egg_right, top), (top, egg_left), (egg_left, bottom)] {
+  for
+    pair in [
+      (bottom, egg_right),
+      (egg_right, top),
+      (top, egg_left),
+      (egg_left, bottom),
+    ] {
     let (a, b) = pair
     let (_, pa, _) = a.distance_to_with_closest_points(b)
     let ta = a.tangent_at_point(pa)
@@ -653,7 +723,10 @@ test "constrained lines: two curves" {
     content="2",
   )
   inspect(
-    @topology.Edge::make_constrained_lines(OnEdge(c1, Enclosing), OnEdge(c2, Enclosing)).length(),
+    @topology.Edge::make_constrained_lines(
+      OnEdge(c1, Enclosing),
+      OnEdge(c2, Enclosing),
+    ).length(),
     content="1",
   )
   inspect(
@@ -661,10 +734,12 @@ test "constrained lines: two curves" {
     content="0",
   )
   inspect(
-    failure(() => @topology.Edge::make_constrained_lines(
-      OnAxis(@geometry.Axis::x(), Unqualified),
-      OnAxis(@geometry.Axis::y(), Unqualified),
-    )),
+    failure(() => {
+      @topology.Edge::make_constrained_lines(
+        OnAxis(@geometry.Axis::x(), Unqualified),
+        OnAxis(@geometry.Axis::y(), Unqualified),
+      )
+    }),
     content="Unable to find common tangent line(s)",
   )
 }
@@ -708,7 +783,11 @@ test "constrained lines: at an angle to a reference axis" {
     assert_true(ct_end(ln).x.abs() < 1.0e-6)
   }
   inspect(
-    @topology.Edge::make_constrained_lines(OnEdge(c1, Enclosing), y_axis, angle=30.0).length(),
+    @topology.Edge::make_constrained_lines(
+      OnEdge(c1, Enclosing),
+      y_axis,
+      angle=30.0,
+    ).length(),
     content="1",
   )
   inspect(
@@ -748,19 +827,23 @@ test "constrained lines: at an angle to a reference axis" {
     content="0",
   )
   inspect(
-    failure(() => @topology.Edge::make_constrained_lines(
-      ct(c1),
-      OnAxis(@geometry.Axis::z(), Unqualified),
-      angle=1.0,
-    )),
+    failure(() => {
+      @topology.Edge::make_constrained_lines(
+        ct(c1),
+        OnAxis(@geometry.Axis::z(), Unqualified),
+        angle=1.0,
+      )
+    }),
     content="reference Axis can't be perpendicular to Plane.XY",
   )
   inspect(
-    failure(() => @topology.Edge::make_constrained_lines(
-      ct(c1),
-      OnAxis(@geometry.Axis::new(v(1, 2, 3), v(0, 0, -1)), Unqualified),
-      angle=1.0,
-    )),
+    failure(() => {
+      @topology.Edge::make_constrained_lines(
+        ct(c1),
+        OnAxis(@geometry.Axis::new(v(1, 2, 3), v(0, 0, -1)), Unqualified),
+        angle=1.0,
+      )
+    }),
     content="reference Axis can't be perpendicular to Plane.XY",
   )
 }

@@ -22,7 +22,7 @@ pub suberror OcctError {
 }
 
 ///|
-pub impl Show for OcctError with output(self, logger) {
+pub impl Show for OcctError with fn output(self, logger) {
   match self {
     OcctError(msg) => logger.write_string("OcctError: " + msg)
   }
@@ -81,7 +81,7 @@ pub(all) enum ShapeType {
 }
 
 ///|
-fn ShapeType::of_int(i : Int) -> ShapeType {
+fn ShapeType::of_int(i : Int32) -> ShapeType {
   match i {
     0 => Compound
     1 => CompSolid
@@ -95,7 +95,7 @@ fn ShapeType::of_int(i : Int) -> ShapeType {
 }
 
 ///|
-fn ShapeType::to_int(self : ShapeType) -> Int {
+fn ShapeType::to_int(self : ShapeType) -> Int32 {
   match self {
     Compound => 0
     CompSolid => 1
@@ -109,7 +109,7 @@ fn ShapeType::to_int(self : ShapeType) -> Int {
 }
 
 ///|
-pub impl Show for ShapeType with output(self, logger) {
+pub impl Show for ShapeType with fn output(self, logger) {
   logger.write_string(
     match self {
       Compound => "Compound"
@@ -136,16 +136,16 @@ fn raw_type(raw : RawShape) -> ShapeType {
 /// What a shape object holds: the OpenCascade shape (build123d's `wrapped`)
 /// and the attributes build123d keeps beside it. Shared, like a Python
 /// object: two values holding the same `ShapeData` are the same shape.
-pub struct ShapeData {
-  priv mut raw : RawShape
-  priv mut label : String
-  priv mut color : @geometry.Color?
-  priv mut topo_path : Array[Shape]
-  priv mut material : @bd_materials.FinishedMaterial?
+struct ShapeData {
+  mut raw : RawShape
+  mut label : String
+  mut color : @geometry.Color?
+  mut topo_path : Array[Shape]
+  mut material : @bd_materials.FinishedMaterial?
   /// the record of the operation that made the shape (build123d `_history`)
-  priv mut history : ShapeHistory?
+  mut history : ShapeHistory?
   /// a handle to the shape where it stood when recorded (`_history_at`)
-  priv mut history_at : RawShape?
+  mut history_at : RawShape?
 }
 
 ///|
@@ -241,7 +241,7 @@ fn unwrap_compound(raw : RawShape, fully : Bool) -> RawShape {
 
 ///|
 /// build123d's topods_dim: 0..3, or None for mixed compounds.
-fn raw_dim(raw : RawShape) -> Int? {
+fn raw_dim(raw : RawShape) -> Int32? {
   match raw_type(raw) {
     Vertex => Some(0)
     Edge | Wire => Some(1)
@@ -265,9 +265,9 @@ fn raw_dim(raw : RawShape) -> Int? {
 ///|
 /// Anything holding a shape; lets methods take a shape of any type.
 pub(open) trait AnyShape {
-  shape_data(Self) -> ShapeData
+  fn shape_data(Self) -> ShapeData
   /// The type this object is, even when empty (an empty `Solid` is a Solid).
-  class_type(Self) -> ShapeType
+  fn class_type(Self) -> ShapeType
 }
 
 ///|
@@ -275,93 +275,97 @@ pub(open) trait AnyShape {
 /// implemented by each type; the rest have defaults.
 pub(open) trait ShapeLike: AnyShape {
   /// A new object of this type around `data`.
-  from_data(ShapeData) -> Self
+  fn from_data(ShapeData) -> Self
   /// Topological dimension, None when mixed.
-  dim(Self) -> Int?
+  fn dim(Self) -> Int32?
   /// build123d's class `order`, used to type boolean results.
-  order(Self) -> Double
+  fn order(Self) -> Double
   /// The shape's centre, as build123d's `center()` with default arguments.
-  center(Self) -> @geometry.Vector raise
-  volume(Self) -> Double = _
-  is_empty(Self) -> Bool = _
-  shape_type(Self) -> ShapeType = _
-  as_shape(Self) -> Shape = _
-  label(Self) -> String = _
-  set_label(Self, String) -> Unit = _
-  color(Self) -> @geometry.Color? = _
-  set_color(Self, @geometry.Color?) -> Unit = _
-  material(Self) -> @bd_materials.FinishedMaterial? = _
-  set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise = _
-  set_material_name(Self, String) -> Unit raise = _
-  mass(Self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) -> Double raise = _
-  topo_parent(Self) -> Shape? = _
-  topo_owner(Self) -> Shape? = _
-  is_valid(Self) -> Bool = _
-  area(Self) -> Double = _
-  geom_type(Self) -> @enums.GeomType raise = _
-  location(Self) -> @geometry.Location raise = _
-  set_location(Self, @geometry.Location) -> Unit = _
-  position(Self) -> @geometry.Vector raise = _
-  set_position(Self, @geometry.Vector) -> Unit raise = _
-  orientation(Self) -> @geometry.Vector raise = _
-  set_orientation(Self, @geometry.Vector) -> Unit raise = _
-  matrix_of_inertia(Self) -> Array[Array[Double]] raise = _
-  static_moments(Self) -> (Double, Double, Double) raise = _
-  principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise = _
-  radius_of_gyration(Self, @geometry.Axis) -> Double raise = _
-  compute_volume(Self) -> Double raise = _
-  bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise = _
-  clean(Self) -> Self = _
-  fix(Self) -> Self raise = _
-  is_same(Self, &AnyShape) -> Bool = _
-  is_equal(Self, &AnyShape) -> Bool = _
-  hash_code(Self) -> Int64 = _
+  fn center(Self) -> @geometry.Vector raise
+  fn volume(Self) -> Double = _
+  fn is_empty(Self) -> Bool = _
+  fn shape_type(Self) -> ShapeType = _
+  fn as_shape(Self) -> Shape = _
+  fn label(Self) -> String = _
+  fn set_label(Self, String) -> Unit = _
+  fn color(Self) -> @geometry.Color? = _
+  fn set_color(Self, @geometry.Color?) -> Unit = _
+  fn material(Self) -> @bd_materials.FinishedMaterial? = _
+  fn set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise = _
+  fn set_material_name(Self, String) -> Unit raise = _
+  fn mass(
+    Self,
+    mass_unit? : @enums.MeasureUnit,
+    length_unit? : @enums.MeasureUnit,
+  ) -> Double raise = _
+  fn topo_parent(Self) -> Shape? = _
+  fn topo_owner(Self) -> Shape? = _
+  fn is_valid(Self) -> Bool = _
+  fn area(Self) -> Double = _
+  fn geom_type(Self) -> @enums.GeomType raise = _
+  fn location(Self) -> @geometry.Location raise = _
+  fn set_location(Self, @geometry.Location) -> Unit = _
+  fn position(Self) -> @geometry.Vector raise = _
+  fn set_position(Self, @geometry.Vector) -> Unit raise = _
+  fn orientation(Self) -> @geometry.Vector raise = _
+  fn set_orientation(Self, @geometry.Vector) -> Unit raise = _
+  fn matrix_of_inertia(Self) -> Array[Array[Double]] raise = _
+  fn static_moments(Self) -> (Double, Double, Double) raise = _
+  fn principal_properties(Self) -> Array[(@geometry.Vector, Double)] raise = _
+  fn radius_of_gyration(Self, @geometry.Axis) -> Double raise = _
+  fn compute_volume(Self) -> Double raise = _
+  fn bounding_box(Self, optimal? : Bool) -> @geometry.BoundBox raise = _
+  fn clean(Self) -> Self = _
+  fn fix(Self) -> Self raise = _
+  fn is_same(Self, &AnyShape) -> Bool = _
+  fn is_equal(Self, &AnyShape) -> Bool = _
+  fn hash_code(Self) -> Int64 = _
   /// The record of the operation that made the shape (build123d `_history`).
-  history(Self) -> ShapeHistory? = _
-  vertices(Self, select? : @enums.Select) -> ShapeList[Vertex] raise = _
-  vertex(Self) -> Vertex raise = _
-  edges(Self, select? : @enums.Select) -> ShapeList[Edge] raise = _
-  edge(Self) -> Edge raise = _
-  wires(Self, select? : @enums.Select) -> ShapeList[Wire] raise = _
-  wire(Self) -> Wire raise = _
-  faces(Self, select? : @enums.Select) -> ShapeList[Face] raise = _
-  face(Self) -> Face raise = _
-  shells(Self, select? : @enums.Select) -> ShapeList[Shell] raise = _
-  shell(Self) -> Shell raise = _
-  solids(Self, select? : @enums.Select) -> ShapeList[Solid] raise = _
-  solid(Self) -> Solid raise = _
-  compounds(Self) -> ShapeList[Compound] raise = _
-  compound(Self) -> Compound raise = _
-  get_top_level_shapes(Self) -> ShapeList[Shape] raise = _
-  moved(Self, @geometry.Location) -> Self raise = _
-  located(Self, @geometry.Location) -> Self raise = _
-  move_by(Self, @geometry.Location) -> Self = _
-  locate(Self, @geometry.Location) -> Self = _
-  rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise = _
-  translate(Self, @geometry.Vector) -> Self raise = _
-  scale(Self, Double, about? : @geometry.Vector) -> Self raise = _
-  mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise = _
-  distance(Self, &AnyShape) -> Double raise = _
-  distance_to(Self, &AnyShape) -> Double raise = _
-  distance_to_point(Self, @geometry.Vector) -> Double raise = _
-  distance_to_with_closest_points(Self, &AnyShape) -> (
+  fn history(Self) -> ShapeHistory? = _
+  fn vertices(Self, select? : @enums.Select) -> ShapeList[Vertex] raise = _
+  fn vertex(Self) -> Vertex raise = _
+  fn edges(Self, select? : @enums.Select) -> ShapeList[Edge] raise = _
+  fn edge(Self) -> Edge raise = _
+  fn wires(Self, select? : @enums.Select) -> ShapeList[Wire] raise = _
+  fn wire(Self) -> Wire raise = _
+  fn faces(Self, select? : @enums.Select) -> ShapeList[Face] raise = _
+  fn face(Self) -> Face raise = _
+  fn shells(Self, select? : @enums.Select) -> ShapeList[Shell] raise = _
+  fn shell(Self) -> Shell raise = _
+  fn solids(Self, select? : @enums.Select) -> ShapeList[Solid] raise = _
+  fn solid(Self) -> Solid raise = _
+  fn compounds(Self) -> ShapeList[Compound] raise = _
+  fn compound(Self) -> Compound raise = _
+  fn get_top_level_shapes(Self) -> ShapeList[Shape] raise = _
+  fn moved(Self, @geometry.Location) -> Self raise = _
+  fn located(Self, @geometry.Location) -> Self raise = _
+  fn move_by(Self, @geometry.Location) -> Self = _
+  fn locate(Self, @geometry.Location) -> Self = _
+  fn rotate(Self, @geometry.Axis, Double, transform? : Bool) -> Self raise = _
+  fn translate(Self, @geometry.Vector) -> Self raise = _
+  fn scale(Self, Double, about? : @geometry.Vector) -> Self raise = _
+  fn mirror(Self, mirror_plane? : @geometry.Plane) -> Self raise = _
+  fn distance(Self, &AnyShape) -> Double raise = _
+  fn distance_to(Self, &AnyShape) -> Double raise = _
+  fn distance_to_point(Self, @geometry.Vector) -> Double raise = _
+  fn distance_to_with_closest_points(Self, &AnyShape) -> (
     Double,
     @geometry.Vector,
     @geometry.Vector,
   ) raise = _
-  closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise = _
-  fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise = _
-  cut(Self, Array[&AnyShape]) -> Shape raise = _
-  add(Self, Array[&AnyShape]) -> Shape raise = _
-  sub(Self, Array[&AnyShape]) -> Shape raise = _
-  tessellate(Self, Double, angular_tolerance? : Double) -> (
+  fn closest_points(Self, &AnyShape) -> (@geometry.Vector, @geometry.Vector) raise = _
+  fn fuse(Self, Array[&AnyShape], glue? : Bool, tol? : Double) -> Shape raise = _
+  fn cut(Self, Array[&AnyShape]) -> Shape raise = _
+  fn add(Self, Array[&AnyShape]) -> Shape raise = _
+  fn sub(Self, Array[&AnyShape]) -> Shape raise = _
+  fn tessellate(Self, Double, angular_tolerance? : Double) -> (
     Array[@geometry.Vector],
-    Array[(Int, Int, Int)],
+    Array[(Int32, Int32, Int32)],
   ) raise = _
-  edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[
+  fn edge_polylines(Self, Double, angular_tolerance? : Double) -> Array[
     Array[@geometry.Vector],
   ] raise = _
-  tessellate_with_uvs(
+  fn tessellate_with_uvs(
     Self,
     Double,
     angular_tolerance? : Double,
@@ -369,7 +373,7 @@ pub(open) trait ShapeLike: AnyShape {
     atlas_gutter? : Double,
   ) -> (
     Array[@geometry.Vector],
-    Array[(Int, Int, Int)],
+    Array[(Int32, Int32, Int32)],
     Array[@geometry.Vector],
     Array[(Double, Double)],
   ) raise = _
@@ -396,17 +400,17 @@ fn any_is_empty(s : &AnyShape) -> Bool {
 }
 
 ///|
-impl ShapeLike with volume(_self) {
+impl ShapeLike with fn volume(_self) {
   0.0
 }
 
 ///|
-impl ShapeLike with is_empty(self) {
+impl ShapeLike with fn is_empty(self) {
   raw_is_empty(raw_of(self))
 }
 
 ///|
-impl ShapeLike with shape_type(self) {
+impl ShapeLike with fn shape_type(self) {
   if self.is_empty() {
     AnyShape::class_type(self)
   } else {
@@ -415,32 +419,32 @@ impl ShapeLike with shape_type(self) {
 }
 
 ///|
-impl ShapeLike with as_shape(self) {
+impl ShapeLike with fn as_shape(self) {
   Shape::of_data(AnyShape::class_type(self), data_of(self))
 }
 
 ///|
-impl ShapeLike with label(self) {
+impl ShapeLike with fn label(self) {
   data_of(self).label
 }
 
 ///|
-impl ShapeLike with set_label(self, label) {
+impl ShapeLike with fn set_label(self, label) {
   data_of(self).label = label
 }
 
 ///|
-impl ShapeLike with color(self) {
+impl ShapeLike with fn color(self) {
   data_of(self).color
 }
 
 ///|
-impl ShapeLike with set_color(self, color) {
+impl ShapeLike with fn set_color(self, color) {
   data_of(self).color = color
 }
 
 ///|
-impl ShapeLike with topo_parent(self) {
+impl ShapeLike with fn topo_parent(self) {
   let path = data_of(self).topo_path
   if path.length() > 0 {
     Some(path[0])
@@ -450,7 +454,7 @@ impl ShapeLike with topo_parent(self) {
 }
 
 ///|
-impl ShapeLike with topo_owner(self) {
+impl ShapeLike with fn topo_owner(self) {
   data_of(self).topo_path.last()
 }
 
@@ -464,7 +468,7 @@ fn[S : ShapeLike] needs_geometry(self : S, asked_for : String) -> Unit raise {
 }
 
 ///|
-impl ShapeLike with is_valid(self) {
+impl ShapeLike with fn is_valid(self) {
   if self.is_empty() {
     true
   } else {
@@ -483,7 +487,7 @@ priv struct GProps {
 
 ///|
 /// kind: 0 linear, 1 surface, 2 volume.
-fn gprops(raw : RawShape, kind : Int) -> GProps raise OcctError {
+fn gprops(raw : RawShape, kind : Int32) -> GProps raise OcctError {
   let out = FixedArray::make(16, 0.0)
   if !raw_gprops(raw, kind, out) {
     raise OcctError(last_error())
@@ -502,7 +506,7 @@ fn gprops(raw : RawShape, kind : Int) -> GProps raise OcctError {
 
 ///|
 /// build123d's shape_properties_LUT: which properties measure a shape type.
-fn properties_kind(t : ShapeType) -> Int? {
+fn properties_kind(t : ShapeType) -> Int32? {
   match t {
     Vertex => None
     Edge | Wire => Some(0)
@@ -512,15 +516,15 @@ fn properties_kind(t : ShapeType) -> Int? {
 }
 
 ///|
-impl ShapeLike with area(self) {
+impl ShapeLike with fn area(self) {
   if self.is_empty() {
     return 0.0
   }
-  (try gprops(raw_of(self), 1) catch { _ => return 0.0 }).mass
+  (gprops(raw_of(self), 1) catch { _ => return 0.0 }).mass
 }
 
 ///|
-impl ShapeLike with geom_type(self) {
+impl ShapeLike with fn geom_type(self) {
   if self.is_empty() {
     raise value_error("Cannot determine geometry type of an empty shape")
   }
@@ -570,26 +574,26 @@ fn loc_parts(loc : @geometry.Location) -> FixedArray[Double] {
 }
 
 ///|
-impl ShapeLike with location(self) {
+impl ShapeLike with fn location(self) {
   needs_geometry(self, "location")
   location_of_raw(raw_of(self))
 }
 
 ///|
-impl ShapeLike with set_location(self, value) {
+impl ShapeLike with fn set_location(self, value) {
   if !self.is_empty() {
     raw_set_location(raw_of(self), loc_parts(value))
   }
 }
 
 ///|
-impl ShapeLike with position(self) {
+impl ShapeLike with fn position(self) {
   needs_geometry(self, "position")
   self.location().position()
 }
 
 ///|
-impl ShapeLike with set_position(self, value) {
+impl ShapeLike with fn set_position(self, value) {
   if self.is_empty() {
     return
   }
@@ -597,13 +601,13 @@ impl ShapeLike with set_position(self, value) {
 }
 
 ///|
-impl ShapeLike with orientation(self) {
+impl ShapeLike with fn orientation(self) {
   needs_geometry(self, "orientation")
   self.location().orientation()
 }
 
 ///|
-impl ShapeLike with set_orientation(self, rotations) {
+impl ShapeLike with fn set_orientation(self, rotations) {
   if self.is_empty() {
     return
   }
@@ -611,7 +615,7 @@ impl ShapeLike with set_orientation(self, rotations) {
 }
 
 ///|
-impl ShapeLike with matrix_of_inertia(self) {
+impl ShapeLike with fn matrix_of_inertia(self) {
   if self.is_empty() {
     return [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
   }
@@ -619,7 +623,7 @@ impl ShapeLike with matrix_of_inertia(self) {
 }
 
 ///|
-impl ShapeLike with static_moments(self) {
+impl ShapeLike with fn static_moments(self) {
   if self.is_empty() {
     return (0.0, 0.0, 0.0)
   }
@@ -627,7 +631,7 @@ impl ShapeLike with static_moments(self) {
 }
 
 ///|
-impl ShapeLike with principal_properties(self) {
+impl ShapeLike with fn principal_properties(self) {
   needs_geometry(self, "principal axes")
   let out = FixedArray::make(12, 0.0)
   if !raw_principal(raw_of(self), 2, out) {
@@ -641,7 +645,7 @@ impl ShapeLike with principal_properties(self) {
 }
 
 ///|
-impl ShapeLike with radius_of_gyration(self, axis) {
+impl ShapeLike with fn radius_of_gyration(self, axis) {
   needs_geometry(self, "radius of gyration")
   let p = axis.position
   let d = axis.direction
@@ -655,7 +659,7 @@ impl ShapeLike with radius_of_gyration(self, axis) {
 }
 
 ///|
-impl ShapeLike with compute_volume(self) {
+impl ShapeLike with fn compute_volume(self) {
   if self.is_empty() || self.shape_type() == Vertex {
     return 0.0
   }
@@ -666,7 +670,7 @@ impl ShapeLike with compute_volume(self) {
 }
 
 ///|
-impl ShapeLike with bounding_box(self, optimal? = true) {
+impl ShapeLike with fn bounding_box(self, optimal~ = true) {
   if self.is_empty() {
     return @geometry.BoundBox::empty()
   }
@@ -690,7 +694,7 @@ impl ShapeLike with bounding_box(self, optimal? = true) {
 /// Merge faces and edges that lie on the same surface or curve, in place
 /// (ShapeUpgrade_UnifySameDomain). Kept as is if OpenCascade fails, as
 /// build123d does (which also warns).
-impl ShapeLike with clean(self) {
+impl ShapeLike with fn clean(self) {
   if self.is_empty() {
     return self
   }
@@ -711,7 +715,7 @@ impl ShapeLike with clean(self) {
 }
 
 ///|
-impl ShapeLike with fix(self) {
+impl ShapeLike with fn fix(self) {
   if self.is_empty() || self.is_valid() {
     return self
   }
@@ -719,7 +723,7 @@ impl ShapeLike with fix(self) {
 }
 
 ///|
-impl ShapeLike with is_same(self, other) {
+impl ShapeLike with fn is_same(self, other) {
   if self.is_empty() || any_is_empty(other) {
     return false
   }
@@ -727,7 +731,7 @@ impl ShapeLike with is_same(self, other) {
 }
 
 ///|
-impl ShapeLike with is_equal(self, other) {
+impl ShapeLike with fn is_equal(self, other) {
   if self.is_empty() || any_is_empty(other) {
     return false
   }
@@ -735,7 +739,7 @@ impl ShapeLike with is_equal(self, other) {
 }
 
 ///|
-impl ShapeLike with hash_code(self) {
+impl ShapeLike with fn hash_code(self) {
   if self.is_empty() {
     AnyShape::class_type(self).to_int().to_int64()
   } else {
@@ -786,22 +790,22 @@ fn[T] single_of(list : ShapeList[T], name : String) -> T raise {
 }
 
 ///|
-impl ShapeLike with history(self) {
+impl ShapeLike with fn history(self) {
   data_of(self).history
 }
 
 ///|
-impl ShapeLike with vertices(self, select? = All) {
+impl ShapeLike with fn vertices(self, select~ = All) {
   select_recorded(data_of(self), shape_list_of(self, Vertex), select)
 }
 
 ///|
-impl ShapeLike with vertex(self) {
+impl ShapeLike with fn vertex(self) {
   single_of(self.vertices(), "vertex")
 }
 
 ///|
-impl ShapeLike with edges(self, select? = All) {
+impl ShapeLike with fn edges(self, select~ = All) {
   let all : ShapeList[Edge] = shape_list_of(self, Edge)
   select_recorded(
     data_of(self),
@@ -811,63 +815,63 @@ impl ShapeLike with edges(self, select? = All) {
 }
 
 ///|
-impl ShapeLike with edge(self) {
+impl ShapeLike with fn edge(self) {
   single_of(self.edges(), "edge")
 }
 
 ///|
-impl ShapeLike with wires(self, select? = All) {
+impl ShapeLike with fn wires(self, select~ = All) {
   // a wire is no kind a record tracks: every one is last and new
   select_recorded(data_of(self), shape_list_of(self, Wire), select)
 }
 
 ///|
-impl ShapeLike with wire(self) {
+impl ShapeLike with fn wire(self) {
   single_of(self.wires(), "wire")
 }
 
 ///|
-impl ShapeLike with faces(self, select? = All) {
+impl ShapeLike with fn faces(self, select~ = All) {
   select_recorded(data_of(self), shape_list_of(self, Face), select)
 }
 
 ///|
-impl ShapeLike with face(self) {
+impl ShapeLike with fn face(self) {
   single_of(self.faces(), "face")
 }
 
 ///|
-impl ShapeLike with shells(self, select? = All) {
+impl ShapeLike with fn shells(self, select~ = All) {
   select_recorded(data_of(self), shape_list_of(self, Shell), select)
 }
 
 ///|
-impl ShapeLike with shell(self) {
+impl ShapeLike with fn shell(self) {
   single_of(self.shells(), "shell")
 }
 
 ///|
-impl ShapeLike with solids(self, select? = All) {
+impl ShapeLike with fn solids(self, select~ = All) {
   select_recorded(data_of(self), shape_list_of(self, Solid), select)
 }
 
 ///|
-impl ShapeLike with solid(self) {
+impl ShapeLike with fn solid(self) {
   single_of(self.solids(), "solid")
 }
 
 ///|
-impl ShapeLike with compounds(_self) {
+impl ShapeLike with fn compounds(_self) {
   ShapeList::new([])
 }
 
 ///|
-impl ShapeLike with compound(self) {
+impl ShapeLike with fn compound(self) {
   single_of(self.compounds(), "compound")
 }
 
 ///|
-impl ShapeLike with get_top_level_shapes(self) {
+impl ShapeLike with fn get_top_level_shapes(self) {
   if self.is_empty() {
     return ShapeList::new([])
   }
@@ -880,7 +884,7 @@ fn[S : ShapeLike] placed(self : S, raw : RawShape) -> S {
 }
 
 ///|
-impl ShapeLike with moved(self, loc) {
+impl ShapeLike with fn moved(self, loc) {
   if self.is_empty() {
     return placed(self, empty_compound_raw())
   }
@@ -888,7 +892,7 @@ impl ShapeLike with moved(self, loc) {
 }
 
 ///|
-impl ShapeLike with located(self, loc) {
+impl ShapeLike with fn located(self, loc) {
   if self.is_empty() {
     return placed(self, empty_compound_raw())
   }
@@ -902,7 +906,7 @@ fn[S : ShapeLike] relocated(self : S, raw : RawShape) -> S {
 }
 
 ///|
-impl ShapeLike with move_by(self, loc) {
+impl ShapeLike with fn move_by(self, loc) {
   if !self.is_empty() {
     raw_move(raw_of(self), loc_parts(loc))
   }
@@ -910,7 +914,7 @@ impl ShapeLike with move_by(self, loc) {
 }
 
 ///|
-impl ShapeLike with locate(self, loc) {
+impl ShapeLike with fn locate(self, loc) {
   if !self.is_empty() {
     raw_set_location(raw_of(self), loc_parts(loc))
   }
@@ -930,7 +934,7 @@ fn[S : ShapeLike] apply_transform(self : S, raw : RawShape) -> S raise {
 }
 
 ///|
-impl ShapeLike with rotate(self, axis, angle, transform? = false) {
+impl ShapeLike with fn rotate(self, axis, angle, transform~ = false) {
   if self.is_empty() {
     return self
   }
@@ -943,7 +947,7 @@ impl ShapeLike with rotate(self, axis, angle, transform? = false) {
 }
 
 ///|
-impl ShapeLike with translate(self, vector) {
+impl ShapeLike with fn translate(self, vector) {
   if self.is_empty() {
     return self
   }
@@ -951,7 +955,7 @@ impl ShapeLike with translate(self, vector) {
 }
 
 ///|
-impl ShapeLike with scale(self, factor, about?) {
+impl ShapeLike with fn scale(self, factor, about?) {
   if self.is_empty() {
     return self
   }
@@ -963,7 +967,7 @@ impl ShapeLike with scale(self, factor, about?) {
 }
 
 ///|
-impl ShapeLike with mirror(self, mirror_plane?) {
+impl ShapeLike with fn mirror(self, mirror_plane?) {
   let plane = match mirror_plane {
     Some(p) => p
     None => @geometry.Plane::xy()
@@ -975,7 +979,10 @@ impl ShapeLike with mirror(self, mirror_plane?) {
   let z = plane.z_dir
   apply_transform(
     self,
-    raw_mirror(raw_of(self), FixedArray::from_array([o.x, o.y, o.z, z.x, z.y, z.z])),
+    raw_mirror(
+      raw_of(self),
+      FixedArray::from_array([o.x, o.y, o.z, z.x, z.y, z.z]),
+    ),
   )
 }
 
@@ -996,7 +1003,7 @@ fn distance_raw(
 }
 
 ///|
-impl ShapeLike with distance(self, other) {
+impl ShapeLike with fn distance(self, other) {
   if self.is_empty() || any_is_empty(other) {
     raise value_error("Cannot calculate distance to or from an empty shape")
   }
@@ -1004,12 +1011,12 @@ impl ShapeLike with distance(self, other) {
 }
 
 ///|
-impl ShapeLike with distance_to(self, other) {
+impl ShapeLike with fn distance_to(self, other) {
   self.distance_to_with_closest_points(other).0
 }
 
 ///|
-impl ShapeLike with distance_to_point(self, point) {
+impl ShapeLike with fn distance_to_point(self, point) {
   if self.is_empty() {
     raise value_error("Cannot calculate distance to or from an empty shape")
   }
@@ -1018,7 +1025,7 @@ impl ShapeLike with distance_to_point(self, point) {
 }
 
 ///|
-impl ShapeLike with distance_to_with_closest_points(self, other) {
+impl ShapeLike with fn distance_to_with_closest_points(self, other) {
   if self.is_empty() || any_is_empty(other) {
     raise value_error("Cannot calculate distance to or from an empty shape")
   }
@@ -1026,7 +1033,7 @@ impl ShapeLike with distance_to_with_closest_points(self, other) {
 }
 
 ///|
-impl ShapeLike with closest_points(self, other) {
+impl ShapeLike with fn closest_points(self, other) {
   let (_, a, b) = self.distance_to_with_closest_points(other)
   (a, b)
 }
@@ -1084,7 +1091,7 @@ fn bool_op(
   base : &AnyShape,
   args : Array[&AnyShape],
   tools : Array[&AnyShape],
-  op : Int,
+  op : Int32,
   fuzzy~ : Double = 0.0,
   glue~ : Bool = false,
 ) -> Shape raise {
@@ -1110,12 +1117,24 @@ fn bool_op(
         return zero()
       }
       if tool.is_empty() {
-        topo_result = Some(if arg.length() == 1 { arg[0] } else { raw_compound(arg) })
+        topo_result = Some(
+          if arg.length() == 1 {
+            arg[0]
+          } else {
+            raw_compound(arg)
+          },
+        )
       }
     }
     0 =>
       if tool.is_empty() {
-        topo_result = Some(if arg.length() == 1 { arg[0] } else { raw_compound(arg) })
+        topo_result = Some(
+          if arg.length() == 1 {
+            arg[0]
+          } else {
+            raw_compound(arg)
+          },
+        )
       } else if arg.is_empty() {
         topo_result = Some(
           if tool.length() == 1 {
@@ -1160,10 +1179,9 @@ fn bool_op(
   }
   let base_data = base.shape_data()
   if raw_shape_type(result) == 0 && highest != Compound {
-    let pieces = top_level_raw(result).map(r => Shape::of_data(
-      highest,
-      base_data.with_raw(r),
-    ))
+    let pieces = top_level_raw(result).map(r => {
+      Shape::of_data(highest, base_data.with_raw(r))
+    })
     for piece in pieces {
       piece.shape_data().made_by(Some(history))
     }
@@ -1179,7 +1197,7 @@ fn bool_op(
 }
 
 ///|
-fn order_dim(t : ShapeType) -> Int {
+fn order_dim(t : ShapeType) -> Int32 {
   match t {
     Vertex => 0
     Edge | Wire => 1
@@ -1205,9 +1223,9 @@ fn copy_attributes(source : ShapeData, target : ShapeData) -> Unit {
 ///|
 /// build123d's Shape.make_composite: a Compound of `shapes`. (build123d
 /// makes Curve, Sketch or Part by dimension; those are Compounds here.)
-fn make_composite(shapes : Array[Shape], _dimension : Int?) -> Shape {
+fn make_composite(shapes : Array[Shape], _dimension : Int32?) -> Shape {
   let raw = raw_compound(shapes.map(s => s.shape_data().raw))
-  let composite = Shape::Compound({ data: ShapeData::new(raw) })
+  let composite = Shape::Compound({ data: ShapeData::new(raw), })
   // pieces of one operation share its record; wrapping them keeps it
   let records : Array[ShapeHistory] = []
   for s in shapes {
@@ -1223,19 +1241,19 @@ fn make_composite(shapes : Array[Shape], _dimension : Int?) -> Shape {
 }
 
 ///|
-impl ShapeLike with fuse(self, others, glue? = false, tol? = 0.0) {
+impl ShapeLike with fn fuse(self, others, glue~ = false, tol~ = 0.0) {
   bool_op(self, [self], others, 0, fuzzy=tol, glue~)
 }
 
 ///|
-impl ShapeLike with cut(self, others) {
+impl ShapeLike with fn cut(self, others) {
   bool_op(self, [self], others, 1)
 }
 
 ///|
 /// build123d's `__add__` (the `+` of algebra mode): fuse with shapes of the
 /// same dimension.
-impl ShapeLike with add(self, others) {
+impl ShapeLike with fn add(self, others) {
   let summands = operands(others)
   if summands.is_empty() {
     return self.as_shape()
@@ -1251,7 +1269,9 @@ impl ShapeLike with add(self, others) {
   if !summands.iter().all(s => raw_dim(s) == addend_dim) {
     raise value_error("Only shapes with the same dimension can be added")
   }
-  let summand_shapes : Array[&AnyShape] = summands.map(r => Shape::cast_raw(r) as &AnyShape)
+  let summand_shapes : Array[&AnyShape] = summands.map(r => {
+    Shape::cast_raw(r) as &AnyShape
+  })
   if self.is_empty() {
     if summand_shapes.length() == 1 {
       Shape::cast_raw(summands[0])
@@ -1267,7 +1287,7 @@ impl ShapeLike with add(self, others) {
 ///|
 /// build123d's `__sub__` (the `-` of algebra mode): cut away shapes of the
 /// same or a higher dimension.
-impl ShapeLike with sub(self, others) {
+impl ShapeLike with fn sub(self, others) {
   let subtrahends = operands(others)
   if subtrahends.is_empty() {
     return self.as_shape()
@@ -1280,7 +1300,13 @@ impl ShapeLike with sub(self, others) {
   guard minuend_dim is Some(md) && dims.iter().all(d => d is Some(_)) else {
     raise value_error("Dimensions of objects to subtract from are inconsistent")
   }
-  let lowest = dims.fold(init=3, (m, d) => if d.unwrap() < m { d.unwrap() } else { m })
+  let lowest = dims.fold(init=3, (m, d) => {
+    if d.unwrap() < m {
+      d.unwrap()
+    } else {
+      m
+    }
+  })
   if lowest < md {
     raise value_error(
       "Only shapes with equal or greater dimension can be subtracted: not \{AnyShape::class_type(self)} (\{md}D) and (\{lowest}D)",
@@ -1294,7 +1320,7 @@ impl ShapeLike with sub(self, others) {
 
 ///|
 /// The shim's result buffer after a call that filled `length` values.
-fn take_buffer(length : Int) -> FixedArray[Double] raise OcctError {
+fn take_buffer(length : Int32) -> FixedArray[Double] raise OcctError {
   if length < 0 {
     raise OcctError(last_error())
   }
@@ -1308,31 +1334,33 @@ fn take_buffer(length : Int) -> FixedArray[Double] raise OcctError {
 /// triangles as vertex indices, wound outwards. `tolerance` is the largest
 /// distance from the surface, `angular_tolerance` the largest angle (in
 /// radians) between neighbouring triangles.
-impl ShapeLike with tessellate(self, tolerance, angular_tolerance? = 0.1) {
+impl ShapeLike with fn tessellate(self, tolerance, angular_tolerance~ = 0.1) {
   if self.is_empty() {
     raise value_error("Cannot tessellate an empty shape")
   }
-  let buf = take_buffer(raw_tessellate(raw_of(self), tolerance, angular_tolerance))
+  let buf = take_buffer(
+    raw_tessellate(raw_of(self), tolerance, angular_tolerance),
+  )
   let nv = buf[0].to_int()
   let nt = buf[1].to_int()
-  let vertices = Array::makei(nv, i => @geometry.Vector::new(
-    buf[2 + 3 * i],
-    buf[3 + 3 * i],
-    buf[4 + 3 * i],
-  ))
+  let vertices = Array::makei(nv, i => {
+    @geometry.Vector::new(buf[2 + 3 * i], buf[3 + 3 * i], buf[4 + 3 * i])
+  })
   let base = 2 + 3 * nv
-  let triangles = Array::makei(nt, i => (
-    buf[base + 3 * i].to_int(),
-    buf[base + 3 * i + 1].to_int(),
-    buf[base + 3 * i + 2].to_int(),
-  ))
+  let triangles = Array::makei(nt, i => {
+    (
+      buf[base + 3 * i].to_int(),
+      buf[base + 3 * i + 1].to_int(),
+      buf[base + 3 * i + 2].to_int(),
+    )
+  })
   (vertices, triangles)
 }
 
 ///|
 /// Each edge as a polyline, within the same tolerances as `tessellate`
 /// (not in build123d; for drawing outlines).
-impl ShapeLike with edge_polylines(self, tolerance, angular_tolerance? = 0.1) {
+impl ShapeLike with fn edge_polylines(self, tolerance, angular_tolerance~ = 0.1) {
   if self.is_empty() {
     return []
   }
@@ -1344,11 +1372,13 @@ impl ShapeLike with edge_polylines(self, tolerance, angular_tolerance? = 0.1) {
   for _ in 0..<buf[0].to_int() {
     let n = buf[p].to_int()
     out.push(
-      Array::makei(n, i => @geometry.Vector::new(
-        buf[p + 1 + 3 * i],
-        buf[p + 2 + 3 * i],
-        buf[p + 3 + 3 * i],
-      )),
+      Array::makei(n, i => {
+        @geometry.Vector::new(
+          buf[p + 1 + 3 * i],
+          buf[p + 2 + 3 * i],
+          buf[p + 3 + 3 * i],
+        )
+      }),
     )
     p += 1 + 3 * n
   }

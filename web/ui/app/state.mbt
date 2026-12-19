@@ -28,7 +28,11 @@ let swatches : Array[String] = [
 
 ///|
 /// The export formats: the worker's kind, a label and the file's extension.
-let formats : Array[(String, String)] = [("STEP", ".step"), ("STL", ".stl"), ("glTF", ".glb")]
+let formats : Array[(String, String)] = [
+  ("STEP", ".step"),
+  ("STL", ".stl"),
+  ("glTF", ".glb"),
+]
 
 ///|
 /// The page's state.
@@ -40,10 +44,10 @@ struct State {
   ready : Bool
   /// the build running in the worker: its id, what it builds, and whether
   /// it is a draft (coarse, while a slider is held)
-  building : (Int, @logic.Snapshot, Bool)?
+  building : (Int32, @logic.Snapshot, Bool)?
   /// newer parameters wait for it
   queued : Bool
-  next_id : Int
+  next_id : Int32
   status : Status
   /// the part on screen: what it was built from, and its measures
   shown : (@logic.Snapshot, Array[Double])?
@@ -58,9 +62,9 @@ struct State {
   xray : Bool
   dimensions : Bool
   /// how much of the part's length the section keeps, 0..100
-  section : Int
+  section : Int32
   /// which swatch colours the part
-  colour : Int
+  colour : Int32
   /// the standard view the camera shows, or "Custom"
   view : String
   view_menu : Bool
@@ -76,35 +80,35 @@ struct State {
 /// What can happen.
 enum Msg {
   /// the user picked a model
-  Select(Int)
+  Select(Int32)
   /// a slider moves (not yet a step of undo)
-  Drag(Int, String)
+  Drag(Int32, String)
   /// the slider was let go: the drag becomes one step
   Release
   /// a parameter is set: a choice, a number box
-  Set(Int, Double)
+  Set(Int32, Double)
   /// a dimension label of the model with this id was edited
-  EditDimension(String, Int, Double)
+  EditDimension(String, Int32, Double)
   /// a number box was typed in
-  Typed(Int, String)
+  Typed(Int32, String)
   Undo
   Redo
   Reset
   HashChanged
   WorkerReady
-  Built(Int, Double, @browser.Mesh)
-  BuildFailed(Int, Double, String)
+  Built(Int32, Double, @browser.Mesh)
+  BuildFailed(Int32, Double, String)
   Exported(String, @browser.FileBytes)
   ExportFailed(String)
   WorkerBroken(String)
-  Export(Int)
+  Export(Int32)
   Sources(String)
   ViewerReady(@viewer.Viewer)
   ViewerBroken(String)
   ViewChanged(String)
   Flip(Toggle)
   Section(String)
-  Colour(Int)
+  Colour(Int32)
   Look(String)
   Fit
   ViewMenu(Bool)
@@ -122,11 +126,11 @@ enum Msg {
   /// what is typed in the palette changed
   PaletteQuery(String)
   /// pick the next (1) or previous (-1) command
-  PaletteMove(Int)
+  PaletteMove(Int32)
   /// run the palette's command at this place in its list
-  PaletteRun(Int)
+  PaletteRun(Int32)
   /// go to parameter i's number box
-  FocusParam(Int)
+  FocusParam(Int32)
 }
 
 ///|
@@ -141,10 +145,10 @@ fn State::values(self : State) -> Array[Double] {
 
 ///|
 /// The state for a page opened at `hash`.
-fn State::new(hash : String, panel? : Double = @logic.panel_default) -> State {
+fn State::new(hash : String, panel~ : Double = @logic.panel_default) -> State {
   let (model, values) = @logic.parse_hash(hash)
   {
-    edits: @logic.Edits::new({ model, values }),
+    edits: @logic.Edits::new({ model, values, }),
     ready: false,
     building: None,
     draft_shown: false,

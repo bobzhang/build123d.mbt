@@ -5,7 +5,7 @@
 /// letter matched before, count more; letters skipped between matches
 /// count a little against, so "stl" finds "Download STL" before
 /// "Set length".
-pub fn fuzzy_score(query : String, text : String) -> Int? {
+pub fn fuzzy_score(query : String, text : String) -> Int32? {
   let q = query.to_lower().to_array().filter(c => c != ' ')
   let t = text.to_lower().to_array()
   let raw = text.to_array()
@@ -57,7 +57,7 @@ pub fn fuzzy_score(query : String, text : String) -> Int? {
 ///|
 /// Whether the query's letters from `k` on appear in order in the text
 /// from `i` on.
-fn fits(q : Array[Char], k : Int, t : Array[Char], i : Int) -> Bool {
+fn fits(q : Array[Char], k : Int32, t : Array[Char], i : Int32) -> Bool {
   let mut k = k
   for j in i..<t.length() {
     if k < q.length() && t[j] == q[k] {
@@ -70,7 +70,7 @@ fn fits(q : Array[Char], k : Int, t : Array[Char], i : Int) -> Bool {
 ///|
 /// Whether letter `i` of `s` starts a word: the first letter, one after a
 /// space or punctuation, or a capital after a small letter.
-fn word_start(s : Array[Char], i : Int) -> Bool {
+fn word_start(s : Array[Char], i : Int32) -> Bool {
   if i == 0 {
     return true
   }
@@ -88,9 +88,9 @@ fn word_start(s : Array[Char], i : Int) -> Bool {
 pub fn rank(
   query : String,
   texts : Array[String],
-  also? : Array[String] = [],
-) -> Array[Int] {
-  let scored : Array[(Int, Int)] = []
+  also~ : Array[String] = [],
+) -> Array[Int32] {
+  let scored : Array[(Int32, Int32)] = []
   for i, text in texts {
     let score = match fuzzy_score(query, text) {
       Some(score) => Some(score)

@@ -33,7 +33,7 @@
 /// of the last operation), and the locations new objects go to.
 priv struct Core {
   /// 3 for BuildPart, 2 for BuildSketch, 1 for BuildLine
-  dim : Int
+  dim : Int32
   mut obj : @topology.Compound
   mut locations : Array[@geometry.Location]
   /// the material assigned to the builder's output (materials.mbt)
@@ -41,9 +41,9 @@ priv struct Core {
 }
 
 ///|
-fn Core::new(dim : Int, locations : Array[@geometry.Location]) -> Core {
+fn Core::new(dim : Int32, locations : Array[@geometry.Location]) -> Core {
   let empty = @topology.Compound::empty()
-  { dim, obj: empty, locations, material: None }
+  { dim, obj: empty, locations, material: None, }
 }
 
 ///|
@@ -78,7 +78,10 @@ fn Core::combine(
     // nested (build123d `get_type`); faces of solids are not pending
     let loose = match o {
       Compound(c) =>
-        c.get_type(Edge) + c.get_type(Wire) + c.get_type(Face) + c.get_type(Shell)
+        c.get_type(Edge) +
+        c.get_type(Wire) +
+        c.get_type(Face) +
+        c.get_type(Shell)
       _ => [o]
     }
     for l in loose {
@@ -112,7 +115,7 @@ fn Core::combine(
           history = Some(record.merge(cleaned.history()))
           cleaned
         } else {
-          let fused = mine[0].fuse(others[1:].to_array())
+          let fused = mine[0].fuse(others[1:].to_owned())
           history = fused.history()
           fused
         }
@@ -133,7 +136,9 @@ fn Core::combine(
         if !held {
           raise @geometry.ValueError("Nothing to intersect with")
         }
-        let common = self.obj.as_shape().common([@topology.Compound::new(others)])
+        let common = self.obj
+          .as_shape()
+          .common([@topology.Compound::new(others)])
         history = common.history()
         common
       }
@@ -157,12 +162,27 @@ fn Core::combine(
   }
   ignore(
     record.with_inputs(
-      if before.is_empty() { [] } else { [before] },
+      if before.is_empty() {
+        []
+      } else {
+        [before]
+      },
       anys(brought_in),
     ),
   )
   @topology.made_by(self.obj, Some(record))
-  (if self.dim == 3 { faces } else { [] }, if self.dim >= 2 { edges } else { [] })
+  (
+    if self.dim == 3 {
+      faces
+    } else {
+      []
+    },
+    if self.dim >= 2 {
+      edges
+    } else {
+      []
+    },
+  )
 }
 
 ///|
@@ -234,23 +254,31 @@ fn verts(
 }
 
 ///|
-fn edges(s : @topology.Shape, select : @enums.Select) -> Array[@topology.Edge] raise {
+fn edges(
+  s : @topology.Shape,
+  select : @enums.Select,
+) -> Array[@topology.Edge] raise {
   s.edges(select~).to_array()
 }
 
 ///|
 /// The wires: all of them, or the selected edges joined up (build123d's
 /// builder `wires`).
-fn wires(s : @topology.Shape, select : @enums.Select) -> Array[@topology.Wire] raise {
+fn wires(
+  s : @topology.Shape,
+  select : @enums.Select,
+) -> Array[@topology.Wire] raise {
   match select {
     All => s.wires().to_array()
-    _ =>
-      @topology.Wire::combine(anys(s.edges(select~).to_array())).to_array()
+    _ => @topology.Wire::combine(anys(s.edges(select~).to_array())).to_array()
   }
 }
 
 ///|
-fn faces(s : @topology.Shape, select : @enums.Select) -> Array[@topology.Face] raise {
+fn faces(
+  s : @topology.Shape,
+  select : @enums.Select,
+) -> Array[@topology.Face] raise {
   s.faces(select~).to_array()
 }
 
@@ -263,7 +291,9 @@ fn solids(
 }
 
 ///|
-fn planes_locations(planes : Array[@geometry.Plane]) -> Array[@geometry.Location] {
+fn planes_locations(
+  planes : Array[@geometry.Plane],
+) -> Array[@geometry.Location] {
   planes.map(p => @geometry.Location::from_plane(p))
 }
 
@@ -272,12 +302,12 @@ fn planes_locations(planes : Array[@geometry.Plane]) -> Array[@geometry.Location
 
 ///|
 /// Builds a Part (build123d `BuildPart`).
-pub struct BuildPart {
-  priv core : Core
-  priv pending_faces : Array[@topology.Face]
-  priv pending_edges : Array[@topology.Edge]
+struct BuildPart {
+  core : Core
+  pending_faces : Array[@topology.Face]
+  pending_edges : Array[@topology.Edge]
   /// placed sheets from `sheet` (build_sheet.mbt), waiting for thicken_sheet
-  priv pending_sheets : Array[(@topology.Shell, SheetMetalParameters)]
+  pending_sheets : Array[(@topology.Shell, SheetMetalParameters)]
 }
 
 ///|
@@ -285,7 +315,7 @@ pub struct BuildPart {
 /// default.
 pub fn BuildPart::BuildPart(
   body : (BuildPart) -> Unit raise,
-  workplanes? : Array[@geometry.Plane] = [@geometry.Plane::xy()],
+  workplanes~ : Array[@geometry.Plane] = [@geometry.Plane::xy()],
 ) -> BuildPart raise {
   let b = {
     core: Core::new(3, planes_locations(workplanes)),
@@ -301,7 +331,7 @@ pub fn BuildPart::BuildPart(
 ///|
 /// The part built.
 pub fn BuildPart::part(self : BuildPart) -> Part {
-  { base: self.core.obj }
+  { base: self.core.obj, }
 }
 
 ///|
@@ -332,14 +362,17 @@ fn BuildPart::take(
 pub fn BuildPart::add(
   self : BuildPart,
   obj : &@topology.AnyShape,
-  mode? : @enums.Mode = Add,
+  mode~ : @enums.Mode = Add,
 ) -> Unit raise {
   self.take(self.core.place(obj), mode)
 }
 
 ///|
 /// Cut `obj`, at each current location, from the part.
-pub fn BuildPart::sub(self : BuildPart, obj : &@topology.AnyShape) -> Unit raise {
+pub fn BuildPart::sub(
+  self : BuildPart,
+  obj : &@topology.AnyShape,
+) -> Unit raise {
   self.add(obj, mode=Subtract)
 }
 
@@ -371,7 +404,7 @@ pub fn BuildPart::sketch(
   self : BuildPart,
   body : (BuildSketch) -> Unit raise,
   on? : Array[@geometry.Plane],
-  mode? : @enums.Mode = Add,
+  mode~ : @enums.Mode = Add,
 ) -> Sketch raise {
   let s = BuildSketch::BuildSketch(body)
   let locations = match on {
@@ -383,7 +416,7 @@ pub fn BuildPart::sketch(
     placed.append(faces(s.core.obj.as_shape().moved(loc), All))
   }
   self.take(placed.map(f => @topology.Shape::Face(f)), mode)
-  { base: @topology.Compound::new(anys(placed)) }
+  { base: @topology.Compound::new(anys(placed)), }
 }
 
 ///|
@@ -392,7 +425,7 @@ pub fn BuildPart::sketch(
 pub fn BuildPart::line(
   self : BuildPart,
   body : (BuildLine) -> Unit raise,
-  mode? : @enums.Mode = Add,
+  mode~ : @enums.Mode = Add,
 ) -> Curve raise {
   let l = BuildLine::BuildLine(body)
   let placed = []
@@ -400,14 +433,14 @@ pub fn BuildPart::line(
     placed.append(edges(l.core.obj.as_shape().moved(loc), All))
   }
   self.take(placed.map(e => @topology.Shape::Edge(e)), mode)
-  { base: @topology.Compound::new(anys(placed)) }
+  { base: @topology.Compound::new(anys(placed)), }
 }
 
 ///|
 /// The part's vertices: all of them, or those the last operation changed.
 pub fn BuildPart::vertices(
   self : BuildPart,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Vertex] raise {
   self.core.select(select, verts)
 }
@@ -415,7 +448,7 @@ pub fn BuildPart::vertices(
 ///|
 pub fn BuildPart::edges(
   self : BuildPart,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Edge] raise {
   self.core.select(select, edges)
 }
@@ -423,7 +456,7 @@ pub fn BuildPart::edges(
 ///|
 pub fn BuildPart::wires(
   self : BuildPart,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Wire] raise {
   self.core.select(select, wires)
 }
@@ -431,7 +464,7 @@ pub fn BuildPart::wires(
 ///|
 pub fn BuildPart::faces(
   self : BuildPart,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Face] raise {
   self.core.select(select, faces)
 }
@@ -439,7 +472,7 @@ pub fn BuildPart::faces(
 ///|
 pub fn BuildPart::solids(
   self : BuildPart,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Solid] raise {
   self.core.select(select, solids)
 }
@@ -454,7 +487,9 @@ fn BuildPart::faces_or_pending(
     Some(g) => faces_of([g])
     None => {
       if self.pending_faces.is_empty() {
-        raise @geometry.ValueError("A face or sketch must be provided to \{what}")
+        raise @geometry.ValueError(
+          "A face or sketch must be provided to \{what}",
+        )
       }
       let faces = self.pending_faces.copy()
       self.pending_faces.clear()
@@ -472,16 +507,24 @@ pub fn BuildPart::extrude(
   dir? : @geometry.Vector,
   until? : @enums.Until,
   target? : &@topology.AnyShape,
-  both? : Bool = false,
-  taper? : Double = 0.0,
-  mode? : @enums.Mode = Add,
+  both~ : Bool = false,
+  taper~ : Double = 0.0,
+  mode~ : @enums.Mode = Add,
 ) -> Part raise {
   let faces = self.faces_or_pending(to_extrude, "extrude")
   let target : &@topology.AnyShape = match target {
     Some(t) => t
     None => self.core.obj
   }
-  let solids = extrude_faces(faces, amount?, dir?, until?, target~, both~, taper~)
+  let solids = extrude_faces(
+    faces,
+    amount?,
+    dir?,
+    until?,
+    target~,
+    both~,
+    taper~,
+  )
   self.take(solids.map(s => @topology.Shape::Solid(s)), mode)
   Part::from_shape(@topology.Compound::new(anys(solids)).as_shape())
 }
@@ -491,9 +534,9 @@ pub fn BuildPart::extrude(
 pub fn BuildPart::revolve(
   self : BuildPart,
   profiles? : &@topology.AnyShape,
-  axis? : @geometry.Axis = @geometry.Axis::z(),
-  revolution_arc? : Double = 360.0,
-  mode? : @enums.Mode = Add,
+  axis~ : @geometry.Axis = @geometry.Axis::z(),
+  revolution_arc~ : Double = 360.0,
+  mode~ : @enums.Mode = Add,
 ) -> Part raise {
   let faces = self.faces_or_pending(profiles, "revolve")
   let solids = revolve_faces(faces, axis~, revolution_arc~)
@@ -506,8 +549,8 @@ pub fn BuildPart::revolve(
 pub fn BuildPart::loft(
   self : BuildPart,
   sections? : Array[&@topology.AnyShape],
-  ruled? : Bool = false,
-  mode? : @enums.Mode = Add,
+  ruled~ : Bool = false,
+  mode~ : @enums.Mode = Add,
 ) -> Part raise {
   let sections = match sections {
     Some(s) => s
@@ -529,12 +572,12 @@ pub fn BuildPart::sweep(
   self : BuildPart,
   sections? : Array[&@topology.AnyShape],
   path? : &@topology.AnyShape,
-  multisection? : Bool = false,
-  transition? : @enums.Transition = Transformed,
-  frame? : @enums.SweepFrame = Corrected,
+  multisection~ : Bool = false,
+  transition~ : @enums.Transition = Transformed,
+  frame~ : @enums.SweepFrame = Corrected,
   normal? : @geometry.Vector,
   binormal? : @geometry.Vector,
-  mode? : @enums.Mode = Add,
+  mode~ : @enums.Mode = Add,
 ) -> Part raise {
   let path : &@topology.AnyShape = match path {
     Some(p) => p
@@ -583,8 +626,8 @@ pub fn BuildPart::thicken(
   amount : Double,
   to_thicken? : &@topology.AnyShape,
   normal_override? : @geometry.Vector,
-  both? : Bool = false,
-  mode? : @enums.Mode = Add,
+  both~ : Bool = false,
+  mode~ : @enums.Mode = Add,
 ) -> Part raise {
   let faces = self.faces_or_pending(to_thicken, "thicken")
   let solids = thicken_faces(faces, amount, normal_override?, both~)
@@ -626,8 +669,8 @@ pub fn BuildPart::chamfer(
 pub fn BuildPart::mirror(
   self : BuildPart,
   objects? : Array[&@topology.AnyShape],
-  about? : @geometry.Plane = @geometry.Plane::xz(),
-  mode? : @enums.Mode = Add,
+  about~ : @geometry.Plane = @geometry.Plane::xz(),
+  mode~ : @enums.Mode = Add,
 ) -> Part raise {
   let objects = match objects {
     Some(o) => o
@@ -644,9 +687,9 @@ pub fn BuildPart::offset(
   self : BuildPart,
   amount : Double,
   objects? : Array[&@topology.AnyShape],
-  openings? : Array[@topology.Face] = [],
-  kind? : @enums.Kind = Arc,
-  mode? : @enums.Mode = Replace,
+  openings~ : Array[@topology.Face] = [],
+  kind~ : @enums.Kind = Arc,
+  mode~ : @enums.Mode = Replace,
 ) -> Part raise {
   let objects = match objects {
     Some(o) => o
@@ -661,9 +704,9 @@ pub fn BuildPart::offset(
 /// Keep the `keep` side of the part split by `bisect_by`.
 pub fn BuildPart::split(
   self : BuildPart,
-  bisect_by? : @topology.SplitTool = ByPlane(@geometry.Plane::xz()),
-  keep? : @enums.Keep = Top,
-  mode? : @enums.Mode = Replace,
+  bisect_by~ : @topology.SplitTool = ByPlane(@geometry.Plane::xz()),
+  keep~ : @enums.Keep = Top,
+  mode~ : @enums.Mode = Replace,
 ) -> Part raise {
   let made = split([self.core.obj], bisect_by~, keep~).part()
   self.take([made.as_shape()], mode)
@@ -674,8 +717,8 @@ pub fn BuildPart::split(
 /// Sections of the part on `section_by`; they become pending faces.
 pub fn BuildPart::section(
   self : BuildPart,
-  section_by? : Array[@geometry.Plane] = [@geometry.Plane::xy()],
-  height? : Double = 0.0,
+  section_by~ : Array[@geometry.Plane] = [@geometry.Plane::xy()],
+  height~ : Double = 0.0,
 ) -> Sketch raise {
   let made = section(self.core.obj, section_by~, height~)
   self.pending_faces.append(made.faces().to_array())
@@ -688,17 +731,17 @@ pub fn BuildPart::section(
 ///|
 /// Builds a Sketch on the XY plane, placed on its workplanes when done
 /// (build123d `BuildSketch`).
-pub struct BuildSketch {
-  priv core : Core
-  priv workplanes : Array[@geometry.Plane]
-  priv pending_edges : Array[@topology.Edge]
+struct BuildSketch {
+  core : Core
+  workplanes : Array[@geometry.Plane]
+  pending_edges : Array[@topology.Edge]
 }
 
 ///|
 /// Run `body` on a new sketch builder.
 pub fn BuildSketch::BuildSketch(
   body : (BuildSketch) -> Unit raise,
-  workplanes? : Array[@geometry.Plane] = [@geometry.Plane::xy()],
+  workplanes~ : Array[@geometry.Plane] = [@geometry.Plane::xy()],
 ) -> BuildSketch raise {
   let s = {
     core: Core::new(2, [@geometry.Location::new()]),
@@ -717,13 +760,13 @@ pub fn BuildSketch::sketch(self : BuildSketch) -> Sketch raise {
   for loc in planes_locations(self.workplanes) {
     placed.append(faces(self.core.obj.as_shape().moved(loc), All))
   }
-  { base: @topology.Compound::new(anys(placed)) }
+  { base: @topology.Compound::new(anys(placed)), }
 }
 
 ///|
 /// The sketch on the XY plane.
 pub fn BuildSketch::sketch_local(self : BuildSketch) -> Sketch {
-  { base: self.core.obj }
+  { base: self.core.obj, }
 }
 
 ///|
@@ -746,13 +789,16 @@ fn BuildSketch::take(
 pub fn BuildSketch::add(
   self : BuildSketch,
   obj : &@topology.AnyShape,
-  mode? : @enums.Mode = Add,
+  mode~ : @enums.Mode = Add,
 ) -> Unit raise {
   self.take(self.core.place(obj), mode)
 }
 
 ///|
-pub fn BuildSketch::sub(self : BuildSketch, obj : &@topology.AnyShape) -> Unit raise {
+pub fn BuildSketch::sub(
+  self : BuildSketch,
+  obj : &@topology.AnyShape,
+) -> Unit raise {
   self.add(obj, mode=Subtract)
 }
 
@@ -786,7 +832,7 @@ pub fn BuildSketch::line(
     placed.append(edges(l.core.obj.as_shape().moved(loc), All))
   }
   self.pending_edges.append(placed)
-  { base: @topology.Compound::new(anys(placed)) }
+  { base: @topology.Compound::new(anys(placed)), }
 }
 
 ///|
@@ -795,7 +841,7 @@ pub fn BuildSketch::line(
 pub fn BuildSketch::make_face(
   self : BuildSketch,
   edges? : Array[@topology.Edge],
-  mode? : @enums.Mode = Add,
+  mode~ : @enums.Mode = Add,
 ) -> Sketch raise {
   let edges = match edges {
     Some(e) => e
@@ -813,7 +859,7 @@ pub fn BuildSketch::make_face(
 ///|
 pub fn BuildSketch::vertices(
   self : BuildSketch,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Vertex] raise {
   self.core.select(select, verts)
 }
@@ -821,7 +867,7 @@ pub fn BuildSketch::vertices(
 ///|
 pub fn BuildSketch::edges(
   self : BuildSketch,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Edge] raise {
   self.core.select(select, edges)
 }
@@ -829,7 +875,7 @@ pub fn BuildSketch::edges(
 ///|
 pub fn BuildSketch::wires(
   self : BuildSketch,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Wire] raise {
   self.core.select(select, wires)
 }
@@ -837,7 +883,7 @@ pub fn BuildSketch::wires(
 ///|
 pub fn BuildSketch::faces(
   self : BuildSketch,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Face] raise {
   self.core.select(select, faces)
 }
@@ -873,8 +919,8 @@ pub fn BuildSketch::chamfer(
 pub fn BuildSketch::offset(
   self : BuildSketch,
   amount : Double,
-  kind? : @enums.Kind = Arc,
-  mode? : @enums.Mode = Replace,
+  kind~ : @enums.Kind = Arc,
+  mode~ : @enums.Mode = Replace,
 ) -> Sketch raise {
   let made = offset([self.core.obj], amount, kind~).sketch()
   self.take([made.as_shape()], mode)
@@ -886,8 +932,8 @@ pub fn BuildSketch::offset(
 pub fn BuildSketch::mirror(
   self : BuildSketch,
   objects? : Array[&@topology.AnyShape],
-  about? : @geometry.Plane = @geometry.Plane::yz(),
-  mode? : @enums.Mode = Add,
+  about~ : @geometry.Plane = @geometry.Plane::yz(),
+  mode~ : @enums.Mode = Add,
 ) -> Sketch raise {
   let objects = match objects {
     Some(o) => o
@@ -903,16 +949,16 @@ pub fn BuildSketch::mirror(
 
 ///|
 /// Builds a Curve (build123d `BuildLine`).
-pub struct BuildLine {
-  priv core : Core
-  priv workplane : @geometry.Plane
+struct BuildLine {
+  core : Core
+  workplane : @geometry.Plane
 }
 
 ///|
 /// Run `body` on a new line builder; the lines are drawn on `workplane`.
 pub fn BuildLine::BuildLine(
   body : (BuildLine) -> Unit raise,
-  workplane? : @geometry.Plane = @geometry.Plane::xy(),
+  workplane~ : @geometry.Plane = @geometry.Plane::xy(),
 ) -> BuildLine raise {
   let l = {
     core: Core::new(1, [@geometry.Location::from_plane(workplane)]),
@@ -926,7 +972,7 @@ pub fn BuildLine::BuildLine(
 ///|
 /// The curve built.
 pub fn BuildLine::line(self : BuildLine) -> Curve {
-  { base: self.core.obj }
+  { base: self.core.obj, }
 }
 
 ///|
@@ -940,7 +986,7 @@ pub fn BuildLine::workplane(self : BuildLine) -> @geometry.Plane {
 pub fn BuildLine::add(
   self : BuildLine,
   obj : &@topology.AnyShape,
-  mode? : @enums.Mode = Add,
+  mode~ : @enums.Mode = Add,
 ) -> Unit raise {
   ignore(self.core.combine(self.core.place(obj), mode))
 }
@@ -958,7 +1004,7 @@ pub fn[L : Places] BuildLine::locate(
 ///|
 pub fn BuildLine::vertices(
   self : BuildLine,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Vertex] raise {
   self.core.select(select, verts)
 }
@@ -966,7 +1012,7 @@ pub fn BuildLine::vertices(
 ///|
 pub fn BuildLine::edges(
   self : BuildLine,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Edge] raise {
   self.core.select(select, edges)
 }
@@ -976,7 +1022,7 @@ pub fn BuildLine::edges(
 pub fn BuildLine::mirror(
   self : BuildLine,
   objects? : Array[&@topology.AnyShape],
-  about? : @geometry.Plane = @geometry.Plane::yz(),
+  about~ : @geometry.Plane = @geometry.Plane::yz(),
 ) -> Curve raise {
   let objects = match objects {
     Some(o) => o

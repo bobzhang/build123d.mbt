@@ -50,7 +50,8 @@ fn gltf_material(
   ])
   let ext : Map[String, Json] = Map([])
   match v.ior {
-    Some(ior) => ext.set("KHR_materials_ior", Json::object(Map([("ior", num(ior))])))
+    Some(ior) =>
+      ext.set("KHR_materials_ior", Json::object(Map([("ior", num(ior))])))
     None => ()
   }
   match v.transmission {
@@ -184,7 +185,13 @@ fn gltf_material(
     None =>
       m.set(
         "alphaMode",
-        Json::string(if v.transparent == Some(true) { "BLEND" } else { "OPAQUE" }),
+        Json::string(
+          if v.transparent == Some(true) {
+            "BLEND"
+          } else {
+            "OPAQUE"
+          },
+        ),
       )
   }
   m.set("doubleSided", Json::boolean(v.side == Some(2)))
@@ -204,7 +211,7 @@ fn gltf_material(
 /// material is copied for the node first.
 fn inject_into_document(
   gltf : Json,
-  node_materials : Map[Int, @bd_materials.FinishedMaterial],
+  node_materials : Map[Int32, @bd_materials.FinishedMaterial],
 ) -> Unit raise {
   guard gltf is Object(doc) else { return }
   guard doc.get("nodes") is Some(Array(nodes)) else { return }
@@ -212,7 +219,7 @@ fn inject_into_document(
     Some(Array(m)) => m
     _ => []
   }
-  let mesh_of = fn(node : Json) -> Int? {
+  let mesh_of = fn(node : Json) -> Int32? {
     guard node is Object(n) && n.get("mesh") is Some(Number(m, ..)) else {
       return None
     }
@@ -246,7 +253,7 @@ fn inject_into_document(
     return
   }
   // the material each mesh's users want, -2 when they disagree
-  let mesh_wants : Map[Int, Int] = Map([])
+  let mesh_wants : Map[Int32, Int32] = Map([])
   for i, node in nodes {
     guard mesh_of(node) is Some(m) else { continue }
     match mesh_wants.get(m) {
@@ -256,8 +263,8 @@ fn inject_into_document(
     }
   }
   // mesh index -> distinct material, copying shared meshes as needed
-  let retarget : Map[Int, Int] = Map([])
-  let copies : Map[String, Int] = Map([])
+  let retarget : Map[Int32, Int32] = Map([])
+  let copies : Map[String, Int32] = Map([])
   for i, node in nodes {
     guard wanted[i] >= 0 && mesh_of(node) is Some(m) && node is Object(n) else {
       continue
@@ -280,7 +287,7 @@ fn inject_into_document(
     n.set("mesh", num(copy.to_double()))
   }
   // material indices still used by the primitives left alone
-  let in_use : Map[Int, Bool] = Map([])
+  let in_use : Map[Int32, Bool] = Map([])
   for m, mesh in meshes {
     guard !retarget.contains(m) &&
       mesh is Object(mesh) &&
@@ -358,7 +365,7 @@ fn inject_into_document(
 }
 
 ///|
-fn le32(b : Bytes, at : Int) -> Int {
+fn le32(b : Bytes, at : Int32) -> Int32 {
   b[at].to_int() |
   (b[at + 1].to_int() << 8) |
   (b[at + 2].to_int() << 16) |
@@ -366,7 +373,7 @@ fn le32(b : Bytes, at : Int) -> Int {
 }
 
 ///|
-fn push_le32(buf : @buffer.Buffer, x : Int) -> Unit {
+fn push_le32(buf : @buffer.Buffer, x : Int32) -> Unit {
   buf.write_byte((x & 0xff).to_byte())
   buf.write_byte(((x >> 8) & 0xff).to_byte())
   buf.write_byte(((x >> 16) & 0xff).to_byte())
@@ -382,7 +389,7 @@ fn inject_node_materials(
   file_path : String,
   binary : Bool,
 ) -> Unit raise {
-  let node_materials : Map[Int, @bd_materials.FinishedMaterial] = Map([])
+  let node_materials : Map[Int32, @bd_materials.FinishedMaterial] = Map([])
   for i, m in root.node_materials() {
     match m {
       Some(fm) => node_materials.set(i, fm)

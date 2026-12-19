@@ -45,7 +45,7 @@ pub(all) struct PbrValues {
   iridescence_thickness_range : Array[Double]?
   dispersion : Double?
   displacement_scale : Double?
-  side : Int?
+  side : Int32?
 }
 
 ///|
@@ -114,14 +114,14 @@ pub struct PbrProperties {
 pub fn PbrProperties::new(
   id : String,
   name~ : String = id,
-  source? : String = "custom",
-  url? : String = "",
-  license? : String = "",
-  values? : PbrValues = PbrValues::empty(),
-  maps? : PbrMaps = PbrMaps::empty(),
+  source~ : String = "custom",
+  url~ : String = "",
+  license~ : String = "",
+  values~ : PbrValues = PbrValues::empty(),
+  maps~ : PbrMaps = PbrMaps::empty(),
   texture_repeat? : (Double, Double),
   texture_rotation? : Double,
-  normalize_uvs? : Bool = true,
+  normalize_uvs~ : Bool = true,
   maps_dir? : String,
 ) -> PbrProperties {
   {
@@ -141,7 +141,9 @@ pub fn PbrProperties::new(
 
 ///|
 pub impl Show for PbrProperties with fn output(self, logger) {
-  logger.write_string("PbrProperties(id=\{py_str_repr(self.id)}, name=\{py_str_repr(self.name)})")
+  logger.write_string(
+    "PbrProperties(id=\{py_str_repr(self.id)}, name=\{py_str_repr(self.name)})",
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -169,13 +171,13 @@ pub fn srgb_to_linear(c : Double) -> Double {
 }
 
 ///|
-fn hex_value(s : String) -> Int? {
+fn hex_value(s : String) -> Int32? {
   let mut v = 0
   for c in s {
     let d = match c {
-      '0'..='9' => c.to_int() - '0'.to_int()
-      'a'..='f' => c.to_int() - 'a'.to_int() + 10
-      'A'..='F' => c.to_int() - 'A'.to_int() + 10
+      '0'..<='9' => c.to_int() - '0'.to_int()
+      'a'..<='f' => c.to_int() - 'a'.to_int() + 10
+      'A'..<='F' => c.to_int() - 'A'.to_int() + 10
       _ => return None
     }
     v = v * 16 + d
@@ -187,13 +189,13 @@ fn hex_value(s : String) -> Int? {
 /// PIL's ImageColor.getrgb for the forms bd_materials passes: "#rgb",
 /// "#rgba", "#rrggbb", "#rrggbbaa" and CSS names (case-insensitive).
 /// Returns bytes (r, g, b).
-fn getrgb(color : String) -> (Int, Int, Int) raise MaterialError {
+fn getrgb(color : String) -> (Int32, Int32, Int32) raise MaterialError {
   let s = color.to_lower()
   if s.has_prefix("#") {
     let h = s[1:].to_owned()
     match (h.length(), hex_value(h)) {
       (3, Some(_)) | (4, Some(_)) => {
-        let d = fn(i : Int) {
+        let d = fn(i : Int32) {
           let v = hex_value(h[i:i + 1].to_owned()).unwrap_or(0)
           v * 17
         }
@@ -222,7 +224,7 @@ fn pbr_color(
   c : ColorInput,
   linear : Bool,
 ) -> (Array[Double], Double?) raise MaterialError {
-  let decode = fn(v : Int) {
+  let decode = fn(v : Int32) {
     let x = v.to_double() / 255.0
     if linear {
       srgb_to_linear(x)
@@ -257,7 +259,7 @@ fn pbr_color(
 }
 
 ///|
-pub impl IntoColor for RgbSpec with to_color_input(self) {
+pub impl IntoColor for RgbSpec with fn to_color_input(self) {
   match self {
     Str(s) => Named(s)
     Tuple(r, g, b) => Rgb(r, g, b)
@@ -270,11 +272,14 @@ pub impl IntoColor for RgbSpec with to_color_input(self) {
 ///|
 /// A stable 8-hex-digit fingerprint of an override call (FNV-1a over the
 /// parent id and the sorted overrides).
-fn hash_override(parent_id : String, overrides : Array[(String, String)]) -> String {
+fn hash_override(
+  parent_id : String,
+  overrides : Array[(String, String)],
+) -> String {
   let items = overrides.copy()
   items.sort_by((a, b) => a.0.compare(b.0))
   let text = parent_id + "|" + items.map(kv => kv.0 + "=" + kv.1).join(";")
-  let mut h : UInt = 2166136261
+  let mut h : UInt32 = 2166136261
   for c in text {
     h = h ^ c.to_int().reinterpret_as_uint()
     h = h * 16777619
@@ -282,7 +287,9 @@ fn hash_override(parent_id : String, overrides : Array[(String, String)]) -> Str
   let digits = "0123456789abcdef"
   let b = StringBuilder()
   for shift in [28, 24, 20, 16, 12, 8, 4, 0] {
-    b.write_char(digits[((h >> shift) & 15).reinterpret_as_int()].unsafe_to_char())
+    b.write_char(
+      digits[((h >> shift) & 15).reinterpret_as_int()].unsafe_to_char(),
+    )
   }
   b.to_string()
 }
@@ -329,7 +336,7 @@ pub fn PbrProperties::overridden(
   iridescence_ior? : Double,
   dispersion? : Double,
   displacement_scale? : Double,
-  side? : Int,
+  side? : Int32,
 ) -> PbrProperties raise MaterialError {
   let keys : Array[(String, String)] = []
   let v = self.values
@@ -345,7 +352,11 @@ pub fn PbrProperties::overridden(
     }
     None => v.color
   }
-  let linear = fn(name : String, c : &IntoColor?, old : Array[Double]?) raise MaterialError {
+  let linear = fn(
+    name : String,
+    c : &IntoColor?,
+    old : Array[Double]?,
+  ) raise MaterialError {
     match c {
       Some(c) => {
         let (rgb, _) = pbr_color(c.to_color_input(), true)
@@ -394,7 +405,11 @@ pub fn PbrProperties::overridden(
     ),
     sheen: scalar("sheen", sheen, v.sheen),
     sheen_color: linear("sheen_color", sheen_color, v.sheen_color),
-    sheen_roughness: scalar("sheen_roughness", sheen_roughness, v.sheen_roughness),
+    sheen_roughness: scalar(
+      "sheen_roughness",
+      sheen_roughness,
+      v.sheen_roughness,
+    ),
     anisotropy: scalar("anisotropy", anisotropy, v.anisotropy),
     anisotropy_rotation: scalar(
       "anisotropy_rotation",
@@ -419,7 +434,11 @@ pub fn PbrProperties::overridden(
     ),
     thickness: scalar("thickness", thickness, v.thickness),
     iridescence: scalar("iridescence", iridescence, v.iridescence),
-    iridescence_ior: scalar("iridescence_ior", iridescence_ior, v.iridescence_ior),
+    iridescence_ior: scalar(
+      "iridescence_ior",
+      iridescence_ior,
+      v.iridescence_ior,
+    ),
     iridescence_thickness_range: v.iridescence_thickness_range,
     dispersion: scalar("dispersion", dispersion, v.dispersion),
     displacement_scale: scalar(
@@ -440,7 +459,7 @@ pub fn PbrProperties::overridden(
   } else {
     self.name + "_" + hash_override(self.id, keys)
   }
-  { ..self, id, values }
+  { ..self, id, values, }
 }
 
 ///|
@@ -452,8 +471,8 @@ pub fn PbrProperties::scale(
   self : PbrProperties,
   u : Double,
   v : Double,
-  fixed? : Bool = true,
-  rotation? : Double = 0.0,
+  fixed~ : Bool = true,
+  rotation~ : Double = 0.0,
 ) -> PbrProperties {
   let id = self.name +
     "_" +
@@ -467,7 +486,11 @@ pub fn PbrProperties::scale(
     ..self,
     id,
     texture_repeat: Some((1.0 / u, 1.0 / v)),
-    texture_rotation: if rotation != 0.0 { Some(rotation) } else { None },
+    texture_rotation: if rotation != 0.0 {
+      Some(rotation)
+    } else {
+      None
+    },
     normalize_uvs: fixed,
   }
 }

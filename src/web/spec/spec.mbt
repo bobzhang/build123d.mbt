@@ -320,9 +320,17 @@ fn finish(
   color : String,
   metalness : Double,
   roughness : Double,
-  emissive? : String = "",
-  strength? : Double = 0.0,
-  clearcoat? : Double = 0.0,
+  emissive~ : String = "",
+  strength~ : Double = 0.0,
+  clearcoat~ : Double = 0.0,
 ) -> Finish {
-  { name, color, metalness, roughness, emissive, emissive_strength: strength, clearcoat }
+  {
+    name,
+    color,
+    metalness,
+    roughness,
+    emissive,
+    emissive_strength: strength,
+    clearcoat,
+  }
 }

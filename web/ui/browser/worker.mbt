@@ -20,9 +20,9 @@ pub type FileBytes
 pub(all) struct WorkerEvents {
   ready : () -> Unit
   /// a build's id, its time in ms, and the mesh
-  mesh : (Int, Double, Mesh) -> Unit
+  mesh : (Int32, Double, Mesh) -> Unit
   /// a build's id, its time in ms, and why it failed
-  error : (Int, Double, String) -> Unit
+  error : (Int32, Double, String) -> Unit
   /// an exported file's name and bytes
   file : (String, FileBytes) -> Unit
   /// why an export failed
@@ -34,8 +34,8 @@ pub(all) struct WorkerEvents {
 ///|
 extern "js" fn new_worker(
   ready : () -> Unit,
-  mesh : (Int, Double, Mesh) -> Unit,
-  error : (Int, Double, String) -> Unit,
+  mesh : (Int32, Double, Mesh) -> Unit,
+  error : (Int32, Double, String) -> Unit,
   file : (String, FileBytes) -> Unit,
   failed : (String) -> Unit,
   crashed : (String) -> Unit,
@@ -70,8 +70,8 @@ pub fn Worker::start(events : WorkerEvents) -> Worker {
 ///|
 extern "js" fn post_build(
   w : Worker,
-  id : Int,
-  model : Int,
+  id : Int32,
+  model : Int32,
   params : FixedArray[Double],
   draft : Bool,
 ) -> Unit =
@@ -82,10 +82,10 @@ extern "js" fn post_build(
 /// Build model `model` with `params`; the reply carries `id`.
 pub fn Worker::build(
   self : Worker,
-  id : Int,
-  model : Int,
+  id : Int32,
+  model : Int32,
   params : Array[Double],
-  draft? : Bool = false,
+  draft~ : Bool = false,
 ) -> Unit {
   post_build(self, id, model, FixedArray::from_array(params), draft)
 }
@@ -94,12 +94,16 @@ pub fn Worker::build(
 /// Export the last part built: 0 = STEP, 1 = STL, 2 = glTF, painted
 /// `paint` (0xRRGGBB; the model's own colour when left out). The file
 /// comes back named after the model.
-pub fn Worker::export_file(self : Worker, kind : Int, paint? : Int = -1) -> Unit {
+pub fn Worker::export_file(
+  self : Worker,
+  kind : Int32,
+  paint~ : Int32 = -1,
+) -> Unit {
   post_export(self, kind, paint)
 }
 
 ///|
-extern "js" fn post_export(w : Worker, kind : Int, paint : Int) -> Unit =
+extern "js" fn post_export(w : Worker, kind : Int32, paint : Int32) -> Unit =
   #|(w, kind, paint) => w.postMessage({ type: "export", kind, paint })
 
 ///|

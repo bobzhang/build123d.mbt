@@ -12,7 +12,7 @@ pub(all) enum FontStyle {
 
 ///|
 /// build123d's repr, e.g. `<FontStyle.REGULAR>`.
-pub impl Show for FontStyle with output(self, logger) {
+pub impl Show for FontStyle with fn output(self, logger) {
   logger.write_string("<" + self.to_str() + ">")
 }
 
@@ -41,7 +41,7 @@ pub(all) enum TextAlign {
 
 ///|
 /// build123d's repr, e.g. `<TextAlign.BOTTOM>`.
-pub impl Show for TextAlign with output(self, logger) {
+pub impl Show for TextAlign with fn output(self, logger) {
   logger.write_string("<" + self.to_str() + ">")
 }
 
@@ -69,7 +69,7 @@ pub(all) enum HeadType {
 
 ///|
 /// build123d's repr, e.g. `<HeadType.STRAIGHT>`.
-pub impl Show for HeadType with output(self, logger) {
+pub impl Show for HeadType with fn output(self, logger) {
   logger.write_string("<" + self.to_str() + ">")
 }
 
@@ -93,7 +93,7 @@ pub(all) enum NumberDisplay {
 
 ///|
 /// build123d's repr, e.g. `<NumberDisplay.DECIMAL>`.
-pub impl Show for NumberDisplay with output(self, logger) {
+pub impl Show for NumberDisplay with fn output(self, logger) {
   logger.write_string("<" + self.to_str() + ">")
 }
 
@@ -128,7 +128,7 @@ pub(all) enum PageSize {
 
 ///|
 /// build123d's repr, e.g. `<PageSize.A0>`.
-pub impl Show for PageSize with output(self, logger) {
+pub impl Show for PageSize with fn output(self, logger) {
   logger.write_string("<" + self.to_str() + ">")
 }
 

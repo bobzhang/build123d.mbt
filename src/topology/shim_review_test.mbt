@@ -13,10 +13,11 @@ test "shim: shape_from_mesh with no triangles raises instead of crashing" {
   assert_true(failure(() => @topology.io_shape_from_mesh([], [])) != "")
   // every triangle degenerate: nothing is sewn either
   assert_true(
-    failure(() => @topology.io_shape_from_mesh(
-      [v(0, 0, 0), v(1, 0, 0), v(2, 0, 0)],
-      [(0, 1, 2)],
-    )) !=
+    failure(() => {
+      @topology.io_shape_from_mesh([v(0, 0, 0), v(1, 0, 0), v(2, 0, 0)], [
+        (0, 1, 2),
+      ])
+    }) !=
     "",
   )
 }
@@ -82,12 +83,14 @@ test "shim: zero pitch and zero twist raise instead of building NaN geometry" {
   )
   let square = @topology.Wire::make_rect(2.0, 2.0)
   assert_true(
-    failure(() => @topology.Solid::extrude_linear_with_rotation(
-      square,
-      v(0, 0, 0),
-      v(0, 0, 5),
-      0.0,
-    )) ==
+    failure(() => {
+      @topology.Solid::extrude_linear_with_rotation(
+        square,
+        v(0, 0, 0),
+        v(0, 0, 5),
+        0.0,
+      )
+    }) ==
     "float division by zero",
   )
 }
@@ -96,10 +99,9 @@ test "shim: zero pitch and zero twist raise instead of building NaN geometry" {
 test "shim: a Bezier surface with a short row of weights is refused" {
   let points = [[v(0, 0, 0), v(1, 0, 0)], [v(0, 1, 0), v(1, 1, 1)]]
   assert_true(
-    failure(() => @topology.Face::make_bezier_surface(points, weights=[
-      [1.0, 1.0],
-      [1.0],
-    ])) ==
+    failure(() => {
+      @topology.Face::make_bezier_surface(points, weights=[[1.0, 1.0], [1.0]])
+    }) ==
     "A weight must be provided for each control point",
   )
 }

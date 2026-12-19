@@ -10,28 +10,28 @@ pub(all) struct Pnt {
 }
 
 ///|
-pub impl Show for Pnt with output(self, logger) {
+pub impl Show for Pnt with fn output(self, logger) {
   logger.write_string("(\{self.x}, \{self.y}, \{self.z})")
 }
 
 ///|
 pub fn Pnt::new(x : Double, y : Double, z : Double) -> Pnt {
-  { x, y, z }
+  { x, y, z, }
 }
 
 ///|
-pub impl Add for Pnt with add(self, other) {
-  { x: self.x + other.x, y: self.y + other.y, z: self.z + other.z }
+pub impl Add for Pnt with fn add(self, other) {
+  { x: self.x + other.x, y: self.y + other.y, z: self.z + other.z, }
 }
 
 ///|
-pub impl Sub for Pnt with sub(self, other) {
-  { x: self.x - other.x, y: self.y - other.y, z: self.z - other.z }
+pub impl Sub for Pnt with fn sub(self, other) {
+  { x: self.x - other.x, y: self.y - other.y, z: self.z - other.z, }
 }
 
 ///|
 pub fn Pnt::scale(self : Pnt, s : Double) -> Pnt {
-  { x: self.x * s, y: self.y * s, z: self.z * s }
+  { x: self.x * s, y: self.y * s, z: self.z * s, }
 }
 
 ///|

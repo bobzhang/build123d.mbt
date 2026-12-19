@@ -3,7 +3,7 @@
 // on), with their expected values.
 
 ///|
-fn svg_doc(body : String, attrs? : String = "") -> String {
+fn svg_doc(body : String, attrs~ : String = "") -> String {
   "<svg xmlns=\"http://www.w3.org/2000/svg\" \{attrs}>\{body}</svg>"
 }
 
@@ -11,7 +11,7 @@ fn svg_doc(body : String, attrs? : String = "") -> String {
 /// The shapes of a document with one <path d=...> (filled unless `fill`).
 fn svg_path(
   d : String,
-  fill? : String = "black",
+  fill~ : String = "black",
 ) -> @topology.ShapeList[@topology.Shape] raise {
   @importers.import_svg_text(
     svg_doc("<path d=\"\{d}\" fill=\"\{fill}\"/>"),
@@ -21,27 +21,37 @@ fn svg_path(
 }
 
 ///|
-fn faces_of(shapes : @topology.ShapeList[@topology.Shape]) -> Array[@topology.Face] {
+fn faces_of(
+  shapes : @topology.ShapeList[@topology.Shape],
+) -> Array[@topology.Face] {
   shapes
   .to_array()
-  .filter_map(s => match s {
-    Face(f) => Some(f)
-    _ => None
+  .filter_map(s => {
+    match s {
+      Face(f) => Some(f)
+      _ => None
+    }
   })
 }
 
 ///|
-fn wires_of(shapes : @topology.ShapeList[@topology.Shape]) -> Array[@topology.Wire] {
+fn wires_of(
+  shapes : @topology.ShapeList[@topology.Shape],
+) -> Array[@topology.Wire] {
   shapes
   .to_array()
-  .filter_map(s => match s {
-    Wire(w) => Some(w)
-    _ => None
+  .filter_map(s => {
+    match s {
+      Wire(w) => Some(w)
+      _ => None
+    }
   })
 }
 
 ///|
-fn hole_counts(shapes : @topology.ShapeList[@topology.Shape]) -> Array[Int] raise {
+fn hole_counts(
+  shapes : @topology.ShapeList[@topology.Shape],
+) -> Array[Int32] raise {
   let out = []
   for f in faces_of(shapes) {
     out.push(f.inner_wires().length())
@@ -57,7 +67,11 @@ fn center2(s : @topology.Shape) -> (Double, Double) raise {
 }
 
 ///|
-fn near2(a : (Double, Double), b : (Double, Double), tol? : Double = 1.0e-6) -> Bool {
+fn near2(
+  a : (Double, Double),
+  b : (Double, Double),
+  tol~ : Double = 1.0e-6,
+) -> Bool {
   near(a.0, b.0, tol~) && near(a.1, b.1, tol~)
 }
 
@@ -87,8 +101,14 @@ test "import_svg: labels by id and inkscape:label" {
     "label_base", "label_wire", "label_red_hole", "label_blue_hole",
   ])
   // the circles' colours: fill:#800000 and fill:#000080
-  assert_eq(svg.at(2).color().map(c => c.to_array()), Some([0.5019608, 0, 0, 1]))
-  assert_eq(svg.at(3).color().map(c => c.to_array()), Some([0, 0, 0.5019608, 1]))
+  assert_eq(
+    svg.at(2).color().map(c => c.to_array()),
+    Some([0.5019608, 0, 0, 1]),
+  )
+  assert_eq(
+    svg.at(3).color().map(c => c.to_array()),
+    Some([0, 0, 0.5019608, 1]),
+  )
   // the rounded rectangle of the base: 4 lines and 4 quarter ellipses
   assert_eq(svg.at(0).edges().length(), 8)
   assert_eq(
@@ -158,7 +178,12 @@ test "import_svg: align" {
 ///|
 /// The SVG of a wire written by ExportSVG.
 fn exported_wire_svg(name : String, closing_line : Bool) -> String raise {
-  let l1 = @build123d.Bezier([(0.0, 0.0), (0.25, -0.1), (0.5, -0.15), (1.0, 0.0)])
+  let l1 = @build123d.Bezier([
+    (0.0, 0.0),
+    (0.25, -0.1),
+    (0.5, -0.15),
+    (1.0, 0.0),
+  ])
   let l2 = @build123d.Line((1.0, 0.0), (1.0, 1.0))
   let l3 = @build123d.RadiusArc((1.0, 1.0), (0.0, 1.0), 2.0)
   let edges = [l1.as_edge(), l2.as_edge(), l3.as_edge()]
@@ -195,7 +220,9 @@ test "import_svg_as_buildline_code" {
   assert_eq(lines[0], "let test_obj = @build123d.BuildLine(l => {")
   assert_eq(lines[lines.length() - 1], "})")
   let count = fn(prefix : String) {
-    lines.filter(l => l.has_prefix("  l.add(@build123d." + prefix + "(")).length()
+    lines
+    .filter(l => l.has_prefix("  l.add(@build123d." + prefix + "("))
+    .length()
   }
   assert_eq(count("Bezier"), 1)
   assert_eq(count("Line"), 1)
@@ -247,14 +274,20 @@ test "import_svg_as_buildline_code: circular arc sweep" {
       "})",
     )
     // what that code builds
-    let arc = @build123d.BuildLine(l => l.add(
-      @build123d.RadiusArc(
-        (10.0, 0.0),
-        (0.0, 10.0),
-        if large == sweep { 10.0 } else { -10.0 },
-        short_sagitta=short,
-      ),
-    ))
+    let arc = @build123d.BuildLine(l => {
+      l.add(
+        @build123d.RadiusArc(
+          (10.0, 0.0),
+          (0.0, 10.0),
+          if large == sweep {
+            10.0
+          } else {
+            -10.0
+          },
+          short_sagitta=short,
+        ),
+      )
+    })
     let edges = arc.edges()
     assert_eq(edges.length(), 1)
     let e = edges.at(0)
@@ -318,11 +351,14 @@ test "import_svg_as_buildline_code: lines, Béziers, ellipses and shapes" {
 ///|
 test "svg paths: arc flags" {
   let c = @math.PI * 45.0 * 45.0
-  let s = (45.0 * 2.0) * (45.0 * 2.0)
+  let s = 45.0 * 2.0 * (45.0 * 2.0)
   for
     case in [
       ("M  80  80 A 45 45, 0, 0, 0, 125 125 L 125  80 Z", 1.0 / 4.0 * c),
-      ("M 230  80 A 45 45, 0, 1, 0, 275 125 L 275  80 Z", 3.0 / 4.0 * c + 1.0 / 4.0 * s),
+      (
+        "M 230  80 A 45 45, 0, 1, 0, 275 125 L 275  80 Z",
+        3.0 / 4.0 * c + 1.0 / 4.0 * s,
+      ),
       ("M  80 230 A 45 45, 0, 0, 1, 125 275 L 125 230 Z", 1.0 / 4.0 * (s - c)),
       ("M 230 230 A 45 45, 0, 1, 1, 275 275 L 275 230 Z", 3.0 / 4.0 * c),
     ] {
@@ -481,7 +517,7 @@ test "svg paths: nesting" {
       expected.insert(0, 0)
     }
     let d = []
-    for s in 1..=count {
+    for s in 1..<=count {
       let s = s.to_double()
       d.push("M\{-s},\{-s} H\{s} V\{s} H\{-s} Z")
     }
@@ -492,9 +528,12 @@ test "svg paths: nesting" {
     }
   }
   let res = svg_path(
-    "M 1,4 L 16,4 L 16,13 L 1,13 L 1,4 Z" + "M 2,5 L 15,5 L 15,12 L 2,12 L 2,5 Z" +
-    "M 11,8 L 14,8 L 14,11 L 11,11 L 11,8 Z" + "M 11,6 L 14,6 L 14,7 L 11,7 L 11,6 Z" +
-    "M 3,6 L 10,6 L 10,11 L 3,11 L 3,6 Z" + "M 7,8 L 9,8 L 9,10 L 7,10 L 7,8 Z" +
+    "M 1,4 L 16,4 L 16,13 L 1,13 L 1,4 Z" +
+    "M 2,5 L 15,5 L 15,12 L 2,12 L 2,5 Z" +
+    "M 11,8 L 14,8 L 14,11 L 11,11 L 11,8 Z" +
+    "M 11,6 L 14,6 L 14,7 L 11,7 L 11,6 Z" +
+    "M 3,6 L 10,6 L 10,11 L 3,11 L 3,6 Z" +
+    "M 7,8 L 9,8 L 9,10 L 7,10 L 7,8 Z" +
     "M 4,7 L 6,7 L 6,10 L 4,10 L 4,7 Z",
   )
   assert_eq(hole_counts(res), [0, 0, 1, 2])
@@ -596,14 +635,7 @@ test "svg documents: transforms" {
     }
     assert_true(
       near2((b0.min.x, b0.max.x), (5, 35)) &&
-      near2(
-        (b0.min.y, b0.max.y),
-        if flip_y {
-          (-35, -15)
-        } else {
-          (15, 35)
-        },
-      ),
+      near2((b0.min.y, b0.max.y), if flip_y { (-35, -15) } else { (15, 35) }),
     )
   }
 }
@@ -683,13 +715,28 @@ test "svg documents: use, style sheets and inherited labels" {
   assert_true(near2(centers[2], (5, 10)))
   assert_true(near2(centers[3], (17, 10)))
   // fills: blue and red from the <use>s
-  assert_eq(res.at(0).color().map(c => c.repr()), Some(@geometry.Color::new(0, 0, 1).repr()))
-  assert_eq(res.at(1).color().map(c => c.repr()), Some(@geometry.Color::new(1, 0, 0).repr()))
+  assert_eq(
+    res.at(0).color().map(c => c.repr()),
+    Some(@geometry.Color::new(0, 0, 1).repr()),
+  )
+  assert_eq(
+    res.at(1).color().map(c => c.repr()),
+    Some(@geometry.Color::new(1, 0, 0).repr()),
+  )
   // .thin: a green wire; #c2 and rect (sheet below the attribute): blue faces
   assert_true(res.at(4) is Wire(_))
-  assert_eq(res.at(4).color().map(c => c.repr()), Some(@geometry.Color::new(0, 1, 0).repr()))
-  assert_eq(res.at(5).color().map(c => c.repr()), Some(@geometry.Color::new(0, 0, 1).repr()))
-  assert_eq(res.at(6).color().map(c => c.repr()), Some(@geometry.Color::new(0, 0, 1).repr()))
+  assert_eq(
+    res.at(4).color().map(c => c.repr()),
+    Some(@geometry.Color::new(0, 1, 0).repr()),
+  )
+  assert_eq(
+    res.at(5).color().map(c => c.repr()),
+    Some(@geometry.Color::new(0, 0, 1).repr()),
+  )
+  assert_eq(
+    res.at(6).color().map(c => c.repr()),
+    Some(@geometry.Color::new(0, 0, 1).repr()),
+  )
   // svgelements passes attributes other than id and class on to children
   let res = @importers.import_svg_text(
     "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\">" +
@@ -713,7 +760,10 @@ test "svg documents: filled but not a face" {
   )
   assert_eq(res.length(), 1)
   assert_true(res.at(0) is Wire(_))
-  assert_eq(res.at(0).color().map(c => c.repr()), Some(@geometry.Color::new(0, 0, 1).repr()))
+  assert_eq(
+    res.at(0).color().map(c => c.repr()),
+    Some(@geometry.Color::new(0, 0, 1).repr()),
+  )
   for d in ["M 0,0 L 10,0 M 0,10 L 10,10", "M 0,0 L 10,0 M 20,0 L 30,10"] {
     let res = @importers.import_svg_text(
       svg_doc("<path d=\"\{d}\" style=\"fill:#800000;stroke-width:0.264583\"/>"),
@@ -727,10 +777,26 @@ test "svg documents: filled but not a face" {
 test "svg documents: circles and ellipses" {
   for
     case in [
-      ("circle r=\"40\" cx=\"10\" cy=\"5\" transform=\"translate(10 0)\"", @enums.GeomType::Circle, (20.0, 5.0)),
-      ("circle r=\"40\" transform=\"translate(10 0) scale(2 1)\"", Ellipse, (10.0, 0.0)),
-      ("ellipse rx=\"40\" ry=\"80\" transform=\"scale(1 .5)\"", Circle, (0.0, 0.0)),
-      ("circle r=\"40\" transform=\"rotate(90) translate(10 0)\"", Circle, (0.0, 10.0)),
+      (
+        "circle r=\"40\" cx=\"10\" cy=\"5\" transform=\"translate(10 0)\"",
+        @enums.GeomType::Circle,
+        (20.0, 5.0),
+      ),
+      (
+        "circle r=\"40\" transform=\"translate(10 0) scale(2 1)\"",
+        Ellipse,
+        (10.0, 0.0),
+      ),
+      (
+        "ellipse rx=\"40\" ry=\"80\" transform=\"scale(1 .5)\"",
+        Circle,
+        (0.0, 0.0),
+      ),
+      (
+        "circle r=\"40\" transform=\"rotate(90) translate(10 0)\"",
+        Circle,
+        (0.0, 10.0),
+      ),
     ] {
     let (element, geom_type, center) = case
     let res = @importers.import_svg_text(
@@ -811,7 +877,10 @@ test "svg documents: polylines, polygons, lines, units and colours" {
   assert_eq(res.length(), 5)
   assert_true(res.at(0) is Wire(_))
   assert_eq(res.at(0).edges().length(), 2)
-  assert_eq(res.at(0).color().map(c => c.repr()), Some(@geometry.Color::new(1, 0, 0).repr()))
+  assert_eq(
+    res.at(0).color().map(c => c.repr()),
+    Some(@geometry.Color::new(1, 0, 0).repr()),
+  )
   assert_true(res.at(1) is Face(_))
   assert_true(near(res.at(1).area(), 50.0))
   assert_eq(
@@ -827,9 +896,15 @@ test "svg documents: polylines, polygons, lines, units and colours" {
     res.at(3).color().map(c => c.repr()),
     Some(@geometry.Color::new(0, 1, 0, alpha=128.0 / 255.0).repr()),
   )
-  assert_eq(res.at(4).color().map(c => c.repr()), Some(@geometry.Color::new(0, 1, 0).repr()))
+  assert_eq(
+    res.at(4).color().map(c => c.repr()),
+    Some(@geometry.Color::new(0, 1, 0).repr()),
+  )
   // path commands, relative and absolute, with implicit repetitions
-  let res = svg_path("m0,0 10,0 0,10 -10,0z M20,0 h10 v10 H20 V0 Z", fill="none")
+  let res = svg_path(
+    "m0,0 10,0 0,10 -10,0z M20,0 h10 v10 H20 V0 Z",
+    fill="none",
+  )
   assert_eq(res.length(), 2)
   for s in res {
     assert_true(s.is_valid())

@@ -8,7 +8,7 @@ fn wb_v(x : Double, y : Double, z : Double) -> @geometry.Vector {
 }
 
 ///|
-fn wb_close(a : Double, b : Double, tol? : Double = 1.0e-6) -> Bool {
+fn wb_close(a : Double, b : Double, tol~ : Double = 1.0e-6) -> Bool {
   (a - b).abs() <= tol
 }
 
@@ -20,11 +20,11 @@ fn wb_dummy_face() -> @topology.Face raise {
 ///|
 /// build123d's `make_face_sample`.
 fn wb_sample(
-  index : Int,
+  index : Int32,
   center : @geometry.Vector,
   normal : @geometry.Vector,
 ) -> FaceSample raise {
-  { index, face: wb_dummy_face(), center, normal }
+  { index, face: wb_dummy_face(), center, normal, }
 }
 
 ///|
@@ -32,13 +32,13 @@ fn wb_sample(
 fn wb_mesh_index(
   samples : Array[FaceSample],
   faces? : Array[@topology.Face],
-  adjacency? : Array[Array[Int]],
+  adjacency? : Array[Array[Int32]],
 ) -> MeshIndex {
   let faces = match faces {
     Some(f) => f
     None => samples.map(s => s.face)
   }
-  { faces, samples, face_key_lookup: Map([]), adjacency }
+  { faces, samples, face_key_lookup: Map([]), adjacency, }
 }
 
 ///|
@@ -64,7 +64,7 @@ fn wb_mesh(shape : &@topology.AnyShape) -> @topology.Shape raise {
 
 ///|
 fn wb_cylinder(
-  indices : Array[Int],
+  indices : Array[Int32],
   point : @geometry.Vector,
   radius : Double,
   residual : Double,
@@ -85,13 +85,16 @@ test "helper edge cases" {
   assert_eq(median_scalar([4.0, 1.0, 3.0, 2.0]), 2.5)
   assert_eq(cluster_points([(0.0, 0.0)], 0.1, 2).length(), 0)
   assert_eq(cluster_unit_vectors([wb_v(1, 0, 0)], 0.1, 2).length(), 0)
-  assert_true(pick_non_collinear_triplet([wb_v(0, 0, 0), wb_v(1, 0, 0)]) is None)
+  assert_true(
+    pick_non_collinear_triplet([wb_v(0, 0, 0), wb_v(1, 0, 0)]) is None,
+  )
   assert_true(
     pick_non_collinear_triplet([wb_v(0, 0, 0), wb_v(1, 0, 0), wb_v(2, 0, 0)])
     is None,
   )
   assert_true(
-    circumradius_from_points(wb_v(0, 0, 0), wb_v(1, 0, 0), wb_v(2, 0, 0)) is None,
+    circumradius_from_points(wb_v(0, 0, 0), wb_v(1, 0, 0), wb_v(2, 0, 0))
+    is None,
   )
   assert_true(relative_radius_spread([0.0, 0.0, 1.0]).is_inf())
   let msg = try {
@@ -147,9 +150,11 @@ test "numeric helpers" {
   for i, e in [1.0, 2.0, 3.0, 2.0] {
     assert_true(wb_close(x[i], e, tol=1.0e-9))
   }
-  let (_, rank) = lstsq([[1, 0, 0, 1], [0, 1, 0, 1], [2, 1, 0, 1], [3, 3, 0, 1]], [
-      1, 2, 3, 4,
-    ], 4)
+  let (_, rank) = lstsq(
+    [[1, 0, 0, 1], [0, 1, 0, 1], [2, 1, 0, 1], [3, 3, 0, 1]],
+    [1, 2, 3, 4],
+    4,
+  )
   assert_eq(rank, 3)
 }
 
@@ -258,7 +263,7 @@ test "grow curved patch skips zero length radials" {
   let mesh_index = wb_mesh_index(samples, adjacency=[[], []])
   let grown = grow_sphere_patch(
     mesh_index,
-    { face_indices: [0, 1], center: wb_v(0, 0, 0), radius: 1.0, residual: 0.5 },
+    { face_indices: [0, 1], center: wb_v(0, 0, 0), radius: 1.0, residual: 0.5, },
     [0, 1],
     10.0,
   )
@@ -283,21 +288,29 @@ test "build plane patch rejects a single face" {
   })
   let patch = build_plane_patch(wb_mesh_index(samples, faces~), [0, 1], 1.0).unwrap()
   assert_true(patch.normal == wb_v(0, 0, 1))
-  assert_true(wb_close(patch.u_max - patch.u_min, 1.0) || wb_close(patch.u_max - patch.u_min, 2.0))
+  assert_true(
+    wb_close(patch.u_max - patch.u_min, 1.0) ||
+    wb_close(patch.u_max - patch.u_min, 2.0),
+  )
   let face = build_plane_face(patch)
   assert_true(wb_close(face.area(), 2.0))
   let bb = face.bounding_box()
   assert_true((bb.min - wb_v(0, 0, 1)).length() < 1.0e-9)
   assert_true((bb.max - wb_v(2, 1, 1)).length() < 1.0e-9)
   // a tilted second face is rejected
-  let faces = [faces[0], wb_triangle(wb_v(0, 0, 1), wb_v(2, 1, 1), wb_v(0, 1, 3))]
+  let faces = [
+    faces[0],
+    wb_triangle(wb_v(0, 0, 1), wb_v(2, 1, 1), wb_v(0, 1, 3)),
+  ]
   let samples = Array::makei(2, i => {
     index: i,
     face: faces[i],
     center: faces[i].center(),
     normal: faces[i].normal_at(),
   })
-  assert_true(build_plane_patch(wb_mesh_index(samples, faces~), [0, 1], 1.0) is None)
+  assert_true(
+    build_plane_patch(wb_mesh_index(samples, faces~), [0, 1], 1.0) is None,
+  )
 }
 
 ///|
@@ -331,7 +344,9 @@ test "merge equivalent cylinders" {
 
 ///|
 test "fit local cylinder" {
-  let parallel = Array::makei(4, i => wb_sample(i, wb_v(i.to_double(), 0, 0), wb_v(1, 0, 0))) catch {
+  let parallel = Array::makei(4, i => {
+    wb_sample(i, wb_v(i.to_double(), 0, 0), wb_v(1, 0, 0))
+  }) catch {
     _ => []
   }
   assert_true(fit_local_cylinder(parallel, 10.0) is None)
@@ -345,13 +360,15 @@ test "fit local cylinder" {
     samples.push(wb_sample(index, wb_v(x, y, z), wb_v(x, y, 0)))
   }
   let patch = fit_local_cylinder(samples, 10.0).unwrap()
-  assert_true(wb_close(patch.axis_direction.dot(wb_v(0, 0, 1)), 1.0, tol=1.0e-2))
+  assert_true(
+    wb_close(patch.axis_direction.dot(wb_v(0, 0, 1)), 1.0, tol=1.0e-2),
+  )
   assert_true(wb_close(patch.radius, 1.0, tol=1.0e-2))
   assert_eq(patch.normal_sign, 1)
   // inward normals flip the sign; a radius beyond the shape is rejected
-  let inward = samples.map(s => { ..s, normal: -s.normal })
+  let inward = samples.map(s => { ..s, normal: -s.normal, })
   assert_eq(fit_local_cylinder(inward, 10.0).unwrap().normal_sign, -1)
-  let big = samples.map(s => { ..s, center: s.center.multiply(20.0) })
+  let big = samples.map(s => { ..s, center: s.center.multiply(20.0), })
   assert_true(fit_local_cylinder(big, 10.0) is None)
 }
 
@@ -359,7 +376,9 @@ test "fit local cylinder" {
 test "fit local sphere" {
   assert_true(fit_local_sphere([], 10.0) is None)
   // collinear and coplanar samples are rank deficient
-  let line = Array::makei(4, i => wb_sample(i, wb_v(i.to_double(), 0, 0), wb_v(1, 0, 0))) catch {
+  let line = Array::makei(4, i => {
+    wb_sample(i, wb_v(i.to_double(), 0, 0), wb_v(1, 0, 0))
+  }) catch {
     _ => []
   }
   assert_true(fit_local_sphere(line, 10.0) is None)
@@ -381,11 +400,9 @@ test "fit local sphere" {
     wb_v(1, 1, 1).normalized(),
     wb_v(-1, 1, -1).normalized(),
   ]
-  let samples = Array::makei(dirs.length(), i => wb_sample(
-    i,
-    c + dirs[i].multiply(2.0),
-    dirs[i],
-  )) catch {
+  let samples = Array::makei(dirs.length(), i => {
+    wb_sample(i, c + dirs[i].multiply(2.0), dirs[i])
+  }) catch {
     _ => []
   }
   let sphere = fit_local_sphere(samples, 10.0).unwrap()
@@ -393,7 +410,10 @@ test "fit local sphere" {
   assert_true(wb_close(sphere.radius, 2.0, tol=1.0e-9))
   assert_eq(sphere.face_indices, [0, 1, 2, 3, 4, 5])
   // tangential normals fail the normal check
-  let bad = samples.map(s => { ..s, normal: s.normal.cross(wb_v(0.3, 0.5, 0.8)).normalized() }) catch {
+  let bad = samples.map(s => {
+    ..s,
+    normal: s.normal.cross(wb_v(0.3, 0.5, 0.8)).normalized(),
+  }) catch {
     _ => []
   }
   assert_true(fit_local_sphere(bad, 10.0) is None)
@@ -406,16 +426,21 @@ test "fit local sphere" {
 ///|
 test "suppress duplicate spheres" {
   let patches : Array[SpherePatch] = [
-    { face_indices: [0, 1], center: wb_v(0, 0, 0), radius: 1.0, residual: 0.2 },
-    { face_indices: [0, 1], center: wb_v(0.01, 0, 0), radius: 1.01, residual: 0.1 },
+    { face_indices: [0, 1], center: wb_v(0, 0, 0), radius: 1.0, residual: 0.2, },
+    {
+      face_indices: [0, 1],
+      center: wb_v(0.01, 0, 0),
+      radius: 1.01,
+      residual: 0.1,
+    },
   ]
   let kept = suppress_duplicate_spheres(patches, 0.1)
   assert_eq(kept.length(), 1)
   assert_eq(kept[0].residual, 0.1)
   // far apart centres are kept
   let patches : Array[SpherePatch] = [
-    { face_indices: [0, 1], center: wb_v(0, 0, 0), radius: 1.0, residual: 0.2 },
-    { face_indices: [0, 1], center: wb_v(1, 0, 0), radius: 1.0, residual: 0.1 },
+    { face_indices: [0, 1], center: wb_v(0, 0, 0), radius: 1.0, residual: 0.2, },
+    { face_indices: [0, 1], center: wb_v(1, 0, 0), radius: 1.0, residual: 0.1, },
   ]
   assert_eq(suppress_duplicate_spheres(patches, 0.1).length(), 2)
 }
@@ -434,8 +459,10 @@ test "validate bounded cylinder" {
   // too few vertices, is rejected
   let faces = mesh_index.face_set(side)
   assert_true(validate_bounded_cylinder(patch, faces[0:5].to_owned(), 10.0))
-  let wrong = { ..patch, radius: 1.5 }
-  assert_true(!validate_bounded_cylinder(wrong, mesh_index.face_set(side), 10.0))
+  let wrong = { ..patch, radius: 1.5, }
+  assert_true(
+    !validate_bounded_cylinder(wrong, mesh_index.face_set(side), 10.0),
+  )
   assert_true(!validate_bounded_cylinder(patch, faces[0:2].to_owned(), 10.0))
 }
 
@@ -458,7 +485,9 @@ test "cylinder like face indices" {
   let all = mesh_index.all_indices()
   let like = cylinder_like_face_indices(mesh_index, all)
   for i in like {
-    let sig = face_radius_signature(adjacency, mesh_index, i, all).filter(v => !v.is_inf())
+    let sig = face_radius_signature(adjacency, mesh_index, i, all).filter(v => {
+      !v.is_inf()
+    })
     assert_true(sig.length() >= 2)
   }
 }

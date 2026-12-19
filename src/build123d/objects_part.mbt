@@ -8,8 +8,8 @@ pub fn Box::Box(
   length : Double,
   width : Double,
   height : Double,
-  rotation? : (Double, Double, Double) = (0, 0, 0),
-  align? : (@enums.Align, @enums.Align, @enums.Align)? = Some(center3),
+  rotation~ : (Double, Double, Double) = (0, 0, 0),
+  align~ : (@enums.Align, @enums.Align, @enums.Align)? = Some(center3),
 ) -> Box raise {
   {
     base: part_object(
@@ -26,9 +26,9 @@ pub fn Cone::Cone(
   bottom_radius : Double,
   top_radius : Double,
   height : Double,
-  arc_size? : Double = 360.0,
-  rotation? : (Double, Double, Double) = (0, 0, 0),
-  align? : (@enums.Align, @enums.Align, @enums.Align)? = Some(center3),
+  arc_size~ : Double = 360.0,
+  rotation~ : (Double, Double, Double) = (0, 0, 0),
+  align~ : (@enums.Align, @enums.Align, @enums.Align)? = Some(center3),
 ) -> Cone raise {
   {
     base: part_object(
@@ -49,9 +49,9 @@ pub fn Cone::Cone(
 pub fn Cylinder::Cylinder(
   radius : Double,
   height : Double,
-  arc_size? : Double = 360.0,
-  rotation? : (Double, Double, Double) = (0, 0, 0),
-  align? : (@enums.Align, @enums.Align, @enums.Align)? = Some(center3),
+  arc_size~ : Double = 360.0,
+  rotation~ : (Double, Double, Double) = (0, 0, 0),
+  align~ : (@enums.Align, @enums.Align, @enums.Align)? = Some(center3),
 ) -> Cylinder raise {
   {
     base: part_object(
@@ -67,11 +67,11 @@ pub fn Cylinder::Cylinder(
 /// `arc_size2`, `arc_size3` degrees round.
 pub fn Sphere::Sphere(
   radius : Double,
-  arc_size1? : Double = -90.0,
-  arc_size2? : Double = 90.0,
-  arc_size3? : Double = 360.0,
-  rotation? : (Double, Double, Double) = (0, 0, 0),
-  align? : (@enums.Align, @enums.Align, @enums.Align)? = Some(center3),
+  arc_size1~ : Double = -90.0,
+  arc_size2~ : Double = 90.0,
+  arc_size3~ : Double = 360.0,
+  rotation~ : (Double, Double, Double) = (0, 0, 0),
+  align~ : (@enums.Align, @enums.Align, @enums.Align)? = Some(center3),
 ) -> Sphere raise {
   {
     base: part_object(
@@ -92,11 +92,11 @@ pub fn Sphere::Sphere(
 pub fn Torus::Torus(
   major_radius : Double,
   minor_radius : Double,
-  minor_start_angle? : Double = 0.0,
-  minor_end_angle? : Double = 360.0,
-  major_angle? : Double = 360.0,
-  rotation? : (Double, Double, Double) = (0, 0, 0),
-  align? : (@enums.Align, @enums.Align, @enums.Align)? = Some(center3),
+  minor_start_angle~ : Double = 0.0,
+  minor_end_angle~ : Double = 360.0,
+  major_angle~ : Double = 360.0,
+  rotation~ : (Double, Double, Double) = (0, 0, 0),
+  align~ : (@enums.Align, @enums.Align, @enums.Align)? = Some(center3),
 ) -> Torus raise {
   {
     base: part_object(
@@ -124,11 +124,13 @@ pub fn Wedge::Wedge(
   zmin : Double,
   xmax : Double,
   zmax : Double,
-  rotation? : (Double, Double, Double) = (0, 0, 0),
-  align? : (@enums.Align, @enums.Align, @enums.Align)? = Some(center3),
+  rotation~ : (Double, Double, Double) = (0, 0, 0),
+  align~ : (@enums.Align, @enums.Align, @enums.Align)? = Some(center3),
 ) -> Wedge raise {
   if xsize <= 0.0 || ysize <= 0.0 || zsize <= 0.0 {
-    raise @geometry.ValueError("xsize, ysize & zsize must all be greater than zero")
+    raise @geometry.ValueError(
+      "xsize, ysize & zsize must all be greater than zero",
+    )
   }
   {
     base: part_object(
@@ -209,9 +211,10 @@ pub fn Hole::Hole(
     Some(angle) => {
       let half = d / 2.0
       let solid = @topology.Solid::make_cylinder(radius, d, plane=down(half)).fuse([
-        drill_point(radius, half, angle),
-      ])
-      { base: part_object(solid, (0, 0, 0), None) }
+          drill_point(radius, half, angle),
+        ],
+      )
+      { base: part_object(solid, (0, 0, 0), None), }
     }
   }
 }
@@ -241,7 +244,7 @@ pub fn CounterBoreHole::CounterBoreHole(
   let fused = @topology.Solid::make_cylinder(radius, d, plane=down(0.0)).fuse(
     cutters,
   )
-  { base: part_object(fused, (0, 0, 0), None) }
+  { base: part_object(fused, (0, 0, 0), None), }
 }
 
 ///|
@@ -251,7 +254,7 @@ pub fn CounterSinkHole::CounterSinkHole(
   radius : Double,
   counter_sink_radius : Double,
   depth? : Double,
-  counter_sink_angle? : Double = 82.0,
+  counter_sink_angle~ : Double = 82.0,
   point_angle? : Double,
 ) -> CounterSinkHole raise {
   check_point_angle(point_angle, depth)
@@ -273,15 +276,15 @@ pub fn CounterSinkHole::CounterSinkHole(
   let fused = @topology.Solid::make_cylinder(radius, d, plane=down(0.0)).fuse(
     cutters,
   )
-  { base: part_object(fused, (0, 0, 0), None) }
+  { base: part_object(fused, (0, 0, 0), None), }
 }
 
 ///|
 /// The convex hull of `points` as a solid.
 pub fn[P : VectorLike] ConvexPolyhedron::ConvexPolyhedron(
   points : Array[P],
-  rotation? : (Double, Double, Double) = (0, 0, 0),
-  align? : (@enums.Align, @enums.Align, @enums.Align)? = None,
+  rotation~ : (Double, Double, Double) = (0, 0, 0),
+  align~ : (@enums.Align, @enums.Align, @enums.Align)? = None,
 ) -> ConvexPolyhedron raise {
   {
     base: part_object(

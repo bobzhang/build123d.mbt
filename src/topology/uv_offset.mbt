@@ -45,7 +45,7 @@ let uo_fan : Double = 0.5
 ///|
 /// The most intervals an edge or a disc's rim is sampled at
 /// (uv_offset._MOST_SAMPLES).
-let uo_most_samples : Int = 512
+let uo_most_samples : Int32 = 512
 
 ///|
 /// How near the ends of two edges of a flat outline are to meet as they are
@@ -111,12 +111,7 @@ fn by_surface(
       } else {
         None
       }
-    OcctError(_) as error =>
-      if kind != Arc {
-        raise error
-      } else {
-        None
-      }
+    OcctError(_) as error => if kind != Arc { raise error } else { None }
     error => raise error
   } noraise {
     faces => Some(faces)
@@ -186,11 +181,13 @@ fn offset_affine(
   let (carrier, periods) = carrier_of(face)
   let developed = face.uv_face()
   let middle = developed.bounding_box().center()
-  let l0 = face.derivative_at(middle.x, middle.y, 1, 0, normalize=false).length()
-  let l1 = face.derivative_at(middle.x, middle.y, 0, 1, normalize=false).length()
-  let flat = upward(
-    UVFrame::new(carrier, uo_scaling(l0, l1)).lift(developed),
-  )
+  let l0 = face
+    .derivative_at(middle.x, middle.y, 1, 0, normalize=false)
+    .length()
+  let l1 = face
+    .derivative_at(middle.x, middle.y, 0, 1, normalize=false)
+    .length()
+  let flat = upward(UVFrame::new(carrier, uo_scaling(l0, l1)).lift(developed))
   let pieces = if !periods.is_empty() {
     let p = periods[0]
     let scale = (p.axis.x * l0 + p.axis.y * l1).abs()
@@ -355,7 +352,7 @@ fn Sector::wedge(
   let side = uv_vec(-self.centre.y, self.centre.x)
   let reach = radius / @math.cos(step / 2.0) // the chords stay outside the radius
   let points = [self.apex]
-  for i in 0..=steps {
+  for i in 0..<=steps {
     let a = low + i.to_double() * step
     points.push(
       self.apex +
@@ -368,9 +365,12 @@ fn Sector::wedge(
 }
 
 ///|
-fn Sector::turned(self : Sector, flat : Face, turns : Int) -> Face raise {
+fn Sector::turned(self : Sector, flat : Face, turns : Int32) -> Face raise {
   flat.rotate(
-    @geometry.Axis::new(self.apex, uv_vec(0, 0) + @geometry.Vector::new(0, 0, 1)),
+    @geometry.Axis::new(
+      self.apex,
+      uv_vec(0, 0) + @geometry.Vector::new(0, 0, 1),
+    ),
     turns.to_double() * self.turn * 180.0 / @math.PI,
   )
 }
@@ -491,10 +491,11 @@ fn offset_round_cone(
   while laid < beside {
     let width = sector.turn.min(beside - laid)
     // the start of the turn after, and the end of the turn before
-    for item in [
-      (sector.wedge(-half, -half + width, radius), turns),
-      (sector.wedge(half - width, half, radius), -turns),
-    ] {
+    for
+      item in [
+        (sector.wedge(-half, -half + width, radius), turns),
+        (sector.wedge(half - width, half, radius), -turns),
+      ] {
       let (wedge, way) = item
       for piece in intersect_faces(flat, wedge) {
         strip.push(sector.turned(piece, way))
@@ -525,7 +526,7 @@ fn into_one_turn(parts : Array[Face], sector : Sector) -> Array[Face] raise {
   let mut furthest = -1.0
   for part in parts {
     for edge in part.outer_wire().edges() {
-      for i in 0..=16 {
+      for i in 0..<=16 {
         furthest = furthest.max(
           sector.angle(edge.position_at(i.to_double() / 16.0)).abs(),
         )
@@ -544,7 +545,7 @@ fn into_one_turn(parts : Array[Face], sector : Sector) -> Array[Face] raise {
   let radius = reach_of(sector.apex, parts)
   let pieces = []
   let beyond = @math.ceil((furthest - half) / sector.turn).to_int()
-  for turns in -beyond..=beyond {
+  for turns in -beyond..<=beyond {
     let t = turns.to_double()
     let low = ((t - 0.5) * sector.turn).max(
       -@math.PI + uo_short_of_a_circle / 2.0,
@@ -584,7 +585,11 @@ fn reach_of(apex : @geometry.Vector, flats : Array[Face]) -> Double raise {
 ///|
 /// A face's outline in its parameters laid out flat through a map from
 /// (u, v) to flat (x, y) (uv_offset._flattened).
-fn flattened(developed : Face, to_flat : PointMap, tolerance : Double) -> Face raise {
+fn flattened(
+  developed : Face,
+  to_flat : PointMap,
+  tolerance : Double,
+) -> Face raise {
   let flat_wire = (wire : Wire) => {
     let edges = []
     for edge in wire.order_edges() {
@@ -602,22 +607,28 @@ fn flattened(developed : Face, to_flat : PointMap, tolerance : Double) -> Face r
 /// The flat image of one uv-plane edge: a line or an arc where the image is
 /// one to within the tolerance, else a spline refined until it is within
 /// it (uv_offset._flat_edges).
-fn flat_edges(edge : Edge, to_flat : PointMap, tolerance : Double) -> Array[Edge] raise {
+fn flat_edges(
+  edge : Edge,
+  to_flat : PointMap,
+  tolerance : Double,
+) -> Array[Edge] raise {
   let image = (position : Double) => {
     let uv = edge.position_at(position)
     let (x, y) = to_flat(uv.x, uv.y)
     uv_vec(x, y)
   }
   let mut count = 16
-  let mut points = Array::makei(count + 1, i => i.to_double() / count.to_double()).map(
-    image,
-  )
+  let mut points = Array::makei(count + 1, i => {
+    i.to_double() / count.to_double()
+  }).map(image)
   let start = points[0]
   let end = points[count]
   let closed = (end - start).length() <= tolerance
   if !closed {
     let chord = end - start
-    if points.iter().all(p => chord.cross(p - start).z.abs() <= tolerance * chord.length()) {
+    if points
+      .iter()
+      .all(p => chord.cross(p - start).z.abs() <= tolerance * chord.length()) {
       return [Edge::make_line(start, end)]
     }
   }
@@ -644,7 +655,9 @@ fn flat_edges(edge : Edge, to_flat : PointMap, tolerance : Double) -> Array[Edge
     let mut error = 0.0
     for i in 0..<count {
       error = error.max(
-        spline.distance_to_point(image((i.to_double() + 0.5) / count.to_double())),
+        spline.distance_to_point(
+          image((i.to_double() + 0.5) / count.to_double()),
+        ),
       )
     }
     if error <= tolerance {
@@ -726,15 +739,13 @@ fn Chart::walk(
   tolerance : Double,
 ) -> @geometry.Vector raise {
   let d = self.derivatives(u, v)
-  let end = try {
-    geodesic_end(
-      self.carrier,
-      (u, v),
-      tangent_components(d[0], d[1], heading),
-      length,
-      tolerance / 10.0 / self.stretch.x.max(self.stretch.y),
-    )
-  } catch {
+  let end = geodesic_end(
+    self.carrier,
+    (u, v),
+    tangent_components(d[0], d[1], heading),
+    length,
+    tolerance / 10.0 / self.stretch.x.max(self.stretch.y),
+  ) catch {
     @geometry.ValueError(_) =>
       raise value_error("the offset reaches a pole of the surface")
     e => raise e
@@ -815,7 +826,7 @@ fn offset_geodesic(
   let (carrier, periods) = carrier_of(face)
   let developed = face.uv_face()
   let middle = developed.bounding_box().center()
-  let first = { carrier, stretch: @geometry.Vector::new(1, 1, 1) }.derivatives(
+  let first = { carrier, stretch: @geometry.Vector::new(1, 1, 1), }.derivatives(
     middle.x,
     middle.y,
   )
@@ -829,10 +840,17 @@ fn offset_geodesic(
   let mut tools = margin(chart, flat, face, edges, amount, tolerance)
   let turns = periods.map(p => {
     let scale = p.axis.dot(chart.stretch)
-    { axis: p.axis, along_u: p.along_u, start: p.start * scale, period: p.period * scale }
+    {
+      axis: p.axis,
+      along_u: p.along_u,
+      start: p.start * scale,
+      period: p.period * scale,
+    }
   })
   let box = flat.bounding_box()
-  let round_it = turns.map(t => (box.max - box.min).dot(t.axis) >= t.period - uo_at_start)
+  let round_it = turns.map(t => {
+    (box.max - box.min).dot(t.axis) >= t.period - uo_at_start
+  })
   // round a turn the face goes all the way round, the margin of its
   // boundary beyond the seam is that of the turn before and after
   for i, t in turns {
@@ -840,7 +858,7 @@ fn offset_geodesic(
       let reach = 1 + @math.ceil(amount.abs() / t.period).to_int()
       let moved = []
       for tool in tools {
-        for k in -reach..=reach {
+        for k in -reach..<=reach {
           moved.push(uo_moved(tool, t.axis.multiply(k.to_double() * t.period)))
         }
       }
@@ -900,8 +918,10 @@ fn reshaped(
       let reach = 1 + @math.ceil(amount.abs() / turn.period).to_int()
       let copies = []
       for region in regions {
-        for k in -reach..=reach {
-          copies.push(uo_moved(region, turn.axis.multiply(k.to_double() * turn.period)))
+        for k in -reach..<=reach {
+          copies.push(
+            uo_moved(region, turn.axis.multiply(k.to_double() * turn.period)),
+          )
         }
       }
       regions = joined(copies)
@@ -942,7 +962,13 @@ fn prove(
       } else {
         for other in touched {
           // inside another of the faces: they overlap
-          if other.wires().iter().all(w => (w.distance_to_point(point) catch { _ => 0.0 }) > @geometry.tolerance) {
+          if other
+            .wires()
+            .iter()
+            .all(w => {
+              (w.distance_to_point(point) catch { _ => 0.0 }) >
+              @geometry.tolerance
+            }) {
             raise not_built()
           }
         }
@@ -966,7 +992,10 @@ fn prove(
 /// Flat regions on a surface closing on itself both ways, each one going
 /// all the way round one way cut where it crosses the other's seam
 /// (uv_offset._cut_at_the_other_seam).
-fn cut_at_the_other_seam(regions : Array[Face], turns : Array[Period]) -> Array[Face] raise {
+fn cut_at_the_other_seam(
+  regions : Array[Face],
+  turns : Array[Period],
+) -> Array[Face] raise {
   let pieces = []
   for region in regions {
     let mut parts = [region]
@@ -1032,7 +1061,9 @@ fn mended(flat : Face) -> Face raise {
 fn closed_up(wire : Wire) -> (Wire, Bool) raise {
   let too_short = uo_too_short.max(1.0e-6 * wire.bounding_box().diagonal())
   let out = FixedArray::make(1, 0.0)
-  let raw = uv_check(raw_uv_closed_up(wire.data.raw, too_short, uo_meeting, out))
+  let raw = uv_check(
+    raw_uv_closed_up(wire.data.raw, too_short, uo_meeting, out),
+  )
   if out[0] > 0.5 {
     (typed(raw, Wire, "closed_up"), true)
   } else {
@@ -1151,9 +1182,9 @@ fn margin(
     for i, leaving in [1.0, -1.0] {
       let (u, v, du, dv) = at[i]
       let d = chart.derivatives(u, v)
-      let along = (d[0].multiply(du) + d[1].multiply(dv)).normalized().multiply(
-        leaving,
-      )
+      let along = (d[0].multiply(du) + d[1].multiply(dv))
+        .normalized()
+        .multiply(leaving)
       let place = surface_points(chart.carrier, [uv_vec(u, v)])[0]
       ends.push((place, along, (u, v)))
     }
@@ -1236,10 +1267,12 @@ fn beside_edge(
       }
     }
   }
-  let sampled = (count : Int) => {
+  let sampled = (count : Int32) => {
     let out = []
-    for i in 0..=count {
-      out.push(sample(first + (last - first) * i.to_double() / count.to_double()))
+    for i in 0..<=count {
+      out.push(
+        sample(first + (last - first) * i.to_double() / count.to_double()),
+      )
     }
     out
   }
@@ -1281,7 +1314,9 @@ fn beside_edge(
   while fraction > 1.0e-3 && crosses(fraction) {
     fraction /= 2.0
   }
-  let behind = samples.map(s => s.on_edge - (s.offset - s.on_edge).multiply(fraction))
+  let behind = samples.map(s => {
+    s.on_edge - (s.offset - s.on_edge).multiply(fraction)
+  })
   let faces = []
   let last_index = samples.length() - 1
   let closed = (samples[0].on_edge - samples[last_index].on_edge).length() <=
@@ -1291,9 +1326,7 @@ fn beside_edge(
     // a ring: all the way round a loop that its offset never crosses
     let loops = [
       flat_region(
-        Wire::new([
-          through(samples[:last_index].to_owned().map(s => s.offset)),
-        ]),
+        Wire::new([through(samples[:last_index].to_owned().map(s => s.offset))]),
       ),
       flat_polygon(behind[:last_index].to_owned()),
     ]
@@ -1301,7 +1334,7 @@ fn beside_edge(
     return loops[1].cut([loops[0]]).faces().to_array()
   }
   // each end of the edge is closed by way of a point past it
-  let tips : Map[Int, Array[@geometry.Vector]] = Map([])
+  let tips : Map[Int32, Array[@geometry.Vector]] = Map([])
   if !closed {
     for item in [(0, -1.0), (last_index, 1.0)] {
       let (index, way) = item
@@ -1311,7 +1344,7 @@ fn beside_edge(
       ])
     }
   }
-  let tips_at = (i : Int) => tips.get(i).unwrap_or([])
+  let tips_at = (i : Int32) => tips.get(i).unwrap_or([])
   for run in runs {
     let (regular, start, end) = run
     if regular {
@@ -1335,8 +1368,8 @@ fn beside_edge(
       while here < end {
         let mut there = here + 1
         while there < end &&
-          samples[here].tangent.dot(samples[there + 1].tangent) >=
-          @math.cos(uo_fan) {
+              samples[here].tangent.dot(samples[there + 1].tangent) >=
+              @math.cos(uo_fan) {
           there += 1
         }
         let far_side = behind[here:there + 1].to_owned()
@@ -1384,8 +1417,8 @@ fn settled(
 ///|
 /// The samples of an edge in runs (regular, first, last)
 /// (uv_offset._runs).
-fn sample_runs(samples : Array[Sample]) -> Array[(Bool, Int, Int)] {
-  let runs : Array[(Bool, Int, Int)] = []
+fn sample_runs(samples : Array[Sample]) -> Array[(Bool, Int32, Int32)] {
+  let runs : Array[(Bool, Int32, Int32)] = []
   for i in 0..<(samples.length() - 1) {
     let here = samples[i]
     let there = samples[i + 1]
@@ -1410,9 +1443,11 @@ fn crossing(
   third : @geometry.Vector,
   fourth : @geometry.Vector,
 ) -> Bool {
-  let side = (start : @geometry.Vector, end : @geometry.Vector, point : @geometry.Vector) => {
-    (end - start).cross(point - start).z
-  }
+  let side = (
+    start : @geometry.Vector,
+    end : @geometry.Vector,
+    point : @geometry.Vector,
+  ) => (end - start).cross(point - start).z
   side(first, second, third) * side(first, second, fourth) < 0.0 &&
   side(third, fourth, first) * side(third, fourth, second) < 0.0
 }
@@ -1469,7 +1504,7 @@ fn disc(
   let x_dir = d[0].normalized()
   let y_dir = d[0].cross(d[1]).normalized().cross(x_dir)
   let known : Map[Double, @geometry.Vector] = Map([])
-  let rim = (count : Int) => {
+  let rim = (count : Int32) => {
     let points = []
     for i in 0..<count {
       let turn = i.to_double() / count.to_double()
@@ -1528,9 +1563,16 @@ fn disc(
 ///|
 /// A face on Plane.XY grown or shrunk within the plane: every part of what
 /// is left (uv_offset._offset_flat).
-fn offset_flat(flat : Face, amount : Double, kind : @enums.Kind) -> Array[Face] raise {
+fn offset_flat(
+  flat : Face,
+  amount : Double,
+  kind : @enums.Kind,
+) -> Array[Face] raise {
   let up = @geometry.Vector::new(0, 0, 1)
-  let regions = enclosed_faces(flat_offset_wire(flat.outer_wire(), amount, kind), up)
+  let regions = enclosed_faces(
+    flat_offset_wire(flat.outer_wire(), amount, kind),
+    up,
+  )
   let holes : Array[&AnyShape] = []
   for inner in flat.inner_wires() {
     for hole in enclosed_faces(flat_offset_wire(inner, -amount, kind), up) {
@@ -1622,7 +1664,11 @@ fn kernel_offset(
   let origin = @geometry.Vector::zero()
   for attempt in attempts {
     match
-      kernel_try(attempt.scale(ordinary, about=origin), distance * ordinary, kind) {
+      kernel_try(
+        attempt.scale(ordinary, about=origin),
+        distance * ordinary,
+        kind,
+      ) {
       Some(wires) =>
         return Some(wires.map(w => w.scale(1.0 / ordinary, about=origin)))
       None => ()
@@ -1651,7 +1697,7 @@ fn kernel_try(
   for r in raw_children(raw) {
     let w : Wire = ShapeLike::from_data(ShapeData::new(r))
     // the kernel can report success and hand back a wire in pieces
-    match (try Some(offset_curves_to_bsplines(w)) catch { _ => None }) {
+    match (Some(offset_curves_to_bsplines(w)) catch { _ => None }) {
       Some(fitted) => wires.push(fitted)
       None => return None
     }
@@ -1682,5 +1728,8 @@ fn joined(flats : Array[Face]) -> Array[Face] raise {
   if flats.length() < 2 {
     return flats
   }
-  flats[0].fuse(flats[1:].to_owned().map(f => (f : &AnyShape))).faces().to_array()
+  flats[0]
+  .fuse(flats[1:].to_owned().map(f => (f : &AnyShape)))
+  .faces()
+  .to_array()
 }

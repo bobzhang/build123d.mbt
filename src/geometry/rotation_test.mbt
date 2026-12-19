@@ -4,7 +4,11 @@
 ///|
 /// Python `assertAlmostEqual(a, b, places)` for Vectors: passes when
 /// `a == b` (build123d Vector equality), else `round(abs(a - b), places) == 0`.
-fn rot_t_almost_v(a : @geometry.Vector, b : @geometry.Vector, places : Int) -> Unit raise {
+fn rot_t_almost_v(
+  a : @geometry.Vector,
+  b : @geometry.Vector,
+  places : Int32,
+) -> Unit raise {
   if a == b {
     return
   }

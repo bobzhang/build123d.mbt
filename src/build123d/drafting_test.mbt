@@ -58,9 +58,7 @@ fn create_test_sketch() -> (
     (10.0, -20.0),
   ])
   let arc = @build123d.RadiusArc(l1.position_at(0.0), l1.position_at(1.0), 25.0)
-  let outside = @build123d.make_face(
-    l1.edges().to_array() + [arc.as_edge()],
-  )
+  let outside = @build123d.make_face(l1.edges().to_array() + [arc.as_edge()])
   let inside = @build123d.offset([outside], -0.5).sketch()
   (outside.sub(inside), outside, inside)
 }
@@ -120,9 +118,9 @@ test "Drafting: label_to_str" {
   let metric_drawing = @build123d.Drafting(decimal_precision=0)
   let straight = line((0, 0), (100, 0))
   assert_eq(
-    dimension_failure(() => ignore(
-      metric_drawing.label_to_str(None, straight, true, None),
-    )),
+    dimension_failure(() => {
+      ignore(metric_drawing.label_to_str(None, straight, true, None))
+    }),
     "label_angle requested but the path is not part of a circle",
   )
   let arc1 = @topology.Edge::make_circle(100, start_angle=0, end_angle=30)
@@ -168,24 +166,32 @@ test "Arrow: head and shaft in one face" {
 
 ///|
 test "DimensionLine: two points, edge, vertices, label" {
-  let d_line = @build123d.DimensionLine([(0.0, 0.0, 0.0), (100.0, 0.0, 0.0)], metric())
+  let d_line = @build123d.DimensionLine(
+    [(0.0, 0.0, 0.0), (100.0, 0.0, 0.0)],
+    metric(),
+  )
   assert_true(close(d_line.bounding_box().max.x, 100, tol=1.0e-5))
   assert_true(close(d_line.dimension, 100, tol=1.0e-5))
   assert_eq(d_line.label_str, "100.00mm")
   assert_eq(d_line.faces().length(), 10)
   assert_eq(
-    dimension_failure(() => ignore(
-      @build123d.DimensionLine(
-        [(0.0, 0.0, 0.0), (50.0, 0.0, 0.0), (50.0, 50.0, 0.0)],
-        metric(),
-      ),
-    )),
+    dimension_failure(() => {
+      ignore(
+        @build123d.DimensionLine(
+          [(0.0, 0.0, 0.0), (50.0, 0.0, 0.0), (50.0, 50.0, 0.0)],
+          metric(),
+        ),
+      )
+    }),
     "Only two points are allowed for dimension lines",
   )
   let d_line = @build123d.DimensionLine(line((0, 0), (100, 0)), metric())
   assert_true(close(d_line.bounding_box().max.x, 100, tol=1.0e-5))
   assert_eq(d_line.faces().length(), 10)
-  let d_line = @build123d.DimensionLine(line((0, 0), (100, 0)).vertices(), metric())
+  let d_line = @build123d.DimensionLine(
+    line((0, 0), (100, 0)).vertices(),
+    metric(),
+  )
   assert_true(close(d_line.bounding_box().max.x, 100, tol=1.0e-5))
   assert_eq(d_line.faces().length(), 10)
   let d_line = @build123d.DimensionLine(
@@ -205,12 +211,14 @@ test "DimensionLine: two points, edge, vertices, label" {
   assert_true(close(d_line.dimension, 30))
   // a Face is no path: rejected when the shape is given as a Shape
   assert_eq(
-    dimension_failure(() => ignore(
-      @build123d.DimensionLine(
-        @topology.Shape::Face(@topology.Face::make_rect(100, 100)),
-        metric(),
-      ),
-    )),
+    dimension_failure(() => {
+      ignore(
+        @build123d.DimensionLine(
+          @topology.Shape::Face(@topology.Face::make_rect(100, 100)),
+          metric(),
+        ),
+      )
+    }),
     "Unsupported patch descriptor",
   )
 }
@@ -221,11 +229,11 @@ test "DimensionLine: avoids the sketch (test_builder_mode)" {
   let hole = @build123d.offset([rect], -5).sketch()
   let frame = rect.sub(hole)
   let top_right = hole.vertices().group_by(axis=@geometry.Axis::y())[-1].sort_by(
-    @geometry.Axis::x(),
-  )[-1]
+      @geometry.Axis::x(),
+    )[-1]
   let bottom_left = hole.vertices().group_by(axis=@geometry.Axis::y())[0].sort_by(
-    @geometry.Axis::x(),
-  )[0]
+      @geometry.Axis::x(),
+    )[0]
   let d_line = @build123d.DimensionLine(
     @topology.ShapeList::new([top_right, bottom_left]),
     metric(),
@@ -261,13 +269,15 @@ test "DimensionLine: outside arrows and labels" {
   assert_true(close(d_line.dimension, 5, tol=1.0e-5))
   assert_eq(d_line.faces().length(), 7)
   assert_eq(
-    dimension_failure(() => ignore(
-      @build123d.DimensionLine(
-        [(0.0, 0.0, 0.0), (5.0, 0.0, 0.0)],
-        m,
-        arrows=(false, false),
-      ),
-    )),
+    dimension_failure(() => {
+      ignore(
+        @build123d.DimensionLine(
+          [(0.0, 0.0, 0.0), (5.0, 0.0, 0.0)],
+          m,
+          arrows=(false, false),
+        ),
+      )
+    }),
     "No output - no arrows selected",
   )
   let d_line = @build123d.DimensionLine(
@@ -281,11 +291,11 @@ test "DimensionLine: outside arrows and labels" {
 test "DimensionLine: tight shafts do not crash" {
   let m = metric()
   let label_length = @build123d.Text(
-    "Test",
-    m.font_size,
-    font=m.font,
-    font_style=m.font_style,
-  ).bounding_box().size.x
+      "Test",
+      m.font_size,
+      font=m.font,
+      font_style=m.font_style,
+    ).bounding_box().size.x
   // padding consumes the available shaft
   let path_length = label_length + 2.0 * m.pad_around_text
   let d_line = @build123d.DimensionLine(
@@ -418,7 +428,11 @@ test "ExtensionLine: measurement_direction" {
 ///|
 test "ExtensionLine: circles" {
   let m = metric()
-  let half_circle = @topology.Edge::make_circle(50, start_angle=0, end_angle=180)
+  let half_circle = @topology.Edge::make_circle(
+    50,
+    start_angle=0,
+    end_angle=180,
+  )
   let ext = @build123d.ExtensionLine(
     half_circle,
     -10.0,
@@ -429,14 +443,16 @@ test "ExtensionLine: circles" {
   let both = @topology.Compound::new([half_circle, ext])
   assert_true(both.bounding_box().size.y > half_circle.bounding_box().size.y)
   assert_eq(
-    dimension_failure(() => ignore(
-      @build123d.ExtensionLine(
-        @topology.Edge::make_circle(50),
-        10.0,
-        m,
-        measurement_direction=p3(0, 1, 0),
-      ),
-    )),
+    dimension_failure(() => {
+      ignore(
+        @build123d.ExtensionLine(
+          @topology.Edge::make_circle(50),
+          10.0,
+          m,
+          measurement_direction=p3(0, 1, 0),
+        ),
+      )
+    }),
     "Start and end points of border must be different.",
   )
 }
@@ -474,54 +490,60 @@ test "ExtensionLine: vector offsets" {
   )
   assert_true(close(ext.dimension, 10, tol=1.0e-4))
   assert_eq(
-    dimension_failure(() => ignore(
-      @build123d.ExtensionLine(
-        diagonal,
-        (5.0, 0.0),
-        m,
-        measurement_direction=p3(1, 0, 0),
-      ),
-    )),
+    dimension_failure(() => {
+      ignore(
+        @build123d.ExtensionLine(
+          diagonal,
+          (5.0, 0.0),
+          m,
+          measurement_direction=p3(1, 0, 0),
+        ),
+      )
+    }),
     "offset vector must be perpendicular to the dimension line (when measurement_direction is given, perpendicular to it)",
   )
   assert_eq(
-    dimension_failure(() => ignore(
-      @build123d.ExtensionLine(edge, (0.0, 0.0, 0.0), m),
-    )),
+    dimension_failure(() => {
+      ignore(@build123d.ExtensionLine(edge, (0.0, 0.0, 0.0), m))
+    }),
     "offset vector must be non-zero",
   )
   assert_eq(
-    dimension_failure(() => ignore(
-      @build123d.ExtensionLine(edge, (0.0, 10.0, 0.1), m),
-    )),
+    dimension_failure(() => {
+      ignore(@build123d.ExtensionLine(edge, (0.0, 10.0, 0.1), m))
+    }),
     "offset vector must lie in the drawing (XY) plane",
   )
   assert_eq(
-    dimension_failure(() => ignore(
-      @build123d.ExtensionLine(
-        line((0, 0), (40, 40)),
-        (0.0, 10.0),
-        m,
-        measurement_direction=p3(1, 0, 0.1),
-      ),
-    )),
+    dimension_failure(() => {
+      ignore(
+        @build123d.ExtensionLine(
+          line((0, 0), (40, 40)),
+          (0.0, 10.0),
+          m,
+          measurement_direction=p3(1, 0, 0.1),
+        ),
+      )
+    }),
     "measurement_direction must lie in the drawing (XY) plane",
   )
   assert_eq(
-    dimension_failure(() => ignore(
-      @build123d.ExtensionLine(
-        edge,
-        (0.0, 10.0),
-        m,
-        measurement_direction=p3(0, 0, 0),
-      ),
-    )),
+    dimension_failure(() => {
+      ignore(
+        @build123d.ExtensionLine(
+          edge,
+          (0.0, 10.0),
+          m,
+          measurement_direction=p3(0, 0, 0),
+        ),
+      )
+    }),
     "measurement_direction must be non-zero",
   )
   assert_eq(
-    dimension_failure(() => ignore(
-      @build123d.ExtensionLine(upright, (0.0, 5.0), m),
-    )),
+    dimension_failure(() => {
+      ignore(@build123d.ExtensionLine(upright, (0.0, 5.0), m))
+    }),
     "border has no extent along the measurement direction; the dimension would be degenerate",
   )
 }
@@ -543,7 +565,9 @@ test "Text: attributes (test_build_sketch.test_text)" {
   let t = @build123d.Text("test", 2)
   assert_eq(t.txt, "test")
   assert_eq(t.font_size, 2.0)
-  let resolved = @topology.FontManager::new().find_font("Arial", Regular).unwrap()
+  let resolved = @topology.FontManager::new()
+    .find_font("Arial", Regular)
+    .unwrap()
   assert_eq(t.font, resolved.name)
   assert_eq(t.font_path, resolved.font_path(Regular))
   assert_true(t.font_style == Regular)
@@ -554,7 +578,9 @@ test "Text: attributes (test_build_sketch.test_text)" {
   assert_true(at(t.faces()[0].normal_at(), 0, 0, 1))
   // a missing font reports the font used instead
   let missing = "__missing_build123d_font__"
-  let resolved = @topology.FontManager::new().find_font(missing, Regular).unwrap()
+  let resolved = @topology.FontManager::new()
+    .find_font(missing, Regular)
+    .unwrap()
   let text = @build123d.Text("test", 2, font=missing)
   assert_eq(text.font, resolved.name)
   assert_eq(text.font_path, resolved.font_path(Regular))
@@ -571,7 +597,10 @@ test "Text: single-line fonts (test_build_sketch.test_text_singleline)" {
   let font_size = 10.0
   let singleline = @build123d.Text("test", font_size, font="singleline")
   assert_true(
-    singleline.get_top_level_shapes().iter().all(s => s is @topology.Shape::Face(_)),
+    singleline
+    .get_top_level_shapes()
+    .iter()
+    .all(s => s is @topology.Shape::Face(_)),
   )
   assert_eq(singleline.single_line_width, font_size * 0.04)
   assert_eq(singleline.faces().length(), 4)
@@ -593,9 +622,16 @@ test "Text: single-line fonts (test_build_sketch.test_text_singleline)" {
     assert_true(digits.is_valid())
   }
   assert_eq(
-    dimension_failure(() => ignore(
-      @build123d.Text("test", font_size, font="singleline", single_line_width=0),
-    )),
+    dimension_failure(() => {
+      ignore(
+        @build123d.Text(
+          "test",
+          font_size,
+          font="singleline",
+          single_line_width=0,
+        ),
+      )
+    }),
     "single_line_width (0.0) must be greater than 0",
   )
 }
@@ -603,13 +639,13 @@ test "Text: single-line fonts (test_build_sketch.test_text_singleline)" {
 ///|
 test "Text: exceptions (test_build_sketch.test_text_exceptions)" {
   assert_true(
-    dimension_failure(() => ignore(
-      @build123d.Text("test", 2, text_align=(Bottom, Bottom)),
-    )).has_prefix("Horizontal TextAlign"),
+    dimension_failure(() => {
+      ignore(@build123d.Text("test", 2, text_align=(Bottom, Bottom)))
+    }).has_prefix("Horizontal TextAlign"),
   )
   assert_true(
-    dimension_failure(() => ignore(
-      @build123d.Text("test", 2, text_align=(Left, Left)),
-    )).has_prefix("Vertical TextAlign"),
+    dimension_failure(() => {
+      ignore(@build123d.Text("test", 2, text_align=(Left, Left)))
+    }).has_prefix("Vertical TextAlign"),
   )
 }

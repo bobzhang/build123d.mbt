@@ -46,7 +46,7 @@ pub suberror TypeError {
 }
 
 ///|
-pub impl Show for TypeError with output(self, logger) {
+pub impl Show for TypeError with fn output(self, logger) {
   match self {
     TypeError(msg) => logger.write_string("TypeError: " + msg)
   }
@@ -160,36 +160,36 @@ pub(all) enum Joint {
 ///|
 /// The joint types, for methods that take any of them.
 pub(open) trait IsJoint {
-  as_joint(Self) -> Joint
+  fn as_joint(Self) -> Joint
 }
 
 ///|
-pub impl IsJoint for Joint with as_joint(self) {
+pub impl IsJoint for Joint with fn as_joint(self) {
   self
 }
 
 ///|
-pub impl IsJoint for RigidJoint with as_joint(self) {
+pub impl IsJoint for RigidJoint with fn as_joint(self) {
   Rigid(self)
 }
 
 ///|
-pub impl IsJoint for RevoluteJoint with as_joint(self) {
+pub impl IsJoint for RevoluteJoint with fn as_joint(self) {
   Revolute(self)
 }
 
 ///|
-pub impl IsJoint for LinearJoint with as_joint(self) {
+pub impl IsJoint for LinearJoint with fn as_joint(self) {
   Linear(self)
 }
 
 ///|
-pub impl IsJoint for CylindricalJoint with as_joint(self) {
+pub impl IsJoint for CylindricalJoint with fn as_joint(self) {
   Cylindrical(self)
 }
 
 ///|
-pub impl IsJoint for BallJoint with as_joint(self) {
+pub impl IsJoint for BallJoint with fn as_joint(self) {
   Ball(self)
 }
 
@@ -224,7 +224,7 @@ pub fn BallJoint::as_joint(self : BallJoint) -> Joint {
 }
 
 ///|
-pub impl Show for Joint with output(self, logger) {
+pub impl Show for Joint with fn output(self, logger) {
   let kind = match self {
     Rigid(_) => "RigidJoint"
     Revolute(_) => "RevoluteJoint"
@@ -237,7 +237,7 @@ pub impl Show for Joint with output(self, logger) {
 
 ///|
 /// Joints are the same object (Python's `is`).
-pub impl Eq for Joint with equal(self, other) {
+pub impl Eq for Joint with fn equal(self, other) {
   match (self, other) {
     (Rigid(a), Rigid(b)) => physical_equal(a, b)
     (Revolute(a), Revolute(b)) => physical_equal(a, b)
@@ -384,11 +384,11 @@ fn Joint::reparent(self : Joint, parent : @topology.Shape?) -> Unit {
 /// A copy of the joint's own state; parent and connected_to are shared.
 fn Joint::copy(self : Joint) -> Joint {
   match self {
-    Rigid(j) => Rigid({ ..j, label: j.label })
-    Revolute(j) => Revolute({ ..j, label: j.label })
-    Linear(j) => Linear({ ..j, label: j.label })
-    Cylindrical(j) => Cylindrical({ ..j, label: j.label })
-    Ball(j) => Ball({ ..j, label: j.label })
+    Rigid(j) => Rigid({ ..j, label: j.label, })
+    Revolute(j) => Revolute({ ..j, label: j.label, })
+    Linear(j) => Linear({ ..j, label: j.label, })
+    Cylindrical(j) => Cylindrical({ ..j, label: j.label, })
+    Ball(j) => Ball({ ..j, label: j.label, })
   }
 }
 
@@ -434,9 +434,9 @@ fn triad(axes_scale : Double) -> @topology.Compound raise {
     arrow_arc,
     arrow_arc.mirror(mirror_plane=@geometry.Plane::xz()),
   ])
-  let at = (e : @topology.Edge) => @geometry.Location::new(
-    position=e.position_at(1.0),
-  )
+  let at = (e : @topology.Edge) => {
+    @geometry.Location::new(position=e.position_at(1.0))
+  }
   @topology.Compound::new([
     x_axis,
     y_axis,
@@ -458,46 +458,42 @@ pub fn Joint::symbol(self : Joint) -> @topology.Compound raise {
     Revolute(_) => {
       let radius = self.reference_size() / 30.0
       @topology.Compound::new([
-          @topology.Edge::make_line(v3(0, 0, 0), v3(0, 0, radius * 10.0)),
-          @topology.Edge::make_circle(radius),
-          @topology.Edge::make_line(v3(0, 0, 0), v3(radius, 0, 0)),
-        ])
-        .move_by(location)
+        @topology.Edge::make_line(v3(0, 0, 0), v3(0, 0, radius * 10.0)),
+        @topology.Edge::make_circle(radius),
+        @topology.Edge::make_line(v3(0, 0, 0), v3(radius, 0, 0)),
+      ]).move_by(location)
     }
     Linear(j) => {
       let (lo, hi) = j.linear_range
       let radius = (hi - lo) / 15.0
       @topology.Compound::new([
-          @topology.Edge::make_line(v3(0, 0, lo), v3(0, 0, hi)),
-          @topology.Edge::make_circle(radius),
-        ])
-        .move_by(location)
+        @topology.Edge::make_line(v3(0, 0, lo), v3(0, 0, hi)),
+        @topology.Edge::make_circle(radius),
+      ]).move_by(location)
     }
     Cylindrical(j) => {
       let (lo, hi) = j.linear_range
       let radius = (hi - lo) / 15.0
       @topology.Compound::new([
-          @topology.Edge::make_line(v3(0, 0, lo), v3(0, 0, hi)),
-          @topology.Edge::make_circle(radius),
-          @topology.Edge::make_line(v3(0, 0, 0), v3(radius, 0, 0)),
-        ])
-        .move_by(location)
+        @topology.Edge::make_line(v3(0, 0, lo), v3(0, 0, hi)),
+        @topology.Edge::make_circle(radius),
+        @topology.Edge::make_line(v3(0, 0, 0), v3(radius, 0, 0)),
+      ]).move_by(location)
     }
     Ball(j) => {
       let radius = self.reference_size() / 30.0
       let plane = j.angle_reference
       @topology.Compound::new([
-          @topology.Edge::make_circle(radius, plane~),
-          @topology.Edge::make_circle(
-            radius,
-            plane=plane.rotated(rotation=v3(90, 0, 0)),
-          ),
-          @topology.Edge::make_circle(
-            radius,
-            plane=plane.rotated(rotation=v3(0, 90, 0)),
-          ),
-        ])
-        .move_by(location)
+        @topology.Edge::make_circle(radius, plane~),
+        @topology.Edge::make_circle(
+          radius,
+          plane=plane.rotated(rotation=v3(90, 0, 0)),
+        ),
+        @topology.Edge::make_circle(
+          radius,
+          plane=plane.rotated(rotation=v3(0, 90, 0)),
+        ),
+      ]).move_by(location)
     }
   }
 }
@@ -519,7 +515,10 @@ pub fn[P : Placement] Joint::moved(self : Joint, loc : P) -> Joint raise {
 ///|
 /// `places * joint`: a moved copy of this free joint at each location,
 /// labelled `label0`, `label1`, ... when there are several.
-pub fn[L : Places] Joint::at_each(self : Joint, places : L) -> Array[Joint] raise {
+pub fn[L : Places] Joint::at_each(
+  self : Joint,
+  places : L,
+) -> Array[Joint] raise {
   let locs = places.locations()
   let placed = []
   for loc in locs {
@@ -599,17 +598,20 @@ pub fn[J : IsJoint] Joint::relative_to(
     Revolute(j) =>
       match other {
         Rigid(o) => j.relative_to(o, angle?)
-        o => raise TypeError("other must of type RigidJoint not \{type_name(o)}")
+        o =>
+          raise TypeError("other must of type RigidJoint not \{type_name(o)}")
       }
     Cylindrical(j) =>
       match other {
         Rigid(o) => j.relative_to(o, position?, angle?)
-        o => raise TypeError("other must of type RigidJoint not \{type_name(o)}")
+        o =>
+          raise TypeError("other must of type RigidJoint not \{type_name(o)}")
       }
     Ball(j) =>
       match other {
         Rigid(o) => j.relative_to(o, angles?, rotation?)
-        o => raise TypeError("other must of type RigidJoint not \{type_name(o)}")
+        o =>
+          raise TypeError("other must of type RigidJoint not \{type_name(o)}")
       }
   }
 }
@@ -628,13 +630,7 @@ pub fn[J : IsJoint] Joint::attach(
 ) -> Unit raise {
   let other = other.as_joint()
   require_bound(self, other)
-  let relative = self.relative_to(
-    other,
-    angle?,
-    position?,
-    angles?,
-    rotation?,
-  )
+  let relative = self.relative_to(other, angle?, position?, angles?, rotation?)
   attach_joint(self, other, relative)
 }
 
@@ -762,9 +758,9 @@ fn check_reference(
 pub fn RevoluteJoint::RevoluteJoint(
   label? : String,
   to_part? : &@topology.AnyShape,
-  axis? : @geometry.Axis = @geometry.Axis::z(),
+  axis~ : @geometry.Axis = @geometry.Axis::z(),
   angle_reference? : @geometry.Vector,
-  angular_range? : (Double, Double) = (0, 360),
+  angular_range~ : (Double, Double) = (0, 360),
 ) -> RevoluteJoint raise {
   let joint : RevoluteJoint = {
     label: "",
@@ -820,9 +816,7 @@ pub fn RevoluteJoint::relative_to(
   } else {
     @geometry.Location::rotation(z=angle_degrees)
   }
-  self.relative_axis.location() *
-  rotation *
-  other.relative_location.inverse()
+  self.relative_axis.location() * rotation * other.relative_location.inverse()
 }
 
 ///|
@@ -855,8 +849,8 @@ pub fn RevoluteJoint::connect_to(
 pub fn LinearJoint::LinearJoint(
   label? : String,
   to_part? : &@topology.AnyShape,
-  axis? : @geometry.Axis = @geometry.Axis::z(),
-  linear_range? : (Double, Double) = (0, @double.infinity),
+  axis~ : @geometry.Axis = @geometry.Axis::z(),
+  linear_range~ : (Double, Double) = (0, @double.infinity),
 ) -> LinearJoint raise {
   let joint : LinearJoint = {
     label: "",
@@ -980,10 +974,10 @@ pub fn[J : IsJoint] LinearJoint::connect_to(
 pub fn CylindricalJoint::CylindricalJoint(
   label? : String,
   to_part? : &@topology.AnyShape,
-  axis? : @geometry.Axis = @geometry.Axis::z(),
+  axis~ : @geometry.Axis = @geometry.Axis::z(),
   angle_reference? : @geometry.Vector,
-  linear_range? : (Double, Double) = (0, @double.infinity),
-  angular_range? : (Double, Double) = (0, 360),
+  linear_range~ : (Double, Double) = (0, @double.infinity),
+  angular_range~ : (Double, Double) = (0, 360),
 ) -> CylindricalJoint raise {
   let joint : CylindricalJoint = {
     label: "",
@@ -1002,7 +996,9 @@ pub fn CylindricalJoint::CylindricalJoint(
 }
 
 ///|
-pub fn CylindricalJoint::location(self : CylindricalJoint) -> @geometry.Location {
+pub fn CylindricalJoint::location(
+  self : CylindricalJoint,
+) -> @geometry.Location {
   Cylindrical(self).location()
 }
 
@@ -1053,9 +1049,7 @@ pub fn CylindricalJoint::relative_to(
       z_dir=self.relative_axis.direction,
     ),
   )
-  joint_relative_position *
-  joint_rotation *
-  other.relative_location.inverse()
+  joint_relative_position * joint_rotation * other.relative_location.inverse()
 }
 
 ///|
@@ -1097,12 +1091,12 @@ pub fn BallJoint::BallJoint(
   label? : String,
   to_part? : &@topology.AnyShape,
   joint_location? : &Placement,
-  angular_range? : ((Double, Double), (Double, Double), (Double, Double)) = (
+  angular_range~ : ((Double, Double), (Double, Double), (Double, Double)) = (
     (0, 360),
     (0, 360),
     (0, 360),
   ),
-  angle_reference? : @geometry.Plane = @geometry.Plane::xy(),
+  angle_reference~ : @geometry.Plane = @geometry.Plane::xy(),
 ) -> BallJoint raise {
   let joint : BallJoint = {
     label: "",
@@ -1144,8 +1138,7 @@ pub fn BallJoint::relative_to(
 ) -> @geometry.Location raise {
   let ranges = self.angular_range
   let angle_rotation = match (angles, rotation) {
-    (Some(_), Some(_)) =>
-      raise TypeError("give angles or a rotation, not both")
+    (Some(_), Some(_)) => raise TypeError("give angles or a rotation, not both")
     (Some((x, y, z)), None) => @geometry.Location::rotation(x~, y~, z~)
     (None, Some(r)) => r
     (None, None) =>
@@ -1153,9 +1146,9 @@ pub fn BallJoint::relative_to(
   }
   let rotation = angle_rotation * self.angle_reference.location()
   fn in_range(values : (Double, Double, Double)) -> Bool {
-    let ok = (value : Double, range : (Double, Double)) => range.0 - 1.0e-6 <=
-      value &&
-      value <= range.1 + 1.0e-6
+    let ok = (value : Double, range : (Double, Double)) => {
+      range.0 - 1.0e-6 <= value && value <= range.1 + 1.0e-6
+    }
     ok(values.0, ranges.0) && ok(values.1, ranges.1) && ok(values.2, ranges.2)
   }
 
@@ -1166,8 +1159,7 @@ pub fn BallJoint::relative_to(
   let o = rotation.orientation()
   if !as_given && !in_range((o.x, o.y, o.z)) {
     let given = match (angles, rotation) {
-      (Some((x, y, z)), _) =>
-        "(\{num_repr(x)}, \{num_repr(y)}, \{num_repr(z)})"
+      (Some((x, y, z)), _) => "(\{num_repr(x)}, \{num_repr(y)}, \{num_repr(z)})"
       (None, _) => "None"
     }
     raise @geometry.ValueError(
@@ -1186,7 +1178,11 @@ pub fn BallJoint::attach(
   rotation? : @geometry.Location,
 ) -> Unit raise {
   require_bound(Ball(self), Rigid(other))
-  attach_joint(Ball(self), Rigid(other), self.relative_to(other, angles?, rotation?))
+  attach_joint(
+    Ball(self),
+    Rigid(other),
+    self.relative_to(other, angles?, rotation?),
+  )
 }
 
 ///|
@@ -1220,7 +1216,7 @@ pub struct JointDict {
 ///|
 /// The (initially empty) joints of `owner`.
 pub fn JointDict::new(owner : &@topology.AnyShape) -> JointDict {
-  { owner: @topology.Shape::of_any(owner), labels: [], map: {} }
+  { owner: @topology.Shape::of_any(owner), labels: [], map: {}, }
 }
 
 ///|
@@ -1318,7 +1314,7 @@ pub fn JointDict::labels(self : JointDict) -> Array[String] {
 }
 
 ///|
-pub fn JointDict::length(self : JointDict) -> Int {
+pub fn JointDict::length(self : JointDict) -> Int32 {
   self.prune()
   self.labels.length()
 }
@@ -1552,7 +1548,7 @@ pub fn mirror_matrix(plane : @geometry.Plane) -> @geometry.Matrix raise {
 pub fn JointDict::mirror_to(
   self : JointDict,
   owner : &@topology.AnyShape,
-  mirror_plane? : @geometry.Plane = @geometry.Plane::xy(),
+  mirror_plane~ : @geometry.Plane = @geometry.Plane::xy(),
 ) -> JointDict raise {
   self.transform_to(owner, mirror_matrix(mirror_plane))
 }

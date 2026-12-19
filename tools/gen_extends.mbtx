@@ -114,7 +114,14 @@ fn methods(src : String, trait_name : String) -> Array[String] {
       while q < n && is_space(body.code_unit_at(q)) {
         q += 1
       }
-      let s = q
+      let mut s = q
+      if body.exact_view(start=s).has_prefix("fn ") {
+        s += 3
+        while s < n && is_space(body.code_unit_at(s)) {
+          s += 1
+        }
+        q = s
+      }
       while q < n && is_name(body.code_unit_at(q)) {
         q += 1
       }

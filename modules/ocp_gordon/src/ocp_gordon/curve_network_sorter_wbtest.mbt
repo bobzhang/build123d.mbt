@@ -22,7 +22,10 @@ fn sorter_curves() -> (Array[BSplineCurve], Array[BSplineCurve]) raise {
 }
 
 ///|
-fn sorter_curves_with_zero_length() -> (Array[BSplineCurve], Array[BSplineCurve]) raise {
+fn sorter_curves_with_zero_length() -> (
+  Array[BSplineCurve],
+  Array[BSplineCurve],
+) raise {
   (
     [
       line(p3(0, 0, 0), p3(0, 0, 0)),
@@ -64,11 +67,18 @@ test "CurveNetworkSorter constructor" {
   let e = error_of(fn() raise GordonError {
     CurveNetworkSorter::new(profiles, guides, [[0.1, 0.5]], pg) |> ignore
   })
-  assert_eq(e, Error("Invalid row size of parms_inters_profiles matrix.", GenericError))
+  assert_eq(
+    e,
+    Error("Invalid row size of parms_inters_profiles matrix.", GenericError),
+  )
   let e = error_of(fn() raise GordonError {
-    CurveNetworkSorter::new(profiles, guides, [[0.1], [0.2], [0.3]], pg) |> ignore
+    CurveNetworkSorter::new(profiles, guides, [[0.1], [0.2], [0.3]], pg)
+    |> ignore
   })
-  assert_eq(e, Error("Invalid col size of parms_inters_profiles matrix.", GenericError))
+  assert_eq(
+    e,
+    Error("Invalid col size of parms_inters_profiles matrix.", GenericError),
+  )
 }
 
 ///|
@@ -139,8 +149,13 @@ test "CurveNetworkSorter get_start_curve_indices" {
     [[0.5, 0.1, 0.9], [0.9, 0.5, 0.1], [0.1, 0.9, 0.5]],
     [[0.1, 0.8, 0.9], [0.9, 0.1, 0.8], [0.8, 0.9, 0.1]],
   )
-  let e = error_of(fn() raise GordonError { sorter.get_start_curve_indices() |> ignore })
-  assert_eq(e, Error("Cannot find starting curves of curve network.", GenericError))
+  let e = error_of(fn() raise GordonError {
+    sorter.get_start_curve_indices() |> ignore
+  })
+  assert_eq(
+    e,
+    Error("Cannot find starting curves of curve network.", GenericError),
+  )
 }
 
 ///|
@@ -148,7 +163,12 @@ test "CurveNetworkSorter perform" {
   let (profiles, guides) = sorter_curves()
   let pp = [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]
   let pg = [[0.1, 0.4, 0.7], [0.2, 0.5, 0.8], [0.3, 0.6, 0.9]]
-  let sorter = CurveNetworkSorter::new(profiles, guides, pp.map(r => r.copy()), pg.map(r => r.copy()))
+  let sorter = CurveNetworkSorter::new(
+    profiles,
+    guides,
+    pp.map(r => r.copy()),
+    pg.map(r => r.copy()),
+  )
   sorter.perform()
   assert_true(sorter.has_performed)
   assert_eq(sorter.parms_inters_profiles, pp)
@@ -178,7 +198,12 @@ test "CurveNetworkSorter with zero-length curves" {
   assert_eq(sorter.min_col_index(pg, 0), 1)
   assert_eq(sorter.max_col_index(pg, 0), 1)
   let point = line(p3(0, 0, 0), p3(0, 0, 0))
-  let all_zero = CurveNetworkSorter::new([point, point, point], [point, point, point], zeros(3, 3), zeros(3, 3))
+  let all_zero = CurveNetworkSorter::new(
+    [point, point, point],
+    [point, point, point],
+    zeros(3, 3),
+    zeros(3, 3),
+  )
   assert_eq(all_zero.min_row_index([[0.1, 0.2, 0.3]], 0), -1)
   assert_eq(all_zero.max_row_index([[0.1, 0.2, 0.3]], 0), -1)
   assert_eq(all_zero.min_col_index([[0.1], [0.2], [0.3]], 0), -1)

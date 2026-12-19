@@ -34,5 +34,8 @@ test "review: extrude_until with a profile whose centre is in its hole" {
 test "review: a section with an empty operand is empty" {
   let face = @topology.Face::make_rect(1, 1)
   assert_eq(face.intersect([@topology.Edge::empty()]).length(), 0)
-  assert_eq(@topology.ShapeOps::intersect(@topology.Edge::empty(), [face]).length(), 0)
+  assert_eq(
+    @topology.ShapeOps::intersect(@topology.Edge::empty(), [face]).length(),
+    0,
+  )
 }

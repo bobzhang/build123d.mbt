@@ -109,6 +109,6 @@ fn solve_linear(
 
 ///|
 /// A zero matrix of `rows` x `cols`.
-fn zeros(rows : Int, cols : Int) -> Array[Array[Double]] {
+fn zeros(rows : Int32, cols : Int32) -> Array[Array[Double]] {
   Array::makei(rows, _ => Array::make(cols, 0.0))
 }

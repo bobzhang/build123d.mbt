@@ -20,7 +20,7 @@
 
 ///|
 /// `length` bytes packed eight to a double in the shim's buffer.
-fn packed_bytes(length : Int) -> Bytes raise OcctError {
+fn packed_bytes(length : Int32) -> Bytes raise OcctError {
   let words = take_buffer(if length < 0 { length } else { (length + 7) / 8 })
   Bytes::makei(length, i => {
     let word = words[i / 8].reinterpret_as_uint64()
@@ -46,7 +46,9 @@ pub fn deserialize_shape(buffer : Bytes) -> Shape raise OcctError {
 /// The location as 28 bytes: its translation and rotation quaternion
 /// (x, y, z, w) as float32 (build123d `serialize_location`). Single
 /// precision, and any scale is dropped, as in build123d.
-pub fn serialize_location(location : @geometry.Location) -> Bytes raise OcctError {
+pub fn serialize_location(
+  location : @geometry.Location,
+) -> Bytes raise OcctError {
   packed_bytes(raw_location_to_bytes(location.to_trsf_parts()))
 }
 
@@ -115,11 +117,11 @@ pub fn dumps(shape : &AnyShape) -> Bytes raise OcctError {
 ///|
 priv struct ByteReader {
   data : Bytes
-  mut at : Int
+  mut at : Int32
 }
 
 ///|
-fn ByteReader::take(self : ByteReader, n : Int) -> BytesView raise OcctError {
+fn ByteReader::take(self : ByteReader, n : Int32) -> BytesView raise OcctError {
   // compared without adding, so a huge n can't overflow past the check
   if n < 0 || n > self.data.length() - self.at {
     raise OcctError("loads: the data is truncated")
@@ -135,7 +137,7 @@ fn ByteReader::byte(self : ByteReader) -> Byte raise OcctError {
 }
 
 ///|
-fn ByteReader::u64(self : ByteReader, n : Int) -> UInt64 raise OcctError {
+fn ByteReader::u64(self : ByteReader, n : Int32) -> UInt64 raise OcctError {
   let bytes = self.take(n)
   let mut v = 0UL
   for i in 0..<n {
@@ -145,7 +147,7 @@ fn ByteReader::u64(self : ByteReader, n : Int) -> UInt64 raise OcctError {
 }
 
 ///|
-fn ByteReader::count(self : ByteReader) -> Int raise OcctError {
+fn ByteReader::count(self : ByteReader) -> Int32 raise OcctError {
   let v = self.u64(4)
   if v > 0x7fffffffUL {
     raise OcctError("loads: the data is corrupt (a count out of range)")
@@ -173,7 +175,12 @@ fn ByteReader::attributes(
   let color = if self.byte() == b'\x00' {
     None
   } else {
-    let (r, g, b, a) = (self.double(), self.double(), self.double(), self.double())
+    let (r, g, b, a) = (
+      self.double(),
+      self.double(),
+      self.double(),
+      self.double(),
+    )
     Some(@geometry.Color::new(r, g, b, alpha=a))
   }
   (label, color)
@@ -181,7 +188,7 @@ fn ByteReader::attributes(
 
 ///|
 fn reader(data : Bytes, kind : Byte) -> ByteReader raise OcctError {
-  let r : ByteReader = { data, at: 0 }
+  let r : ByteReader = { data, at: 0, }
   if r.take(4).to_owned() != pickle_magic {
     raise OcctError("loads: not build123d pickle data")
   }
@@ -267,7 +274,7 @@ fn read_node(r : ByteReader) -> Assembly raise OcctError {
     let shape = r.brep()
     shape.set_label(label)
     shape.set_color(color)
-    return { shape, children: [] }
+    return { shape, children: [], }
   }
   let location = if r.byte() == b'\x00' {
     None

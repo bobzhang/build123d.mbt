@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/build123d/topology"
 
 import {
@@ -160,9 +160,7 @@ pub fn Assembly::set_label(Self, String) -> Unit
 pub fn Assembly::set_material(Self, @bd_materials.FinishedMaterial?) -> Unit raise
 pub fn Assembly::set_material_name(Self, String) -> Unit raise
 
-pub struct Compound {
-  // private fields
-}
+type Compound
 pub fn Compound::add(Self, Array[&AnyShape]) -> Shape raise
 pub fn Compound::area(Self) -> Double
 pub fn Compound::as_shape(Self) -> Shape
@@ -286,9 +284,7 @@ pub struct DrawingViewOutput {
   hidden : ShapeList[Edge]
 }
 
-pub struct Edge {
-  // private fields
-}
+type Edge
 pub fn Edge::add(Self, Array[&AnyShape]) -> Shape raise
 pub fn Edge::arc_center(Self) -> @geometry.Vector raise
 pub fn Edge::area(Self) -> Double
@@ -452,9 +448,7 @@ pub impl ShapeLike for Edge
 pub impl ShapeOps for Edge
 pub impl Show for Edge
 
-pub struct Face {
-  // private fields
-}
+type Face
 pub fn Face::add(Self, Array[&AnyShape]) -> Shape raise
 pub fn Face::area(Self) -> Double
 pub fn Face::area_without_holes(Self) -> Double
@@ -644,9 +638,7 @@ pub fn FontManager::new() -> Self
 pub fn FontManager::register_folder(Self, String, override_? : Bool, single_stroke? : Bool) -> Array[String] raise OcctError
 pub fn FontManager::register_font(Self, String, override_? : Bool, single_stroke? : Bool) -> Array[String] raise OcctError
 
-pub struct GroupBy[T] {
-  // private fields
-}
+type GroupBy[T]
 #alias("_[_]")
 pub fn[T] GroupBy::at(Self[T], Int32) -> ShapeList[T]
 pub fn[T] GroupBy::group(Self[T], Double) -> ShapeList[T] raise
@@ -775,13 +767,9 @@ pub impl Eq for Shape
 pub impl Hash for Shape
 pub impl Show for Shape
 
-pub struct ShapeData {
-  // private fields
-}
+type ShapeData
 
-pub struct ShapeHistory {
-  // private fields
-}
+type ShapeHistory
 pub fn ShapeHistory::add_modified(Self, &AnyShape, &AnyShape) -> Self
 pub fn ShapeHistory::before(Self) -> Array[Shape]
 pub fn ShapeHistory::brought(Self) -> Array[Shape]
@@ -801,9 +789,7 @@ pub fn ShapeHistory::trace(Self, Array[&AnyShape]) -> Trace
 pub fn ShapeHistory::with_inputs(Self, Array[&AnyShape], Array[&AnyShape]) -> Self
 pub impl Show for ShapeHistory
 
-pub struct ShapeList[T] {
-  // private fields
-}
+type ShapeList[T]
 pub fn[T : AnyShape] ShapeList::as_any(Self[T]) -> Array[&AnyShape]
 #alias("_[_]")
 pub fn[T] ShapeList::at(Self[T], Int32) -> T
@@ -854,9 +840,7 @@ pub(all) enum ShapeType {
 }
 pub impl Show for ShapeType
 
-pub struct Shell {
-  // private fields
-}
+type Shell
 pub fn Shell::add(Self, Array[&AnyShape]) -> Shape raise
 pub fn Shell::area(Self) -> Double
 pub fn Shell::as_shape(Self) -> Shape
@@ -974,9 +958,7 @@ pub impl ShapeOps for Shell
 pub impl Neg for Shell
 pub impl Show for Shell
 
-pub struct Solid {
-  // private fields
-}
+type Solid
 pub fn Solid::add(Self, Array[&AnyShape]) -> Shape raise
 pub fn Solid::area(Self) -> Double
 pub fn Solid::as_shape(Self) -> Shape
@@ -1136,9 +1118,7 @@ pub(all) enum Tangent {
 pub fn Tangent::at(Double, Double, z? : Double) -> Self
 pub fn Tangent::of(&AnyShape, tangency? : @enums.Tangency) -> Self raise
 
-pub struct Trace {
-  // private fields
-}
+type Trace
 pub fn Trace::is_descendant(Self, &AnyShape) -> Bool
 pub fn Trace::is_generated(Self, &AnyShape) -> Bool
 pub fn Trace::is_modified(Self, &AnyShape) -> Bool
@@ -1176,9 +1156,7 @@ pub(all) struct UnfoldedFace {
   up : Bool
 }
 
-pub struct Vertex {
-  // private fields
-}
+type Vertex
 pub fn Vertex::add(Self, @geometry.Vector) -> Self raise OcctError
 pub fn Vertex::area(Self) -> Double
 pub fn Vertex::as_shape(Self) -> Shape
@@ -1289,9 +1267,7 @@ pub(all) enum Viewer {
 pub fn Viewer::along(@geometry.Vector) -> Self raise
 pub fn Viewer::direction_at(Self, @geometry.Vector) -> @geometry.Vector raise
 
-pub struct Wire {
-  // private fields
-}
+type Wire
 pub fn Wire::add(Self, Array[&AnyShape]) -> Shape raise
 pub fn Wire::area(Self) -> Double
 pub fn Wire::as_shape(Self) -> Shape

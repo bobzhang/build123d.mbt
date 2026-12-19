@@ -28,11 +28,12 @@ fn expected_mass(
     "kg" => 1.0
     _ => 453.59237 / 1000.0
   }
-  volume * (density_kg_m3 * (m_per_unit * m_per_unit * m_per_unit) / kg_per_unit)
+  volume *
+  (density_kg_m3 * (m_per_unit * m_per_unit * m_per_unit) / kg_per_unit)
 }
 
 ///|
-fn approx(a : Double, b : Double, places? : Int = 6) -> Bool {
+fn approx(a : Double, b : Double, places~ : Int32 = 6) -> Bool {
   (a - b).abs() < 0.5 * @math.pow(10.0, -places.to_double())
 }
 
@@ -86,7 +87,10 @@ test "volume and mass in g, kg and lb" {
   )
   assert_true(approx(box.mass(), 51.0))
   assert_true(
-    approx(sphere.mass(), expected_mass(sphere_volume, walnut_density, "mm", "g")),
+    approx(
+      sphere.mass(),
+      expected_mass(sphere_volume, walnut_density, "mm", "g"),
+    ),
   )
   assert_true(
     approx(
@@ -156,11 +160,16 @@ test "material properties" {
   assert_true(e.min <= e.max)
   let melt = mat.melting_temperature.unwrap()
   assert_true(melt.min <= melt.max)
-  assert_eq(walnut_sphere().material().unwrap().material.density, walnut_density)
+  assert_eq(
+    walnut_sphere().material().unwrap().material.density,
+    walnut_density,
+  )
   let pc = @topology.Solid::make_box(1, 1, 1)
   pc.set_material(Some(@bd_materials.pc()))
   assert_eq(pc.material().unwrap().material.density, 1200.0)
-  assert_true(pc.material().unwrap().material.glass_transition_temperature is Some(_))
+  assert_true(
+    pc.material().unwrap().material.glass_transition_temperature is Some(_),
+  )
   // the brass look
   let pbr = box.material().unwrap().pbr()
   assert_eq(pbr.values.color.unwrap().length(), 3)
@@ -178,9 +187,10 @@ test "material by name" {
   )
   let by_factory = brass_box()
   assert_true(approx(box.mass(), by_factory.mass()))
-  for name in [
-    "brass", "Brass", "BRASS", "brass_c360_half_hard", "Brass-C360-half hard",
-  ] {
+  for
+    name in [
+      "brass", "Brass", "BRASS", "brass_c360_half_hard", "Brass-C360-half hard",
+    ] {
     let b = @topology.Solid::make_box(1, 1, 1)
     b.set_material_name(name)
     assert_eq(
@@ -217,7 +227,9 @@ test "each assignment by name is a fresh instance" {
   first.set_material_name("brass")
   let second = @topology.Solid::make_box(1, 1, 1)
   second.set_material_name("brass")
-  assert_true(!physical_equal(first.material().unwrap(), second.material().unwrap()))
+  assert_true(
+    !physical_equal(first.material().unwrap(), second.material().unwrap()),
+  )
   first.material().unwrap().scale = (2.0, 2.0)
   assert_eq(second.material().unwrap().scale, (1.0, 1.0))
 }
@@ -242,7 +254,9 @@ test "assigning a material sets the shape's colour" {
 test "copies carry the material" {
   let box = brass_box()
   let moved = box.moved(@geometry.Location::pos(x=5))
-  assert_true(physical_equal(moved.material().unwrap(), box.material().unwrap()))
+  assert_true(
+    physical_equal(moved.material().unwrap(), box.material().unwrap()),
+  )
   assert_true(approx(moved.mass(), box.mass()))
 }
 
@@ -296,7 +310,10 @@ fn blocks() -> (@topology.Solid, @topology.Solid, Double) raise {
 test "assembly children keep their own materials" {
   let (brass_block, walnut_block, expected) = blocks()
   let assembly = @topology.Assembly::new(
-    [@topology.Assembly::leaf(brass_block), @topology.Assembly::leaf(walnut_block)],
+    [
+      @topology.Assembly::leaf(brass_block),
+      @topology.Assembly::leaf(walnut_block),
+    ],
     label="assembly",
   )
   assert_true(approx(assembly.mass(), expected))
@@ -355,7 +372,9 @@ test "material inherited from an ancestor" {
   let inherited = assembly.material_of(part)
   assert_true(physical_equal(inherited.unwrap(), assembly.material().unwrap()))
   // the walk caches the result so the next lookup is a straight read
-  assert_true(physical_equal(part.material().unwrap(), assembly.material().unwrap()))
+  assert_true(
+    physical_equal(part.material().unwrap(), assembly.material().unwrap()),
+  )
 }
 
 ///|

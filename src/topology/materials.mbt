@@ -5,14 +5,14 @@
 // assembly's mass summed over its children).
 
 ///|
-impl ShapeLike with material(self) {
+impl ShapeLike with fn material(self) {
   data_of(self).material
 }
 
 ///|
 /// build123d's `material` setter: assign a FinishedMaterial (or None), and
 /// colour the shape with the material's PBR colour (`pbr.interpolate_color()`).
-impl ShapeLike with set_material(self, material) {
+impl ShapeLike with fn set_material(self, material) {
   data_of(self).material = material
   match material {
     Some(m) => {
@@ -26,7 +26,7 @@ impl ShapeLike with set_material(self, material) {
 ///|
 /// build123d's `material` setter given a name: resolved through
 /// `bd_materials.resolve` (each assignment builds a fresh FinishedMaterial).
-impl ShapeLike with set_material_name(self, name) {
+impl ShapeLike with fn set_material_name(self, name) {
   self.set_material(Some(@bd_materials.resolve(name)))
 }
 
@@ -92,7 +92,11 @@ fn mass_volume(shape : Shape) -> Double raise {
 /// times its material's density, in `mass_unit` with the model read in
 /// `length_unit`. An empty or volumeless shape (Vertex, Edge, Face, open
 /// Shell) has no mass; a solid without a material raises ValueError.
-impl ShapeLike with mass(self, mass_unit? : @enums.MeasureUnit, length_unit? : @enums.MeasureUnit) {
+impl ShapeLike with fn mass(
+  self,
+  mass_unit? : @enums.MeasureUnit,
+  length_unit? : @enums.MeasureUnit,
+) {
   if self.is_empty() {
     return 0.0
   }
@@ -125,7 +129,10 @@ pub fn Assembly::set_material(
 
 ///|
 /// Assign the assembly's material by name (`bd_materials.resolve`).
-pub fn Assembly::set_material_name(self : Assembly, name : String) -> Unit raise {
+pub fn Assembly::set_material_name(
+  self : Assembly,
+  name : String,
+) -> Unit raise {
   self.shape.set_material_name(name)
 }
 
@@ -179,8 +186,8 @@ pub fn Assembly::material_of(
 /// node without children is massed over its own shape.
 pub fn Assembly::mass(
   self : Assembly,
-  mass_unit? : @enums.MeasureUnit = G,
-  length_unit? : @enums.MeasureUnit = MM,
+  mass_unit~ : @enums.MeasureUnit = G,
+  length_unit~ : @enums.MeasureUnit = MM,
 ) -> Double raise {
   fn walk(
     node : Assembly,

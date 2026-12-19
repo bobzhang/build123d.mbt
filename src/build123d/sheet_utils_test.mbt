@@ -33,7 +33,9 @@ test "surface_offset is measured from the inside of the bend" {
       k_factor=0.33,
       sheet_surface=surface,
     )
-    assert_true(approx(@build123d.surface_offset(parameters, true), up, places=9))
+    assert_true(
+      approx(@build123d.surface_offset(parameters, true), up, places=9),
+    )
     assert_true(
       approx(@build123d.surface_offset(parameters, false), down, places=9),
     )
@@ -42,12 +44,7 @@ test "surface_offset is measured from the inside of the bend" {
 
 ///|
 test "neutral_radius is the same for both bend directions" {
-  for surface in [
-    @enums.SheetSurface::Inside,
-    Outside,
-    Mid,
-    Neutral,
-  ] {
+  for surface in [@enums.SheetSurface::Inside, Outside, Mid, Neutral] {
     let parameters = @build123d.SheetMetalParameters(
       thickness=3,
       k_factor=0.33,
@@ -57,7 +54,11 @@ test "neutral_radius is the same for both bend directions" {
       let shell_radius = @build123d.reference_radius(
         2,
         parameters,
-        if positive { 90 } else { -90 },
+        if positive {
+          90
+        } else {
+          -90
+        },
       )
       assert_true(
         approx(
@@ -113,7 +114,7 @@ test "material_offsets: where the material lies about the reference" {
 
 ///|
 test "FaceMap: lookup by face, wherever the face is" {
-  let map : @build123d.FaceMap[Int] = @build123d.FaceMap::new()
+  let map : @build123d.FaceMap[Int32] = @build123d.FaceMap::new()
   let a = @topology.Face::make_rect(1, 1)
   let b = @topology.Face::make_rect(2, 2)
   map.set(a, 1)

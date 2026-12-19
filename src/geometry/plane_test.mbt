@@ -10,7 +10,7 @@ fn plt_v(x : Double, y : Double, z : Double) -> @geometry.Vector {
 fn plt_assert_vec_almost(
   a : @geometry.Vector,
   b : @geometry.Vector,
-  places? : Int = 7,
+  places~ : Int32 = 7,
 ) -> Unit raise {
   if @geometry.py_round((a - b).length(), places) != 0.0 {
     fail("\{a.repr()} != \{b.repr()} within \{places} places")
@@ -22,7 +22,7 @@ fn plt_assert_vec_almost(
 fn plt_assert_float_almost(
   a : Double,
   b : Double,
-  places? : Int = 7,
+  places~ : Int32 = 7,
 ) -> Unit raise {
   if @geometry.py_round(a - b, places) != 0.0 {
     fail("\{a} != \{b} within \{places} places")
@@ -52,7 +52,10 @@ fn plt_expect_some_error(f : () -> Unit raise) -> Unit raise {
 fn plt_expect_vec(o : @geometry.GeomObj?) -> @geometry.Vector raise {
   match o {
     Some(Vec(p)) => p
-    other => fail("expected a Vector, got \{match other { Some(g) => Show::to_string(g); None => "None" }}")
+    other =>
+      fail(
+        "expected a Vector, got \{match other { Some(g) => Show::to_string(g); None => "None" }}",
+      )
   }
 }
 
@@ -130,7 +133,10 @@ test "Plane: test_plane_init (from origin)" {
 test "Plane: test_plane_init (from location)" {
   let h = 2.0.sqrt() / 2.0
   // rotated location around z
-  let loc = @geometry.Location::new(position=plt_v(0, 0, 0), orientation=plt_v(0, 0, 45))
+  let loc = @geometry.Location::new(
+    position=plt_v(0, 0, 0),
+    orientation=plt_v(0, 0, 45),
+  )
   let p_from_loc = @geometry.Plane::from_location(loc)
   let p_from_named_loc = @geometry.Plane::from_location(loc)
   for p in [p_from_loc, p_from_named_loc] {
@@ -139,11 +145,18 @@ test "Plane: test_plane_init (from location)" {
     plt_assert_vec_almost(p.y_dir, plt_v(-h, h, 0), places=6)
     plt_assert_vec_almost(p.z_dir, plt_v(0, 0, 1), places=6)
     plt_assert_vec_almost(loc.position(), p.location().position(), places=6)
-    plt_assert_vec_almost(loc.orientation(), p.location().orientation(), places=6)
+    plt_assert_vec_almost(
+      loc.orientation(),
+      p.location().orientation(),
+      places=6,
+    )
   }
 
   // rotated location around x and origin <> (0,0,0)
-  let loc = @geometry.Location::new(position=plt_v(0, 2, -1), orientation=plt_v(45, 0, 0))
+  let loc = @geometry.Location::new(
+    position=plt_v(0, 2, -1),
+    orientation=plt_v(45, 0, 0),
+  )
   let p = @geometry.Plane::from_location(loc)
   plt_assert_vec_almost(p.origin, plt_v(0, 2, -1), places=6)
   plt_assert_vec_almost(p.x_dir, plt_v(1, 0, 0), places=6)
@@ -158,16 +171,25 @@ test "Plane: test_plane_init (from location)" {
 test "Plane: test_plane_init (from three points)" {
   // from three points, with the first two points defining x_dir and all
   // three points defining the normal
-  let point_plane = @geometry.Plane::from_points(plt_v(0, 1, 2), plt_v(-3, 4, 5), plt_v(6, 7, -8))
+  let point_plane = @geometry.Plane::from_points(
+    plt_v(0, 1, 2),
+    plt_v(-3, 4, 5),
+    plt_v(6, 7, -8),
+  )
   plt_assert_vec_almost(point_plane.origin, plt_v(0, 1, 2), places=6)
-  plt_assert_vec_almost(point_plane.x_dir, plt_v(-3, 3, 3).normalized(), places=6)
+  plt_assert_vec_almost(
+    point_plane.x_dir,
+    plt_v(-3, 3, 3).normalized(),
+    places=6,
+  )
   plt_assert_vec_almost(
     point_plane.z_dir,
     plt_v(-3, 3, 3).cross(plt_v(6, 6, -10)).normalized(),
     places=6,
   )
   plt_expect_value_error(fn() raise {
-    @geometry.Plane::from_points(plt_v(0, 0, 0), plt_v(1, 1, 1), plt_v(2, 2, 2)) |> ignore
+    @geometry.Plane::from_points(plt_v(0, 0, 0), plt_v(1, 1, 1), plt_v(2, 2, 2))
+    |> ignore
   })
   // skipped: Plane([2 points]) / Plane([object()...]) TypeErrors are ruled out by MoonBit types
   // skipped: lofted trapezoid faces — needs Solid.loft / Face / BRepGProp
@@ -236,7 +258,11 @@ test "Plane: test_plane_from_axis_invalid_x_dir" {
 ///|
 test "Plane: test_set_origin" {
   // Ensure changing `origin` doesn't change `z_dir` and `x_dir`
-  let p0 = @geometry.Plane::new(origin=plt_v(1, 2, 3), x_dir=plt_v(4, 5, 6), z_dir=plt_v(7, 8, 9))
+  let p0 = @geometry.Plane::new(
+    origin=plt_v(1, 2, 3),
+    x_dir=plt_v(4, 5, 6),
+    z_dir=plt_v(7, 8, 9),
+  )
   let p = p0.with_origin(plt_v(10, 11, 12))
   plt_assert_vec_almost(p.origin, plt_v(10, 11, 12))
   plt_assert_vec_almost(p.z_dir, p0.z_dir)
@@ -274,37 +300,52 @@ test "Plane: test_plane_neg" {
   plt_assert_vec_almost(p2.origin, p.origin, places=6)
   plt_assert_vec_almost(p2.x_dir, p.x_dir, places=6)
   plt_assert_vec_almost(p2.z_dir, -p.z_dir, places=6)
-  plt_assert_vec_almost(p2.y_dir, (-p.z_dir).cross(p.x_dir).normalized(), places=6)
+  plt_assert_vec_almost(
+    p2.y_dir,
+    (-p.z_dir).cross(p.x_dir).normalized(),
+    places=6,
+  )
   let p3 = p.reverse()
   plt_assert_vec_almost(p3.origin, p.origin, places=6)
   plt_assert_vec_almost(p3.x_dir, p.x_dir, places=6)
   plt_assert_vec_almost(p3.z_dir, -p.z_dir, places=6)
-  plt_assert_vec_almost(p3.y_dir, (-p.z_dir).cross(p.x_dir).normalized(), places=6)
+  plt_assert_vec_almost(
+    p3.y_dir,
+    (-p.z_dir).cross(p.x_dir).normalized(),
+    places=6,
+  )
 }
 
 ///|
 test "Plane: test_plane_mul_location" {
   let h = 2.0.sqrt() / 2.0
-  let p = @geometry.Plane::new(origin=plt_v(1, 2, 3), x_dir=plt_v(1, 0, 0), z_dir=plt_v(0, 0, 1))
-  let p2 = @geometry.Location::new(position=plt_v(1, 2, -1), orientation=plt_v(0, 0, 45)).mul_plane(
-    p,
+  let p = @geometry.Plane::new(
+    origin=plt_v(1, 2, 3),
+    x_dir=plt_v(1, 0, 0),
+    z_dir=plt_v(0, 0, 1),
   )
+  let p2 = @geometry.Location::new(
+    position=plt_v(1, 2, -1),
+    orientation=plt_v(0, 0, 45),
+  ).mul_plane(p)
   plt_assert_vec_almost(p2.origin, plt_v(2, 4, 2), places=6)
   plt_assert_vec_almost(p2.x_dir, plt_v(h, h, 0), places=6)
   plt_assert_vec_almost(p2.y_dir, plt_v(-h, h, 0), places=6)
   plt_assert_vec_almost(p2.z_dir, plt_v(0, 0, 1), places=6)
 
-  let p2 = @geometry.Location::new(position=plt_v(1, 2, -1), orientation=plt_v(0, 45, 0)).mul_plane(
-    p,
-  )
+  let p2 = @geometry.Location::new(
+    position=plt_v(1, 2, -1),
+    orientation=plt_v(0, 45, 0),
+  ).mul_plane(p)
   plt_assert_vec_almost(p2.origin, plt_v(2, 4, 2), places=6)
   plt_assert_vec_almost(p2.x_dir, plt_v(h, 0, -h), places=6)
   plt_assert_vec_almost(p2.y_dir, plt_v(0, 1, 0), places=6)
   plt_assert_vec_almost(p2.z_dir, plt_v(h, 0, h), places=6)
 
-  let p2 = @geometry.Location::new(position=plt_v(1, 2, -1), orientation=plt_v(45, 0, 0)).mul_plane(
-    p,
-  )
+  let p2 = @geometry.Location::new(
+    position=plt_v(1, 2, -1),
+    orientation=plt_v(45, 0, 0),
+  ).mul_plane(p)
   plt_assert_vec_almost(p2.origin, plt_v(2, 4, 2), places=6)
   plt_assert_vec_almost(p2.x_dir, plt_v(1, 0, 0), places=6)
   plt_assert_vec_almost(p2.y_dir, plt_v(0, h, h), places=6)
@@ -368,7 +409,9 @@ test "Plane: test_plane_rmul_planes" {
 ///|
 test "Plane: test_localize_vertex" {
   // Python uses random.random(); fixed values stand in for them.
-  let (v_x, v_y, v_z) = (0.6394267984578837, 0.025010755222666936, 0.27502931836911926)
+  let (v_x, v_y, v_z) = (
+    0.6394267984578837, 0.025010755222666936, 0.27502931836911926,
+  )
   plt_assert_vec_almost(
     @geometry.Plane::yz().to_local_coords(plt_v(v_x, v_y, v_z)),
     plt_v(v_y, v_z, v_x),
@@ -391,10 +434,15 @@ test "Plane: test_localize_bound_box" {
       }
     }
   }
-  for plane in [
-    @geometry.Plane::xz(),
-    @geometry.Plane::new(origin=plt_v(1, 2, 3), x_dir=plt_v(1, 1, 0), z_dir=plt_v(1, -1, 1)),
-  ] {
+  for
+    plane in [
+      @geometry.Plane::xz(),
+      @geometry.Plane::new(
+        origin=plt_v(1, 2, 3),
+        x_dir=plt_v(1, 1, 0),
+        z_dir=plt_v(1, -1, 1),
+      ),
+    ] {
     let local = plane.bound_box_to_local(bb)
     let mut expected = @geometry.BoundBox::empty()
     for c in corners {
@@ -410,14 +458,24 @@ test "Plane: test_localize_bound_box" {
 ///|
 test "Plane: test_repr" {
   // note that input directions are not orthogonal so x_dir won't show up as-is.
-  let p = @geometry.Plane::new(origin=plt_v(1, 2, 3), x_dir=plt_v(4, 5, 6), z_dir=plt_v(7, 8, 9))
+  let p = @geometry.Plane::new(
+    origin=plt_v(1, 2, 3),
+    x_dir=plt_v(4, 5, 6),
+    z_dir=plt_v(7, 8, 9),
+  )
   plt_check_eq(
     p.format(".2f"),
     "((1.00, 2.00, 3.00), (-0.76, -0.06, 0.64), (0.50, 0.57, 0.65))",
   )
-  plt_check_eq(p.format(".2g"), "((1, 2, 3), (-0.76, -0.06, 0.64), (0.5, 0.57, 0.65))")
+  plt_check_eq(
+    p.format(".2g"),
+    "((1, 2, 3), (-0.76, -0.06, 0.64), (0.5, 0.57, 0.65))",
+  )
   assert_true(p.format(".2t").contains("((1.0, 2.0, 3.0), "))
-  plt_check_eq(@geometry.Plane::xy().repr(), "Plane((0, 0, 0), (1, 0, 0), (0, 0, 1))")
+  plt_check_eq(
+    @geometry.Plane::xy().repr(),
+    "Plane((0, 0, 0), (1, 0, 0), (0, 0, 1))",
+  )
   plt_check_eq(
     Show::to_string(@geometry.Plane::xy()),
     "Plane: (origin=(0, 0, 0), x_dir=(1, 0, 0), z_dir=(0, 0, 1))",
@@ -430,7 +488,11 @@ test "Plane: test_repr" {
 
 ///|
 test "Plane: test_shift_origin_local_tuple" {
-  let plane = @geometry.Plane::new(origin=plt_v(10, 20, 30), x_dir=plt_v(0, 1, 0), z_dir=plt_v(1, 0, 0))
+  let plane = @geometry.Plane::new(
+    origin=plt_v(10, 20, 30),
+    x_dir=plt_v(0, 1, 0),
+    z_dir=plt_v(1, 0, 0),
+  )
   let cases = [
     ((0.0, 0.0), plt_v(10, 20, 30)),
     ((1.0, 2.0), plt_v(10, 21, 32)),
@@ -450,7 +512,10 @@ test "Plane: test_shift_origin_local_tuple" {
 test "Plane: test_shift_origin_local_tuple_isometric" {
   let plane = @geometry.Plane::isometric().offset(10)
   let shifted = plane.shift_origin_local(1, 2)
-  plt_check_eq(shifted.origin, plane.origin + plane.x_dir + plane.y_dir.multiply(2))
+  plt_check_eq(
+    shifted.origin,
+    plane.origin + plane.x_dir + plane.y_dir.multiply(2),
+  )
   plt_check_eq(shifted.x_dir, plane.x_dir)
   plt_check_eq(shifted.z_dir, plane.z_dir)
 }
@@ -460,14 +525,22 @@ test "Plane: test_shift_origin_local_tuple_transition_warning" {
   // skipped: the FutureWarning checks themselves (Python warnings); values kept
   let shifted = @geometry.Plane::yx().shift_origin_local(1, 2)
   plt_check_eq(shifted.origin, plt_v(2, 1, 0))
-  @geometry.Plane::xy().shift_origin_local(5, 5).shift_origin_local(1, 2) |> ignore
-  plt_check_eq(@geometry.Plane::xy().shift_origin_local(1, 2).origin, plt_v(1, 2, 0))
+  @geometry.Plane::xy().shift_origin_local(5, 5).shift_origin_local(1, 2)
+  |> ignore
+  plt_check_eq(
+    @geometry.Plane::xy().shift_origin_local(1, 2).origin,
+    plt_v(1, 2, 0),
+  )
   @geometry.Plane::isometric().offset(10).shift_origin_local(1, 2) |> ignore
 }
 
 ///|
 test "Plane: test_shift_origin_global_points" {
-  let plane = @geometry.Plane::new(origin=plt_v(10, 20, 30), x_dir=plt_v(0, 1, 0), z_dir=plt_v(1, 0, 0))
+  let plane = @geometry.Plane::new(
+    origin=plt_v(10, 20, 30),
+    x_dir=plt_v(0, 1, 0),
+    z_dir=plt_v(1, 0, 0),
+  )
   for point in [plt_v(10, 1, 2), plt_v(10, 1, 2)] {
     plt_check_eq(plane.shift_origin(point).origin, plt_v(10, 1, 2))
   }
@@ -483,7 +556,9 @@ test "Plane: test_shift_origin_error" {
     @geometry.Plane::xy().shift_origin(plt_v(1, 1, 1)) |> ignore
   })
   plt_expect_value_error(fn() raise {
-    @geometry.Plane::xy().shift_origin_axis(plt_axis(plt_v(0, 0, 1), plt_v(0, 1, 0)))
+    @geometry.Plane::xy().shift_origin_axis(
+      plt_axis(plt_v(0, 0, 1), plt_v(0, 1, 0)),
+    )
     |> ignore
   })
   // skipped: shift_origin(Edge) TypeError — needs Edge
@@ -502,7 +577,9 @@ test "Plane: test_moved" {
 
 ///|
 test "Plane: test_rotated" {
-  let rotated_plane = @geometry.Plane::xy().offset(2).rotated(rotation=plt_v(45, 0, 0))
+  let rotated_plane = @geometry.Plane::xy()
+    .offset(2)
+    .rotated(rotation=plt_v(45, 0, 0))
   plt_assert_vec_almost(rotated_plane.x_dir, plt_v(1, 0, 0), places=5)
   plt_assert_vec_almost(
     rotated_plane.z_dir,
@@ -525,20 +602,30 @@ test "Plane: test_rotated_about_the_planes_own_axes" {
   plt_assert_vec_almost(tipped.x_dir, @geometry.Plane::yz().x_dir, places=5)
   plt_assert_vec_almost(tipped.z_dir, plt_v(0, 0, -1), places=5)
   // The origin stays put, wherever the plane is
-  let elsewhere = @geometry.Plane::xz().offset(5).rotated(rotation=plt_v(0, 0, 90))
-  plt_assert_vec_almost(elsewhere.origin, @geometry.Plane::xz().offset(5).origin, places=5)
+  let elsewhere = @geometry.Plane::xz()
+    .offset(5)
+    .rotated(rotation=plt_v(0, 0, 90))
+  plt_assert_vec_almost(
+    elsewhere.origin,
+    @geometry.Plane::xz().offset(5).origin,
+    places=5,
+  )
   plt_assert_vec_almost(elsewhere.x_dir, plt_v(0, 0, 1), places=5)
   // The ordering gives the composition order; ZYX reads the angles as (z, y, x)
   plt_check_eq(
-    @geometry.Plane::xz().rotated(rotation=plt_v(0, 0, 90), ordering=IntrinsicZYX),
+    @geometry.Plane::xz().rotated(
+      rotation=plt_v(0, 0, 90),
+      ordering=IntrinsicZYX,
+    ),
     @geometry.Plane::xz().rotated(rotation=plt_v(90, 0, 0)),
   )
   // The same rotation applied as a Rotation in the plane's frame
-  for ordering in [
-    @enums.RotationOrder::IntrinsicXYZ,
-    @enums.RotationOrder::ExtrinsicXYZ,
-    @enums.RotationOrder::IntrinsicZYX,
-  ] {
+  for
+    ordering in [
+      @enums.RotationOrder::IntrinsicXYZ,
+      @enums.RotationOrder::ExtrinsicXYZ,
+      @enums.RotationOrder::IntrinsicZYX,
+    ] {
     plt_check_eq(
       @geometry.Plane::yz().rotated(rotation=plt_v(30, 20, 10), ordering~),
       @geometry.Plane::from_location(
@@ -553,11 +640,19 @@ test "Plane: test_rotated_about_the_planes_own_axes" {
 test "Plane: test_invalid_plane" {
   // Test plane creation error handling
   plt_expect_value_error(fn() raise {
-    @geometry.Plane::new(origin=plt_v(0, 0, 0), x_dir=plt_v(0, 0, 0), z_dir=plt_v(0, 1, 1))
+    @geometry.Plane::new(
+      origin=plt_v(0, 0, 0),
+      x_dir=plt_v(0, 0, 0),
+      z_dir=plt_v(0, 1, 1),
+    )
     |> ignore
   })
   plt_expect_value_error(fn() raise {
-    @geometry.Plane::new(origin=plt_v(0, 0, 0), x_dir=plt_v(1, 0, 0), z_dir=plt_v(0, 0, 0))
+    @geometry.Plane::new(
+      origin=plt_v(0, 0, 0),
+      x_dir=plt_v(1, 0, 0),
+      z_dir=plt_v(0, 0, 0),
+    )
     |> ignore
   })
 }
@@ -574,16 +669,25 @@ fn plt_pl(
 ///|
 test "Plane: test_plane_equal" {
   // default orientation
-  plt_check_eq(plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 0, 1)), plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 0, 1)))
+  plt_check_eq(
+    plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 0, 1)),
+    plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 0, 1)),
+  )
   // moved origin
   plt_check_eq(
     plt_pl(plt_v(2, 1, -1), plt_v(1, 0, 0), plt_v(0, 0, 1)),
     plt_pl(plt_v(2, 1, -1), plt_v(1, 0, 0), plt_v(0, 0, 1)),
   )
   // moved x-axis
-  plt_check_eq(plt_pl(plt_v(0, 0, 0), plt_v(1, 1, 0), plt_v(0, 0, 1)), plt_pl(plt_v(0, 0, 0), plt_v(1, 1, 0), plt_v(0, 0, 1)))
+  plt_check_eq(
+    plt_pl(plt_v(0, 0, 0), plt_v(1, 1, 0), plt_v(0, 0, 1)),
+    plt_pl(plt_v(0, 0, 0), plt_v(1, 1, 0), plt_v(0, 0, 1)),
+  )
   // moved z-axis
-  plt_check_eq(plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 1, 1)), plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 1, 1)))
+  plt_check_eq(
+    plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 1, 1)),
+    plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 1, 1)),
+  )
   // skipped: __eq__ cooperation with AlwaysEqual — Python-only
 }
 
@@ -592,15 +696,18 @@ test "Plane: test_plane_not_equal" {
   // skipped: type difference (None, 0, 1, "abc") — ruled out by MoonBit types
   // origin difference
   assert_true(
-    plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 0, 1)) != plt_pl(plt_v(0, 0, 1), plt_v(1, 0, 0), plt_v(0, 0, 1)),
+    plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 0, 1)) !=
+    plt_pl(plt_v(0, 0, 1), plt_v(1, 0, 0), plt_v(0, 0, 1)),
   )
   // x-axis difference
   assert_true(
-    plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 0, 1)) != plt_pl(plt_v(0, 0, 0), plt_v(1, 1, 0), plt_v(0, 0, 1)),
+    plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 0, 1)) !=
+    plt_pl(plt_v(0, 0, 0), plt_v(1, 1, 0), plt_v(0, 0, 1)),
   )
   // z-axis difference
   assert_true(
-    plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 0, 1)) != plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 1, 1)),
+    plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 0, 1)) !=
+    plt_pl(plt_v(0, 0, 0), plt_v(1, 0, 0), plt_v(0, 1, 1)),
   )
 }
 
@@ -643,19 +750,27 @@ test "Plane: test_to_location" {
 ///|
 test "Plane: test_intersect" {
   plt_assert_vec_almost(
-    plt_expect_vec(@geometry.Plane::xy().intersect(Ax(plt_axis(plt_v(1, 2, 3), plt_v(0, 0, -1))))),
+    plt_expect_vec(
+      @geometry.Plane::xy().intersect(
+        Ax(plt_axis(plt_v(1, 2, 3), plt_v(0, 0, -1))),
+      ),
+    ),
     plt_v(1, 2, 0),
     places=5,
   )
   assert_true(
-    @geometry.Plane::xy().intersect(Ax(plt_axis(plt_v(1, 2, 3), plt_v(0, 1, 0)))) is None,
+    @geometry.Plane::xy().intersect(
+      Ax(plt_axis(plt_v(1, 2, 3), plt_v(0, 1, 0))),
+    )
+    is None,
   )
   assert_true(
     @geometry.Plane::xy().intersect(Pln(@geometry.Plane::xz())) ==
     Some(Ax(@geometry.Axis::x())),
   )
   assert_true(
-    @geometry.Plane::xy().intersect(Pln(@geometry.Plane::xy().offset(1))) is None,
+    @geometry.Plane::xy().intersect(Pln(@geometry.Plane::xy().offset(1)))
+    is None,
   )
   // skipped: intersect("Plane.XZ") / intersect(pln=...) ValueErrors — argument types ruled out by MoonBit types
 }
@@ -708,8 +823,16 @@ test "Plane: test_plane_init_with_y_dir" {
     plt_assert_vec_almost(p.z_dir, plt_v(0, 0, 1), places=6)
 
     // Right-handed frame consistency
-    plt_assert_vec_almost(p.z_dir, p.x_dir.cross(p.y_dir).normalized(), places=6)
-    plt_assert_vec_almost(p.y_dir, p.z_dir.cross(p.x_dir).normalized(), places=6)
+    plt_assert_vec_almost(
+      p.z_dir,
+      p.x_dir.cross(p.y_dir).normalized(),
+      places=6,
+    )
+    plt_assert_vec_almost(
+      p.y_dir,
+      p.z_dir.cross(p.x_dir).normalized(),
+      places=6,
+    )
   }
 }
 

@@ -21,8 +21,14 @@ test "project_faces: text onto a sphere" {
   let (sphere, arch) = sphere_arch()
   let text = @topology.Compound::make_text("dog", 14)
   // start a little in, so no character spans the sphere's edge
-  let projected = sphere.project_faces(text.faces().to_array(), arch, start=0.01)
-  let shapes = @topology.Compound::new(projected.to_array().map(s => s.as_any()))
+  let projected = sphere.project_faces(
+    text.faces().to_array(),
+    arch,
+    start=0.01,
+  )
+  let shapes = @topology.Compound::new(
+    projected.to_array().map(s => s.as_any()),
+  )
   assert_eq(shapes.solids().length(), 0)
   assert_eq(shapes.faces().length(), 3)
 }

@@ -17,7 +17,9 @@ test "review: unfold face map faces follow the alignment" {
     assert_true(
       flat_faces
       .iter()
-      .any(f => f.is_partner(key) && (f.center() - key.center()).length() < 1.0e-6),
+      .any(f => {
+        f.is_partner(key) && (f.center() - key.center()).length() < 1.0e-6
+      }),
     )
     assert_true(output.face_map.contains(key))
   }

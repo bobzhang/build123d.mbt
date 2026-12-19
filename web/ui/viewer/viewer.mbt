@@ -5,7 +5,7 @@ pub(all) struct Events {
   view_changed : (String) -> Unit
   /// the user typed `value` for parameter `index` of the model with this
   /// id into a dimension label
-  edit : (String, Int, Double) -> Unit
+  edit : (String, Int32, Double) -> Unit
   /// three.js could not be loaded
   failed : (String) -> Unit
 }
@@ -29,7 +29,7 @@ priv struct DimWidget {
 ///|
 /// One end of an axis of the orientation widget.
 priv struct AxisEnd {
-  axis : Int
+  axis : Int32
   sign : Double
   button : @browser.Element
   line : @browser.Element
@@ -63,7 +63,7 @@ pub struct Viewer {
   priv mut model : @spec.Model?
   priv mut values : Array[Double]
   priv mut widgets : Array[DimWidget]
-  priv mut editing : Int? // the widget being edited
+  priv mut editing : Int32? // the widget being edited
   priv mut show_edges : Bool
   priv mut xray : Bool
   priv mut section : Double // 0..1 of the part's length kept; 1 keeps all
@@ -103,7 +103,7 @@ fn Viewer::new(
   let scene = make_scene(t, renderer)
   let camera = make_camera(t, fov)
   // the viewer exists by the time anyone drags the view
-  let me : Ref[Viewer?] = { val: None }
+  let me : Ref[Viewer?] = { val: None, }
   let controls = make_controls(t, camera, renderer, () => {
     if me.val is Some(v) {
       v.automatic = false
@@ -114,15 +114,16 @@ fn Viewer::new(
   let dims_svg = @browser.create_svg("svg")
   let defs = @browser.create_svg("defs")
   let marker = @browser.create_svg("marker")
-  for kv in [
-    ("id", "arrow"),
-    ("orient", "auto-start-reverse"),
-    ("markerUnits", "userSpaceOnUse"),
-    ("markerWidth", "8"),
-    ("markerHeight", "7"),
-    ("refX", "8"),
-    ("refY", "3.5"),
-  ] {
+  for
+    kv in [
+      ("id", "arrow"),
+      ("orient", "auto-start-reverse"),
+      ("markerUnits", "userSpaceOnUse"),
+      ("markerWidth", "8"),
+      ("markerHeight", "7"),
+      ("refX", "8"),
+      ("refY", "3.5"),
+    ] {
     marker.set_attr(kv.0, kv.1)
   }
   let head = @browser.create_svg("path")
@@ -178,7 +179,11 @@ fn Viewer::new(
     end.button.on("click", () => {
       let dir = @logic.V3::new(0, 0, 0).with_axis(end.axis, end.sign)
       // looking along z, keep the screen's up as +y
-      let dir = if end.axis == 2 { dir + @logic.V3::new(0, -1.0e-5, 0) } else { dir }
+      let dir = if end.axis == 2 {
+        dir + @logic.V3::new(0, -1.0e-5, 0)
+      } else {
+        dir
+      }
       v.look_along(dir)
     })
   }
@@ -227,14 +232,17 @@ fn make_axis(root : @browser.Element) -> Array[AxisEnd] {
         _ => "Bottom"
       }
       button.set_attr("class", if sign > 0.0 { "end" } else { "end minus" })
-      button.set_attr("title", "\{view} view (look along \{if sign > 0.0 { "−" } else { "+" }}\{name})")
+      button.set_attr(
+        "title",
+        "\{view} view (look along \{if sign > 0.0 { "−" } else { "+" }}\{name})",
+      )
       button.set_attr("aria-label", "\{view} view")
       button.set_style("--axis", colour)
       if sign > 0.0 {
         button.set_text(name)
       }
       root.append(button)
-      ends.push({ axis, sign, button, line })
+      ends.push({ axis, sign, button, line, })
     }
   }
   ends
@@ -311,7 +319,7 @@ fn Viewer::window(self : Viewer) -> @logic.Window? {
 /// `keep_distance`, the camera only moves nearer or farther when the part
 /// no longer fits or has shrunk well inside the view, so changes of size
 /// still show.
-pub fn Viewer::fit(self : Viewer, keep_distance? : Bool = false) -> Unit {
+pub fn Viewer::fit(self : Viewer, keep_distance~ : Bool = false) -> Unit {
   guard self.part is Some(part) else { return }
   guard self.window() is Some(window) else { return }
   let frame = self.basis()
@@ -321,7 +329,11 @@ pub fn Viewer::fit(self : Viewer, keep_distance? : Bool = false) -> Unit {
   // a few hundred thousand points take a few milliseconds
   for i in 0..<n {
     fitter.add(
-      @logic.V3::new(points.at(3 * i), points.at(3 * i + 1), points.at(3 * i + 2)),
+      @logic.V3::new(
+        points.at(3 * i),
+        points.at(3 * i + 1),
+        points.at(3 * i + 2),
+      ),
     )
   }
   // the dimensions hang on the bounding box, whose corners can stand out
@@ -336,9 +348,15 @@ pub fn Viewer::fit(self : Viewer, keep_distance? : Bool = false) -> Unit {
     }
   }
   let pose = camera_pose(self.camera, self.controls)
-  let current = @logic.V3::new(pose[0] - pose[3], pose[1] - pose[4], pose[2] - pose[5]).length()
+  let current = @logic.V3::new(
+    pose[0] - pose[3],
+    pose[1] - pose[4],
+    pose[2] - pose[5],
+  ).length()
   let nearest = fitter.nearest()
-  let distance = if keep_distance && current < nearest * 1.6 && current >= nearest {
+  let distance = if keep_distance &&
+    current < nearest * 1.6 &&
+    current >= nearest {
     Some(current)
   } else {
     None
@@ -418,7 +436,13 @@ pub fn Viewer::show(
   values : Array[Double],
   refit~ : Bool,
 ) -> Unit {
-  let part = make_part(self.t, mesh, self.finishes, self.inside, self.edge_material)
+  let part = make_part(
+    self.t,
+    mesh,
+    self.finishes,
+    self.inside,
+    self.edge_material,
+  )
   if self.part is Some(old) {
     remove_part(self.scene, old)
   }
@@ -555,7 +579,7 @@ fn Viewer::make_widgets(self : Viewer, model : @spec.Model) -> Unit {
     label.append(unit)
     self.dims_layer.append(label)
     label.on("click", () => self.begin_edit(i))
-    { dim, group, extensions, line, label, number }
+    { dim, group, extensions, line, label, number, }
   })
 }
 
@@ -613,10 +637,19 @@ fn Viewer::update_overlays(self : Viewer) -> Unit {
     let d = @logic.V3::new(0, 0, 0).with_axis(end.axis, end.sign)
     let x = d.dot(frame.right) * 34.0
     let y = -d.dot(frame.up) * 34.0
-    end.line.set_attr("d", "M48 48l\{(x * 10.0).round() / 10.0} \{(y * 10.0).round() / 10.0}")
-    end.button.set_style("left", "\{((48.0 + x) / 0.96 * 10.0).round() / 10.0}%")
+    end.line.set_attr(
+      "d",
+      "M48 48l\{(x * 10.0).round() / 10.0} \{(y * 10.0).round() / 10.0}",
+    )
+    end.button.set_style(
+      "left",
+      "\{((48.0 + x) / 0.96 * 10.0).round() / 10.0}%",
+    )
     end.button.set_style("top", "\{((48.0 + y) / 0.96 * 10.0).round() / 10.0}%")
-    end.button.set_style("z-index", (2.0 + 2.0 * d.dot(frame.back)).round().to_int().to_string())
+    end.button.set_style(
+      "z-index",
+      (2.0 + 2.0 * d.dot(frame.back)).round().to_int().to_string(),
+    )
   }
   // the dimensions
   let project = self.project_fn()
@@ -651,7 +684,9 @@ fn Viewer::update_overlays(self : Viewer) -> Unit {
           l.y > 18.0 &&
           l.y < tools_top &&
           !(l.x > self.width - 150.0 && l.y < 150.0) &&
-          taken.iter().all(q => (l.x - q.x).abs() >= 64.0 || (l.y - q.y).abs() >= 28.0)
+          taken
+          .iter()
+          .all(q => (l.x - q.x).abs() >= 64.0 || (l.y - q.y).abs() >= 28.0)
         if clear {
           taken.push(l)
           Some(p)
@@ -680,7 +715,10 @@ fn Viewer::update_overlays(self : Viewer) -> Unit {
         w.label.set_attr("title", "\{param.label}: click to edit")
         w.label.set_attr("aria-label", "Edit \{param.label}, \{value} mm")
         if editing {
-          self.editor.set_style("left", "\{(p.label.x * 10.0).round() / 10.0}px")
+          self.editor.set_style(
+            "left",
+            "\{(p.label.x * 10.0).round() / 10.0}px",
+          )
           self.editor.set_style("top", "\{(p.label.y * 10.0).round() / 10.0}px")
         }
       }
@@ -697,7 +735,7 @@ fn Viewer::update_overlays(self : Viewer) -> Unit {
 
 ///|
 /// Turn dimension `i`'s label into a box to type its value in.
-fn Viewer::begin_edit(self : Viewer, i : Int) -> Unit {
+fn Viewer::begin_edit(self : Viewer, i : Int32) -> Unit {
   guard self.widgets.get(i) is Some(w) else { return }
   guard self.model is Some(model)
   let param = model.params[w.dim.param]

@@ -6,7 +6,7 @@ pub let tolerance : Double = 1.0e-6
 
 ///|
 /// Number of decimal digits in `tolerance`.
-pub let tol_digits : Int = 6
+pub let tol_digits : Int32 = 6
 
 ///|
 /// Default gap used when adding to a bounding box.
@@ -20,7 +20,7 @@ pub let rad2deg : Double = 180.0 / 3.141592653589793
 
 ///|
 /// Digits kept in the keys that decide equality and hashing.
-let geom_key_digits : Int = 5
+let geom_key_digits : Int32 = 5
 
 ///|
 /// Errors raised where build123d raises ValueError (or a construction error
@@ -30,7 +30,7 @@ pub(all) suberror ValueError {
 }
 
 ///|
-pub impl Show for ValueError with output(self, logger) {
+pub impl Show for ValueError with fn output(self, logger) {
   match self {
     ValueError(msg) => logger.write_string("ValueError: " + msg)
   }

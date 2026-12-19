@@ -22,9 +22,7 @@ fn ax_z() -> @geometry.Axis {
 
 ///|
 /// The last group of a group_by.
-fn[T] last_group(
-  groups : @topology.GroupBy[T],
-) -> @topology.ShapeList[T] {
+fn[T] last_group(groups : @topology.GroupBy[T]) -> @topology.ShapeList[T] {
   groups.at(groups.length() - 1)
 }
 
@@ -53,10 +51,10 @@ fn flange_rim(sheet : @topology.Shell) -> @topology.Edge raise {
 ///|
 /// Four flanges folded into a square hole, each with an 18 long rim.
 fn hole_walls(
-  gaps? : Double = 3.5,
-  length? : Double = 10.0,
+  gaps~ : Double = 3.5,
+  length~ : Double = 10.0,
   radius? : Double,
-  body? : (@build123d.BuildSheet) -> Unit raise = _ => (),
+  body~ : (@build123d.BuildSheet) -> Unit raise = _ => (),
 ) -> @build123d.BuildSheet raise {
   @build123d.BuildSheet(thickness=1, bend_radius=2, b => {
     ignore(
@@ -151,7 +149,9 @@ test "miter: miters that pass each other meet instead" {
   ]
   for case in cases {
     let (angle, apex) = case
-    let builder = hole_walls(body=b => ignore(b.miter(hole_wall_tops(b), angle~)))
+    let builder = hole_walls(body=b => {
+      ignore(b.miter(hole_wall_tops(b), angle~))
+    })
     let wall = hole_wall_faces(builder)[0]
     assert_true(builder.sheet_local().is_valid())
     match apex {
@@ -170,8 +170,8 @@ test "miter: a miter keeps the rest of the outline" {
     ignore(b.flange([b.edges().sort_by(ax_x())[-1]], length=10))
     let wall = b.flats().sort_by(ax_z())[-1]
     let corner = last_group(wall.vertices().group_by(axis=ax_z())).sort_by(
-      ax_y(),
-    )[0]
+        ax_y(),
+      )[0]
     ignore(b.fillet([corner], 3))
     let wall = b.flats().sort_by(ax_z())[-1]
     b.sub(
@@ -181,8 +181,8 @@ test "miter: a miter keeps the rest of the outline" {
     )
     let wall = b.flats().sort_by(ax_z())[-1]
     let corner = last_group(wall.vertices().group_by(axis=ax_z())).sort_by(
-      ax_y(),
-    )[-1]
+        ax_y(),
+      )[-1]
     ignore(b.miter([corner], angle=20))
   })
   let wall = bs.sheet().flats().sort_by(ax_z())[-1]
@@ -229,8 +229,8 @@ test "miter: a miter across a hole is refused" {
 test "miter: a lone miter leaves through the far side" {
   let builder = hole_walls(body=b => {
     let corner = last_group(
-      hole_wall_faces(b)[0].vertices().group_by(axis=ax_z()),
-    )[0]
+        hole_wall_faces(b)[0].vertices().group_by(axis=ax_z()),
+      )[0]
     ignore(b.miter([corner], angle=70))
   })
   let wall = hole_wall_faces(builder)[0]
@@ -242,13 +242,18 @@ test "miter: a lone miter leaves through the far side" {
 
 ///|
 test "miter: a triangular flange still forms" {
-  let builder = hole_walls(body=b => ignore(b.miter(hole_wall_tops(b), angle=45)))
+  let builder = hole_walls(body=b => {
+    ignore(b.miter(hole_wall_tops(b), angle=45))
+  })
   let parameters = builder.sheet_parameters()
   let part = @build123d.thicken_sheet(
     builder.sheet_local(),
     sheet_parameters=parameters,
   )
-  let flat = @build123d.unfold(builder.sheet_local(), sheet_parameters=parameters).flat
+  let flat = @build123d.unfold(
+      builder.sheet_local(),
+      sheet_parameters=parameters,
+    ).flat
   assert_true(part.is_valid())
   assert_true(approx(part.volume(), flat.area(), places=6))
 }
@@ -256,14 +261,11 @@ test "miter: a triangular flange still forms" {
 ///|
 /// A 60 x 40 plate with a 15 long flange on its -y edge.
 fn front_flange(
-  body? : (@build123d.BuildSheet) -> Unit raise = _ => (),
+  body~ : (@build123d.BuildSheet) -> Unit raise = _ => (),
 ) -> @build123d.BuildSheet raise {
   rectangle_sheet(60, 40, bend_radius=2, body=b => {
     ignore(
-      b.flange(
-        [b.edges().filter_by_axis(ax_x()).sort_by(ax_y())[0]],
-        length=15,
-      ),
+      b.flange([b.edges().filter_by_axis(ax_x()).sort_by(ax_y())[0]], length=15),
     )
     body(b)
   })
@@ -280,10 +282,15 @@ test "miter: through_bend carries the cut to the fold line" {
   let allowance = 2.5 * @math.PI / 2.0 // neutral radius times a right angle
   let slope = @math.tan(30.0 * @math.PI / 180.0)
   let builder = front_flange(body=b => {
-    ignore(b.miter(front_rim(b).vertices().to_array(), angle=30, through_bend=true))
+    ignore(
+      b.miter(front_rim(b).vertices().to_array(), angle=30, through_bend=true),
+    )
   })
   let parameters = builder.sheet_parameters()
-  let flat = @build123d.unfold(builder.sheet_local(), sheet_parameters=parameters).flat
+  let flat = @build123d.unfold(
+      builder.sheet_local(),
+      sheet_parameters=parameters,
+    ).flat
   let square = 2400.0 + 60.0 * allowance + 900.0 // base, bend and wall untrimmed
   let per_end = allowance * allowance * slope / 2.0 +
     (allowance + (allowance + 15.0)) * 15.0 * slope / 2.0
@@ -320,12 +327,17 @@ test "miter: an extending miter widens the bend" {
   // is the surface's, and along it by the reach
   let surface_arc = bend.radius().unwrap() * @math.PI / 2.0
   for side in lengths[:2] {
-    assert_true(approx(side, (surface_arc * surface_arc + reach * reach).sqrt()))
+    assert_true(
+      approx(side, (surface_arc * surface_arc + reach * reach).sqrt()),
+    )
   }
   let wall = bs.flats().sort_by(ax_z())[-1]
   assert_eq(wall.edges().length(), 4) // no steps at the tangent
   // in the flat pattern the miter is one straight cut from rim to blank edge
-  let flat = @build123d.unfold(bs.sheet(), sheet_parameters=bs.sheet_parameters()).flat
+  let flat = @build123d.unfold(
+      bs.sheet(),
+      sheet_parameters=bs.sheet_parameters(),
+    ).flat
   let sloped = flat
     .edges()
     .to_array()
@@ -335,10 +347,13 @@ test "miter: an extending miter widens the bend" {
     })
   assert_eq(sloped.length(), 4) // two per mitered end
   for edge in sloped {
-    let partners = sloped.filter(other => !other.is_same(edge) &&
-      (try! edge.distance_to(other)) < 1.0e-6)
+    let partners = sloped.filter(other => {
+      !other.is_same(edge) && (try! edge.distance_to(other)) < 1.0e-6
+    })
     assert_eq(partners.length(), 1)
-    let cross = edge.tangent_at(position=0.5).cross(partners[0].tangent_at(position=0.5))
+    let cross = edge
+      .tangent_at(position=0.5)
+      .cross(partners[0].tangent_at(position=0.5))
     assert_true(approx(cross.length(), 0, places=6))
   }
 }
@@ -357,7 +372,7 @@ test "miter: without through_bend the bend is untouched" {
 /// Four flanges folded into a hole and mitered through their bends, so they
 /// come to a point at each corner with no gap between them.
 fn mitered_hole_sheet(
-  body? : (@build123d.BuildSheet) -> Unit raise = _ => (),
+  body~ : (@build123d.BuildSheet) -> Unit raise = _ => (),
 ) -> @build123d.BuildSheet raise {
   hole_walls(gaps=0, length=6, body=b => {
     ignore(b.miter(hole_wall_tops(b), angle=45, through_bend=true))
@@ -390,9 +405,11 @@ test "miter: through_bend needs sheet_parameters in algebra mode" {
   let rim = flange_rim(builder.sheet_local())
   assert_true(
     has_message(
-      () => ignore(
-        @build123d.miter([rim.vertices()[0]], angle=30, through_bend=true),
-      ),
+      () => {
+        ignore(
+          @build123d.miter([rim.vertices()[0]], angle=30, through_bend=true),
+        )
+      },
       "sheet_parameters is required",
     ),
   )
@@ -506,12 +523,15 @@ fn blank_removed(
 ///|
 /// A base with two adjoining walls, so two bends share a corner.
 fn two_flange_sheet(
-  body? : (@build123d.BuildSheet) -> Unit raise = _ => (),
+  body~ : (@build123d.BuildSheet) -> Unit raise = _ => (),
 ) -> @build123d.BuildSheet raise {
   rectangle_sheet(100, 60, bend_radius=2, body=b => {
     let edges = b.edges().filter_by_geom_type(Line)
     ignore(
-      b.flange([edges.sort_by(ax_y())[-1], edges.sort_by(ax_x())[-1]], length=20),
+      b.flange(
+        [edges.sort_by(ax_y())[-1], edges.sort_by(ax_x())[-1]],
+        length=20,
+      ),
     )
     body(b)
   })
@@ -527,7 +547,7 @@ fn shared_corner(sheet : @topology.Shell) -> @topology.Vertex raise {
 fn round_relief(
   vertices : Array[@topology.Vertex],
   radius : Double,
-  offset? : Double = 0.0,
+  offset~ : Double = 0.0,
 ) -> @topology.Shell raise {
   @build123d.corner_relief(
     vertices,
@@ -665,8 +685,8 @@ test "corner_relief: ROUND on a gapped corner" {
 /// A plate with a flanged hole, so two bends meet at a corner the sheet
 /// wraps around rather than stops at.
 fn hole_sheet(
-  gaps? : Double = 3.0,
-  body? : (@build123d.BuildSheet) -> Unit raise = _ => (),
+  gaps~ : Double = 3.0,
+  body~ : (@build123d.BuildSheet) -> Unit raise = _ => (),
 ) -> @build123d.BuildSheet raise {
   @build123d.BuildSheet(thickness=1, bend_radius=2, b => {
     ignore(
@@ -730,10 +750,9 @@ test "corner_relief: a wrapped corner relief still unfolds" {
       p3(37.5, 12.5, 0),
     ].map(p => nearest_vertex(base.vertices(), p))
     ignore(b.corner_relief([corners[0]], relief_type=Round, radius=1.0))
-    let fresh = (p : @geometry.Vector) => nearest_vertex(
-      b.flats().sort_by(ax_z())[0].vertices(),
-      p,
-    )
+    let fresh = (p : @geometry.Vector) => {
+      nearest_vertex(b.flats().sort_by(ax_z())[0].vertices(), p)
+    }
     ignore(
       b.corner_relief([fresh(p3(12.5, 12.5, 0))], relief_type=Square, size=2.0),
     )
@@ -782,14 +801,16 @@ test "corner_relief: a wrapped corner relief can reach past the gaps" {
   )
   assert_true(
     has_message(
-      () => ignore(
-        @build123d.corner_relief(
-          [hole_corner(sheet)],
-          relief_type=ConstantWidth,
-          depth=2,
-          sheet_parameters=p,
-        ),
-      ),
+      () => {
+        ignore(
+          @build123d.corner_relief(
+            [hole_corner(sheet)],
+            relief_type=ConstantWidth,
+            depth=2,
+            sheet_parameters=p,
+          ),
+        )
+      },
       "wraps around this corner",
     ),
   )
@@ -823,10 +844,9 @@ fn outer_corners(
   w : Double,
   h : Double,
 ) -> Array[@topology.Vertex] raise {
-  [p3(-w, -h, 0), p3(w, -h, 0), p3(w, h, 0), p3(-w, h, 0)].map(p => nearest_vertex(
-    base.vertices(),
-    p,
-  ))
+  [p3(-w, -h, 0), p3(w, -h, 0), p3(w, h, 0), p3(-w, h, 0)].map(p => {
+    nearest_vertex(base.vertices(), p)
+  })
 }
 
 ///|
@@ -851,11 +871,12 @@ test "corner_relief: OBROUND lies along the diagonal into the base" {
     let toward = base.center() - corner
     let sign = (x : Double) => if x < 0.0 { -1.0 } else { 1.0 }
     let inward = p3(sign(toward.x), sign(toward.y), 0).normalized()
-    for item in [
-      (width / 2.0 + margin, false),
-      (length / 2.0 - margin, false),
-      (length / 2.0 + margin, true),
-    ] {
+    for
+      item in [
+        (width / 2.0 + margin, false),
+        (length / 2.0 - margin, false),
+        (length / 2.0 + margin, true),
+      ] {
       let (reach, material) = item
       let point = corner + inward.multiply(reach)
       assert_eq(after.distance_to_point(point) < 1.0e-6, material)
@@ -867,11 +888,18 @@ test "corner_relief: OBROUND lies along the diagonal into the base" {
 test "corner_relief: a wrapped corner relief survives forming" {
   let builder = hole_sheet(body=b => {
     ignore(
-      b.corner_relief([hole_corner(b.sheet_local())], relief_type=Round, radius=1.5),
+      b.corner_relief(
+        [hole_corner(b.sheet_local())],
+        relief_type=Round,
+        radius=1.5,
+      ),
     )
   })
   let parameters = builder.sheet_parameters()
-  let flat = @build123d.unfold(builder.sheet_local(), sheet_parameters=parameters).flat
+  let flat = @build123d.unfold(
+      builder.sheet_local(),
+      sheet_parameters=parameters,
+    ).flat
   let part = @build123d.thicken_sheet(
     builder.sheet_local(),
     sheet_parameters=parameters,
@@ -940,7 +968,9 @@ test "corner_relief: a relief keeps its shape and place at any corner angle" {
           before = Some(fused_blank(b.unfold().flat))
           let base = b.flats().filter_by_axis(ax_z())[0]
           let corner = base.vertices().sort_by(ax_x())[-1]
-          ignore(b.corner_relief([corner], relief_type=Round, radius=7, offset~))
+          ignore(
+            b.corner_relief([corner], relief_type=Round, radius=7, offset~),
+          )
           after = Some(fused_blank(b.unfold().flat))
         }),
       )
@@ -974,7 +1004,7 @@ test "corner_relief: an offset relief sits on the miter of a closed corner" {
         corners,
         relief_type=Round,
         radius=0.3,
-        offset=1.3 * (2.0).sqrt() / 2.0,
+        offset=1.3 * 2.0.sqrt() / 2.0,
       ),
     )
     after = @topology.precise_area(b.unfold().flat)
@@ -992,15 +1022,17 @@ test "corner_relief: offset is refused where it means nothing" {
   let corner = shared_corner(sheet)
   assert_true(
     has_message(
-      () => ignore(
-        @build123d.corner_relief(
-          [corner],
-          relief_type=ConstantWidth,
-          depth=2,
-          offset=1,
-          sheet_parameters=relief_params(),
-        ),
-      ),
+      () => {
+        ignore(
+          @build123d.corner_relief(
+            [corner],
+            relief_type=ConstantWidth,
+            depth=2,
+            offset=1,
+            sheet_parameters=relief_params(),
+          ),
+        )
+      },
       "does not accept offset",
     ),
   )
@@ -1031,48 +1063,60 @@ test "corner_relief: builder mode" {
 ///|
 test "corner_relief: validation" {
   assert_eq(
-    sheet_message(() => ignore(
-      @build123d.corner_relief([], sheet_parameters=relief_params()),
-    )),
+    sheet_message(() => {
+      ignore(@build123d.corner_relief([], sheet_parameters=relief_params()))
+    }),
     "ValueError: corner_relief requires at least one vertex",
   )
   let sheet = two_flange_sheet().sheet_local()
   let corner = shared_corner(sheet)
   let p = relief_params()
   assert_eq(
-    sheet_message(() => ignore(
-      @build123d.corner_relief([corner], relief_type=Round, sheet_parameters=p),
-    )),
+    sheet_message(() => {
+      ignore(
+        @build123d.corner_relief(
+          [corner],
+          relief_type=Round,
+          sheet_parameters=p,
+        ),
+      )
+    }),
     "ValueError: radius is required for ReliefType.ROUND",
   )
   assert_eq(
-    sheet_message(() => ignore(
-      @build123d.corner_relief([corner], radius=-1.0, sheet_parameters=p),
-    )),
+    sheet_message(() => {
+      ignore(
+        @build123d.corner_relief([corner], radius=-1.0, sheet_parameters=p),
+      )
+    }),
     "ValueError: radius must be positive",
   )
   assert_eq(
-    sheet_message(() => ignore(
-      @build123d.corner_relief(
-        [corner],
-        relief_type=Square,
-        size=5.0,
-        depth=1.0,
-        sheet_parameters=p,
-      ),
-    )),
+    sheet_message(() => {
+      ignore(
+        @build123d.corner_relief(
+          [corner],
+          relief_type=Square,
+          size=5.0,
+          depth=1.0,
+          sheet_parameters=p,
+        ),
+      )
+    }),
     "ValueError: ReliefType.SQUARE does not accept depth - it takes size",
   )
   assert_eq(
-    sheet_message(() => ignore(
-      @build123d.corner_relief(
-        [corner],
-        relief_type=Obround,
-        length=3.0,
-        width=8.0,
-        sheet_parameters=p,
-      ),
-    )),
+    sheet_message(() => {
+      ignore(
+        @build123d.corner_relief(
+          [corner],
+          relief_type=Obround,
+          length=3.0,
+          width=8.0,
+          sheet_parameters=p,
+        ),
+      )
+    }),
     "ValueError: length must exceed width",
   )
   assert_eq(
@@ -1098,7 +1142,11 @@ test "corner_relief: a relief reshapes faces without making them last" {
       ignore(b.flange(b.edges().to_array(), length=20, gaps=(3.1, 3.1)))
       let base = b.faces().sort_by(ax_z())[0]
       ignore(
-        b.corner_relief(outer_corners(base, 50, 30), relief_type=Round, radius=3),
+        b.corner_relief(
+          outer_corners(base, 50, 30),
+          relief_type=Round,
+          radius=3,
+        ),
       )
       assert_eq(b.faces(select=Last).length(), 0)
       assert_true(b.edges(select=Last).length() > 0)
@@ -1126,7 +1174,7 @@ test "corner_relief: CONSTANT_WIDTH continues the flange gap" {
   // normal lies between the two unroll directions, +y and +x
   let normal = p3(0, 1, 0) - p3(1, 0, 0)
   let normal = normal.normalized()
-  let gap = 2.0 * (2.0).sqrt()
+  let gap = 2.0 * 2.0.sqrt()
   let mut flanks = 0
   for edge in result.edges() {
     if @topology.topo_explore_connected_faces(edge, parent=result).length() != 1 {
@@ -1135,8 +1183,9 @@ test "corner_relief: CONSTANT_WIDTH continues the flange gap" {
     if edge.distance_to_point(corner) > 12.0 {
       continue
     }
-    let offsets = Array::makei(21, i => (try! edge.position_at(i.to_double() / 20.0)) -
-      corner).map(d => d.dot(normal))
+    let offsets = Array::makei(21, i => {
+      (try! edge.position_at(i.to_double() / 20.0)) - corner
+    }).map(d => d.dot(normal))
     let high = offsets.fold(init=-1.0e308, (a, b) => if b > a { b } else { a })
     let low = offsets.fold(init=1.0e308, (a, b) => if b < a { b } else { a })
     if high - low > 1.0e-6 {
@@ -1153,8 +1202,8 @@ test "corner_relief: CONSTANT_WIDTH continues the flange gap" {
 /// each corner relieved by a round relief of radius 5 when `relieve`.
 fn closed_box(
   gaps : Double,
-  relieve? : Bool = true,
-  body? : (@build123d.BuildSheet) -> Unit raise = _ => (),
+  relieve~ : Bool = true,
+  body~ : (@build123d.BuildSheet) -> Unit raise = _ => (),
 ) -> @build123d.BuildSheet raise {
   @build123d.BuildSheet(thickness=1.5, bend_radius=1.5, b => {
     ignore(b.sketch(s => s.add(@build123d.Rectangle(100, 100))))
@@ -1162,7 +1211,11 @@ fn closed_box(
     if relieve {
       let base = b.flats().filter_by_axis(ax_z())[0]
       ignore(
-        b.corner_relief(outer_corners(base, 50, 50), relief_type=Round, radius=5),
+        b.corner_relief(
+          outer_corners(base, 50, 50),
+          relief_type=Round,
+          radius=5,
+        ),
       )
     }
     body(b)
@@ -1190,7 +1243,7 @@ test "corner_relief: a closed corner with a clearance and a relief" {
   let plus_y = walls.sort_by(ax_y())[-1]
   assert_true(approx(plus_x.bounding_box().max.y, 51.3))
   // each wall stops 0.2 short of the other, so the ends are a diagonal apart
-  assert_true(approx(plus_x.distance_to(plus_y), 0.2 * (2.0).sqrt()))
+  assert_true(approx(plus_x.distance_to(plus_y), 0.2 * 2.0.sqrt()))
   let bends = sheet.bends()
   let common = @topology.ShapeOps::intersect(bends.sort_by(ax_x())[-1], [
     bends.sort_by(ax_y())[-1],
@@ -1246,7 +1299,7 @@ test "corner_relief: a narrow relief runs along the miter through the bend" {
 ///|
 /// How many bends reach both sides of the mirror plane of the corner at
 /// (50, 50).
-fn across_the_miter(sheet : @topology.Shell) -> Int raise {
+fn across_the_miter(sheet : @topology.Shell) -> Int32 raise {
   let mut count = 0
   for bend in sheet.bends() {
     let sides = []
@@ -1293,14 +1346,16 @@ test "corner_relief: a CONSTANT_WIDTH relief needs a gap to continue" {
   let corner = outer_corners(base, 50, 50)[0]
   assert_true(
     has_message(
-      () => ignore(
-        @build123d.corner_relief(
-          [corner],
-          relief_type=ConstantWidth,
-          depth=3,
-          sheet_parameters=bs.sheet_parameters(),
-        ),
-      ),
+      () => {
+        ignore(
+          @build123d.corner_relief(
+            [corner],
+            relief_type=ConstantWidth,
+            depth=3,
+            sheet_parameters=bs.sheet_parameters(),
+          ),
+        )
+      },
       "flanges touch at this corner",
     ),
   )
@@ -1324,8 +1379,8 @@ test "corner_relief: walls that touch close the sheet" {
 /// Two walls held back from the ends of their edges, so all four bends stop
 /// inside the blank without meeting another bend.
 fn tab_sheet(
-  gap? : Double = 2.0,
-  body? : (@build123d.BuildSheet) -> Unit raise = _ => (),
+  gap~ : Double = 2.0,
+  body~ : (@build123d.BuildSheet) -> Unit raise = _ => (),
 ) -> @build123d.BuildSheet raise {
   rectangle_sheet(100, 60, bend_radius=2, body=b => {
     ignore(
@@ -1350,10 +1405,7 @@ test "bend_relief: notches reach the material past each bend end" {
   let sheet = tab_sheet().sheet_local()
   let cases : Array[(@enums.ReliefType, Double)] = [
     (Square, depth * width),
-    (
-      Obround,
-      width * (depth - width / 2.0) + @math.PI * width * width / 8.0,
-    ),
+    (Obround, width * (depth - width / 2.0) + @math.PI * width * width / 8.0),
   ]
   for case in cases {
     let (relief_type, area) = case
@@ -1494,9 +1546,11 @@ test "bend_relief: overlapping reliefs are a corner" {
       ignore(b.flange(b.edges().to_array(), length=20, gaps=(2, 2)))
       assert_true(
         has_message(
-          () => ignore(
-            b.bend_relief(sheet_bends(b.sheet_local()), relief_type=Square),
-          ),
+          () => {
+            ignore(
+              b.bend_relief(sheet_bends(b.sheet_local()), relief_type=Square),
+            )
+          },
           "separates part of the face",
         ),
       )
@@ -1530,67 +1584,77 @@ test "bend_relief: input validation" {
     "ValueError: bend_relief requires at least one bend face",
   )
   assert_eq(
-    sheet_message(() => ignore(
-      @build123d.bend_relief(
-        [sheet.flats()[0]],
-        relief_type=Square,
-        depth=3,
-        width=1,
-        sheet_parameters=p,
-      ),
-    )),
+    sheet_message(() => {
+      ignore(
+        @build123d.bend_relief(
+          [sheet.flats()[0]],
+          relief_type=Square,
+          depth=3,
+          width=1,
+          sheet_parameters=p,
+        ),
+      )
+    }),
     "ValueError: bend_relief takes only cylindrical bend faces",
   )
   assert_eq(
-    sheet_message(() => ignore(
-      @build123d.bend_relief(
-        bends,
-        relief_type=ConstantWidth,
-        depth=3,
-        sheet_parameters=p,
-      ),
-    )),
+    sheet_message(() => {
+      ignore(
+        @build123d.bend_relief(
+          bends,
+          relief_type=ConstantWidth,
+          depth=3,
+          sheet_parameters=p,
+        ),
+      )
+    }),
     "ValueError: ReliefType.CONSTANT_WIDTH is only defined where two flanges meet - use corner_relief",
   )
   assert_eq(
-    sheet_message(() => ignore(
-      @build123d.bend_relief(
-        bends,
-        relief_type=Square,
-        radius=2.0,
-        sheet_parameters=p,
-      ),
-    )),
+    sheet_message(() => {
+      ignore(
+        @build123d.bend_relief(
+          bends,
+          relief_type=Square,
+          radius=2.0,
+          sheet_parameters=p,
+        ),
+      )
+    }),
     "ValueError: ReliefType.SQUARE does not accept radius - it takes depth, width",
   )
   assert_eq(
-    sheet_message(() => ignore(
-      @build123d.bend_relief(
-        bends,
-        relief_type=Square,
-        depth=3,
-        width=-1,
-        sheet_parameters=p,
-      ),
-    )),
+    sheet_message(() => {
+      ignore(
+        @build123d.bend_relief(
+          bends,
+          relief_type=Square,
+          depth=3,
+          width=-1,
+          sheet_parameters=p,
+        ),
+      )
+    }),
     "ValueError: width must be positive",
   )
   assert_eq(
-    sheet_message(() => ignore(
-      @build123d.bend_relief(
-        bends,
-        relief_type=Obround,
-        depth=1,
-        width=4,
-        sheet_parameters=p,
-      ),
-    )),
+    sheet_message(() => {
+      ignore(
+        @build123d.bend_relief(
+          bends,
+          relief_type=Obround,
+          depth=1,
+          width=4,
+          sheet_parameters=p,
+        ),
+      )
+    }),
     "ValueError: depth must exceed half the width",
   )
   assert_eq(
-    sheet_message(() => ignore(
-      @build123d.bend_relief(bends, relief_type=Square),
-    )),
+    sheet_message(() => {
+      ignore(@build123d.bend_relief(bends, relief_type=Square))
+    }),
     "ValueError: sheet_parameters is required in Algebra mode",
   )
 }
@@ -1618,7 +1682,9 @@ test "bend_relief: a relief at every bend position" {
         ),
       )
       before = b.unfold().flat.area()
-      ignore(b.bend_relief([b.bends()[0]], relief_type=Square, depth=3, width=2))
+      ignore(
+        b.bend_relief([b.bends()[0]], relief_type=Square, depth=3, width=2),
+      )
       after = b.unfold().flat.area()
     })
     assert_true(builder.sheet().is_valid())
@@ -1711,13 +1777,15 @@ test "sheet chamfer and fillet refuse shared vertices" {
       rectangle_sheet(20, 10, bend_radius=2, body=b => {
         ignore(b.flange(right_edge(b.sheet_local()), length=5))
         let bend_vertex = b.faces().filter_by_geom_type(Cylinder)[0].vertices()[0]
-        let op = () => ignore(
-          if fillet {
-            b.fillet([bend_vertex], 1)
-          } else {
-            b.chamfer([bend_vertex], 1)
-          },
-        )
+        let op = () => {
+          ignore(
+            if fillet {
+              b.fillet([bend_vertex], 1)
+            } else {
+              b.chamfer([bend_vertex], 1)
+            },
+          )
+        }
         assert_true(has_message(op, "free boundary"))
       }),
     )
@@ -1769,9 +1837,11 @@ test "sheet split: validation and a private split in two" {
       )
       assert_true(
         has_message(
-          () => ignore(
-            b.split(faces=[@topology.Face::make_rect(5, 5)], bisect_by=yz),
-          ),
+          () => {
+            ignore(
+              b.split(faces=[@topology.Face::make_rect(5, 5)], bisect_by=yz),
+            )
+          },
           "current sheet",
         ),
       )

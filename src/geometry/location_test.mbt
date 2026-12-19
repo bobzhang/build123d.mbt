@@ -6,7 +6,7 @@
 fn loc_t_almost_v(
   a : @geometry.Vector,
   b : @geometry.Vector,
-  places : Int,
+  places : Int32,
 ) -> Unit raise {
   if a == b {
     return
@@ -19,11 +19,7 @@ fn loc_t_almost_v(
 
 ///|
 /// Python `assertAlmostEqual(a, b, places)` for floats.
-fn loc_t_almost_f(
-  a : Double,
-  b : Double,
-  places? : Int = 7,
-) -> Unit raise {
+fn loc_t_almost_f(a : Double, b : Double, places~ : Int32 = 7) -> Unit raise {
   if a == b {
     return
   }

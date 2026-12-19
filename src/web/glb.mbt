@@ -6,7 +6,7 @@
 ///|
 /// A #rrggbb colour as linear RGB, for glTF's colour factors.
 fn linear_rgb(hex : String) -> (Double, Double, Double) {
-  let channel = (i : Int) => {
+  let channel = (i : Int32) => {
     let digit = (c : UInt16) => {
       let c = c.to_int()
       if c >= '0'.to_int() && c <= '9'.to_int() {
@@ -20,7 +20,8 @@ fn linear_rgb(hex : String) -> (Double, Double, Double) {
       }
     }
     let s = if hex.length() >= 7 {
-      (digit(hex.code_unit_at(1 + 2 * i)) * 16 + digit(hex.code_unit_at(2 + 2 * i))).to_double() /
+      (digit(hex.code_unit_at(1 + 2 * i)) * 16 +
+      digit(hex.code_unit_at(2 + 2 * i))).to_double() /
       255.0
     } else {
       0.8
@@ -117,7 +118,7 @@ fn glb(mesh : Mesh, paint : String) -> Bytes {
   ]
   // one primitive per part: its run of triangles, with its finish
   let primitives = []
-  let used : Array[Int] = []
+  let used : Array[Int32] = []
   let g = mesh.groups
   let mut i = 0
   while i + 2 < g.length() {
@@ -171,7 +172,9 @@ fn glb(mesh : Mesh, paint : String) -> Bytes {
   let out = @buffer.new()
   out.write_uint_le(0x46546C67) // "glTF"
   out.write_uint_le(2)
-  out.write_uint_le((12 + 8 + text.length() + 8 + bin.length()).reinterpret_as_uint())
+  out.write_uint_le(
+    (12 + 8 + text.length() + 8 + bin.length()).reinterpret_as_uint(),
+  )
   out.write_uint_le(text.length().reinterpret_as_uint())
   out.write_uint_le(0x4E4F534A) // "JSON"
   out.write_bytesview(text.to_bytes())

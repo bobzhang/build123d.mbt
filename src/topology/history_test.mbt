@@ -146,7 +146,9 @@ test "sewing history" {
 ///|
 test "relocation history" {
   let box = hbox()
-  let moved = box.moved(@geometry.Plane::new(origin=v(1, 2, 3), x_dir=v(1, 0, 0)).location())
+  let moved = box.moved(
+    @geometry.Plane::new(origin=v(1, 2, 3), x_dir=v(1, 0, 0)).location(),
+  )
   let history = @topology.ShapeHistory::from_relocation(box, moved)
   for face in box.faces() {
     let placed = history.modified(face)
@@ -155,9 +157,7 @@ test "relocation history" {
     assert_false(placed[0].is_same(face))
   }
   // nothing moved, nothing recorded
-  assert_false(
-    @topology.ShapeHistory::from_relocation(box, box).has_modified(),
-  )
+  assert_false(@topology.ShapeHistory::from_relocation(box, box).has_modified())
 }
 
 ///|
@@ -225,14 +225,17 @@ test "a moved copy keeps the record and answers where it is" {
   assert_eq(last.length(), 1)
   let location = @geometry.Location::pos(x=12, y=-8, z=5) *
     @geometry.Location::new(orientation=v(13, 0, 29))
-  for placed in [
-    recorded.moved(location),
-    recorded.located(location),
-    recorded.located(location).located(@geometry.Location::pos(x=-7, y=12, z=3)),
-    recorded.rotate(@geometry.Axis::z(), 31, transform=true),
-    recorded.mirror(mirror_plane=@geometry.Plane::yz()),
-    recorded.scale(2),
-  ] {
+  for
+    placed in [
+      recorded.moved(location),
+      recorded.located(location),
+      recorded
+      .located(location)
+      .located(@geometry.Location::pos(x=-7, y=12, z=3)),
+      recorded.rotate(@geometry.Axis::z(), 31, transform=true),
+      recorded.mirror(mirror_plane=@geometry.Plane::yz()),
+      recorded.scale(2),
+    ] {
     assert_true(placed.history() is Some(_))
     let moved_last = placed.faces(select=Last)
     assert_eq(moved_last.length(), 1)

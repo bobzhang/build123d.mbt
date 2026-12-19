@@ -15,7 +15,9 @@ test "extrude and revolve" {
     .revolve(axis=@geometry.Axis::y())
   assert_true(close(ring.volume(), 10.0 * pi, tol=1.0e-6))
   let half = @build123d.revolve(
-    @build123d.Rectangle(1, 2, align=Some((Min, Center))).at(@build123d.Pos(x=2)),
+    @build123d.Rectangle(1, 2, align=Some((Min, Center))).at(
+      @build123d.Pos(x=2),
+    ),
     axis=@geometry.Axis::y(),
     revolution_arc=180,
   )
@@ -25,11 +27,7 @@ test "extrude and revolve" {
 ///|
 test "extrude until a target" {
   let target = @build123d.Box(10, 10, 2).at(@build123d.Pos(z=10))
-  let post = @build123d.extrude(
-    @build123d.Rectangle(2, 2),
-    until=Next,
-    target~,
-  )
+  let post = @build123d.extrude(@build123d.Rectangle(2, 2), until=Next, target~)
   assert_true(close(post.bounding_box().max.z, 9.0))
 }
 
@@ -64,18 +62,27 @@ test "generic operations" {
   assert_true(close(boxed.volume(), 8.0, tol=1.0e-6))
   let flat = @build123d.bounding_box([@build123d.Circle(1)]).sketch()
   assert_true(close(flat.area(), 4.0, tol=1.0e-6))
-  let mirrored = @build123d.mirror([@build123d.Box(1, 1, 1).at(@build123d.Pos(y=2))]).part()
+  let mirrored = @build123d.mirror([
+    @build123d.Box(1, 1, 1).at(@build123d.Pos(y=2)),
+  ]).part()
   assert_true(at(mirrored.center(), 0, -2, 0))
   let square = @build123d.Rectangle(2, 2)
   let corners = square.vertices().to_array()
-  assert_true(close(square.fillet(0.5, corners).area(), 4.0 - (4.0 - pi) * 0.25))
+  assert_true(
+    close(square.fillet(0.5, corners).area(), 4.0 - (4.0 - pi) * 0.25),
+  )
   assert_true(close(square.chamfer(0.5, corners).area(), 3.5))
   assert_true(close(square.offset(1).area(), 12.0 + pi))
   let grown = @build123d.offset([@build123d.Box(2, 2, 2)], 1, kind=Intersection).part()
   assert_true(close(grown.volume(), 64.0, tol=1.0e-6))
   let cup = @build123d.Box(2, 2, 2)
   let lid = cup.faces().sort_by(@geometry.Axis::z())[-1]
-  let shelled = @build123d.offset([cup], -0.1, openings=[lid], kind=Intersection).part()
+  let shelled = @build123d.offset(
+    [cup],
+    -0.1,
+    openings=[lid],
+    kind=Intersection,
+  ).part()
   assert_true(close(shelled.volume(), 8.0 - 1.8 * 1.8 * 1.9, tol=1.0e-6))
   let halved = @build123d.split([@build123d.Box(2, 2, 2)]).part()
   assert_true(close(halved.volume(), 4.0))

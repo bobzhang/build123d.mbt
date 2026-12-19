@@ -38,7 +38,11 @@ test "make_text: glyph faces and size (Arial)" {
   assert_true(near(top.bounding_box().max.x, 0.0))
   assert_true(near(top.bounding_box().max.y, 0.0))
   // text_align places the text against the origin
-  let left = @topology.Compound::make_text("test", 10.0, text_align=(Left, Bottom))
+  let left = @topology.Compound::make_text(
+    "test",
+    10.0,
+    text_align=(Left, Bottom),
+  )
   assert_true(left.bounding_box().min.x >= 0.0)
   assert_true(left.bounding_box().min.x < 1.0)
   assert_true(near(left.bounding_box().min.y, 0.0, tol=0.5))
@@ -115,27 +119,25 @@ test "make_text: single-line outlines (test_build_sketch.test_text_singleline)" 
 ///|
 test "make_text: text_align errors" {
   assert_eq(
-    failure(() => @topology.Compound::make_text(
-      "test",
-      2.0,
-      text_align=(Bottom, Bottom),
-    )),
+    failure(() => {
+      @topology.Compound::make_text("test", 2.0, text_align=(Bottom, Bottom))
+    }),
     "Horizontal TextAlign must be LEFT, CENTER, or RIGHT. Got TextAlign.BOTTOM",
   )
   assert_eq(
-    failure(() => @topology.Compound::make_text(
-      "test",
-      2.0,
-      text_align=(Left, Left),
-    )),
+    failure(() => {
+      @topology.Compound::make_text("test", 2.0, text_align=(Left, Left))
+    }),
     "Vertical TextAlign must be BOTTOM, CENTER, TOP, or TOPFIRSTLINE. Got TextAlign.LEFT",
   )
   assert_eq(
-    failure(() => @topology.Compound::make_text(
-      "test",
-      2.0,
-      text_path=@topology.Face::make_rect(1, 1),
-    )),
+    failure(() => {
+      @topology.Compound::make_text(
+        "test",
+        2.0,
+        text_path=@topology.Face::make_rect(1, 1),
+      )
+    }),
     "text_path must be an Edge or a Wire",
   )
 }
@@ -162,7 +164,9 @@ test "resolve_font" {
   assert_eq(name, "Relief SingleLine Clean")
   assert_eq(path, bundled_font_path)
   // put the bundled font back as build123d registers it
-  ignore(manager.register_font(bundled_font_path, override_=true, single_stroke=true))
+  ignore(
+    manager.register_font(bundled_font_path, override_=true, single_stroke=true),
+  )
   if arial_found() {
     let (_, path, font) = @topology.Compound::resolve_font(font_style=Bold)
     assert_true(path.has_suffix(".ttf"))

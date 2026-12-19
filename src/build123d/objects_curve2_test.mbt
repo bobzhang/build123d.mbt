@@ -23,7 +23,10 @@ fn[T] c2_err(f : () -> T raise) -> String {
 test "ConstrainedArcs" {
   let unit_circle = @topology.Edge::make_circle(1.0)
   let y_axis : @topology.Tangent = OnAxis(@geometry.Axis::y(), Unqualified)
-  let arcs = @build123d.ConstrainedArcs([c2_tan(unit_circle), y_axis], radius=1.0)
+  let arcs = @build123d.ConstrainedArcs(
+    [c2_tan(unit_circle), y_axis],
+    radius=1.0,
+  )
   inspect(arcs.edges().length(), content="4")
   let axis_centered = @build123d.ConstrainedArcs(
     [c2_tan(@build123d.Line((0.0, 0.0), (4.0, 0.0)))],
@@ -31,19 +34,21 @@ test "ConstrainedArcs" {
     center_on=@topology.Edge::from_axis(@geometry.Axis::y()),
   )
   inspect(axis_centered.edges().length(), content="2")
-  let drawing = @build123d.BuildLine(l => l.add(
-    @build123d.ConstrainedArcs([c2_tan(unit_circle), y_axis], radius=1.0, selector=a => {
-      let groups = a.group_by(axis=@geometry.Axis::y())
-      groups[groups.length() - 1]
-    }),
-  ))
+  let drawing = @build123d.BuildLine(l => {
+    l.add(
+      @build123d.ConstrainedArcs([c2_tan(unit_circle), y_axis], radius=1.0, selector=a => {
+        let groups = a.group_by(axis=@geometry.Axis::y())
+        groups[groups.length() - 1]
+      }),
+    )
+  })
   inspect(drawing.edges().length(), content="2")
   inspect(
-    c2_err(() => @build123d.ConstrainedArcs(
-      [c2_tan(unit_circle), y_axis],
-      radius=1.0,
-      selector=l => l.filter_by_geom_type(Line),
-    )),
+    c2_err(() => {
+      @build123d.ConstrainedArcs([c2_tan(unit_circle), y_axis], radius=1.0, selector=l => {
+        l.filter_by_geom_type(Line)
+      })
+    }),
     content="selector must return an Edge or list of Edges, not None",
   )
   // test correct trimming in _make_2tan_on_arcs
@@ -70,20 +75,29 @@ test "ConstrainedLines" {
     direction=v3(1, 1, 0),
   )
   inspect(lines.edges().length(), content="2")
-  let drawing = @build123d.BuildLine(l => l.add(
-    @build123d.ConstrainedLines(c2_tan(unit_circle), y_axis, direction=v3(1, 1, 0), selector=l => {
-      let sorted = l.sort_by(@geometry.Axis::y())
-      @topology.ShapeList::new([sorted[sorted.length() - 1]])
-    }),
-  ))
+  let drawing = @build123d.BuildLine(l => {
+    l.add(
+      @build123d.ConstrainedLines(
+        c2_tan(unit_circle),
+        y_axis,
+        direction=v3(1, 1, 0),
+        selector=l => {
+          let sorted = l.sort_by(@geometry.Axis::y())
+          @topology.ShapeList::new([sorted[sorted.length() - 1]])
+        },
+      ),
+    )
+  })
   inspect(drawing.edges().length(), content="1")
   inspect(
-    c2_err(() => @build123d.ConstrainedLines(
-      c2_tan(unit_circle),
-      y_axis,
-      direction=v3(1, 1, 0),
-      selector=l => l.filter_by_geom_type(Circle),
-    )),
+    c2_err(() => {
+      @build123d.ConstrainedLines(
+        c2_tan(unit_circle),
+        y_axis,
+        direction=v3(1, 1, 0),
+        selector=l => l.filter_by_geom_type(Circle),
+      )
+    }),
     content="selector must return an Edge or list of Edges, not None",
   )
 }
@@ -94,12 +108,16 @@ test "DoubleTangentArc" {
   let l2 = @build123d.DoubleTangentArc((0.0, 5.0), (1.0, 0.0), l1)
   let (_, p1, p2) = l1.distance_to_with_closest_points(l2)
   assert_true((p1 - p2).length() < 1.0e-5)
-  assert_true((l1.tangent_at_point(p1) - l2.tangent_at_point(p2)).length() < 1.0e-5)
+  assert_true(
+    (l1.tangent_at_point(p1) - l2.tangent_at_point(p2)).length() < 1.0e-5,
+  )
   let l3 = @build123d.Line((10.0, 0.0), (20.0, -10.0))
   let l4 = @build123d.DoubleTangentArc((0.0, 0.0), (1.0, 0.0), l3)
   let (_, p1, p2) = l3.distance_to_with_closest_points(l4)
   assert_true((p1 - p2).length() < 1.0e-5)
-  assert_true((l3.tangent_at_point(p1) - l4.tangent_at_point(p2)).length() < 1.0e-5)
+  assert_true(
+    (l3.tangent_at_point(p1) - l4.tangent_at_point(p2)).length() < 1.0e-5,
+  )
   let l5 = @build123d.Polyline([(20.0, -10.0), (10.0, 0.0), (20.0, 10.0)])
   let l6 = @build123d.DoubleTangentArc((0.0, 0.0), (1.0, 0.0), l5, keep=Bottom)
   let (_, p1, p2) = l5.distance_to_with_closest_points(l6)
@@ -115,16 +133,27 @@ test "DoubleTangentArc" {
     arc_size=180,
   )
   inspect(
-    c2_err(() => @build123d.DoubleTangentArc((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), l9, keep=Both)),
+    c2_err(() => {
+      @build123d.DoubleTangentArc(
+        (0.0, 0.0, 0.0),
+        (1.0, 0.0, 0.0),
+        l9,
+        keep=Both,
+      )
+    }),
     content="Only the TOP or BOTTOM options are supported not <Keep.BOTH>",
   )
   inspect(
-    c2_err(() => @build123d.DoubleTangentArc((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), l9)),
+    c2_err(() => {
+      @build123d.DoubleTangentArc((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), l9)
+    }),
     content="DoubleTangentArc only works on a single plane",
   )
   let l11 = @build123d.Line((10.0, 0.0), (20.0, 0.0))
   inspect(
-    c2_err(() => @build123d.DoubleTangentArc((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), l11)),
+    c2_err(() => {
+      @build123d.DoubleTangentArc((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), l11)
+    }),
     content="OcctError: No double tangent arcs found",
   )
 }
@@ -210,15 +239,17 @@ test "EllipticalStartArc" {
   )
   assert_true(at(arc.position_at(1.0), 3, 2.0 - 1.75.sqrt(), 0))
   assert_true(
-    c2_err(() => @build123d.EllipticalStartArc(
-      (0.0, 0.0),
-      (1.0, 0.0),
-      4,
-      2,
-      0,
-      start_angle=270,
-      limit=@build123d.Line((30.0, -5.0), (30.0, 5.0)),
-    )) !=
+    c2_err(() => {
+      @build123d.EllipticalStartArc(
+        (0.0, 0.0),
+        (1.0, 0.0),
+        4,
+        2,
+        0,
+        start_angle=270,
+        limit=@build123d.Line((30.0, -5.0), (30.0, 5.0)),
+      )
+    }) !=
     "",
   )
 }
@@ -253,9 +284,10 @@ fn c2_edges() -> (@topology.Edge, @topology.Edge) raise {
 test "BlendCurve" {
   let (m1, m2) = c2_edges()
   let bc = @build123d.BlendCurve(m1, m2, continuity=C0)
-  let either = (p : @geometry.Vector, e : @topology.Edge) => (p - e.position_at(0.0)).length() <
-    1.0e-6 ||
+  let either = (p : @geometry.Vector, e : @topology.Edge) => {
+    (p - e.position_at(0.0)).length() < 1.0e-6 ||
     (p - e.position_at(1.0)).length() < 1.0e-6
+  }
   assert_true(either(bc.position_at(0.0), m1))
   assert_true(either(bc.position_at(1.0), m2))
   inspect(bc.geom_type(), content="<GeomType.LINE>")
@@ -290,12 +322,14 @@ test "BlendCurve" {
   assert_true(at(bc.position_at(0.0), 1, 0, 0))
   assert_true(at(bc.position_at(1.0), 2, 0, 0))
   inspect(
-    c2_err(() => @build123d.BlendCurve(
-      m1,
-      m2,
-      continuity=C1,
-      end_points=(m1.position_at(0.5), m2.position_at(0.0)),
-    )),
+    c2_err(() => {
+      @build123d.BlendCurve(
+        m1,
+        m2,
+        continuity=C1,
+        end_points=(m1.position_at(0.5), m2.position_at(0.0)),
+      )
+    }),
     content="end_points must be at either the start or end of a curve",
   )
 }
@@ -327,7 +361,9 @@ test "Airfoil" {
   inspect(infinite.edges().length(), content="1")
   assert_true(infinite.edges()[0].is_closed())
   // camber x increases along the chord, within [0, 1]
-  let xs = @build123d.Airfoil::section("2412", n_points=100).camber_points.map(p => p.x)
+  let xs = @build123d.Airfoil::section("2412", n_points=100).camber_points.map(p => {
+    p.x
+  })
   for i in 1..<xs.length() {
     assert_true(xs[i] >= xs[i - 1])
   }

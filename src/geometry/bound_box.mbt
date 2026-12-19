@@ -14,13 +14,24 @@ priv struct BndBox {
 }
 
 ///|
-fn BndBox::empty(gap? : Double = 0.0) -> BndBox {
-  { is_void: true, xmin: 0, ymin: 0, zmin: 0, xmax: 0, ymax: 0, zmax: 0, gap: gap.abs() }
+fn BndBox::empty(gap~ : Double = 0.0) -> BndBox {
+  {
+    is_void: true,
+    xmin: 0,
+    ymin: 0,
+    zmin: 0,
+    xmax: 0,
+    ymax: 0,
+    zmax: 0,
+    gap: gap.abs(),
+  }
 }
 
 ///|
 /// Extents including the gap (Bnd_Box::Get).
-fn BndBox::get(self : BndBox) -> (Double, Double, Double, Double, Double, Double) {
+fn BndBox::get(
+  self : BndBox,
+) -> (Double, Double, Double, Double, Double, Double) {
   let g = self.gap
   (
     self.xmin - g,
@@ -57,7 +68,16 @@ fn BndBox::add_box(self : BndBox, other : BndBox) -> BndBox {
 /// Bnd_Box::Update(x, y, z).
 fn BndBox::add_point(self : BndBox, p : Vector) -> BndBox {
   if self.is_void {
-    { is_void: false, xmin: p.x, ymin: p.y, zmin: p.z, xmax: p.x, ymax: p.y, zmax: p.z, gap: self.gap }
+    {
+      is_void: false,
+      xmin: p.x,
+      ymin: p.y,
+      zmin: p.z,
+      xmax: p.x,
+      ymax: p.y,
+      zmax: p.z,
+      gap: self.gap,
+    }
   } else {
     {
       ..self,
@@ -131,7 +151,12 @@ pub struct BoundBox {
 ///|
 fn BoundBox::of_bnd(box : BndBox) -> BoundBox {
   if box.is_void {
-    return { min: Vector::zero(), max: Vector::zero(), size: Vector::zero(), box }
+    return {
+      min: Vector::zero(),
+      max: Vector::zero(),
+      size: Vector::zero(),
+      box,
+    }
   }
   let (x0, y0, z0, x1, y1, z1) = box.get()
   {
@@ -153,13 +178,9 @@ pub fn BoundBox::empty() -> BoundBox {
 pub fn BoundBox::from_extents(
   min : Vector,
   max : Vector,
-  gap? : Double = 0.0,
+  gap~ : Double = 0.0,
 ) -> BoundBox {
-  BoundBox::of_bnd(
-    BndBox::empty(gap~)
-    .add_point(min)
-    .add_point(max),
-  )
+  BoundBox::of_bnd(BndBox::empty(gap~).add_point(min).add_point(max))
 }
 
 ///|
@@ -199,13 +220,21 @@ pub fn BoundBox::center(self : BoundBox) -> Vector {
 ///|
 /// A new box that also encloses `point`. As in build123d (and OCCT), the
 /// gap `tol` (default 0.01) applies only when this box is empty.
-pub fn BoundBox::add_point(self : BoundBox, point : Vector, tol? : Double = tol) -> BoundBox {
+pub fn BoundBox::add_point(
+  self : BoundBox,
+  point : Vector,
+  tol~ : Double = tol,
+) -> BoundBox {
   BoundBox::of_bnd(BndBox::empty(gap=tol).add_box(self.box).add_point(point))
 }
 
 ///|
 /// A new box enclosing both boxes.
-pub fn BoundBox::add_box(self : BoundBox, other : BoundBox, tol? : Double = tol) -> BoundBox {
+pub fn BoundBox::add_box(
+  self : BoundBox,
+  other : BoundBox,
+  tol~ : Double = tol,
+) -> BoundBox {
   BoundBox::of_bnd(BndBox::empty(gap=tol).add_box(self.box).add_box(other.box))
 }
 
@@ -244,7 +273,11 @@ fn BoundBox::interior_axes(
 }
 
 ///|
-fn BoundBox::has_interior_overlap(self : BoundBox, other : BoundBox, tolerance : Double) -> Bool {
+fn BoundBox::has_interior_overlap(
+  self : BoundBox,
+  other : BoundBox,
+  tolerance : Double,
+) -> Bool {
   if self.box.is_void || other.box.is_void {
     return false
   }
@@ -257,7 +290,11 @@ fn BoundBox::has_interior_overlap(self : BoundBox, other : BoundBox, tolerance :
 
 ///|
 /// Does this box include every point of `other` (boundary included)?
-pub fn BoundBox::covers(self : BoundBox, other : BoundBox, tolerance? : Double = tolerance) -> Bool {
+pub fn BoundBox::covers(
+  self : BoundBox,
+  other : BoundBox,
+  tolerance~ : Double = tolerance,
+) -> Bool {
   if self.box.is_void || other.box.is_void {
     return false
   }
@@ -277,7 +314,7 @@ pub fn BoundBox::covers(self : BoundBox, other : BoundBox, tolerance? : Double =
 pub fn BoundBox::covered_by(
   self : BoundBox,
   other : BoundBox,
-  tolerance? : Double = tolerance,
+  tolerance~ : Double = tolerance,
 ) -> Bool {
   other.covers(self, tolerance~)
 }
@@ -287,7 +324,7 @@ pub fn BoundBox::covered_by(
 pub fn BoundBox::contains(
   self : BoundBox,
   other : BoundBox,
-  tolerance? : Double = tolerance,
+  tolerance~ : Double = tolerance,
 ) -> Bool {
   self.covers(other, tolerance~) && self.has_interior_overlap(other, tolerance)
 }
@@ -297,7 +334,7 @@ pub fn BoundBox::contains(
 pub fn BoundBox::contains_properly(
   self : BoundBox,
   other : BoundBox,
-  tolerance? : Double = tolerance,
+  tolerance~ : Double = tolerance,
 ) -> Bool {
   if self.box.is_void || other.box.is_void {
     return false
@@ -311,7 +348,11 @@ pub fn BoundBox::contains_properly(
 }
 
 ///|
-pub fn BoundBox::within(self : BoundBox, other : BoundBox, tolerance? : Double = tolerance) -> Bool {
+pub fn BoundBox::within(
+  self : BoundBox,
+  other : BoundBox,
+  tolerance~ : Double = tolerance,
+) -> Bool {
   other.contains(self, tolerance~)
 }
 
@@ -320,7 +361,7 @@ pub fn BoundBox::within(self : BoundBox, other : BoundBox, tolerance? : Double =
 pub fn BoundBox::intersects(
   self : BoundBox,
   other : BoundBox,
-  tolerance? : Double = tolerance,
+  tolerance~ : Double = tolerance,
 ) -> Bool {
   if self.box.is_void || other.box.is_void {
     return false
@@ -332,34 +373,45 @@ pub fn BoundBox::intersects(
 pub fn BoundBox::disjoint(
   self : BoundBox,
   other : BoundBox,
-  tolerance? : Double = tolerance,
+  tolerance~ : Double = tolerance,
 ) -> Bool {
-  !(self.intersects(other, tolerance~))
+  !self.intersects(other, tolerance~)
 }
 
 ///|
 /// The boxes meet without sharing interior.
-pub fn BoundBox::touches(self : BoundBox, other : BoundBox, tolerance? : Double = tolerance) -> Bool {
+pub fn BoundBox::touches(
+  self : BoundBox,
+  other : BoundBox,
+  tolerance~ : Double = tolerance,
+) -> Bool {
   self.intersects(other, tolerance~) &&
-  !(self.has_interior_overlap(other, tolerance))
+  !self.has_interior_overlap(other, tolerance)
 }
 
 ///|
 /// The boxes share interior but neither contains the other.
-pub fn BoundBox::overlaps(self : BoundBox, other : BoundBox, tolerance? : Double = tolerance) -> Bool {
+pub fn BoundBox::overlaps(
+  self : BoundBox,
+  other : BoundBox,
+  tolerance~ : Double = tolerance,
+) -> Bool {
   self.has_interior_overlap(other, tolerance) &&
-  !(self.contains(other, tolerance~)) &&
-  !(other.contains(self, tolerance~))
+  !self.contains(other, tolerance~) &&
+  !other.contains(self, tolerance~)
 }
 
 ///|
 /// Offset that moves the box to the requested alignment.
-pub fn BoundBox::to_align_offset(self : BoundBox, align : Array[@enums.Align]) -> Vector {
+pub fn BoundBox::to_align_offset(
+  self : BoundBox,
+  align : Array[@enums.Align],
+) -> Vector {
   to_align_offset(self.min, self.max, align)
 }
 
 ///|
-pub impl Show for BoundBox with output(self, logger) {
+pub impl Show for BoundBox with fn output(self, logger) {
   let r = py_repr
   logger.write_string(
     "bbox: \{r(self.min.x)} <= x <= \{r(self.max.x)}, \{r(self.min.y)} <= y <= \{r(self.max.y)}, \{r(self.min.z)} <= z <= \{r(self.max.z)}",

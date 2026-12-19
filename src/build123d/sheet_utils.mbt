@@ -35,8 +35,8 @@ pub struct SheetMetalParameters {
 pub fn SheetMetalParameters::SheetMetalParameters(
   thickness~ : Double,
   bend_radius? : Double,
-  k_factor? : Double = 0.5,
-  sheet_surface? : @enums.SheetSurface = Inside,
+  k_factor~ : Double = 0.5,
+  sheet_surface~ : @enums.SheetSurface = Inside,
 ) -> SheetMetalParameters raise {
   if thickness <= 0.0 {
     raise @geometry.ValueError("thickness must be positive")
@@ -49,7 +49,7 @@ pub fn SheetMetalParameters::SheetMetalParameters(
   if !(k_factor >= 0.0 && k_factor <= 1.0) {
     raise @geometry.ValueError("k_factor must be between 0 and 1")
   }
-  { thickness, bend_radius, k_factor, sheet_surface }
+  { thickness, bend_radius, k_factor, sheet_surface, }
 }
 
 ///|
@@ -160,13 +160,13 @@ fn degrees(radians : Double) -> Double {
 /// A map looked up by Face (build123d `FaceMap`): the key is the face's
 /// kernel shape, so a face found again with `faces()` matches its entry
 /// wherever the shell has been moved to.
-pub struct FaceMap[T] {
-  priv entries : Array[(@topology.Face, T)]
+struct FaceMap[T] {
+  entries : Array[(@topology.Face, T)]
 }
 
 ///|
 pub fn[T] FaceMap::new() -> FaceMap[T] {
-  { entries: [] }
+  { entries: [], }
 }
 
 ///|
@@ -210,7 +210,7 @@ pub fn[T] FaceMap::contains(self : FaceMap[T], face : @topology.Face) -> Bool {
 }
 
 ///|
-pub fn[T] FaceMap::length(self : FaceMap[T]) -> Int {
+pub fn[T] FaceMap::length(self : FaceMap[T]) -> Int32 {
   self.entries.length()
 }
 
@@ -252,5 +252,5 @@ pub fn unfold_sheet(
   for item in developments {
     face_map.set(item.0, item.1)
   }
-  { flat, face_map }
+  { flat, face_map, }
 }

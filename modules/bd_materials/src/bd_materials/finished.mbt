@@ -44,8 +44,8 @@ pub fn FinishedMaterial::new(
   thickness_mm? : Double,
   opacity? : Double,
   roughness? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
   process? : &IntoProcess,
   pbr? : PbrProperties,
 ) -> FinishedMaterial raise MaterialError {
@@ -71,8 +71,8 @@ fn FinishedMaterial::make(
   thickness_mm? : Double,
   opacity? : Double,
   roughness? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
   process? : AppliedProcess,
   pbr? : PbrProperties,
 ) -> FinishedMaterial raise MaterialError {

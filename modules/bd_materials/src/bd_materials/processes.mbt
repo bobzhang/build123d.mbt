@@ -84,13 +84,13 @@ pub(all) struct AppliedProcess {
 /// `AppliedProcess(process)` with that route's defaults.
 pub fn AppliedProcess::new(
   process : Process,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
   pitch_mm? : Double,
-  skin? : Bool = false,
-  mm_per_uv? : Double = 1.0,
+  skin~ : Bool = false,
+  mm_per_uv~ : Double = 1.0,
 ) -> AppliedProcess {
-  { process, scale, rotation, pitch_mm, skin, mm_per_uv }
+  { process, scale, rotation, pitch_mm, skin, mm_per_uv, }
 }
 
 ///|
@@ -113,16 +113,16 @@ pub impl Show for AppliedProcess with fn output(self, logger) {
 /// Anything accepted as `process=`: an AppliedProcess, or a bare Process
 /// (Python's deprecated spelling: it reads as that route's defaults).
 pub(open) trait IntoProcess {
-  to_applied_process(Self) -> AppliedProcess
+  fn to_applied_process(Self) -> AppliedProcess
 }
 
 ///|
-pub impl IntoProcess for AppliedProcess with to_applied_process(self) {
+pub impl IntoProcess for AppliedProcess with fn to_applied_process(self) {
   self
 }
 
 ///|
-pub impl IntoProcess for Process with to_applied_process(self) {
+pub impl IntoProcess for Process with fn to_applied_process(self) {
   AppliedProcess::new(self)
 }
 
@@ -143,9 +143,9 @@ fn into_process(p : &IntoProcess?) -> AppliedProcess? {
 /// base plate; `mm_per_uv` is how many mm one UV unit spans on the face
 /// (pass a sphere's radius, whose latitude parameter is an angle).
 pub fn fdm(
-  layer_height_mm? : Double = authored_layer_height_mm,
-  rotation? : Double = 0.0,
-  mm_per_uv? : Double = 1.0,
+  layer_height_mm~ : Double = authored_layer_height_mm,
+  rotation~ : Double = 0.0,
+  mm_per_uv~ : Double = 1.0,
 ) -> AppliedProcess {
   AppliedProcess::new(FDM, rotation~, pitch_mm=layer_height_mm, mm_per_uv~)
 }
@@ -156,8 +156,8 @@ pub fn fdm(
 /// (`line_width_mm`, authored at 0.4); `rotation` is the infill direction
 /// (authored at 45; -45 for the bottom face).
 pub fn fdm_skin(
-  line_width_mm? : Double = authored_line_width_mm,
-  rotation? : Double = authored_skin_rotation,
+  line_width_mm~ : Double = authored_line_width_mm,
+  rotation~ : Double = authored_skin_rotation,
 ) -> AppliedProcess {
   AppliedProcess::new(FDM, rotation~, pitch_mm=line_width_mm, skin=true)
 }
@@ -165,19 +165,19 @@ pub fn fdm_skin(
 ///|
 /// Selective laser sintering: a matte sintered-powder surface (isotropic,
 /// `scale` only).
-pub fn sls(scale? : (Double, Double) = (1.0, 1.0)) -> AppliedProcess {
+pub fn sls(scale~ : (Double, Double) = (1.0, 1.0)) -> AppliedProcess {
   AppliedProcess::new(SLS, scale~)
 }
 
 ///|
 /// Multi Jet Fusion: a matte fused-powder surface.
-pub fn mjf(scale? : (Double, Double) = (1.0, 1.0)) -> AppliedProcess {
+pub fn mjf(scale~ : (Double, Double) = (1.0, 1.0)) -> AppliedProcess {
   AppliedProcess::new(MJF, scale~)
 }
 
 ///|
 /// Selective laser melting: metal powder bed, a matte as-built surface.
-pub fn slm(scale? : (Double, Double) = (1.0, 1.0)) -> AppliedProcess {
+pub fn slm(scale~ : (Double, Double) = (1.0, 1.0)) -> AppliedProcess {
   AppliedProcess::new(SLM, scale~)
 }
 

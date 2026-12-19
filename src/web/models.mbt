@@ -25,7 +25,7 @@ fn shapes(items : Array[&@topology.AnyShape]) -> Array[&@topology.AnyShape] {
 }
 
 ///|
-fn gcd(a : Int, b : Int) -> Int {
+fn gcd(a : Int32, b : Int32) -> Int32 {
   if b == 0 {
     a
   } else {
@@ -34,6 +34,7 @@ fn gcd(a : Int, b : Int) -> Int {
 }
 
 // model: plate
+
 ///|
 /// build123d's classic: a plate with two holes, filleted top edges and a
 /// boss. Shows booleans, edge selection and fillets.
@@ -46,10 +47,11 @@ fn plate(p : Array[Double]) -> @topology.Shape raise {
   )
   let mut part : @topology.Shape = Solid(block)
   if hole_radius > 0.0 {
-    let hole = (x : Double) => @topology.Solid::make_cylinder(
-      hole_radius,
-      2.0 * thickness,
-    ).translate(v(x, 0, -thickness))
+    let hole = (x : Double) => {
+      @topology.Solid::make_cylinder(hole_radius, 2.0 * thickness).translate(
+        v(x, 0, -thickness),
+      )
+    }
     part = block.sub(shapes([hole(length / 4.0), hole(-length / 4.0)]))
   }
   if fillet_radius > 0.0 {
@@ -59,7 +61,8 @@ fn plate(p : Array[Double]) -> @topology.Shape raise {
     let top = solid.edges().group_by(axis=@geometry.Axis::z())[-1].to_array()
     part = Solid(
       solid.fillet(fillet_radius, top) catch {
-        _ => raise PartError(fillet_advice(solid, top, fillet_radius, thickness))
+        _ =>
+          raise PartError(fillet_advice(solid, top, fillet_radius, thickness))
       },
     )
   }
@@ -74,6 +77,7 @@ fn plate(p : Array[Double]) -> @topology.Shape raise {
 // end model
 
 // model: spring
+
 ///|
 /// A coil spring: a circle swept along a helix. The Frenet frame keeps
 /// the section square to the wire all the way round.
@@ -99,7 +103,9 @@ fn spring(p : Array[Double]) -> @topology.Shape raise {
     origin=v(coil_radius, 0, 0),
     z_dir=v(0, 2.0 * @math.PI * coil_radius, pitch),
   )
-  let section = @topology.Face::new(@topology.Wire::make_circle(wire_radius, plane=start))
+  let section = @topology.Face::new(
+    @topology.Wire::make_circle(wire_radius, plane=start),
+  )
   Solid(
     @topology.Solid::sweep(section, @topology.Wire::new([helix]), frame=Frenet),
   )
@@ -107,6 +113,7 @@ fn spring(p : Array[Double]) -> @topology.Shape raise {
 // end model
 
 // model: gear
+
 ///|
 /// An involute gear: each tooth flank is a spline through points of the
 /// involute of the base circle. Spur gears are extruded, helical gears
@@ -130,7 +137,13 @@ fn gear(p : Array[Double]) -> @topology.Shape raise {
   // the profile turns by this much over the gear's thickness
   let twist = deg(thickness * @math.tan(rad(helix_angle)) / pitch_r)
   let body : @topology.Shape = match style {
-    0 => Solid(@topology.Solid::extrude(@topology.Face::new(profile), v(0, 0, thickness)))
+    0 =>
+      Solid(
+        @topology.Solid::extrude(
+          @topology.Face::new(profile),
+          v(0, 0, thickness),
+        ),
+      )
     1 =>
       // swept up the axis while turning: exact helical flanks
       Solid(
@@ -146,7 +159,8 @@ fn gear(p : Array[Double]) -> @topology.Shape raise {
       // sections. The loft pairs each section with the nearest turn of the
       // next, so they turn by less than half a tooth (and 10 degrees) each.
       let step = @cmp.minimum(10.0, 0.45 * 360.0 / teeth.to_double())
-      let count = 2 * @cmp.maximum(1, (0.5 * twist.abs() / step).ceil().to_int())
+      let count = 2 *
+        @cmp.maximum(1, (0.5 * twist.abs() / step).ceil().to_int())
       let sections : Array[&@topology.AnyShape] = Array::makei(count + 1, i => {
         let t = i.to_double() / count.to_double()
         profile
@@ -167,23 +181,26 @@ fn gear(p : Array[Double]) -> @topology.Shape raise {
 // end model
 
 // model: gear
+
 ///|
 /// The outline of an involute gear: per tooth, a root arc, the rising
 /// flank, the tip arc and the falling flank.
 fn gear_profile(
-  teeth : Int,
+  teeth : Int32,
   base_r : Double,
   tip_r : Double,
   root_r : Double,
   pressure : Double,
 ) -> @topology.Wire raise {
   let z = teeth.to_double()
-  let polar = (r : Double, a : Double) => v(r * @math.cos(a), r * @math.sin(a), 0)
+  let polar = (r : Double, a : Double) => {
+    v(r * @math.cos(a), r * @math.sin(a), 0)
+  }
   // half the tooth's angular width at the base circle
   let half = @math.PI / (2.0 * z) + (@math.tan(pressure) - pressure)
-  let t_max = ((tip_r / base_r) * (tip_r / base_r) - 1.0).sqrt()
+  let t_max = (tip_r / base_r * (tip_r / base_r) - 1.0).sqrt()
   let start_r = @cmp.maximum(base_r, root_r)
-  let t_min = ((start_r / base_r) * (start_r / base_r) - 1.0).sqrt()
+  let t_min = (start_r / base_r * (start_r / base_r) - 1.0).sqrt()
   let steps = 8
   let gap = 2.0 * @math.PI / z
   // per tooth: its edges from the root on one side to the root on the other
@@ -193,7 +210,7 @@ fn gear_profile(
     let centre = gap * k.to_double()
     let flank = (sign : Double) => {
       let points = []
-      for i in 0..=steps {
+      for i in 0..<=steps {
         let t = t_min + (t_max - t_min) * i.to_double() / steps.to_double()
         let r = base_r * (1.0 + t * t).sqrt()
         points.push(polar(r, centre + sign * (half - (t - @math.atan(t)))))
@@ -245,6 +262,7 @@ fn gear_profile(
 // end model
 
 // model: tower
+
 ///|
 /// A twisted tower: a loft through regular polygons that turn, taper and
 /// bulge on the way up, hollowed by a second loft inside it.
@@ -271,7 +289,7 @@ fn tower(p : Array[Double]) -> @topology.Shape raise {
     @topology.Wire::make_polygon(corners)
   }
   let outer : Array[&@topology.AnyShape] = []
-  for i in 0..=levels {
+  for i in 0..<=levels {
     let t = i.to_double() / levels.to_double()
     outer.push(level(t, 0.0, t * height))
   }
@@ -279,7 +297,9 @@ fn tower(p : Array[Double]) -> @topology.Shape raise {
   if wall <= 0.0 {
     return Solid(body)
   }
-  let thinnest = radius * (1.0 - taper) * @cmp.minimum(1.0, 1.0 + bulge) *
+  let thinnest = radius *
+    (1.0 - taper) *
+    @cmp.minimum(1.0, 1.0 + bulge) *
     @math.cos(@math.PI / sides.to_double())
   if wall >= thinnest {
     raise PartError(
@@ -289,7 +309,7 @@ fn tower(p : Array[Double]) -> @topology.Shape raise {
   // the inside follows the outside, from the floor to past the top: levels
   // spread over that height, each inset from the outside at its own height
   let inner : Array[&@topology.AnyShape] = []
-  for i in 0..=levels {
+  for i in 0..<=levels {
     let z = wall + (height + 1.0 - wall) * i.to_double() / levels.to_double()
     inner.push(level(@cmp.minimum(z / height, 1.0), wall, z))
   }
@@ -298,11 +318,19 @@ fn tower(p : Array[Double]) -> @topology.Shape raise {
 // end model
 
 // model: vase
+
 ///|
 /// A vase turned from a spline profile, hollowed by a second revolution
 /// a wall's thickness inside the first.
 fn vase(p : Array[Double]) -> @topology.Shape raise {
-  let (height, foot, belly, neck, lip, wall) = (p[0], p[1], p[2], p[3], p[4], p[5])
+  let (height, foot, belly, neck, lip, wall) = (
+    p[0],
+    p[1],
+    p[2],
+    p[3],
+    p[4],
+    p[5],
+  )
   let narrowest = @cmp.minimum(@cmp.minimum(neck, foot), lip)
   if wall * 2.0 >= narrowest {
     raise PartError(
@@ -342,6 +370,7 @@ fn vase(p : Array[Double]) -> @topology.Shape raise {
 // end model
 
 // model: knot
+
 ///|
 /// A (p, q) torus knot: a curve that winds p times around the axis and
 /// q times through the hole, made into a tube by lofting through circles
@@ -395,7 +424,7 @@ fn knot(p : Array[Double]) -> @topology.Shape raise {
   let half = (from : Double) => {
     let sections : Array[&@topology.AnyShape] = []
     let mut x = v(0, 0, 1)
-    for i in 0..=count {
+    for i in 0..<=count {
       let phi = from + @math.PI * i.to_double() / count.to_double()
       let t = tangent(phi)
       x = (x - t.multiply(x.dot(t) / t.dot(t))).normalized()
@@ -409,29 +438,46 @@ fn knot(p : Array[Double]) -> @topology.Shape raise {
 // end model
 
 // model: elbow
+
 ///|
 /// A pipe elbow with bolted flanges: a ring swept along a straight, a bend
 /// and a straight, and a flange extruded square to each end.
 fn elbow(p : Array[Double]) -> @topology.Shape raise {
-  let (radius, wall, bend_radius, bend, straight) = (p[0], p[1], p[2], p[3], p[4])
+  let (radius, wall, bend_radius, bend, straight) = (
+    p[0],
+    p[1],
+    p[2],
+    p[3],
+    p[4],
+  )
   let bolts = p[5].to_int()
   if wall >= radius {
     raise PartError("the wall is thicker than the pipe")
   }
   if bend_radius <= radius {
-    raise PartError("the bend is tighter than the pipe: raise the bend radius above \{mm(radius)}")
+    raise PartError(
+      "the bend is tighter than the pipe: raise the bend radius above \{mm(radius)}",
+    )
   }
   // the bend turns from +z towards +x about a centre at (R, 0, straight)
   let a = rad(bend)
-  let arc_at = (t : Double) => v(
-    bend_radius - bend_radius * @math.cos(t),
-    0,
-    straight + bend_radius * @math.sin(t),
-  )
+  let arc_at = (t : Double) => {
+    v(
+      bend_radius - bend_radius * @math.cos(t),
+      0,
+      straight + bend_radius * @math.sin(t),
+    )
+  }
   let end_dir = v(@math.sin(a), 0, @math.cos(a))
   let edges = [@topology.Edge::make_line(v(0, 0, 0), v(0, 0, straight))]
   if bend > 0.0 {
-    edges.push(@topology.Edge::make_three_point_arc(arc_at(0.0), arc_at(a / 2.0), arc_at(a)))
+    edges.push(
+      @topology.Edge::make_three_point_arc(
+        arc_at(0.0),
+        arc_at(a / 2.0),
+        arc_at(a),
+      ),
+    )
   }
   let end = arc_at(a) + end_dir.multiply(straight)
   edges.push(@topology.Edge::make_line(arc_at(a), end))
@@ -445,7 +491,10 @@ fn elbow(p : Array[Double]) -> @topology.Shape raise {
     let holes = [@topology.Wire::make_circle(radius - wall, plane~)]
     for i in 0..<bolts {
       let b = 2.0 * @math.PI * i.to_double() / bolts.to_double()
-      let at = plane.shift_origin_local(1.6 * radius * @math.cos(b), 1.6 * radius * @math.sin(b))
+      let at = plane.shift_origin_local(
+        1.6 * radius * @math.cos(b),
+        1.6 * radius * @math.sin(b),
+      )
       holes.push(@topology.Wire::make_circle(radius * 0.18, plane=at))
     }
     let face = @topology.Face::new(
@@ -462,7 +511,7 @@ fn elbow(p : Array[Double]) -> @topology.Shape raise {
 
 ///|
 /// The models in the page's order.
-fn build_model(index : Int, p : Array[Double]) -> @topology.Shape raise {
+fn build_model(index : Int32, p : Array[Double]) -> @topology.Shape raise {
   match index {
     0 => plate(p)
     1 => spring(p)

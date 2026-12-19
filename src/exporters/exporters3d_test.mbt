@@ -282,7 +282,7 @@ test "export_obj: a box without texture coordinates (include_uvs=false)" {
       include_uvs=false,
     ),
   )
-  let lines = text_of(file).split("\n").map(l => l.to_string()).to_array()
+  let lines = text_of(file).split("\n").map(l => l.to_owned()).to_array()
   assert_eq(lines[0], "# Wavefront OBJ exported by build123d")
   let vs = lines.filter(l => l.has_prefix("v "))
   let fs = lines.filter(l => l.has_prefix("f "))
