@@ -1,6 +1,6 @@
 ///|
-fn dxf_entity(kind : String, tags : Array[(Int, String)]) -> DxfEntity {
-  { kind, tags: tags.map(t => { code: t.0, value: t.1 }), vertices: [] }
+fn dxf_entity(kind : String, tags : Array[(Int32, String)]) -> DxfEntity {
+  { kind, tags: tags.map(t => { code: t.0, value: t.1, }), vertices: [], }
 }
 
 ///|
@@ -46,7 +46,9 @@ test "process_mtext alignment and text" {
 ///|
 test "mtext_plain_text" {
   inspect(
-    mtext_plain_text("{\\fArial|b1;Bold} line\\Pnext\\~word \\S1^2; \\H2.5x;big \\\\ \\{x\\}"),
+    mtext_plain_text(
+      "{\\fArial|b1;Bold} line\\Pnext\\~word \\S1^2; \\H2.5x;big \\\\ \\{x\\}",
+    ),
     content="Bold line\nnext word 1/2 big \\ {x}",
   )
 }

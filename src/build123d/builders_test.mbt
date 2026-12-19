@@ -5,7 +5,9 @@ test "BuildPart: plate with holes, filleted" {
     b.locate(@build123d.Locations::points([(15.0, 0.0), (-15.0, 0.0)]), () => {
       b.sub(@build123d.Cylinder(5, 10))
     })
-    ignore(b.fillet(b.edges().group_by(axis=@geometry.Axis::z())[-1].to_array(), 1.5))
+    ignore(
+      b.fillet(b.edges().group_by(axis=@geometry.Axis::z())[-1].to_array(), 1.5),
+    )
   })
   // the same in algebra form
   let plate = @build123d.Box(60, 40, 10)
@@ -41,7 +43,9 @@ test "BuildPart: sketch, extrude, and a sketch on a face" {
   let pocketed = @build123d.BuildPart(b => {
     b.add(@build123d.Box(10, 10, 10))
     let top = b.faces().sort_by(@geometry.Axis::z())[-1]
-    ignore(b.sketch(s => s.add(@build123d.Rectangle(4, 4)), on=[top.to_plane()]))
+    ignore(
+      b.sketch(s => s.add(@build123d.Rectangle(4, 4)), on=[top.to_plane()]),
+    )
     ignore(b.extrude(amount=-3, mode=Subtract))
   })
   assert_true(close(pocketed.part().volume(), 1000.0 - 48.0, tol=1.0e-6))
@@ -67,7 +71,9 @@ test "BuildSketch and BuildLine" {
   let tri = @build123d.BuildSketch(s => {
     ignore(
       s.line(l => {
-        l.add(@build123d.Polyline([(0.0, 0.0), (4.0, 0.0), (0.0, 3.0)], close=true))
+        l.add(
+          @build123d.Polyline([(0.0, 0.0), (4.0, 0.0), (0.0, 3.0)], close=true),
+        )
       }),
     )
     ignore(s.make_face())
@@ -80,10 +86,9 @@ test "BuildSketch and BuildLine" {
   })
   assert_true(close(dots.sketch().area(), 4.0 * pi))
   assert_eq(dots.faces().length(), 4)
-  let raised = @build123d.BuildSketch(
-    s => s.add(@build123d.Rectangle(2, 2)),
-    workplanes=[@geometry.Plane::new(origin=@geometry.Vector::new(0, 0, 5))],
-  )
+  let raised = @build123d.BuildSketch(s => s.add(@build123d.Rectangle(2, 2)), workplanes=[
+    @geometry.Plane::new(origin=@geometry.Vector::new(0, 0, 5)),
+  ])
   assert_true(close(raised.sketch().center().z, 5.0))
   assert_true(close(raised.sketch_local().center().z, 0.0))
   let rounded = @build123d.BuildSketch(s => {
@@ -103,7 +108,9 @@ test "BuildSketch and BuildLine" {
 test "BuildPart: sweep, loft and mirror" {
   let pi = @math.PI
   let rod = @build123d.BuildPart(b => {
-    ignore(b.line(l => l.add(@build123d.Line((0.0, 0.0, 0.0), (0.0, 0.0, 10.0)))))
+    ignore(
+      b.line(l => l.add(@build123d.Line((0.0, 0.0, 0.0), (0.0, 0.0, 10.0)))),
+    )
     ignore(b.sketch(s => s.add(@build123d.Circle(1))))
     ignore(b.sweep())
   })
@@ -129,7 +136,7 @@ test "BuildPart: sweep, loft and mirror" {
 ///|
 test "builders refuse what build123d refuses" {
   let message = (f : () -> Unit raise) => {
-    f() catch {
+    try f() catch {
       e => "\{e}"
     } noraise {
       _ => ""

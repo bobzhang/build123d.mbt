@@ -15,7 +15,7 @@ pub(all) enum Tangency {
 
 ///|
 /// The GccEnt_Position value.
-pub fn Tangency::to_int(self : Tangency) -> Int {
+pub fn Tangency::to_int(self : Tangency) -> Int32 {
   match self {
     Unqualified => 0
     Enclosing => 1
@@ -25,7 +25,7 @@ pub fn Tangency::to_int(self : Tangency) -> Int {
 }
 
 ///|
-pub impl Show for Tangency with output(self, logger) {
+pub impl Show for Tangency with fn output(self, logger) {
   logger.write_string(
     match self {
       Unqualified => "<Tangency.UNQUALIFIED>"
@@ -47,7 +47,7 @@ pub(all) enum Sagitta {
 }
 
 ///|
-pub impl Show for Sagitta with output(self, logger) {
+pub impl Show for Sagitta with fn output(self, logger) {
   logger.write_string(
     match self {
       Short => "<Sagitta.SHORT>"

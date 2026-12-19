@@ -22,7 +22,7 @@ fn mesh_and_reload(
 fn count_type(
   faces : @topology.ShapeList[@topology.Face],
   t : @enums.GeomType,
-) -> Int raise {
+) -> Int32 raise {
   faces.to_array().filter(f => f.geom_type() == t).length()
 }
 
@@ -40,7 +40,10 @@ fn geom_equal(reference : @topology.Face, shape : @topology.Face) -> Bool raise 
 test "detect primitives: cylinder" {
   let mesh = mesh_and_reload(
     @build123d.split(
-      [@build123d.Cylinder(1, 2, align=None).part() + @build123d.Sphere(1).part()],
+      [
+        @build123d.Cylinder(1, 2, align=None).part() +
+        @build123d.Sphere(1).part(),
+      ],
       bisect_by=ByPlane(
         @geometry.Plane::xy()
         .offset(1)
@@ -58,17 +61,20 @@ test "detect primitives: cylinder" {
   // planes placed by a Location sort first, then Plane.XY, then spheres
   let n = code.length()
   assert_true(code[0].has_prefix("let r0 = @build123d.Rectangle("))
-  assert_true(code[n - 2].has_prefix("let c\{n - 2} = @topology.Face::extrude("))
+  assert_true(
+    code[n - 2].has_prefix("let c\{n - 2} = @topology.Face::extrude("),
+  )
   assert_true(code[n - 1].has_prefix("let s\{n - 1} = @build123d.Sphere("))
   // the cut face, the cylinder and the sphere
   assert_eq(
     code[n - 3],
     "let r\{n - 3} = @build123d.Rectangle(1.99955, 2.30907, align=Some((@enums.Align::Min, @enums.Align::Min))).at(@geometry.Location::new(position=@geometry.Vector::new(1.0, -0.999994, 0.42265), orientation=@geometry.Vector::new(-1.01296e-5, 30.0, 90.0))).face()",
   )
-  let cut = @build123d.Rectangle(1.99955, 2.30907, align=Some((
-      @enums.Align::Min,
-      @enums.Align::Min,
-    )))
+  let cut = @build123d.Rectangle(
+      1.99955,
+      2.30907,
+      align=Some((@enums.Align::Min, @enums.Align::Min)),
+    )
     .at(
       @geometry.Location::new(
         position=@geometry.Vector::new(1.0, -0.999994, 0.42265),
@@ -111,8 +117,10 @@ test "detect primitives: sphere" {
   let head = "let s0 = @build123d.Sphere(1.0).at(@build123d.Pos(x=2.71312e-6, y="
   let tail = ")).faces().at(0)"
   assert_true(code[0].has_prefix(head) && code[0].has_suffix(tail))
-  let yz = code[0][head.length():code[0].length() - tail.length()].to_string()
-  guard yz.split(", z=").collect() is [y, z] else { fail("unexpected: \{code[0]}") }
+  let yz = code[0][head.length():code[0].length() - tail.length()].to_owned()
+  guard yz.split(", z=").collect() is [y, z] else {
+    fail("unexpected: \{code[0]}")
+  }
   assert_true(@string.parse_double(y).abs() < 1.0e-12)
   assert_true(@string.parse_double(z).abs() < 1.0e-12)
   let s0 = @build123d.Sphere(1.0)
@@ -140,10 +148,11 @@ test "detect primitives: filleted box" {
     code[0],
     "let r00 = @build123d.Rectangle(0.8, 0.8, align=Some((@enums.Align::Min, @enums.Align::Min))).at(@build123d.Pos(x=-0.4, y=-0.4)).at(@geometry.Plane::xy().offset(-0.5)).face()",
   )
-  let r00 = @build123d.Rectangle(0.8, 0.8, align=Some((
-      @enums.Align::Min,
-      @enums.Align::Min,
-    )))
+  let r00 = @build123d.Rectangle(
+      0.8,
+      0.8,
+      align=Some((@enums.Align::Min, @enums.Align::Min)),
+    )
     .at(@build123d.Pos(x=-0.4, y=-0.4))
     .at(@geometry.Plane::xy().offset(-0.5))
     .face()
@@ -187,7 +196,14 @@ test "detect primitives: box with hole" {
   assert_eq(count_type(primitives, Cylinder), 1)
   assert_eq(count_type(primitives, Sphere), 0)
   assert_eq(leftovers.length(), 0)
-  let rect = (w : Double, h : Double, x : Double, y : Double, plane : @geometry.Plane) => @build123d.Rectangle(
+  let rect = (
+    w : Double,
+    h : Double,
+    x : Double,
+    y : Double,
+    plane : @geometry.Plane,
+  ) => {
+    @build123d.Rectangle(
       w,
       h,
       align=Some((@enums.Align::Min, @enums.Align::Min)),
@@ -195,6 +211,7 @@ test "detect primitives: box with hole" {
     .at(@build123d.Pos(x~, y~))
     .at(plane)
     .face()
+  }
   let a = "align=Some((@enums.Align::Min, @enums.Align::Min))"
   assert_eq(code, [
     "let r0 = @build123d.Rectangle(5.0, 5.0, \{a}).at(@build123d.Pos(x=-2.5, y=-2.5)).at(@geometry.Plane::xy().offset(-0.5)).face()",
@@ -227,8 +244,8 @@ test "detect primitives: stl file" {
   // the importers' STL test file (a cylinder with a rectangular hole), read
   // as separate triangles
   let mesh = @exporters.Mesher::new().read(
-    "src/importers/testdata/cyl_w_rect_hole.stl",
-  )[0]
+      "src/importers/testdata/cyl_w_rect_hole.stl",
+    )[0]
   let (primitives, leftovers, code) = @importers.detect_primitives(mesh)
   assert_eq(count_type(primitives, Plane), 6)
   assert_eq(count_type(primitives, Cylinder), 1)
@@ -251,10 +268,11 @@ test "detect primitives: stl file" {
     code[3],
     "let r3 = @build123d.Rectangle(16.7368, 40.0, align=Some((@enums.Align::Min, @enums.Align::Min))).at(@build123d.Pos(x=-13.0716, y=0.0)).at(@geometry.Plane::yz().offset(-5.76755)).face()",
   )
-  let r3 = @build123d.Rectangle(16.7368, 40.0, align=Some((
-      @enums.Align::Min,
-      @enums.Align::Min,
-    )))
+  let r3 = @build123d.Rectangle(
+      16.7368,
+      40.0,
+      align=Some((@enums.Align::Min, @enums.Align::Min)),
+    )
     .at(@build123d.Pos(x=-13.0716, y=0.0))
     .at(@geometry.Plane::yz().offset(-5.76755))
     .face()

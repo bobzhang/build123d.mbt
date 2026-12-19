@@ -56,7 +56,7 @@ priv struct BoundingBox {
 fn BoundingBox::of_curve(curve : BSplineCurve) -> BoundingBox {
   let mut low = curve.pole(1)
   let mut high = low
-  for i in 2..=curve.nb_poles() {
+  for i in 2..<=curve.nb_poles() {
     low = min_coords(low, curve.pole(i))
     high = max_coords(high, curve.pole(i))
   }
@@ -69,7 +69,11 @@ fn BoundingBox::of_curve(curve : BSplineCurve) -> BoundingBox {
 }
 
 ///|
-fn BoundingBox::intersects(self : BoundingBox, other : BoundingBox, eps : Double) -> Bool {
+fn BoundingBox::intersects(
+  self : BoundingBox,
+  other : BoundingBox,
+  eps : Double,
+) -> Bool {
   let lo = max_coords(self.low, other.low)
   let hi = min_coords(self.high, other.high)
   lo.x < hi.x + eps && lo.y < hi.y + eps && lo.z < hi.z + eps
@@ -176,7 +180,10 @@ fn ranges_of_intersection(
 ///|
 /// Merges neighbouring boxes whose ranges touch, except at kinks
 /// (replace_adjacent_in_list with is_adjacent and merge_boxes).
-fn merge_adjacent_boxes(avoid_u_values : Array[Double], boxes : Array[BoundingBox]) -> Unit {
+fn merge_adjacent_boxes(
+  avoid_u_values : Array[Double],
+  boxes : Array[BoundingBox],
+) -> Unit {
   let eps = 1.0e-15
   let is_adjacent = (b1 : BoundingBox, b2 : BoundingBox) => {
     if avoid_u_values.length() > 0 {
@@ -212,7 +219,7 @@ fn is_point_on_line_segment(
   point : Pnt,
   segment_start : Pnt,
   segment_end : Pnt,
-  max_curvature? : Double = 1.0005,
+  max_curvature~ : Double = 1.0005,
 ) -> (Double, Bool) {
   let vec_segment = segment_end - segment_start
   let vec_point = point - segment_start
@@ -283,7 +290,7 @@ fn line_line_intersection_3d(
 pub fn intersect_bsplines(
   curve1 : BSplineCurve,
   curve2 : BSplineCurve,
-  tolerance? : Double = 1.0e-5,
+  tolerance~ : Double = 1.0e-5,
 ) -> Array[IntersectionResult] raise GordonError {
   let hulls = ranges_of_intersection(curve1, curve2, tolerance)
   let sort_unique = (boxes : Array[BoundingBox]) => {
@@ -342,9 +349,9 @@ pub fn intersect_bsplines(
   for boxes in candidates {
     let c1 = trim_curve(curve1, boxes.0.range_min, boxes.0.range_max)
     let c2 = trim_curve(curve2, boxes.1.range_min, boxes.1.range_max)
-    let mid_point = (u : Double, v : Double) => c1
-      .value(u)
-      .bary_center(1.0, c2.value(v), 1.0)
+    let mid_point = (u : Double, v : Double) => {
+      c1.value(u).bary_center(1.0, c2.value(v), 1.0)
+    }
     let make = (u : Double, v : Double) => {
       parm_on_curve1: u,
       parm_on_curve2: v,
@@ -371,7 +378,10 @@ pub fn intersect_bsplines(
         p,
         first_point,
         last_point,
-        max_curvature=@cmp.maximum(polygon_curvature(cx1), polygon_curvature(cx2)),
+        max_curvature=@cmp.maximum(
+          polygon_curvature(cx1),
+          polygon_curvature(cx2),
+        ),
       )
       if !possible {
         return None

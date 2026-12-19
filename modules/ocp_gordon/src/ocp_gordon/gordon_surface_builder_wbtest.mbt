@@ -2,14 +2,12 @@
 
 ///|
 test "GordonSurfaceBuilder basic construction" {
-  let profiles = [0.0, 1.0, 2.0].map(k => curve_from_poles(
-    [p3(0, k, k), p3(1, k, k), p3(2, k, k)],
-    degree=1,
-  ))
-  let guides = [0.0, 2.0 / 3.0, 4.0 / 3.0, 2.0].map(x => curve_from_poles(
-    [p3(x, 0, 0), p3(x, 1, 1), p3(x, 2, 2)],
-    degree=1,
-  ))
+  let profiles = [0.0, 1.0, 2.0].map(k => {
+    curve_from_poles([p3(0, k, k), p3(1, k, k), p3(2, k, k)], degree=1)
+  })
+  let guides = [0.0, 2.0 / 3.0, 4.0 / 3.0, 2.0].map(x => {
+    curve_from_poles([p3(x, 0, 0), p3(x, 1, 1), p3(x, 2, 2)], degree=1)
+  })
   let pu = [0.0, 1.0 / 3.0, 2.0 / 3.0, 1.0]
   let pv = [0.0, 0.5, 1.0]
   let tolerance = 1.0e-6
@@ -37,23 +35,47 @@ test "GordonSurfaceBuilder basic construction" {
 
 ///|
 test "GordonSurfaceBuilder insufficient curves" {
-  let profile1 = curve_from_poles([p3(0, 0, 0), p3(1, 0.5, 0), p3(2, 0, 0)], degree=1)
-  let guide1 = curve_from_poles([p3(0, 0, 0), p3(0, 1, 1), p3(0, 2, 2)], degree=1)
+  let profile1 = curve_from_poles(
+    [p3(0, 0, 0), p3(1, 0.5, 0), p3(2, 0, 0)],
+    degree=1,
+  )
+  let guide1 = curve_from_poles(
+    [p3(0, 0, 0), p3(0, 1, 1), p3(0, 2, 2)],
+    degree=1,
+  )
   let e = error_of(fn() raise GordonError {
-    GordonSurfaceBuilder::new([profile1], [guide1], [0.0, 1.0], [0.0, 1.0], 1.0e-6).surface_gordon()
+    GordonSurfaceBuilder::new(
+      [profile1],
+      [guide1],
+      [0.0, 1.0],
+      [0.0, 1.0],
+      1.0e-6,
+    ).surface_gordon()
     |> ignore
   })
   assert_eq(
     e,
-    Error("There must be at least two profiles for the gordon surface.", MathError),
+    Error(
+      "There must be at least two profiles for the gordon surface.",
+      MathError,
+    ),
   )
   let profile2 = curve_from_poles([p3(0, 0, 0), p3(1, 1, 1)], degree=1)
   let e = error_of(fn() raise GordonError {
-    GordonSurfaceBuilder::new([profile1, profile2], [guide1], [0.0, 1.0], [0.0, 1.0], 1.0e-6).surface_gordon()
+    GordonSurfaceBuilder::new(
+      [profile1, profile2],
+      [guide1],
+      [0.0, 1.0],
+      [0.0, 1.0],
+      1.0e-6,
+    ).surface_gordon()
     |> ignore
   })
   assert_eq(
     e,
-    Error("There must be at least two guides for the gordon surface.", MathError),
+    Error(
+      "There must be at least two guides for the gordon surface.",
+      MathError,
+    ),
   )
 }

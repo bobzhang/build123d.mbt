@@ -13,7 +13,7 @@ fn[T : ToJson] js_round_trip(obj : T) -> @geometry.GeomValue raise {
 fn js_assert_vec_almost(
   a : @geometry.Vector,
   b : @geometry.Vector,
-  places : Int,
+  places : Int32,
 ) -> Unit raise {
   if a == b {
     return

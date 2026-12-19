@@ -38,11 +38,11 @@ let m_woven_generic : Material = Material::make(
   "Woven_GENERIC",
   500.0,
   family="fabric_weave",
-  areal_density={ min: 150.0, max: 300.0 },
-  tensile_strength={ min: 10.0, max: 50.0 },
-  thickness={ min: 0.3, max: 0.6 },
-  specific_heat_capacity={ min: 1300.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.03, max: 0.07 },
+  areal_density={ min: 150.0, max: 300.0, },
+  tensile_strength={ min: 10.0, max: 50.0, },
+  thickness={ min: 0.3, max: 0.6, },
+  specific_heat_capacity={ min: 1300.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.03, max: 0.07, },
 )
 
 ///|
@@ -94,11 +94,11 @@ let m_felt_generic : Material = Material::make(
   "Felt_GENERIC",
   120.0,
   family="felt",
-  areal_density={ min: 200.0, max: 400.0 },
-  tensile_strength={ min: 2.0, max: 10.0 },
-  thickness={ min: 2.0, max: 4.0 },
-  specific_heat_capacity={ min: 1300.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.04, max: 0.08 },
+  areal_density={ min: 200.0, max: 400.0, },
+  tensile_strength={ min: 2.0, max: 10.0, },
+  thickness={ min: 2.0, max: 4.0, },
+  specific_heat_capacity={ min: 1300.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.04, max: 0.08, },
 )
 
 ///|
@@ -150,11 +150,11 @@ let m_leather_generic : Material = Material::make(
   "Leather_GENERIC",
   950.0,
   family="leather",
-  areal_density={ min: 800.0, max: 1600.0 },
-  tensile_strength={ min: 10.0, max: 30.0 },
-  thickness={ min: 1.0, max: 3.0 },
-  specific_heat_capacity={ min: 1500.0, max: 2000.0 },
-  thermal_conductivity={ min: 0.14, max: 0.2 },
+  areal_density={ min: 800.0, max: 1600.0, },
+  tensile_strength={ min: 10.0, max: 30.0, },
+  thickness={ min: 1.0, max: 3.0, },
+  specific_heat_capacity={ min: 1500.0, max: 2000.0, },
+  thermal_conductivity={ min: 0.14, max: 0.2, },
 )
 
 ///|
@@ -174,13 +174,13 @@ pub fn leather_materials() -> Array[(Leather, Material)] {
 ///|
 /// Woven fabric as a `FinishedMaterial`.
 pub fn woven(
-  grade? : Woven = GENERIC,
+  grade~ : Woven = GENERIC,
   color? : &IntoColor,
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
   FinishedMaterial::make(
     with_density(grade.material(), density),
@@ -210,13 +210,13 @@ fn call_woven(
 ///|
 /// Felt as a `FinishedMaterial`.
 pub fn felt(
-  grade? : Felt = GENERIC,
+  grade~ : Felt = GENERIC,
   color? : &IntoColor,
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
   FinishedMaterial::make(
     with_density(grade.material(), density),
@@ -246,13 +246,13 @@ fn call_felt(
 ///|
 /// Leather as a `FinishedMaterial`.
 pub fn leather(
-  grade? : Leather = GENERIC,
+  grade~ : Leather = GENERIC,
   color? : &IntoColor,
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
   FinishedMaterial::make(
     with_density(grade.material(), density),
@@ -286,16 +286,16 @@ fn call_leather(
 pub fn custom_textile(
   name : String,
   density : Double,
-  family? : String = "fabric_weave",
-  transparent? : Bool = false,
+  family~ : String = "fabric_weave",
+  transparent~ : Bool = false,
   areal_density? : &RangeInput,
   thickness? : &RangeInput,
   tensile_strength? : &RangeInput,
   thermal_conductivity? : &RangeInput,
   specific_heat_capacity? : &RangeInput,
   color? : &IntoColor,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
   finish? : &IntoFinish,
   process? : &IntoProcess,
   pbr? : PbrProperties,
@@ -325,9 +325,5 @@ pub fn custom_textile(
 ///|
 /// Every textile catalog material (Python's `ALL_TEXTILES`).
 pub fn all_textiles() -> Array[Material] {
-  [
-    m_woven_generic,
-    m_felt_generic,
-    m_leather_generic,
-  ]
+  [m_woven_generic, m_felt_generic, m_leather_generic]
 }

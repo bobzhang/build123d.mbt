@@ -47,7 +47,9 @@ test "hex locations" {
 ///|
 test "objects at many locations" {
   let pi = @math.PI
-  let holes = @build123d.Cylinder(1, 20).at_each(@build123d.GridLocations(10, 10, 2, 2))
+  let holes = @build123d.Cylinder(1, 20).at_each(
+    @build123d.GridLocations(10, 10, 2, 2),
+  )
   let plate = @build123d.Box(30, 30, 5).cut(holes)
   assert_true(close(plate.volume(), 30.0 * 30.0 * 5.0 - 4.0 * pi * 5.0))
   let ring = @build123d.Box(2, 1, 1).at_each(@build123d.PolarLocations(10, 6))
@@ -56,6 +58,9 @@ test "objects at many locations" {
   assert_true(close(ring[0].bounding_box().size.x, 2.0))
   let pts = @build123d.Locations::points([(1.0, 2.0), (3.0, 4.0)])
   assert_true(at(pts.locations()[1].position(), 3, 4, 0))
-  let mixed = @build123d.Sphere(1).at_each([@build123d.Pos(x=5), @build123d.Pos(y=5)])
+  let mixed = @build123d.Sphere(1).at_each([
+    @build123d.Pos(x=5),
+    @build123d.Pos(y=5),
+  ])
   assert_true(at(mixed[1].center(), 0, 5, 0))
 }

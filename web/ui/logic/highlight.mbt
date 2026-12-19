@@ -19,7 +19,10 @@ let keywords : Array[String] = [
 
 ///|
 fn is_word(c : UInt16) -> Bool {
-  (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'
+  (c >= 'a' && c <= 'z') ||
+  (c >= 'A' && c <= 'Z') ||
+  (c >= '0' && c <= '9') ||
+  c == '_'
 }
 
 ///|
@@ -34,12 +37,13 @@ fn is_digit(c : UInt16) -> Bool {
 pub fn highlight(src : String) -> Array[(Token, String)] {
   let out : Array[(Token, String)] = []
   let n = src.length()
-  let at = (i : Int) => if i < n { src.code_unit_at(i) } else { 0 }
-  let piece = (kind : Token, start : Int, end : Int) => {
+  let at = (i : Int32) => if i < n { src.code_unit_at(i) } else { 0 }
+  let piece = (kind : Token, start : Int32, end : Int32) => {
     let text = src.exact_view(start~, end~).to_owned()
     // runs of plain text join up
     match out.last() {
-      Some((Plain, before)) if kind == Plain => out[out.length() - 1] = (Plain, before + text)
+      Some((Plain, before)) if kind == Plain =>
+        out[out.length() - 1] = (Plain, before + text)
       _ => out.push((kind, text))
     }
   }
@@ -66,7 +70,8 @@ pub fn highlight(src : String) -> Array[(Token, String)] {
         piece(Plain, i, i + 1)
         i += 1
       }
-    } else if c == '@' && ((at(i + 1) >= 'a' && at(i + 1) <= 'z') || at(i + 1) == '_') {
+    } else if c == '@' &&
+      ((at(i + 1) >= 'a' && at(i + 1) <= 'z') || at(i + 1) == '_') {
       let mut j = i + 1
       while (at(j) >= 'a' && at(j) <= 'z') || at(j) == '_' {
         j += 1
@@ -74,7 +79,9 @@ pub fn highlight(src : String) -> Array[(Token, String)] {
       // and one .name after it
       if at(j) == '.' {
         let mut k = j + 1
-        while (at(k) >= 'a' && at(k) <= 'z') || (at(k) >= 'A' && at(k) <= 'Z') || at(k) == '_' {
+        while (at(k) >= 'a' && at(k) <= 'z') ||
+              (at(k) >= 'A' && at(k) <= 'Z') ||
+              at(k) == '_' {
           k += 1
         }
         if k > j + 1 {
@@ -94,7 +101,8 @@ pub fn highlight(src : String) -> Array[(Token, String)] {
           j += 1
         }
       }
-      if at(j) == 'e' && (is_digit(at(j + 1)) || (at(j + 1) == '-' && is_digit(at(j + 2)))) {
+      if at(j) == 'e' &&
+        (is_digit(at(j + 1)) || (at(j + 1) == '-' && is_digit(at(j + 2)))) {
         j += 2
         while is_digit(at(j)) {
           j += 1

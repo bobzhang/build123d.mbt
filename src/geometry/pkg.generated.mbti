@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/build123d/geometry"
 
 import {
@@ -102,9 +102,7 @@ pub fn BoundBox::touches(Self, Self, tolerance? : Double) -> Bool
 pub fn BoundBox::within(Self, Self, tolerance? : Double) -> Bool
 pub impl Show for BoundBox
 
-pub struct Color {
-  // private fields
-}
+type Color
 pub fn Color::categorical_set(Int32, starting_hue? : Double, alpha? : Double, alphas? : Array[Double]) -> Array[Self] raise ValueError
 pub fn Color::categorical_set_from_code(Int32, Int32, alpha? : Double, alphas? : Array[Double]) -> Array[Self] raise ValueError
 pub fn Color::from_array(ArrayView[Double]) -> Self raise ValueError
@@ -136,9 +134,7 @@ pub(all) enum GeomValue {
   GVector(Vector)
 }
 
-pub struct Location {
-  // private fields
-}
+type Location
 pub fn Location::center(Self) -> Vector
 pub fn Location::flipped(Self) -> Self
 pub fn Location::format(Self, String) -> String
@@ -175,9 +171,7 @@ pub impl Neg for Location
 pub impl Show for Location
 pub impl @json.ToJson for Location
 
-pub struct Matrix {
-  // private fields
-}
+type Matrix
 pub fn Matrix::from_rows(Array[Array[Double]]) -> Self raise ValueError
 pub fn Matrix::get(Self, Int32, Int32) -> Double raise ValueError
 pub fn Matrix::identity() -> Self

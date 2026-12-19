@@ -1,7 +1,7 @@
 // Port of ocp_gordon's tests/test_curves_to_surface.py.
 
 ///|
-fn periodic_curve(poles : Array[Pnt], degree : Int) -> BSplineCurve raise {
+fn periodic_curve(poles : Array[Pnt], degree : Int32) -> BSplineCurve raise {
   let n = poles.length()
   BSplineCurve::new(
     poles,
@@ -23,7 +23,7 @@ test "clamp_bspline" {
   assert_near(clamped.first_parameter(), reference.first_parameter())
   assert_near(clamped.last_parameter(), reference.last_parameter())
   // same geometry, now clamped at its ends
-  for i in 0..=20 {
+  for i in 0..<=20 {
     let u = 5.0 * i.to_double() / 20.0
     assert_pnt_near(clamped.value(u), reference.value(u), tol=1.0e-12)
   }
@@ -61,7 +61,9 @@ test "CurvesToSurface basic" {
 
 ///|
 test "CurvesToSurface empty input" {
-  let e = error_of(fn() raise GordonError { CurvesToSurface::new([]).surface() |> ignore })
+  let e = error_of(fn() raise GordonError {
+    CurvesToSurface::new([]).surface() |> ignore
+  })
   assert_eq(e, RuntimeError("Surface could not be created."))
 }
 

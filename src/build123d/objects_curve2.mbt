@@ -45,7 +45,7 @@ pub fn ConstrainedArcs::ConstrainedArcs(
   radius? : Double,
   center? : @geometry.Vector,
   center_on? : &@topology.AnyShape,
-  sagitta? : @enums.Sagitta = Short,
+  sagitta~ : @enums.Sagitta = Short,
   selector? : (@topology.ShapeList[@topology.Edge]) -> @topology.ShapeList[
     @topology.Edge,
   ] raise,
@@ -61,7 +61,7 @@ pub fn ConstrainedArcs::ConstrainedArcs(
     center_on?,
     sagitta~,
   )
-  { base: selected(arcs, selector) }
+  { base: selected(arcs, selector), }
 }
 
 ///|
@@ -85,13 +85,16 @@ pub fn ConstrainedLines::ConstrainedLines(
     angle?,
     direction?,
   )
-  { base: selected(lines, selector) }
+  { base: selected(lines, selector), }
 }
 
 ///|
 /// The smallest r >= 0 at which `d(r) - r` reaches zero, d being
 /// 1-Lipschitz so that `d(r) - r` never increases; `hi` if it doesn't.
-fn first_tangent_radius(d : (Double) -> Double raise, hi : Double) -> Double raise {
+fn first_tangent_radius(
+  d : (Double) -> Double raise,
+  hi : Double,
+) -> Double raise {
   if d(0.0) <= 0.0 {
     return 0.0
   }
@@ -124,7 +127,7 @@ pub fn[P : VectorLike, T : VectorLike, C : @topology.Mixin1D] DoubleTangentArc::
   pnt : P,
   tangent : T,
   other : C,
-  keep? : @enums.Keep = Top,
+  keep~ : @enums.Keep = Top,
 ) -> DoubleTangentArc raise {
   if keep != Top && keep != Bottom {
     raise @geometry.ValueError(
@@ -144,14 +147,18 @@ pub fn[P : VectorLike, T : VectorLike, C : @topology.Mixin1D] DoubleTangentArc::
   }
   let workplane = -coplane
   let rotation_axis = @geometry.Axis::new(v3(0, 0, 0), workplane.z_dir)
-  let max_size = 10.0 * @topology.ShapeLike::bounding_box(other).add_point(arc_pt).diagonal()
+  let max_size = 10.0 *
+    @topology.ShapeLike::bounding_box(other).add_point(arc_pt).diagonal()
   let arc_centers = []
   for angle in [90.0, -90.0] {
     let bisector = arc_tangent.rotate(rotation_axis, angle)
     let arc_radius = first_tangent_radius(
-      r => @topology.ShapeLike::distance_to(
-        other,
-        @topology.Vertex::at(arc_pt + bisector.multiply(r))),
+      r => {
+        @topology.ShapeLike::distance_to(
+          other,
+          @topology.Vertex::at(arc_pt + bisector.multiply(r)),
+        )
+      },
       max_size,
     )
     let arc_center = arc_pt + bisector.multiply(arc_radius)
@@ -165,8 +172,8 @@ pub fn[P : VectorLike, T : VectorLike, C : @topology.Mixin1D] DoubleTangentArc::
       _ => continue
     }
     let (dist, p1, p2) = @topology.ShapeLike::distance_to_with_closest_points(
-    other,
-    circle)
+      other, circle,
+    )
     if dist > @geometry.tolerance {
       continue
     }
@@ -186,10 +193,9 @@ pub fn[P : VectorLike, T : VectorLike, C : @topology.Mixin1D] DoubleTangentArc::
   }
   let (_, p1, _) = @topology.ShapeLike::distance_to_with_closest_points(
     other,
-    
     @topology.Vertex::at(center),
   )
-  { base: @topology.Edge::make_tangent_arc(arc_pt, arc_tangent, p1) }
+  { base: @topology.Edge::make_tangent_arc(arc_pt, arc_tangent, p1), }
 }
 
 ///|
@@ -216,16 +222,17 @@ pub fn[P : VectorLike, T : VectorLike] EllipticalStartArc::EllipticalStartArc(
   let start = start_pnt.to_vector()
   let start_tangent = start_tangent.to_vector().normalized()
   let pln_normal = v3(0, 0, 1)
-  let (pln_x_dir, pln_origin, start_angle) = match (start_angle, major_axis_dir) {
+  let (pln_x_dir, pln_origin, start_angle) = match
+    (start_angle, major_axis_dir) {
     (Some(a), _) => {
       let rad = deg(a)
       let pln_tangent = proj(start_tangent, pln_normal).normalized()
       let a_radius = -x_radius * @math.sin(rad)
       let b_radius = y_radius * @math.cos(rad)
-      let x_dir = (
-        pln_tangent.multiply(a_radius) -
-        pln_normal.cross(pln_tangent).multiply(b_radius)
-      ).divide(a_radius * a_radius + b_radius * b_radius)
+      let x_dir = (pln_tangent.multiply(a_radius) -
+      pln_normal.cross(pln_tangent).multiply(b_radius)).divide(
+        a_radius * a_radius + b_radius * b_radius,
+      )
       let x_dir = x_dir.normalized()
       let y_dir = pln_normal.cross(x_dir)
       let origin = start -
@@ -290,7 +297,7 @@ pub fn[P : VectorLike, T : VectorLike] EllipticalStartArc::EllipticalStartArc(
           "EllipticalStartArc doesn't intersect arc limit",
         )
       }
-      { base: @topology.ShapeList::new(found).sort_by_key(e => e.length())[0] }
+      { base: @topology.ShapeList::new(found).sort_by_key(e => e.length())[0], }
     }
   }
 }
@@ -303,9 +310,9 @@ pub fn[P : VectorLike, T : VectorLike] EllipticalStartArc::EllipticalStartArc(
 pub fn BlendCurve::BlendCurve(
   curve0 : &@topology.AnyShape,
   curve1 : &@topology.AnyShape,
-  continuity? : @enums.ContinuityLevel = C2,
+  continuity~ : @enums.ContinuityLevel = C2,
   end_points? : (@geometry.Vector, @geometry.Vector),
-  tangent_scalars? : (Double, Double) = (1.0, 1.0),
+  tangent_scalars~ : (Double, Double) = (1.0, 1.0),
 ) -> BlendCurve raise {
   let curve0 = edge_like(curve0, "curve0")
   let curve1 = edge_like(curve1, "curve1")
@@ -364,14 +371,16 @@ pub fn BlendCurve::BlendCurve(
       @topology.Edge::make_bezier([
         start_pos,
         start_pos + start_deriv.divide(5.0),
-        start_pos + start_deriv.multiply(2.0).divide(5.0) + start_curv.divide(20.0),
+        start_pos +
+        start_deriv.multiply(2.0).divide(5.0) +
+        start_curv.divide(20.0),
         end_pos - end_deriv.multiply(2.0).divide(5.0) + end_curv.divide(20.0),
         end_pos - end_deriv.divide(5.0),
         end_pos,
       ])
     }
   }
-  { base: edge }
+  { base: edge, }
 }
 
 ///|
@@ -394,10 +403,9 @@ pub fn[P : VectorLike, D : VectorLike, C : @topology.AnyShape] IntersectingLine:
   if points.is_empty() {
     raise @geometry.ValueError("No intersections found")
   }
-  let length = points.fold(init=@double.infinity, (m, p) => @cmp.minimum(
-    m,
-    (start - p).length(),
-  ))
+  let length = points.fold(init=@double.infinity, (m, p) => {
+    @cmp.minimum(m, (start - p).length())
+  })
   {
     base: @topology.Edge::make_line(start, start + direction.multiply(length)),
   }
@@ -460,7 +468,8 @@ pub fn Airfoil::parse_naca4(value : String) -> (Double, Double, Double) raise {
   let p = naca_digits(value, int_part[1:2]) / 10.0
   let mut t = naca_digits(value, int_part[2:])
   if frac_part is Some(frac) {
-    t = t + naca_digits(value, frac) / @math.pow(10.0, frac.length().to_double())
+    t = t +
+      naca_digits(value, frac) / @math.pow(10.0, frac.length().to_double())
   }
   (m, p, t / 100.0)
 }
@@ -470,8 +479,8 @@ pub fn Airfoil::parse_naca4(value : String) -> (Double, Double, Double) raise {
 /// positions.
 pub fn Airfoil::section(
   code : String,
-  n_points? : Int = 50,
-  finite_te? : Bool = false,
+  n_points~ : Int32 = 50,
+  finite_te~ : Bool = false,
 ) -> AirfoilSection raise {
   let (m, p, t) = Airfoil::parse_naca4(code)
   let a4 = if finite_te { -0.1015 } else { -0.1036 }
@@ -488,7 +497,9 @@ pub fn Airfoil::section(
     let yt = 5.0 *
       t *
       (
-        0.2969 * x.sqrt() - 0.1260 * x - 0.3516 * x * x +
+        0.2969 * x.sqrt() -
+        0.1260 * x -
+        0.3516 * x * x +
         0.2843 * x * x * x +
         a4 * x * x * x * x
       )
@@ -521,7 +532,9 @@ pub fn Airfoil::section(
 
 ///|
 /// The camber line of the section as an Edge.
-pub fn AirfoilSection::camber_line(self : AirfoilSection) -> @topology.Edge raise {
+pub fn AirfoilSection::camber_line(
+  self : AirfoilSection,
+) -> @topology.Edge raise {
   @topology.Edge::make_spline(self.camber_points)
 }
 
@@ -532,8 +545,8 @@ pub fn AirfoilSection::camber_line(self : AirfoilSection) -> @topology.Edge rais
 /// the trailing edge. `Airfoil::section` gives its metadata.
 pub fn Airfoil::Airfoil(
   airfoil_code : String,
-  n_points? : Int = 50,
-  finite_te? : Bool = false,
+  n_points~ : Int32 = 50,
+  finite_te~ : Bool = false,
 ) -> Airfoil raise {
   let section = Airfoil::section(airfoil_code, n_points~, finite_te~)
   // upper surface from the trailing edge, then the lower one, duplicates
@@ -554,5 +567,5 @@ pub fn Airfoil::Airfoil(
   } else {
     @topology.Wire::new([surface])
   }
-  { base: profile }
+  { base: profile, }
 }

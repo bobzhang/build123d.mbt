@@ -10,7 +10,9 @@
 /// The corners of the shape's oriented bounding box (build123d
 /// `OrientedBoundBox(shape).corners`): two for a line, four in polygon order
 /// for a flat shape, eight otherwise.
-pub fn[S : ShapeLike] oriented_box_corners(shape : S) -> Array[@geometry.Vector] raise {
+pub fn[S : ShapeLike] oriented_box_corners(
+  shape : S,
+) -> Array[@geometry.Vector] raise {
   if shape.is_empty() {
     return []
   }
@@ -91,8 +93,8 @@ pub fn Face::axes_of_symmetry(self : Face) -> Array[@geometry.Axis] raise {
     let axis = @geometry.Axis::new(cog, cross_dir)
     let bottom_list = bottom.sort_by(axis).to_array()
     let flipped = ShapeList::new(
-      top.to_array().map(f => ShapeLike::mirror(f, mirror_plane=split_plane)),
-    )
+        top.to_array().map(f => ShapeLike::mirror(f, mirror_plane=split_plane)),
+      )
       .sort_by(axis)
       .to_array()
     let bottom_area = bottom_list.fold(init=0.0, (s, f) => s + f.area())
@@ -186,16 +188,24 @@ fn project_faces_on(
       surface_normal = hits[0].1
     }
     let surface_normal = surface_normal.normalized()
-    let clearance = 0.5 * (if bbox.size.x > bbox.size.y { bbox.size.x } else { bbox.size.y })
+    let clearance = 0.5 *
+      (if bbox.size.x > bbox.size.y { bbox.size.x } else { bbox.size.y })
     let plane = @geometry.Plane::new(
       origin=surface_point + surface_normal.multiply(clearance),
       x_dir=path_tangent,
       z_dir=surface_normal,
     )
     let projection_face = face
-      .moved(@geometry.Location::new(position=@geometry.Vector::new(-face_center_x, 0, 0)))
+      .moved(
+        @geometry.Location::new(
+          position=@geometry.Vector::new(-face_center_x, 0, 0),
+        ),
+      )
       .moved(@geometry.Location::from_plane(plane))
-    let regions = projection_face.project_to_shape(target, surface_normal.multiply(-1.0))
+    let regions = projection_face.project_to_shape(
+      target,
+      surface_normal.multiply(-1.0),
+    )
     if regions.length() == 0 {
       raise value_error("a face projected onto nothing")
     }
@@ -215,7 +225,7 @@ pub fn Solid::project_faces(
   self : Solid,
   faces : Array[Face],
   path : &AnyShape,
-  start? : Double = 0.0,
+  start~ : Double = 0.0,
 ) -> ShapeList[Shape] raise {
   project_faces_on(Solid(self), faces, path, start)
 }
@@ -226,7 +236,7 @@ pub fn Compound::project_faces(
   self : Compound,
   faces : Array[Face],
   path : &AnyShape,
-  start? : Double = 0.0,
+  start~ : Double = 0.0,
 ) -> ShapeList[Shape] raise {
   project_faces_on(Compound(self), faces, path, start)
 }
@@ -237,7 +247,7 @@ pub fn Shell::project_faces(
   self : Shell,
   faces : Array[Face],
   path : &AnyShape,
-  start? : Double = 0.0,
+  start~ : Double = 0.0,
 ) -> ShapeList[Shape] raise {
   project_faces_on(Shell(self), faces, path, start)
 }
@@ -248,7 +258,7 @@ pub fn Face::project_faces(
   self : Face,
   faces : Array[Face],
   path : &AnyShape,
-  start? : Double = 0.0,
+  start~ : Double = 0.0,
 ) -> ShapeList[Shape] raise {
   project_faces_on(Face(self), faces, path, start)
 }

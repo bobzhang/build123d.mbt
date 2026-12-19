@@ -20,7 +20,8 @@ test "serialize_shape (test_persistence.test_serialize_shape)" {
     fail("not a face")
   }
   assert_true(near(face.area(), f.area()))
-  guard @topology.deserialize_shape(@topology.serialize_shape(solid)) is Solid(s) else {
+  guard @topology.deserialize_shape(@topology.serialize_shape(solid))
+    is Solid(s) else {
     fail("not a solid")
   }
   assert_true(near(solid.volume(), s.volume()))
@@ -43,7 +44,8 @@ test "serialize_shape: binary BREP bytes" {
   assert_eq(bytes, @topology.serialize_shape(box))
   // a located shape keeps its location
   let moved = box.translate(v(5, 6, 7))
-  guard @topology.deserialize_shape(@topology.serialize_shape(moved)) is Solid(s) else {
+  guard @topology.deserialize_shape(@topology.serialize_shape(moved))
+    is Solid(s) else {
     fail("not a solid")
   }
   assert_true(vec_near(s.bounding_box().min, 5, 6, 7))
@@ -94,7 +96,9 @@ test "dumps / loads keep label and colour (Shape.__getstate__)" {
   let data = @topology.dumps(box)
   guard @topology.loads(data) is Solid(back) else { fail("not a solid") }
   assert_eq(back.label(), "plate")
-  assert_true(back.color() == Some(@geometry.Color::new(1.0, 0.5, 0.0, alpha=0.8)))
+  assert_true(
+    back.color() == Some(@geometry.Color::new(1.0, 0.5, 0.0, alpha=0.8)),
+  )
   assert_true(near(back.volume(), 100.0))
   // typed
   let solid : @topology.Solid = @topology.loads_as(data)
@@ -128,7 +132,9 @@ test "dumps / loads of an extracted shape (test_serialize_extracted_shape)" {
   let edge = result.edges().sort_by(@geometry.Axis::z())[-1]
   let back : @topology.Edge = @topology.loads_as(@topology.dumps(edge))
   assert_true(near(edge.length(), back.length()))
-  assert_true(vec_near(back.center(), edge.center().x, edge.center().y, edge.center().z))
+  assert_true(
+    vec_near(back.center(), edge.center().x, edge.center().y, edge.center().z),
+  )
 }
 
 ///|

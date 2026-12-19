@@ -8,10 +8,10 @@
 /// `flat` knots whose derivative of order contact[i] at params[i] is
 /// values[i]. None if the system is singular.
 fn bsplclib_interpolate(
-  degree : Int,
+  degree : Int32,
   flat : Array[Double],
   params : Array[Double],
-  contact : Array[Int],
+  contact : Array[Int32],
   values : Array[Pnt],
 ) -> Array[Pnt]? {
   let n = params.length()
@@ -19,7 +19,7 @@ fn bsplclib_interpolate(
   for i in 0..<n {
     let span = find_span(flat, degree, params[i])
     let ders = basis_derivatives(span, params[i], degree, contact[i], flat)
-    for j in 0..=degree {
+    for j in 0..<=degree {
       let col = span - degree + j
       if col >= 0 && col < n {
         a[i][col] = ders[contact[i]][j]
@@ -38,13 +38,13 @@ fn lagrange_derivative(
   x : Double,
   t : Array[Double],
   y : Array[Pnt],
-  from : Int,
-  degree : Int,
+  from : Int32,
+  degree : Int32,
 ) -> Pnt {
   // Newton divided differences
   let c = Array::makei(degree + 1, i => y[from + i])
-  for k in 1..=degree {
-    for ii in 0..=(degree - k) {
+  for k in 1..<=degree {
+    for ii in 0..<=(degree - k) {
       let i = degree - ii
       c[i] = (c[i] - c[i - 1]).scale(1.0 / (t[from + i] - t[from + i - k]))
     }
@@ -69,7 +69,7 @@ fn lagrange_derivative(
 pub fn interpolate_points(
   points : Array[Pnt],
   parameters? : Array[Double],
-  tolerance? : Double = 1.0e-6,
+  tolerance~ : Double = 1.0e-6,
 ) -> BSplineCurve raise GordonError {
   let num_points = points.length()
   if num_points < 2 {
@@ -104,7 +104,14 @@ pub fn interpolate_points(
     return BSplineCurve::new(points, params, [2, 2], 1)
   }
   if num_points == 3 {
-    let flat = [params[0], params[0], params[0], params[2], params[2], params[2]]
+    let flat = [
+      params[0],
+      params[0],
+      params[0],
+      params[2],
+      params[2],
+      params[2],
+    ]
     match bsplclib_interpolate(2, flat, params, [0, 0, 0], points) {
       Some(poles) =>
         return BSplineCurve::new(poles, [params[0], params[2]], [3, 3], 2)
@@ -160,8 +167,9 @@ pub fn project_point_on_curve(p : Pnt, curve : BSplineCurve) -> Double {
   let u1 = curve.last_parameter()
   let n = @cmp.maximum(100, 10 * curve.nb_poles())
   let dist = (u : Double) => curve.value(u).square_distance(p)
-  let samples = Array::makei(n + 1, i => u0 + (u1 - u0) * i.to_double() /
-    n.to_double())
+  let samples = Array::makei(n + 1, i => {
+    u0 + (u1 - u0) * i.to_double() / n.to_double()
+  })
   let d = samples.map(dist)
   let mut best_u = u0
   let mut best_d = d[0]

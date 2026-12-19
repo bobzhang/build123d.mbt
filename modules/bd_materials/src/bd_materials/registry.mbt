@@ -101,7 +101,7 @@ let registry : Map[String, Factory] = {
   let m : Map[String, Factory] = Map([])
   for entry in registry_entries() {
     let (key, name, params, run) = entry
-    m.set(key, { name, params, run })
+    m.set(key, { name, params, run, })
   }
   m
 }
@@ -122,7 +122,7 @@ pub fn factory(name : String) -> Factory raise MaterialError {
   let key = normalize_name(name)
   match registry.get(key) {
     // (a copy of the argument list, so a caller cannot change the registry's)
-    Some(f) => { ..f, params: f.params.copy() }
+    Some(f) => { ..f, params: f.params.copy(), }
     None => {
       let suggestions = get_close_matches(key, material_names(), 3, 0.6)
       let hint = if suggestions.length() > 0 {
@@ -141,23 +141,23 @@ pub fn factory(name : String) -> Factory raise MaterialError {
 /// Anything `resolve` normalizes to a FinishedMaterial: a material name, a
 /// FinishedMaterial (passed through) or a bare Material (wrapped).
 pub(open) trait IntoFinishedMaterial {
-  to_finished_material(Self) -> FinishedMaterial raise MaterialError
+  fn to_finished_material(Self) -> FinishedMaterial raise MaterialError
 }
 
 ///|
-pub impl IntoFinishedMaterial for String with to_finished_material(self) {
+pub impl IntoFinishedMaterial for String with fn to_finished_material(self) {
   factory(self).call()
 }
 
 ///|
-pub impl IntoFinishedMaterial for FinishedMaterial with to_finished_material(
+pub impl IntoFinishedMaterial for FinishedMaterial with fn to_finished_material(
   self,
 ) {
   self
 }
 
 ///|
-pub impl IntoFinishedMaterial for Material with to_finished_material(self) {
+pub impl IntoFinishedMaterial for Material with fn to_finished_material(self) {
   FinishedMaterial::make(self)
 }
 
@@ -165,7 +165,9 @@ pub impl IntoFinishedMaterial for Material with to_finished_material(self) {
 /// Resolve a material name to a fresh FinishedMaterial (`resolve("aluminum")`
 /// is `aluminum()`, `resolve("Alu_G7075_T6")` that grade); a FinishedMaterial
 /// passes through unchanged and a bare Material is wrapped.
-pub fn resolve(material : &IntoFinishedMaterial) -> FinishedMaterial raise MaterialError {
+pub fn resolve(
+  material : &IntoFinishedMaterial,
+) -> FinishedMaterial raise MaterialError {
   material.to_finished_material()
 }
 
@@ -186,22 +188,22 @@ pub fn canonical_name(material : &MaterialLike) -> String raise MaterialError {
 ///|
 /// A Material or a FinishedMaterial (whose material is meant).
 pub(open) trait MaterialLike {
-  to_material(Self) -> Material
+  fn to_material(Self) -> Material
 }
 
 ///|
-pub impl MaterialLike for Material with to_material(self) {
+pub impl MaterialLike for Material with fn to_material(self) {
   self
 }
 
 ///|
-pub impl MaterialLike for FinishedMaterial with to_material(self) {
+pub impl MaterialLike for FinishedMaterial with fn to_material(self) {
   self.material
 }
 
 ///|
 /// Python's string ordering: lexicographic by code point.
-fn lex_compare(a : String, b : String) -> Int {
+fn lex_compare(a : String, b : String) -> Int32 {
   let ca = a.to_array()
   let cb = b.to_array()
   let n = if ca.length() < cb.length() { ca.length() } else { cb.length() }
@@ -220,21 +222,26 @@ fn lex_compare(a : String, b : String) -> Int {
 ///|
 /// The total size of the matching blocks of SequenceMatcher(None, a, b)
 /// (no junk: the names are far shorter than the 200 items of autojunk).
-fn matching_size(a : Array[Char], b : Array[Char]) -> Int {
-  let b2j : Map[Char, Array[Int]] = Map([])
+fn matching_size(a : Array[Char], b : Array[Char]) -> Int32 {
+  let b2j : Map[Char, Array[Int32]] = Map([])
   for j, c in b {
     match b2j.get(c) {
       Some(js) => js.push(j)
       None => b2j.set(c, [j])
     }
   }
-  fn longest(alo : Int, ahi : Int, blo : Int, bhi : Int) -> (Int, Int, Int) {
+  fn longest(
+    alo : Int32,
+    ahi : Int32,
+    blo : Int32,
+    bhi : Int32,
+  ) -> (Int32, Int32, Int32) {
     let mut besti = alo
     let mut bestj = blo
     let mut bestsize = 0
-    let mut j2len : Map[Int, Int] = Map([])
+    let mut j2len : Map[Int32, Int32] = Map([])
     for i in alo..<ahi {
-      let newj2len : Map[Int, Int] = Map([])
+      let newj2len : Map[Int32, Int32] = Map([])
       match b2j.get(a[i]) {
         Some(js) =>
           for j in js {
@@ -259,7 +266,7 @@ fn matching_size(a : Array[Char], b : Array[Char]) -> Int {
     (besti, bestj, bestsize)
   }
 
-  fn blocks(alo : Int, ahi : Int, blo : Int, bhi : Int) -> Int {
+  fn blocks(alo : Int32, ahi : Int32, blo : Int32, bhi : Int32) -> Int32 {
     let (i, j, k) = longest(alo, ahi, blo, bhi)
     if k == 0 {
       return 0
@@ -284,7 +291,7 @@ fn matching_size(a : Array[Char], b : Array[Char]) -> Int {
 fn get_close_matches(
   word : String,
   possibilities : Array[String],
-  n : Int,
+  n : Int32,
   cutoff : Double,
 ) -> Array[String] {
   let b = word.to_array()

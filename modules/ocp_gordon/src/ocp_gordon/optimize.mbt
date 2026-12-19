@@ -11,8 +11,8 @@ fn minimize_scalar_bounded(
   func : (Double) -> Double,
   x1 : Double,
   x2 : Double,
-  xatol? : Double = 1.0e-5,
-  maxiter? : Int = 500,
+  xatol~ : Double = 1.0e-5,
+  maxiter~ : Int32 = 500,
 ) -> (Double, Double, Bool) {
   let sqrt_eps = 2.2e-16.sqrt()
   let golden_mean = 0.5 * (3.0 - 5.0.sqrt())
@@ -33,12 +33,14 @@ fn minimize_scalar_bounded(
   let mut tol1 = sqrt_eps * xf.abs() + xatol / 3.0
   let mut tol2 = 2.0 * tol1
   let mut flag = 0
-  let sign = (v : Double) => if v > 0.0 {
-    1.0
-  } else if v < 0.0 {
-    -1.0
-  } else {
-    0.0
+  let sign = (v : Double) => {
+    if v > 0.0 {
+      1.0
+    } else if v < 0.0 {
+      -1.0
+    } else {
+      0.0
+    }
   }
   while (xf - xm).abs() > tol2 - 0.5 * (b - a) {
     let mut golden = true
@@ -129,7 +131,7 @@ fn cubicmin(
   let cc = fpa
   let db = b - a
   let dc = c - a
-  let denom = (db * dc) * (db * dc) * (db - dc)
+  let denom = db * dc * (db * dc) * (db - dc)
   let r0 = fb - fa - cc * db
   let r1 = fc - fa - cc * dc
   let aa = (dc * dc * r0 - db * db * r1) / denom
@@ -145,7 +147,13 @@ fn cubicmin(
 
 ///|
 /// scipy's _quadmin.
-fn quadmin(a : Double, fa : Double, fpa : Double, b : Double, fb : Double) -> Double? {
+fn quadmin(
+  a : Double,
+  fa : Double,
+  fpa : Double,
+  b : Double,
+  fb : Double,
+) -> Double? {
   let db = b - a
   let bb = (fb - fa - fpa * db) / (db * db)
   let xmin = a - fpa / (2.0 * bb)
@@ -314,7 +322,11 @@ fn eigh2(m : Array[Array[Double]]) -> (Array[Double], Array[Array[Double]]) {
   let l1 = tr / 2.0 - disc
   let l2 = tr / 2.0 + disc
   let vec = (l : Double) => {
-    let (x, y) = if (a - l).abs() > (d - l).abs() { (-b, a - l) } else { (d - l, -b) }
+    let (x, y) = if (a - l).abs() > (d - l).abs() {
+      (-b, a - l)
+    } else {
+      (d - l, -b)
+    }
     let n = (x * x + y * y).sqrt()
     (x / n, y / n)
   }
@@ -348,10 +360,7 @@ fn estimate_initial_inv_hessian(
   let off = 0.5 * (h[0][1] + h[1][0])
   h[0][1] = off
   h[1][0] = off
-  let diag_scale = @cmp.maximum(
-    @cmp.maximum(h[0][0].abs(), h[1][1].abs()),
-    1.0,
-  )
+  let diag_scale = @cmp.maximum(@cmp.maximum(h[0][0].abs(), h[1][1].abs()), 1.0)
   let a = h[0][0] + reg * diag_scale
   let d = h[1][1] + reg * diag_scale
   let det = a * d - off * off
@@ -368,7 +377,8 @@ fn estimate_initial_inv_hessian(
   let out = zeros(2, 2)
   for i in 0..<2 {
     for j in 0..<2 {
-      out[i][j] = vecs[i][0] * l[0] * vecs[j][0] + vecs[i][1] * l[1] * vecs[j][1]
+      out[i][j] = vecs[i][0] * l[0] * vecs[j][0] +
+        vecs[i][1] * l[1] * vecs[j][1]
     }
   }
   let s = 0.5 * (out[0][1] + out[1][0])
@@ -489,18 +499,16 @@ fn math_bfgs(
     }
     let rhok = if rhok_inv == 0.0 { 1000.0 } else { 1.0 / rhok_inv }
     // Hk = (I - rho s y^T) Hk (I - rho y s^T) + rho s s^T
-    let a1 = Array::makei(n, i => Array::makei(n, j => (if i == j {
-        1.0
-      } else {
-        0.0
-      }) -
-      sk[i] * yk[j] * rhok))
-    let a2 = Array::makei(n, i => Array::makei(n, j => (if i == j {
-        1.0
-      } else {
-        0.0
-      }) -
-      yk[i] * sk[j] * rhok))
+    let a1 = Array::makei(n, i => {
+      Array::makei(n, j => {
+        (if i == j { 1.0 } else { 0.0 }) - sk[i] * yk[j] * rhok
+      })
+    })
+    let a2 = Array::makei(n, i => {
+      Array::makei(n, j => {
+        (if i == j { 1.0 } else { 0.0 }) - yk[i] * sk[j] * rhok
+      })
+    })
     let t = zeros(n, n)
     for i in 0..<n {
       for j in 0..<n {

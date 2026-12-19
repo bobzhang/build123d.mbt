@@ -18,15 +18,15 @@
 pub fn Text::Text(
   txt : String,
   font_size : Double,
-  font? : String = "Arial",
+  font~ : String = "Arial",
   font_path? : String,
-  font_style? : @enums.FontStyle = Regular,
-  text_align? : (@enums.TextAlign, @enums.TextAlign) = (Center, Center),
+  font_style~ : @enums.FontStyle = Regular,
+  text_align~ : (@enums.TextAlign, @enums.TextAlign) = (Center, Center),
   align? : (@enums.Align, @enums.Align),
   path? : &@topology.AnyShape,
-  position_on_path? : Double = 0.0,
+  position_on_path~ : Double = 0.0,
   single_line_width? : Double,
-  rotation? : Double = 0.0,
+  rotation~ : Double = 0.0,
 ) -> Text raise {
   let single_line_width = match single_line_width {
     // single-line fonts need a width to become faces: 4% of font_size

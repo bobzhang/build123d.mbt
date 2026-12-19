@@ -39,11 +39,11 @@ let m_paper_office : Material = Material::make(
   "Paper_OFFICE",
   800.0,
   family="paper",
-  areal_density={ min: 70.0, max: 90.0 },
-  tensile_strength={ min: 20.0, max: 60.0 },
-  thickness={ min: 0.09, max: 0.12 },
-  specific_heat_capacity={ min: 1300.0, max: 1400.0 },
-  thermal_conductivity={ min: 0.05, max: 0.1 },
+  areal_density={ min: 70.0, max: 90.0, },
+  tensile_strength={ min: 20.0, max: 60.0, },
+  thickness={ min: 0.09, max: 0.12, },
+  specific_heat_capacity={ min: 1300.0, max: 1400.0, },
+  thermal_conductivity={ min: 0.05, max: 0.1, },
 )
 
 ///|
@@ -95,11 +95,11 @@ let m_cardboard_corrugated : Material = Material::make(
   "Cardboard_CORRUGATED",
   140.0,
   family="corrugated_cardboard",
-  areal_density={ min: 400.0, max: 700.0 },
-  tensile_strength={ min: 5.0, max: 25.0 },
-  thickness={ min: 3.0, max: 5.0 },
-  specific_heat_capacity={ min: 1300.0, max: 1400.0 },
-  thermal_conductivity={ min: 0.05, max: 0.1 },
+  areal_density={ min: 400.0, max: 700.0, },
+  tensile_strength={ min: 5.0, max: 25.0, },
+  thickness={ min: 3.0, max: 5.0, },
+  specific_heat_capacity={ min: 1300.0, max: 1400.0, },
+  thermal_conductivity={ min: 0.05, max: 0.1, },
 )
 
 ///|
@@ -151,11 +151,11 @@ let m_foamboard_generic : Material = Material::make(
   "Foamboard_GENERIC",
   120.0,
   family="foamboard",
-  areal_density={ min: 400.0, max: 550.0 },
-  tensile_strength={ min: 2.0, max: 10.0 },
-  thickness={ min: 3.0, max: 6.0 },
-  specific_heat_capacity={ min: 1300.0, max: 1500.0 },
-  thermal_conductivity={ min: 0.03, max: 0.06 },
+  areal_density={ min: 400.0, max: 550.0, },
+  tensile_strength={ min: 2.0, max: 10.0, },
+  thickness={ min: 3.0, max: 6.0, },
+  specific_heat_capacity={ min: 1300.0, max: 1500.0, },
+  thermal_conductivity={ min: 0.03, max: 0.06, },
 )
 
 ///|
@@ -175,13 +175,13 @@ pub fn foamboard_materials() -> Array[(Foamboard, Material)] {
 ///|
 /// Office paper as a `FinishedMaterial`.
 pub fn paper(
-  grade? : Paper = OFFICE,
+  grade~ : Paper = OFFICE,
   color? : &IntoColor,
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
   FinishedMaterial::make(
     with_density(grade.material(), density),
@@ -211,12 +211,12 @@ fn call_paper(
 ///|
 /// Corrugated cardboard as a `FinishedMaterial`.
 pub fn cardboard(
-  grade? : Cardboard = CORRUGATED,
+  grade~ : Cardboard = CORRUGATED,
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
   FinishedMaterial::make(
     with_density(grade.material(), density),
@@ -244,13 +244,13 @@ fn call_cardboard(
 ///|
 /// Foamboard as a `FinishedMaterial`.
 pub fn foamboard(
-  grade? : Foamboard = GENERIC,
+  grade~ : Foamboard = GENERIC,
   color? : &IntoColor,
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
   FinishedMaterial::make(
     with_density(grade.material(), density),
@@ -284,16 +284,16 @@ fn call_foamboard(
 pub fn custom_paper(
   name : String,
   density : Double,
-  family? : String = "paper",
-  transparent? : Bool = false,
+  family~ : String = "paper",
+  transparent~ : Bool = false,
   areal_density? : &RangeInput,
   thickness? : &RangeInput,
   tensile_strength? : &RangeInput,
   thermal_conductivity? : &RangeInput,
   specific_heat_capacity? : &RangeInput,
   color? : &IntoColor,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
   finish? : &IntoFinish,
   process? : &IntoProcess,
   pbr? : PbrProperties,
@@ -323,9 +323,5 @@ pub fn custom_paper(
 ///|
 /// Every paper catalog material (Python's `ALL_PAPERS`).
 pub fn all_papers() -> Array[Material] {
-  [
-    m_paper_office,
-    m_cardboard_corrugated,
-    m_foamboard_generic,
-  ]
+  [m_paper_office, m_cardboard_corrugated, m_foamboard_generic]
 }

@@ -13,6 +13,9 @@ import {
 
 supported_targets = "-all+native"
 
+pkgtype(kind: "library")
+
 options(
+  "allow-experimental-packages": [ "moonbitlang/core/archive/zip" ],
   link: { "native": { "cc-link-flags": "-L./lib -locc_shim -Wl,-rpath,./lib" } },
 )

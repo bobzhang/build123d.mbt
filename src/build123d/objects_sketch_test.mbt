@@ -37,7 +37,7 @@ test "sketch objects" {
 ///|
 test "sketch objects refuse what build123d refuses" {
   let message = fn(f : () -> Unit raise) {
-    f() catch {
+    try f() catch {
       e => "\{e}"
     } noraise {
       _ => ""

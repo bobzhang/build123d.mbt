@@ -6,7 +6,7 @@ let defaults : Array[Array[Double]] = @spec.models
   .map(m => m.defaults())
 
 ///|
-fn check_model(index : Int, p : Array[Double]) -> Unit raise {
+fn check_model(index : Int32, p : Array[Double]) -> Unit raise {
   let t0 = @env.now()
   let part = build_model(index, p)
   let ms = @env.now() - t0
@@ -34,8 +34,14 @@ test "every model builds a valid solid" {
 test "knot volume is the tube's: pi r^2 times the curve's length" {
   // the (2, 3) and (3, 7) knots of radii 30 and 12 are 443.3 and 781.4 long
   let pi = @math.PI
-  assert_true((build_model(5, [2, 3, 30, 12, 4]).volume() - pi * 16.0 * 443.3).abs() < 30.0)
-  assert_true((build_model(5, [3, 7, 30, 12, 4]).volume() - pi * 16.0 * 781.4).abs() < 30.0)
+  assert_true(
+    (build_model(5, [2, 3, 30, 12, 4]).volume() - pi * 16.0 * 443.3).abs() <
+    30.0,
+  )
+  assert_true(
+    (build_model(5, [3, 7, 30, 12, 4]).volume() - pi * 16.0 * 781.4).abs() <
+    30.0,
+  )
 }
 
 ///|
@@ -113,10 +119,12 @@ test "the glTF export is a well-formed .glb with a material per finish" {
   let parts = model_parts(7, @spec.models[7].defaults())
   let mesh = show(parts, 0.35)
   let file = glb(mesh, "#a3111c")
-  let u32 = (at : Int) => file[at].to_int() |
+  let u32 = (at : Int32) => {
+    file[at].to_int() |
     (file[at + 1].to_int() << 8) |
     (file[at + 2].to_int() << 16) |
     (file[at + 3].to_int() << 24)
+  }
   assert_eq(u32(0), 0x46546C67)
   assert_eq(u32(4), 2)
   assert_eq(u32(8), file.length())
@@ -125,9 +133,11 @@ test "the glTF export is a well-formed .glb with a material per finish" {
   let json = @utf8.decode(file[20:20 + json_length])
   let doc = @json.parse(json)
   guard doc is Object(top) else { fail("not an object") }
-  guard top.get("materials") is Some(Array(materials)) else { fail("no materials") }
+  guard top.get("materials") is Some(Array(materials)) else {
+    fail("no materials")
+  }
   // a material per finish the car uses
-  let finishes : Array[Int] = []
+  let finishes : Array[Int32] = []
   for q in parts {
     if !finishes.contains(q.1) {
       finishes.push(q.1)
@@ -136,12 +146,16 @@ test "the glTF export is a well-formed .glb with a material per finish" {
   assert_true(finishes.length() > 4)
   assert_eq(materials.length(), finishes.length())
   guard top.get("meshes") is Some(Array([Object(m)])) else { fail("no mesh") }
-  guard m.get("primitives") is Some(Array(primitives)) else { fail("no primitives") }
+  guard m.get("primitives") is Some(Array(primitives)) else {
+    fail("no primitives")
+  }
   assert_eq(primitives.length(), parts.length())
   // the binary chunk holds what the buffer says
   let bin_at = 20 + json_length
   assert_eq(u32(bin_at + 4), 0x004E4942)
-  guard top.get("buffers") is Some(Array([Object(b)])) else { fail("no buffer") }
+  guard top.get("buffers") is Some(Array([Object(b)])) else {
+    fail("no buffer")
+  }
   guard b.get("byteLength") is Some(Number(n, ..)) else { fail("no length") }
   assert_true(u32(bin_at) >= n.to_int())
   assert_eq(bin_at + 8 + u32(bin_at), file.length())
@@ -153,7 +167,11 @@ test "a draft (a slider being dragged) is meshed coarser" {
   for i in [1, 5] {
     let parts = model_parts(i, @spec.models[i].defaults())
     let full = show(parts, 0.35)
-    let draft = show(model_parts(i, @spec.models[i].defaults()), 0.35, draft=true)
+    let draft = show(
+      model_parts(i, @spec.models[i].defaults()),
+      0.35,
+      draft=true,
+    )
     assert_true(draft.triangles.length() * 2 < full.triangles.length())
     assert_true(draft.groups.length() == full.groups.length())
   }
@@ -164,10 +182,12 @@ test "the glTF positions' bounds are those of the 32-bit floats written" {
   // the spring's coordinates are rarely exact as 32-bit floats
   let mesh = show(model_parts(1, @spec.models[1].defaults()), 0.35)
   let file = glb(mesh, "#c9a227")
-  let u32 = (at : Int) => file[at].to_int() |
+  let u32 = (at : Int32) => {
+    file[at].to_int() |
     (file[at + 1].to_int() << 8) |
     (file[at + 2].to_int() << 16) |
     (file[at + 3].to_int() << 24)
+  }
   let json_length = u32(12)
   let doc = @json.parse(@utf8.decode(file[20:20 + json_length]))
   guard doc is Object(top) &&
@@ -188,7 +208,9 @@ test "the glTF positions' bounds are those of the 32-bit floats written" {
     hi[i % 3] = hi[i % 3].max(x)
   }
   for k in 0..<3 {
-    guard min[k] is Number(a, ..) && max[k] is Number(b, ..) else { fail("not numbers") }
+    guard min[k] is Number(a, ..) && max[k] is Number(b, ..) else {
+      fail("not numbers")
+    }
     assert_eq(a, lo[k])
     assert_eq(b, hi[k])
   }

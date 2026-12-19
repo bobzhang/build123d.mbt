@@ -9,8 +9,8 @@ let center2 : (@enums.Align, @enums.Align) = (Center, Center)
 /// A circle, or a sector of one `arc_size` degrees round.
 pub fn Circle::Circle(
   radius : Double,
-  arc_size? : Double = 360.0,
-  align? : (@enums.Align, @enums.Align)? = Some(center2),
+  arc_size~ : Double = 360.0,
+  align~ : (@enums.Align, @enums.Align)? = Some(center2),
 ) -> Circle raise {
   let face = if arc_size == 360.0 {
     @topology.Face::new(@topology.Wire::make_circle(radius))
@@ -21,7 +21,7 @@ pub fn Circle::Circle(
       @geometry.Axis::z(),
     )
   }
-  { base: sketch_object(face, 0.0, align) }
+  { base: sketch_object(face, 0.0, align), }
 }
 
 ///|
@@ -29,22 +29,24 @@ pub fn Circle::Circle(
 pub fn Ellipse::Ellipse(
   x_radius : Double,
   y_radius : Double,
-  rotation? : Double = 0.0,
-  align? : (@enums.Align, @enums.Align)? = Some(center2),
+  rotation~ : Double = 0.0,
+  align~ : (@enums.Align, @enums.Align)? = Some(center2),
 ) -> Ellipse raise {
-  let face = @topology.Face::new(@topology.Wire::make_ellipse(x_radius, y_radius))
-  { base: sketch_object(face, rotation, align) }
+  let face = @topology.Face::new(
+    @topology.Wire::make_ellipse(x_radius, y_radius),
+  )
+  { base: sketch_object(face, rotation, align), }
 }
 
 ///|
 /// A polygon through `pts`, closed back to the first.
 pub fn[P : VectorLike] Polygon::Polygon(
   pts : Array[P],
-  rotation? : Double = 0.0,
-  align? : (@enums.Align, @enums.Align)? = Some((NoAlign, NoAlign)),
+  rotation~ : Double = 0.0,
+  align~ : (@enums.Align, @enums.Align)? = Some((NoAlign, NoAlign)),
 ) -> Polygon raise {
   let face = @topology.Face::new(@topology.Wire::make_polygon(vectors(pts)))
-  { base: sketch_object(face, rotation, align) }
+  { base: sketch_object(face, rotation, align), }
 }
 
 ///|
@@ -52,10 +54,16 @@ pub fn[P : VectorLike] Polygon::Polygon(
 pub fn Rectangle::Rectangle(
   width : Double,
   height : Double,
-  rotation? : Double = 0.0,
-  align? : (@enums.Align, @enums.Align)? = Some(center2),
+  rotation~ : Double = 0.0,
+  align~ : (@enums.Align, @enums.Align)? = Some(center2),
 ) -> Rectangle raise {
-  { base: sketch_object(@topology.Face::make_rect(width, height), rotation, align) }
+  {
+    base: sketch_object(
+      @topology.Face::make_rect(width, height),
+      rotation,
+      align,
+    ),
+  }
 }
 
 ///|
@@ -64,10 +72,10 @@ pub fn Rectangle::Rectangle(
 /// false.
 pub fn RegularPolygon::RegularPolygon(
   radius : Double,
-  side_count : Int,
-  major_radius? : Bool = true,
-  rotation? : Double = 0.0,
-  align? : (@enums.Align, @enums.Align) = center2,
+  side_count : Int32,
+  major_radius~ : Bool = true,
+  rotation~ : Double = 0.0,
+  align~ : (@enums.Align, @enums.Align) = center2,
 ) -> RegularPolygon raise {
   if side_count < 3 {
     raise @geometry.ValueError(
@@ -93,7 +101,7 @@ pub fn RegularPolygon::RegularPolygon(
   let face = @topology.Face::new(
     @topology.Wire::make_polygon(pts.map(p => p + offset)),
   )
-  { base: sketch_object(face, 0.0, None) }
+  { base: sketch_object(face, 0.0, None), }
 }
 
 ///|
@@ -114,8 +122,8 @@ pub fn Trapezoid::Trapezoid(
   height : Double,
   left_side_angle : Double,
   right_side_angle? : Double,
-  rotation? : Double = 0.0,
-  align? : (@enums.Align, @enums.Align)? = Some(center2),
+  rotation~ : Double = 0.0,
+  align~ : (@enums.Align, @enums.Align)? = Some(center2),
 ) -> Trapezoid raise {
   let right_side_angle = match right_side_angle {
     Some(a) if a != 0.0 => a
@@ -158,7 +166,7 @@ pub fn Trapezoid::Trapezoid(
   ]
   pts.push(pts[0])
   let face = @topology.Face::new(@topology.Wire::make_polygon(pts))
-  { base: sketch_object(face, rotation, align) }
+  { base: sketch_object(face, rotation, align), }
 }
 
 ///|
@@ -173,7 +181,7 @@ pub fn Triangle::Triangle(
   b_angle? : Double,
   c_angle? : Double,
   align? : (@enums.Align, @enums.Align),
-  rotation? : Double = 0.0,
+  rotation~ : Double = 0.0,
 ) -> Triangle raise {
   let (ar, _br, cr, _, br_angle, _) = solve_triangle(
     a, b, c, a_angle, b_angle, c_angle,
@@ -184,7 +192,7 @@ pub fn Triangle::Triangle(
   let face = @topology.Face::new(
     @topology.Wire::make_polygon(corners.map(p => p - centroid)),
   )
-  { base: sketch_object(face, rotation, align) }
+  { base: sketch_object(face, rotation, align), }
 }
 
 ///|
@@ -204,7 +212,9 @@ fn solve_triangle(
   let n_sides = sides.filter(x => x is Some(_)).length()
   let n_angles = angles.filter(x => x is Some(_)).length()
   if n_sides == 0 || n_sides + n_angles != 3 {
-    raise @geometry.ValueError("One length and two other values must be provided")
+    raise @geometry.ValueError(
+      "One length and two other values must be provided",
+    )
   }
   if sides.iter().any(x => x is Some(v) && !(v > 0.0)) {
     raise @geometry.ValueError("Triangle sides must be positive")
@@ -221,7 +231,7 @@ fn solve_triangle(
   let pi = @math.PI
   // the angle opposite side i, from all three sides (the cosine kept in
   // [-1, 1] against rounding on a thin triangle)
-  let opposite = fn(i : Int) {
+  let opposite = fn(i : Int32) {
     let x = s[i]
     let y = s[(i + 1) % 3]
     let z = s[(i + 2) % 3]
@@ -271,10 +281,10 @@ fn solve_triangle(
 pub fn Superellipse::Superellipse(
   width : Double,
   height : Double,
-  order? : Double = 4.0,
-  point_count? : Int = 16,
-  rotation? : Double = 0.0,
-  align? : (@enums.Align, @enums.Align)? = Some(center2),
+  order~ : Double = 4.0,
+  point_count~ : Int32 = 16,
+  rotation~ : Double = 0.0,
+  align~ : (@enums.Align, @enums.Align)? = Some(center2),
 ) -> Superellipse raise {
   if order <= 0.0 {
     raise @geometry.ValueError("Order must be greater than zero.")
@@ -309,7 +319,7 @@ pub fn Superellipse::Superellipse(
     top_right.mirror(mirror_plane=@geometry.Plane::xz()),
   ]
   let face = @topology.Face::new(@topology.Wire::new(edges))
-  { base: sketch_object(face, rotation, align) }
+  { base: sketch_object(face, rotation, align), }
 }
 
 ///|
@@ -327,15 +337,15 @@ pub fn RectangleRounded::RectangleRounded(
   width : Double,
   height : Double,
   radius : Double,
-  rotation? : Double = 0.0,
-  align? : (@enums.Align, @enums.Align)? = Some(center2),
+  rotation~ : Double = 0.0,
+  align~ : (@enums.Align, @enums.Align)? = Some(center2),
 ) -> RectangleRounded raise {
   if width <= 2.0 * radius || height <= 2.0 * radius {
     raise @geometry.ValueError("width and height must be > 2*radius")
   }
   let face = @topology.Face::make_rect(width, height)
   let face = face.fillet_2d(radius, face.vertices().to_array())
-  { base: sketch_object(face, rotation, align) }
+  { base: sketch_object(face, rotation, align), }
 }
 
 ///|
@@ -343,7 +353,7 @@ pub fn RectangleRounded::RectangleRounded(
 pub fn SlotCurve::SlotCurve(
   curve : &@topology.AnyShape,
   height : Double,
-  rotation? : Double = 0.0,
+  rotation~ : Double = 0.0,
 ) -> SlotCurve raise {
   let wire = match shape(curve) {
     Wire(w) => w
@@ -351,7 +361,7 @@ pub fn SlotCurve::SlotCurve(
   }
   let outline = wire.offset_2d(height / 2.0)
   let face = @topology.Face::new(outline.wires()[0])
-  { base: sketch_object(face, rotation, None) }
+  { base: sketch_object(face, rotation, None), }
 }
 
 ///|
@@ -359,9 +369,9 @@ pub fn SlotCurve::SlotCurve(
 pub fn SlotArc::SlotArc(
   arc : &@topology.AnyShape,
   height : Double,
-  rotation? : Double = 0.0,
+  rotation~ : Double = 0.0,
 ) -> SlotArc raise {
-  { base: SlotCurve::SlotCurve(arc, height, rotation~).sketch() }
+  { base: SlotCurve::SlotCurve(arc, height, rotation~).sketch(), }
 }
 
 ///|
@@ -370,7 +380,7 @@ pub fn[P : VectorLike] SlotCenterPoint::SlotCenterPoint(
   center : P,
   point : P,
   height : Double,
-  rotation? : Double = 0.0,
+  rotation~ : Double = 0.0,
 ) -> SlotCenterPoint raise {
   let c = center.to_vector()
   let p = point.to_vector()
@@ -385,7 +395,7 @@ pub fn[P : VectorLike] SlotCenterPoint::SlotCenterPoint(
     @topology.Edge::make_line(c, c - half),
   ])
   let face = @topology.Face::new(wire.offset_2d(height / 2.0).wires()[0])
-  { base: sketch_object(face, rotation, None) }
+  { base: sketch_object(face, rotation, None), }
 }
 
 ///|
@@ -393,7 +403,7 @@ pub fn[P : VectorLike] SlotCenterPoint::SlotCenterPoint(
 pub fn SlotCenterToCenter::SlotCenterToCenter(
   center_separation : Double,
   height : Double,
-  rotation? : Double = 0.0,
+  rotation~ : Double = 0.0,
 ) -> SlotCenterToCenter raise {
   if center_separation < 0.0 {
     raise @geometry.ValueError(
@@ -405,7 +415,7 @@ pub fn SlotCenterToCenter::SlotCenterToCenter(
   } else {
     Circle::Circle(height / 2.0).faces()[0]
   }
-  { base: sketch_object(face, rotation, None) }
+  { base: sketch_object(face, rotation, None), }
 }
 
 ///|
@@ -413,8 +423,8 @@ pub fn SlotCenterToCenter::SlotCenterToCenter(
 pub fn SlotOverall::SlotOverall(
   width : Double,
   height : Double,
-  rotation? : Double = 0.0,
-  align? : (@enums.Align, @enums.Align)? = Some(center2),
+  rotation~ : Double = 0.0,
+  align~ : (@enums.Align, @enums.Align)? = Some(center2),
 ) -> SlotOverall raise {
   if width < height {
     raise @geometry.ValueError(
@@ -426,7 +436,7 @@ pub fn SlotOverall::SlotOverall(
   } else {
     Circle::Circle(width / 2.0).faces()[0]
   }
-  { base: sketch_object(face, rotation, align) }
+  { base: sketch_object(face, rotation, align), }
 }
 
 ///|

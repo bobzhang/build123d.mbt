@@ -4,7 +4,10 @@
 ///|
 /// The ASCII DXF as (group code, value) pairs.
 fn dxf_pairs(text : String) -> Array[(String, String)] {
-  let lines = text.split("\n").map(l => l.trim(chars=" \r").to_string()).collect()
+  let lines = text
+    .split("\n")
+    .map(l => l.trim(chars=" \r").to_owned())
+    .collect()
   let out = []
   let mut i = 0
   while i + 1 < lines.length() {
@@ -96,11 +99,13 @@ test "shape_to_html: a div_id holding $data is not expanded" {
 
 ///|
 test "export_step_assembly: a unit that is not a length is a ValueError" {
-  let msg = failure(() => @exporters.export_step(
-    @topology.Solid::make_box(1, 1, 1),
-    tmp("unit.step"),
-    unit=@enums.MeasureUnit::KG,
-  ))
+  let msg = failure(() => {
+    @exporters.export_step(
+      @topology.Solid::make_box(1, 1, 1),
+      tmp("unit.step"),
+      unit=@enums.MeasureUnit::KG,
+    )
+  })
   assert_false(msg.has_prefix("RuntimeError"))
   assert_true(msg.contains("is not a length"))
 }
@@ -125,7 +130,13 @@ test "export_gltf: a coloured node keeps its own material next to a PBR one" {
   let file = tmp("mixed.gltf")
   assert_true(@exporters.export_gltf_assembly(assembly, file))
   let gltf = @json.parse(text_of(file))
-  guard gltf is { "nodes": Array(nodes), "meshes": Array(meshes), "materials": Array(materials), .. } else {
+  guard gltf
+    is {
+      "nodes": Array(nodes),
+      "meshes": Array(meshes),
+      "materials": Array(materials),
+      ..
+    } else {
     fail("unexpected glTF")
   }
   let by_node : Map[String, Json] = Map([])
@@ -133,13 +144,23 @@ test "export_gltf: a coloured node keeps its own material next to a PBR one" {
     guard node is { "name": String(name), "mesh": Number(mesh, ..), .. } else {
       continue
     }
-    guard meshes[mesh.to_int()] is { "primitives": [{ "material": Number(m, ..), .. }, ..], .. } else {
+    guard meshes[mesh.to_int()]
+      is { "primitives": [{ "material": Number(m, ..), .. }, ..], .. } else {
       continue
     }
     by_node.set(name, materials[m.to_int()])
   }
   assert_true(by_node.get("brass") is Some({ "name": "brass", .. }))
-  guard by_node.get("red") is Some({ "pbrMetallicRoughness": { "baseColorFactor": [Number(r, ..), Number(g, ..), ..], .. }, .. } as red_material) else {
+  guard by_node.get("red")
+    is Some(
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [Number(r, ..), Number(g, ..), ..],
+          ..
+        },
+        ..
+      } as red_material,
+    ) else {
     fail("no material for red: \{by_node.get("red")}")
   }
   assert_false(red_material is { "name": "brass", .. })
@@ -161,7 +182,13 @@ test "export_gltf: instances of one shape keep their own materials" {
   let file = tmp("instances.gltf")
   assert_true(@exporters.export_gltf_assembly(assembly, file))
   let gltf = @json.parse(text_of(file))
-  guard gltf is { "nodes": Array(nodes), "meshes": Array(meshes), "materials": Array(materials), .. } else {
+  guard gltf
+    is {
+      "nodes": Array(nodes),
+      "meshes": Array(meshes),
+      "materials": Array(materials),
+      ..
+    } else {
     fail("unexpected glTF")
   }
   let names : Map[String, String] = Map([])
@@ -169,7 +196,8 @@ test "export_gltf: instances of one shape keep their own materials" {
     guard node is { "name": String(name), "mesh": Number(mesh, ..), .. } else {
       continue
     }
-    guard meshes[mesh.to_int()] is { "primitives": [{ "material": Number(m, ..), .. }, ..], .. } else {
+    guard meshes[mesh.to_int()]
+      is { "primitives": [{ "material": Number(m, ..), .. }, ..], .. } else {
       continue
     }
     let material = match materials[m.to_int()] {

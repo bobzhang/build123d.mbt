@@ -323,7 +323,14 @@ fn methods(src : String, trait_name : String) -> Array[String] {
       while q < n && is_space(body.code_unit_at(q)) {
         q += 1
       }
-      let s = q
+      let mut s = q
+      if body.exact_view(start=s).has_prefix("fn ") {
+        s += 3
+        while s < n && is_space(body.code_unit_at(s)) {
+          s += 1
+        }
+        q = s
+      }
       while q < n && is_name(body.code_unit_at(q)) {
         q += 1
       }
@@ -582,7 +589,11 @@ fn gen(name : String, kind : String, traits : Traits, pkg : String) -> String {
       "{ ..self, base: self.moved(place.location()).base }", "places.locations().map(loc => { ..self, base: self.moved(loc).base })",
     )
   }
-  out.push("///|\npub struct \{name} {\n  priv base : \{b.inner}\n\{fields}}\n")
+  if extra.is_empty() {
+    out.push("///|\nstruct \{name} {\n  base : \{b.inner}\n}\n")
+  } else {
+    out.push("///|\npub struct \{name} {\n  priv base : \{b.inner}\n\{fields}}\n")
+  }
   out.push(
     "///|\npub impl @topology.AnyShape for \{name} with shape_data(self) {\n  self.base.shape_data()\n}\n",
   )

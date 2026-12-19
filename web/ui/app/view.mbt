@@ -185,7 +185,7 @@ fn parameters(s : State, emit : @cmd.Emit[Msg]) -> Html {
 fn param_row(
   s : State,
   emit : @cmd.Emit[Msg],
-  i : Int,
+  i : Int32,
   param : @spec.Param,
 ) -> Html {
   let value = s.values()[i]
@@ -200,7 +200,9 @@ fn param_row(
             button(
               type_="button",
               on_click=emit(Set(i, k.to_double())),
-              attrs=attrs().role("radio").aria_checked(yes(value == k.to_double())),
+              attrs=attrs()
+                .role("radio")
+                .aria_checked(yes(value == k.to_double())),
               option,
             )
           }),
@@ -244,7 +246,10 @@ fn status_line(s : State) -> Html {
   let (message, error) = match s.status {
     Loading => ("Loading OpenCascade (about 5 MB)…", false)
     Built(ms) =>
-      ("Built in \{ms.round().to_int()} ms with OpenCascade (WebAssembly).", false)
+      (
+        "Built in \{ms.round().to_int()} ms with OpenCascade (WebAssembly).",
+        false,
+      )
     Previewed(ms) =>
       (
         "Preview in \{ms.round().to_int()} ms; full quality when you let go.",
@@ -279,19 +284,24 @@ fn measures(s : State) -> Html {
   let rows : Array[(String, String)] = match s.shown {
     None => []
     Some((_, st)) => {
-      let fmt = (x : Double, d : Int) => @browser.locale_number(x, d)
+      let fmt = (x : Double, d : Int32) => @browser.locale_number(x, d)
       // a draft leaves out the slow measures (NaN): they come with the
       // full build
-      let measure = (x : Double, unit : String) => if x.is_nan() {
-        "…"
-      } else {
-        "\{fmt(x, 1)} \{unit}"
+      let measure = (x : Double, unit : String) => {
+        if x.is_nan() {
+          "…"
+        } else {
+          "\{fmt(x, 1)} \{unit}"
+        }
       }
       let parts = st[10]
       let rows = [
         ("Volume", measure(st[0], "mm³")),
         ("Surface area", measure(st[1], "mm²")),
-        ("Bounding box", "\{fmt(st[5], 1)} × \{fmt(st[6], 1)} × \{fmt(st[7], 1)} mm"),
+        (
+          "Bounding box",
+          "\{fmt(st[5], 1)} × \{fmt(st[6], 1)} × \{fmt(st[7], 1)} mm",
+        ),
         (
           "Faces / edges / vertices",
           "\{st[2].to_int()} / \{st[3].to_int()} / \{st[4].to_int()}",
@@ -391,7 +401,13 @@ fn source(s : State) -> Html {
 }
 
 ///|
-fn toggle(emit : @cmd.Emit[Msg], t : Toggle, on : Bool, name : String, disabled? : Bool = false) -> Html {
+fn toggle(
+  emit : @cmd.Emit[Msg],
+  t : Toggle,
+  on : Bool,
+  name : String,
+  disabled~ : Bool = false,
+) -> Html {
   label(class="toggle", [
     input(
       input_type=Checkbox,
@@ -413,7 +429,9 @@ fn stage(s : State, emit : @cmd.Emit[Msg]) -> Html {
       v.0,
     )
   })
-  views.push(button(type_="button", class="fit", on_click=emit(Fit), "Fit the part"))
+  views.push(
+    button(type_="button", class="fit", on_click=emit(Fit), "Fit the part"),
+  )
   let has_dims = s.model().dimensions.length() > 0
   div(id="stage", [
     // three.js, the dimensions and the orientation widget draw into these
@@ -446,12 +464,21 @@ fn stage(s : State, emit : @cmd.Emit[Msg]) -> Html {
         ([] : Array[Html]),
       ),
     ]),
-    div(id="busy", hidden=!s.busy(), [span(class="spinner", ""), text("building…")]),
+    div(id="busy", hidden=!s.busy(), [
+      span(class="spinner", ""),
+      text("building…"),
+    ]),
     div(id="tools", attrs=attrs().role("toolbar").aria_label("View options"), [
       toggle(emit, Spin, s.spin, "Turntable"),
       toggle(emit, Edges, s.edges, "Edges"),
       toggle(emit, Xray, s.xray, "X-ray"),
-      toggle(emit, Dimensions, s.dimensions && has_dims, "Dimensions", disabled=!has_dims),
+      toggle(
+        emit,
+        Dimensions,
+        s.dimensions && has_dims,
+        "Dimensions",
+        disabled=!has_dims,
+      ),
       label(class="section", [
         text("Section "),
         input(

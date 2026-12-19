@@ -106,7 +106,7 @@ fn DxfEntity::point(
 fn read_dxf_tags(text : String) -> Array[DxfTag] raise {
   let lines = text
     .split("\n")
-    .map(l => l.trim_end(chars="\r").to_string())
+    .map(l => l.trim_end(chars="\r").to_owned())
     .collect()
   let tags = []
   let mut i = 0
@@ -115,7 +115,7 @@ fn read_dxf_tags(text : String) -> Array[DxfTag] raise {
     if code_text == "" && i + 1 >= lines.length() - 1 {
       break
     }
-    let code = @string.parse_int(code_text.to_string()) catch {
+    let code = @string.parse_int(code_text.to_owned()) catch {
       _ => raise value_error("not a group code")
     }
     tags.push({ code, value: lines[i + 1], })
@@ -141,7 +141,7 @@ fn read_entities(
       i += 1
       continue
     }
-    let kind = t.value.trim(chars=" ").to_string()
+    let kind = t.value.trim(chars=" ").to_owned()
     if stop_kinds.contains(kind) {
       break
     }
@@ -173,14 +173,14 @@ fn parse_dxf(text : String) -> DxfDoc raise {
   if !tags.iter().any(t => t.code == 0 && t.value.trim(chars=" ") == "SECTION") {
     raise value_error("no sections")
   }
-  let doc = { entities: [], blocks: Map([]), inserting: [] }
+  let doc = { entities: [], blocks: Map([]), inserting: [], }
   let mut i = 0
   while i < tags.length() {
     let t = tags[i]
     if t.code == 0 &&
       t.value.trim(chars=" ") == "SECTION" &&
       i + 1 < tags.length() {
-      let name = tags[i + 1].value.trim(chars=" ").to_string()
+      let name = tags[i + 1].value.trim(chars=" ").to_owned()
       if name == "ENTITIES" {
         let (entities, next) = read_entities(tags, i + 2, ["ENDSEC"])
         doc.entities.append(entities)
@@ -792,7 +792,7 @@ fn process_mtext(entity : DxfEntity) -> @build123d.Text raise {
     9 => (Right, Bottom)
     _ => (Left, TopFirstLine)
   }
-  let raw = StringBuilder::new()
+  let raw = StringBuilder::StringBuilder()
   for t in entity.tags {
     if t.code == 3 {
       raw.write_string(t.value)
@@ -814,7 +814,7 @@ fn process_mtext(entity : DxfEntity) -> @build123d.Text raise {
 /// underline/overline/strike toggles and grouping braces go.
 fn mtext_plain_text(raw : String) -> String {
   let chars = raw.to_array()
-  let out = StringBuilder::new()
+  let out = StringBuilder::StringBuilder()
   let n = chars.length()
   let mut i = 0
   while i < n {
@@ -997,7 +997,7 @@ fn dxf_decode(bytes : Bytes) -> String {
       // the value two lines further on: "$ACADVER", " 1", "AC1032"
       let lines = text.view(start_offset=i).split("\n").take(3).collect()
       if lines.length() == 3 {
-        lines[2].trim(chars=" \t\r").to_string()
+        lines[2].trim(chars=" \t\r").to_owned()
       } else {
         ""
       }

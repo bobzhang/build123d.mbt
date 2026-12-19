@@ -17,12 +17,12 @@ fn json_numbers(values : Array[Double]) -> Json {
 }
 
 ///|
-pub impl ToJson for Vector with to_json(self) {
+pub impl ToJson for Vector with fn to_json(self) {
   { "Vector": json_numbers(self.to_array()) }
 }
 
 ///|
-pub impl ToJson for Axis with to_json(self) {
+pub impl ToJson for Axis with fn to_json(self) {
   {
     "Axis": Json::array([
       json_numbers(self.position.to_array()),
@@ -32,7 +32,7 @@ pub impl ToJson for Axis with to_json(self) {
 }
 
 ///|
-pub impl ToJson for Location with to_json(self) {
+pub impl ToJson for Location with fn to_json(self) {
   {
     "Location": Json::array([
       json_numbers(self.position().to_array()),
@@ -42,7 +42,7 @@ pub impl ToJson for Location with to_json(self) {
 }
 
 ///|
-pub impl ToJson for Plane with to_json(self) {
+pub impl ToJson for Plane with fn to_json(self) {
   {
     "Plane": Json::array([
       json_numbers(self.origin.to_array()),
@@ -53,7 +53,7 @@ pub impl ToJson for Plane with to_json(self) {
 }
 
 ///|
-pub impl ToJson for Color with to_json(self) {
+pub impl ToJson for Color with fn to_json(self) {
   { "Color": json_numbers(self.to_array()) }
 }
 
@@ -64,7 +64,8 @@ fn json_to_numbers(j : Json) -> Array[Double] raise ValueError {
       items.map(item => {
         match item {
           Number(v, ..) => v
-          _ => raise ValueError("Invalid geometry json value \{item.stringify()}")
+          _ =>
+            raise ValueError("Invalid geometry json value \{item.stringify()}")
         }
       })
     _ => raise ValueError("Invalid geometry json value \{j.stringify()}")
@@ -72,7 +73,7 @@ fn json_to_numbers(j : Json) -> Array[Double] raise ValueError {
 }
 
 ///|
-fn json_to_vectors(j : Json, n : Int) -> Array[Vector] raise ValueError {
+fn json_to_vectors(j : Json, n : Int32) -> Array[Vector] raise ValueError {
   match j {
     Array(items) if items.length() == n =>
       items.map(item => Vector::from_array(json_to_numbers(item)))

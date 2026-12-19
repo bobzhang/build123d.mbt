@@ -117,33 +117,27 @@ test "objects pass through resolve" {
 test "unknown names suggest the closest and point at the listing" {
   let cases = [
     (
-      "alumnium",
-      "unknown material 'alumnium' -- did you mean aluminum / titanium? (bd_materials.material_names() lists all 156)",
+      "alumnium", "unknown material 'alumnium' -- did you mean aluminum / titanium? (bd_materials.material_names() lists all 156)",
     ),
     (
-      "zzzzzz",
-      "unknown material 'zzzzzz' (bd_materials.material_names() lists all 156)",
+      "zzzzzz", "unknown material 'zzzzzz' (bd_materials.material_names() lists all 156)",
     ),
     (
-      "MyAlloy",
-      "unknown material 'MyAlloy' (bd_materials.material_names() lists all 156)",
+      "MyAlloy", "unknown material 'MyAlloy' (bd_materials.material_names() lists all 156)",
     ),
     (
-      "stainles",
-      "unknown material 'stainles' -- did you mean stainless / castable? (bd_materials.material_names() lists all 156)",
+      "stainles", "unknown material 'stainles' -- did you mean stainless / castable? (bd_materials.material_names() lists all 156)",
     ),
     (
-      "oak_",
-      "unknown material 'oak_' -- did you mean oak? (bd_materials.material_names() lists all 156)",
+      "oak_", "unknown material 'oak_' -- did you mean oak? (bd_materials.material_names() lists all 156)",
     ),
     (
-      "pla_cf",
-      "unknown material 'pla_cf' -- did you mean pps_cf / pla / petg_cf? (bd_materials.material_names() lists all 156)",
+      "pla_cf", "unknown material 'pla_cf' -- did you mean pps_cf / pla / petg_cf? (bd_materials.material_names() lists all 156)",
     ),
   ]
   for case in cases {
     let (name, message) = case
-    match (raises(() => @bd_materials.resolve(name))) {
+    match raises(() => @bd_materials.resolve(name)) {
       Some(ValueError(msg)) => assert_eq(msg, message)
       _ => fail("expected a ValueError for \{name}")
     }
@@ -174,7 +168,7 @@ test "canonical name of a finished material names the grade" {
 ///|
 test "canonical name rejects a custom material" {
   let custom = @bd_materials.custom_metal("MyAlloy", 4200)
-  match (raises(() => @bd_materials.canonical_name(custom))) {
+  match raises(() => @bd_materials.canonical_name(custom)) {
     Some(ValueError(msg)) =>
       assert_eq(
         msg, "'MyAlloy' is not a catalog material (user-defined materials have no registry entry), so it has no name resolve() would accept",

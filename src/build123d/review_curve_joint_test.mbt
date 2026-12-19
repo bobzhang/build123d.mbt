@@ -32,10 +32,7 @@ test "Spline with fewer tangent_scalars than tangents raises, not aborts" {
 /// the position it was asked for.
 test "attaching a free joint leaves its position untouched" {
   let free = @build123d.LinearJoint(label="free", linear_range=(0, 10))
-  let other = @build123d.RigidJoint(
-    label="r",
-    to_part=@build123d.Box(1, 1, 1),
-  )
+  let other = @build123d.RigidJoint(label="r", to_part=@build123d.Box(1, 1, 1))
   inspect(
     raised(() => free.attach(other, position=5)),
     content="ValueError: A free joint cannot be connected; bind it to a part first",

@@ -12,7 +12,7 @@ pub(all) enum GeomObj {
 }
 
 ///|
-pub impl Eq for GeomObj with equal(self, other) {
+pub impl Eq for GeomObj with fn equal(self, other) {
   match (self, other) {
     (Vec(a), Vec(b)) => a == b
     (Ax(a), Ax(b)) => a == b
@@ -23,7 +23,7 @@ pub impl Eq for GeomObj with equal(self, other) {
 }
 
 ///|
-pub impl Show for GeomObj with output(self, logger) {
+pub impl Show for GeomObj with fn output(self, logger) {
   match self {
     Vec(v) => logger.write_string(v.repr())
     Ax(a) => logger.write_string(a.repr())

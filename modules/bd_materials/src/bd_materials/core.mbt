@@ -42,13 +42,13 @@ pub fn Range::new(min : Double, max : Double) -> Range raise MaterialError {
   if min > max {
     raise ValueError("Range min \{py_num(min)} > max \{py_num(max)}")
   }
-  { min, max }
+  { min, max, }
 }
 
 ///|
 /// `Range(v, v)`: an exact value.
 pub fn Range::exact(v : Double) -> Range {
-  { min: v, max: v }
+  { min: v, max: v, }
 }
 
 ///|
@@ -83,7 +83,10 @@ pub impl Eq for Range with fn equal(self, other) {
 }
 
 ///|
-let not_suitable_range : Range = { min: @double.not_a_number, max: @double.not_a_number }
+let not_suitable_range : Range = {
+  min: @double.not_a_number,
+  max: @double.not_a_number,
+}
 
 ///|
 /// The sentinel for a property that does not apply to this material
@@ -240,16 +243,19 @@ pub fn Category::fields(self : Category) -> Array[String] {
       [
         "yield_strength", "shear_strength", "hardness", "hardness_scale", "melting_temperature",
       ]
-    Plastic | Resin => identity + solid + polymer + ["hardness", "hardness_scale"]
+    Plastic | Resin =>
+      identity + solid + polymer + ["hardness", "hardness_scale"]
     Glass =>
       identity +
       solid +
-      ["hardness", "hardness_scale", "glass_transition_temperature", "melting_temperature"]
+      [
+        "hardness", "hardness_scale", "glass_transition_temperature", "melting_temperature",
+      ]
     Wood =>
       identity +
       [
-        "modulus_of_elasticity", "modulus_of_rupture", "compressive_strength_parallel", "janka_hardness",
-        "specific_heat_capacity", "thermal_conductivity",
+        "modulus_of_elasticity", "modulus_of_rupture", "compressive_strength_parallel",
+        "janka_hardness", "specific_heat_capacity", "thermal_conductivity",
       ]
     Paper | Textile => identity + areal
   }
@@ -258,7 +264,9 @@ pub fn Category::fields(self : Category) -> Array[String] {
 ///|
 /// Informal substrate groupings used by the PBR bridge and finish
 /// applicability. FERROUS is a family grouping, the rest category groupings.
-pub let ferrous : Array[String] = ["mild_steel", "alloy_steel", "tool_steel", "spring_steel"]
+pub let ferrous : Array[String] = [
+  "mild_steel", "alloy_steel", "tool_steel", "spring_steel",
+]
 
 ///|
 let metal_group : Array[String] = ["metal"]
@@ -331,7 +339,7 @@ pub fn Material::new(
   name : String,
   density : Double,
   family? : String,
-  transparent? : Bool = false,
+  transparent~ : Bool = false,
   hardness_scale? : String,
   areal_density? : Range,
   compressive_strength_parallel? : Range,
@@ -392,7 +400,26 @@ pub fn Material::new(
     family?,
     transparent~,
     hardness_scale?,
-    areal_density?, compressive_strength_parallel?, elongation_at_break?, hardness?, janka_hardness?, modulus_of_elasticity?, modulus_of_rupture?, poisson_ratio?, shear_modulus?, shear_strength?, tensile_strength?, thickness?, yield_strength?, glass_transition_temperature?, heat_deflection_temperature?, max_service_temp?, melting_temperature?, specific_heat_capacity?, thermal_conductivity?, thermal_expansion?,
+    areal_density?,
+    compressive_strength_parallel?,
+    elongation_at_break?,
+    hardness?,
+    janka_hardness?,
+    modulus_of_elasticity?,
+    modulus_of_rupture?,
+    poisson_ratio?,
+    shear_modulus?,
+    shear_strength?,
+    tensile_strength?,
+    thickness?,
+    yield_strength?,
+    glass_transition_temperature?,
+    heat_deflection_temperature?,
+    max_service_temp?,
+    melting_temperature?,
+    specific_heat_capacity?,
+    thermal_conductivity?,
+    thermal_expansion?,
   )
 }
 
@@ -404,7 +431,7 @@ fn Material::make(
   name : String,
   density : Double,
   family? : String,
-  transparent? : Bool = false,
+  transparent~ : Bool = false,
   hardness_scale? : String,
   areal_density? : Range,
   compressive_strength_parallel? : Range,
@@ -529,10 +556,11 @@ pub fn Material::to_string(self : Material) -> String {
     }
   }
   let lines = [self.name]
-  for group in [
-    ("mechanical", mechanical_property_units),
-    ("thermal", thermal_property_units),
-  ] {
+  for
+    group in [
+      ("mechanical", mechanical_property_units),
+      ("thermal", thermal_property_units),
+    ] {
     let names = group.1.filter(entry => have.contains(entry.0))
     if names.is_empty() {
       continue
@@ -540,7 +568,11 @@ pub fn Material::to_string(self : Material) -> String {
     lines.push("  # \{group.0} properties")
     for entry in names {
       let (name, unit0) = entry
-      let mut unit = if name == "hardness" { self.hardness_scale } else { unit0 }
+      let mut unit = if name == "hardness" {
+        self.hardness_scale
+      } else {
+        unit0
+      }
       let body = if name == "density" {
         py_format_g(self.density, 6)
       } else {
@@ -604,7 +636,7 @@ pub impl Show for Material with fn output(self, logger) {
 pub fn with_density(material : Material, density : Double?) -> Material {
   match density {
     None => material
-    Some(d) => { ..material, density: d }
+    Some(d) => { ..material, density: d, }
   }
 }
 
@@ -641,21 +673,21 @@ fn py_str_repr(s : String) -> String {
 /// (incl. NOT_SUITABLE) or a bare number, read as an exact value (Python's
 /// `RangeInput = Range | float | None`).
 pub(open) trait RangeInput {
-  as_range(Self) -> Range
+  fn as_range(Self) -> Range
 }
 
 ///|
-pub impl RangeInput for Range with as_range(self) {
+pub impl RangeInput for Range with fn as_range(self) {
   self
 }
 
 ///|
-pub impl RangeInput for Double with as_range(self) {
+pub impl RangeInput for Double with fn as_range(self) {
   Range::exact(self)
 }
 
 ///|
-pub impl RangeInput for Int with as_range(self) {
+pub impl RangeInput for Int32 with fn as_range(self) {
   Range::exact(self.to_double())
 }
 

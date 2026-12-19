@@ -3,20 +3,22 @@
 
 ///|
 fn grid_network(
-  num_profiles : Int,
-  num_guides : Int,
+  num_profiles : Int32,
+  num_guides : Int32,
   u_range : Double,
   v_range : Double,
 ) -> (Array[BSplineCurve], Array[BSplineCurve], Array[Array[Pnt]]) raise {
-  let pts = Array::makei(num_profiles, i => Array::makei(num_guides, j => {
-    let u = i.to_double() * u_range / (num_profiles - 1).to_double()
-    let v = j.to_double() * v_range / (num_guides - 1).to_double()
-    p3(u, v, 0.5 * @math.sin(u * 0.5) * @math.cos(v * 0.5))
-  }))
+  let pts = Array::makei(num_profiles, i => {
+    Array::makei(num_guides, j => {
+      let u = i.to_double() * u_range / (num_profiles - 1).to_double()
+      let v = j.to_double() * v_range / (num_guides - 1).to_double()
+      p3(u, v, 0.5 * @math.sin(u * 0.5) * @math.cos(v * 0.5))
+    })
+  })
   let profiles = pts.map(row => create_bspline_curve(row))
-  let guides = Array::makei(num_guides, j => create_bspline_curve(
-    pts.map(row => row[j]),
-  ))
+  let guides = Array::makei(num_guides, j => {
+    create_bspline_curve(pts.map(row => row[j]))
+  })
   (profiles, guides, pts)
 }
 
@@ -80,7 +82,10 @@ test "interpolate_curve_network grids" {
 ///|
 /// misc.concat_two_bsplines for curves meeting end to start
 /// (GeomConvert_CompCurveToBSplineCurve with the derivative ratio).
-fn concat_two_bsplines(c1 : BSplineCurve, c2 : BSplineCurve) -> BSplineCurve raise {
+fn concat_two_bsplines(
+  c1 : BSplineCurve,
+  c2 : BSplineCurve,
+) -> BSplineCurve raise {
   let l1 = c1.dn(c1.last_parameter(), 1).magnitude()
   let l2 = c2.dn(c2.first_parameter(), 1).magnitude()
   let ratio = l1 / l2
@@ -88,12 +93,12 @@ fn concat_two_bsplines(c1 : BSplineCurve, c2 : BSplineCurve) -> BSplineCurve rai
   let knots = c1.knots().map(k => ratio * k - delta1)
   let mults = c1.multiplicities()
   mults[mults.length() - 1] = c1.degree()
-  for i in 2..=c2.nb_knots() {
+  for i in 2..<=c2.nb_knots() {
     knots.push(c2.knot(i))
     mults.push(c2.multiplicity(i))
   }
   let poles = c1.poles()
-  for i in 2..=c2.nb_poles() {
+  for i in 2..<=c2.nb_poles() {
     poles.push(c2.pole(i))
   }
   BSplineCurve::new(poles, knots, mults, c1.degree())
@@ -143,8 +148,16 @@ test "interpolate_curve_network with a single point" {
     ucurves[1],
   ]
   let guides = [
-    create_bspline_curve([ucurves[0].start_point(), single, ucurves[1].start_point()]),
-    create_bspline_curve([ucurves[0].end_point(), single, ucurves[1].end_point()]),
+    create_bspline_curve([
+      ucurves[0].start_point(),
+      single,
+      ucurves[1].start_point(),
+    ]),
+    create_bspline_curve([
+      ucurves[0].end_point(),
+      single,
+      ucurves[1].end_point(),
+    ]),
   ]
   let e = error_of(fn() raise GordonError {
     interpolate_curve_network(profiles, guides, tolerance=1.0e-6) |> ignore
@@ -161,8 +174,16 @@ test "interpolate_curve_network with a single point" {
     ucurves[1],
   ]
   let guides = [
-    create_bspline_curve([single, ucurves[0].start_point(), ucurves[1].start_point()]),
-    create_bspline_curve([single, ucurves[0].end_point(), ucurves[1].end_point()]),
+    create_bspline_curve([
+      single,
+      ucurves[0].start_point(),
+      ucurves[1].start_point(),
+    ]),
+    create_bspline_curve([
+      single,
+      ucurves[0].end_point(),
+      ucurves[1].end_point(),
+    ]),
   ]
   let surface = interpolate_curve_network(profiles, guides, tolerance=1.0e-6)
   let (u1, u2, v1, _) = surface.bounds()
@@ -174,14 +195,18 @@ test "interpolate_curve_network with a single point" {
 ///|
 test "InterpolateCurveNetwork input checks" {
   let (ucurves, vcurves) = line_network()
-  let e = error_of(fn() raise GordonError { InterpolateCurveNetwork::new([ucurves[0]], vcurves, 1.0e-4) |> ignore })
+  let e = error_of(fn() raise GordonError {
+    InterpolateCurveNetwork::new([ucurves[0]], vcurves, 1.0e-4) |> ignore
+  })
   assert_eq(
     e,
     InvalidInput(
       "There must be at least two profiles for the curve network interpolation.",
     ),
   )
-  let e = error_of(fn() raise GordonError { InterpolateCurveNetwork::new(ucurves, [vcurves[0]], 1.0e-4) |> ignore })
+  let e = error_of(fn() raise GordonError {
+    InterpolateCurveNetwork::new(ucurves, [vcurves[0]], 1.0e-4) |> ignore
+  })
   assert_eq(
     e,
     InvalidInput(
@@ -190,19 +215,31 @@ test "InterpolateCurveNetwork input checks" {
   )
   // duplicates are removed
   let dup_u = curve_from_poles([p3(0, 0, 0), p3(1, 0, 0)], degree=1)
-  let net = InterpolateCurveNetwork::new([ucurves[0], dup_u, ucurves[1]], vcurves, 1.0e-4)
+  let net = InterpolateCurveNetwork::new(
+    [ucurves[0], dup_u, ucurves[1]],
+    vcurves,
+    1.0e-4,
+  )
   assert_eq(net.profiles.length(), 2)
   let dup_v = curve_from_poles([p3(0, 0, 0), p3(0, 1, 0)], degree=1)
-  let net = InterpolateCurveNetwork::new(ucurves, [vcurves[0], dup_v, vcurves[1]], 1.0e-4)
+  let net = InterpolateCurveNetwork::new(
+    ucurves,
+    [vcurves[0], dup_v, vcurves[1]],
+    1.0e-4,
+  )
   assert_eq(net.guides.length(), 2)
-  let e = error_of(fn() raise GordonError { InterpolateCurveNetwork::new([ucurves[0], dup_u], vcurves, 1.0e-4) |> ignore })
+  let e = error_of(fn() raise GordonError {
+    InterpolateCurveNetwork::new([ucurves[0], dup_u], vcurves, 1.0e-4) |> ignore
+  })
   assert_eq(
     e,
     InvalidInput(
       "There must be at least two unique profiles for the curve network interpolation.",
     ),
   )
-  let e = error_of(fn() raise GordonError { InterpolateCurveNetwork::new(ucurves, [vcurves[0], dup_v], 1.0e-4) |> ignore })
+  let e = error_of(fn() raise GordonError {
+    InterpolateCurveNetwork::new(ucurves, [vcurves[0], dup_v], 1.0e-4) |> ignore
+  })
   assert_eq(
     e,
     InvalidInput(

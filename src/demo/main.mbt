@@ -20,7 +20,13 @@ fn report(label : String, ok : Bool) -> Unit {
 }
 
 ///|
-fn centred_cylinder(radius : Double, height : Double, x : Double, y : Double, z : Double) -> @topology.Solid raise {
+fn centred_cylinder(
+  radius : Double,
+  height : Double,
+  x : Double,
+  y : Double,
+  z : Double,
+) -> @topology.Solid raise {
   @topology.Solid::make_cylinder(radius, height).translate(
     @geometry.Vector::new(x, y, z - height / 2.0),
   )
@@ -35,13 +41,19 @@ fn run() -> Unit raise {
     @geometry.Vector::new(-30.0, -20.0, -5.0),
   )
   let plate = block
-    .sub([centred_cylinder(5.0, 20.0, 15.0, 0.0, 0.0), centred_cylinder(5.0, 20.0, -15.0, 0.0, 0.0)])
+    .sub([
+      centred_cylinder(5.0, 20.0, 15.0, 0.0, 0.0),
+      centred_cylinder(5.0, 20.0, -15.0, 0.0, 0.0),
+    ])
     .to_solid()
     .unwrap()
   let expected = 60.0 * 40.0 * 10.0 - 2.0 * pi * 25.0 * 10.0
   println("plate with two holes")
   println("  volume = \{plate.volume()} (expected \{expected})")
-  report("volume matches analytic value", approx(plate.volume(), expected, 1.0e-6))
+  report(
+    "volume matches analytic value",
+    approx(plate.volume(), expected, 1.0e-6),
+  )
   report("faces = 8 (6 box + 2 hole walls)", plate.faces().length() == 8)
   report("valid solid", plate.is_valid())
 
@@ -57,9 +69,14 @@ fn run() -> Unit raise {
   let bb = part.bounding_box()
   println("final part")
   println("  volume = \{part.volume()}")
-  println("  faces = \{part.faces().length()}, edges = \{part.edges().length()}")
+  println(
+    "  faces = \{part.faces().length()}, edges = \{part.edges().length()}",
+  )
   println("  \{bb}")
-  report("bbox height = 20 (plate -5..5 + boss up to 15)", approx(bb.size.z, 20.0, 1.0e-6))
+  report(
+    "bbox height = 20 (plate -5..5 + boss up to 15)",
+    approx(bb.size.z, 20.0, 1.0e-6),
+  )
   report("single solid", part.solids().length() == 1)
   report("final part valid", part.is_valid())
 
@@ -89,12 +106,22 @@ fn run() -> Unit raise {
     v(10, 30, 0),
     v(0, 30, 0),
   ])
-  let bracket = @topology.Solid::extrude(@topology.Face::new(outline), v(0, 0, 5))
+  let bracket = @topology.Solid::extrude(
+    @topology.Face::new(outline),
+    v(0, 0, 5),
+  )
   println("L bracket from a polygon: volume = \{bracket.volume()}")
-  report("extruded volume = 500 mm2 x 5", approx(bracket.volume(), 2500.0, 1.0e-6))
+  report(
+    "extruded volume = 500 mm2 x 5",
+    approx(bracket.volume(), 2500.0, 1.0e-6),
+  )
   let path = @topology.Wire::new([
     @topology.Edge::make_line(v(0, 0, 0), v(0, 0, 20)),
-    @topology.Edge::make_three_point_arc(v(0, 0, 20), v(2.93, 0, 27.07), v(10, 0, 30)),
+    @topology.Edge::make_three_point_arc(
+      v(0, 0, 20),
+      v(2.93, 0, 27.07),
+      v(10, 0, 30),
+    ),
   ])
   let ring = @topology.Face::new(@topology.Wire::make_circle(3.0), inner_wires=[
     @topology.Wire::make_circle(2.0),
@@ -102,7 +129,10 @@ fn run() -> Unit raise {
   let pipe = @topology.Solid::sweep(ring, path)
   let pipe_expected = pi * (9.0 - 4.0) * path.length()
   println("bent pipe: volume = \{pipe.volume()} (expected \{pipe_expected})")
-  report("swept volume = ring area x path length", approx(pipe.volume(), pipe_expected, 1.0e-2))
+  report(
+    "swept volume = ring area x path length",
+    approx(pipe.volume(), pipe_expected, 1.0e-2),
+  )
   report("pipe valid", pipe.is_valid())
   let adapter = @topology.Solid::loft([
     @topology.Wire::make_rect(20.0, 20.0),
@@ -126,16 +156,28 @@ fn text() -> Unit raise {
     font is Some(f) && f.single_stroke && f.name == "Relief SingleLine Clean",
   )
   // each digit's strokes, 1 mm wide, merge into one face per glyph
-  let label = @build123d.Text("123", 10, font="singleline", single_line_width=1.0)
+  let label = @build123d.Text(
+    "123",
+    10,
+    font="singleline",
+    single_line_width=1.0,
+  )
   let raised = label.extrude(amount=2)
   let bb = raised.bounding_box()
-  println("  \"123\" extruded 2: \{raised.solids().length()} solids, \{raised.faces().length()} faces, volume = \{raised.volume()}")
+  println(
+    "  \"123\" extruded 2: \{raised.solids().length()} solids, \{raised.faces().length()} faces, volume = \{raised.volume()}",
+  )
   report("one face per glyph", label.faces().length() == 3)
-  report("three solids, 2 high", raised.solids().length() == 3 && approx(bb.size.z, 2.0, 1.0e-6))
+  report(
+    "three solids, 2 high",
+    raised.solids().length() == 3 && approx(bb.size.z, 2.0, 1.0e-6),
+  )
   report("text solids valid", raised.is_valid())
   // a named system font: OpenCascade's natively; the web build has none,
   // and its error says so
-  let system = try @topology.FontManager::new().find_font("Arial", Regular) catch {
+  let system = try
+    @topology.FontManager::new().find_font("Arial", Regular)
+  catch {
     e => Err("\{e}")
   } noraise {
     f => Ok(f)
@@ -174,8 +216,13 @@ fn algebra_and_builders() -> Unit raise {
     b.sub(@build123d.Cylinder(4, 40))
   })
   let part = built.part()
-  println("bracket: algebra volume = \{algebra.volume()}, builder volume = \{part.volume()}")
-  report("algebra and builder agree", approx(algebra.volume(), part.volume(), 1.0e-6))
+  println(
+    "bracket: algebra volume = \{algebra.volume()}, builder volume = \{part.volume()}",
+  )
+  report(
+    "algebra and builder agree",
+    approx(algebra.volume(), part.volume(), 1.0e-6),
+  )
   report("bracket valid", part.is_valid())
   let plate = @build123d.BuildSketch(s => {
     s.add(@build123d.RectangleRounded(30, 20, 4))
@@ -190,7 +237,7 @@ fn algebra_and_builders() -> Unit raise {
 }
 
 ///|
-fn churn(n : Int) -> Unit raise {
+fn churn(n : Int32) -> Unit raise {
   for i in 0..<n {
     let a = @topology.Solid::make_box(10.0, 10.0, 10.0)
     let b = @topology.Solid::make_sphere(6.0).translate(

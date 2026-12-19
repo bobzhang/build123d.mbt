@@ -8,10 +8,10 @@
 
 ///|
 fn ops_params(
-  thickness? : Double = 1.0,
+  thickness~ : Double = 1.0,
   bend_radius? : Double,
-  k_factor? : Double = 0.5,
-  sheet_surface? : @enums.SheetSurface = Inside,
+  k_factor~ : Double = 0.5,
+  sheet_surface~ : @enums.SheetSurface = Inside,
 ) -> @build123d.SheetMetalParameters raise {
   @build123d.SheetMetalParameters(
     thickness~,
@@ -36,7 +36,7 @@ fn flat_at_zero(sheet : @topology.Shell) -> Array[@topology.Face] raise {
 ///|
 /// A plate split into two faces along x = 0 (build123d's
 /// `split(bs.faces()[0], bisect_by=Plane.YZ, keep=Keep.BOTH)`).
-fn split_halves(b : @build123d.BuildSheet, axis_x? : Bool = true) -> Unit raise {
+fn split_halves(b : @build123d.BuildSheet, axis_x~ : Bool = true) -> Unit raise {
   let plane = if axis_x { @geometry.Plane::yz() } else { @geometry.Plane::xz() }
   let faces = b.sheet_local().faces().to_array()
   let target = faces.filter(f => f.geom_type() == Plane)
@@ -202,7 +202,11 @@ test "flange: errors" {
 ///|
 test "flange: algebra mode" {
   let sheet = @topology.Shell::from_face(@build123d.Rectangle(100, 60).face())
-  let parameters = ops_params(bend_radius=2, k_factor=0.4, sheet_surface=Outside)
+  let parameters = ops_params(
+    bend_radius=2,
+    k_factor=0.4,
+    sheet_surface=Outside,
+  )
   let result = @build123d.flange(
     right_edge(sheet),
     length=10,
@@ -210,10 +214,7 @@ test "flange: algebra mode" {
   )
   assert_eq(result.faces().filter_by_geom_type(Cylinder).length(), 1)
   assert_true(
-    approx(
-      result.faces().filter_by_geom_type(Cylinder)[0].radius().unwrap(),
-      3,
-    ),
+    approx(result.faces().filter_by_geom_type(Cylinder)[0].radius().unwrap(), 3),
   )
   assert_true(result.is_valid())
   assert_true(
@@ -224,7 +225,10 @@ test "flange: algebra mode" {
   )
   // a bare face is a blank of its own
   let face = @topology.Face::make_rect(20, 10)
-  let edge = face.edges().filter_by_axis(@geometry.Axis::y()).sort_by(@geometry.Axis::x())[-1]
+  let edge = face
+    .edges()
+    .filter_by_axis(@geometry.Axis::y())
+    .sort_by(@geometry.Axis::x())[-1]
   let from_face = @build123d.flange(
     [edge],
     length=5,
@@ -306,7 +310,11 @@ test "flange: flanges run past a corner are mitred on the blank" {
     let n = sides.to_double()
     let extended = n * (edge + 2.0 * 1.3) * (allowance + 40.0)
     assert_true(
-      approx(@topology.precise_area(flat), base + extended - n * shared, places=4),
+      approx(
+        @topology.precise_area(flat),
+        base + extended - n * shared,
+        places=4,
+      ),
     )
   }
 }
@@ -337,18 +345,12 @@ test "flange: a set back bend refuses a negative gap" {
 ///|
 fn flanged_at(
   position : @enums.BendPosition,
-  angle? : Double = 90.0,
-  gaps? : (Double, Double) = (0.0, 0.0),
+  angle~ : Double = 90.0,
+  gaps~ : (Double, Double) = (0.0, 0.0),
 ) -> @build123d.BuildSheet raise {
   rectangle_sheet(100, 60, bend_radius=2, body=b => {
     ignore(
-      b.flange(
-        right_edge(b.sheet_local()),
-        length=10,
-        angle~,
-        position~,
-        gaps~,
-      ),
+      b.flange(right_edge(b.sheet_local()), length=10, angle~, position~, gaps~),
     )
   })
 }
@@ -366,7 +368,10 @@ fn position_setback(position : @enums.BendPosition) -> Double {
 
 ///|
 let all_positions : Array[@enums.BendPosition] = [
-  BendOutside, Center, MaterialInside, MaterialOutside,
+  BendOutside,
+  Center,
+  MaterialInside,
+  MaterialOutside,
 ]
 
 ///|
@@ -376,7 +381,11 @@ test "flange position: the bend is set back from the edge" {
       let bs = flanged_at(position, angle~)
       let base = bs.sheet().flats().sort_by(@geometry.Axis::x())[0]
       assert_true(
-        approx(base.bounding_box().max.x, 50.0 - position_setback(position), places=6),
+        approx(
+          base.bounding_box().max.x,
+          50.0 - position_setback(position),
+          places=6,
+        ),
       )
       assert_eq(bs.sheet().faces().length(), 3)
       assert_true(materialize(bs).is_valid())
@@ -399,7 +408,10 @@ test "flange position: the blank round trips" {
   let allowance = 2.5 * @math.PI / 2.0
   for position in all_positions {
     let bs = flanged_at(position)
-    let flat = @build123d.unfold(bs.sheet(), sheet_parameters=bs.sheet_parameters()).flat
+    let flat = @build123d.unfold(
+        bs.sheet(),
+        sheet_parameters=bs.sheet_parameters(),
+      ).flat
     let length = 110.0 + allowance - position_setback(position)
     assert_true(approx(flat.bounding_box().size.x, length, places=6))
     assert_true(approx(@topology.precise_area(flat), 60.0 * length, places=4))
@@ -436,7 +448,10 @@ test "flange position: the outline rolls into the bend" {
     bs.sheet().flats().sort_by(@geometry.Axis::x())[0].inner_wires().length(),
     0,
   )
-  let flat = @build123d.unfold(bs.sheet(), sheet_parameters=bs.sheet_parameters()).flat
+  let flat = @build123d.unfold(
+      bs.sheet(),
+      sheet_parameters=bs.sheet_parameters(),
+    ).flat
   let allowance = 5.5 * @math.PI / 2.0
   assert_true(
     approx(
@@ -464,7 +479,11 @@ test "flange position: flanges on every edge share the face" {
   assert_eq(bs.sheet().flats().length(), 5)
   let base = bs.sheet().flats().sort_by(@geometry.Axis::z())[0]
   assert_true(
-    approx(base.area(), 6000.0 - 2.0 * 2.0 * (100.0 + 60.0 - 4.0 * 3.1), places=6),
+    approx(
+      base.area(),
+      6000.0 - 2.0 * 2.0 * (100.0 + 60.0 - 4.0 * 3.1),
+      places=6,
+    ),
   )
   let material = materialize(bs)
   assert_true(material.is_valid())
@@ -557,8 +576,8 @@ test "flange position: algebra mode and selectors" {
 ///|
 fn flanged_from(
   length_from : @enums.LengthFrom,
-  angle? : Double = 90.0,
-  position? : @enums.BendPosition = BendOutside,
+  angle~ : Double = 90.0,
+  position~ : @enums.BendPosition = BendOutside,
 ) -> @build123d.BuildSheet raise {
   rectangle_sheet(100, 60, bend_radius=2, body=b => {
     ignore(
@@ -602,7 +621,11 @@ test "length_from: an acute fold takes the sharp from its tangent" {
     .flats()
     .sort_by(@geometry.Axis::z())[-1]
   assert_true(
-    approx(inner.area() / 60.0, 10.0 - 2.0 * @math.tan(@math.PI / 6.0), places=6),
+    approx(
+      inner.area() / 60.0,
+      10.0 - 2.0 * @math.tan(@math.PI / 6.0),
+      places=6,
+    ),
   )
   let bbox = materialize(flanged_from(OuterSharp, position=MaterialOutside)).bounding_box()
   assert_true(approx(bbox.max.x, 50, places=6))
@@ -630,9 +653,7 @@ test "length_from and length_mode: validation" {
     )
     assert_true(
       has_message(
-        () => {
-          ignore(b.flange(edge, length=10, angle=180, length_mode=Vertical))
-        },
+        () => ignore(b.flange(edge, length=10, angle=180, length_mode=Vertical)),
         "no height",
       ),
     )
@@ -657,9 +678,7 @@ fn wall_of(
   angle : Double,
 ) -> Double raise {
   let bs = rectangle_sheet(100, 60, bend_radius=2, body=b => {
-    ignore(
-      b.flange(right_edge(b.sheet_local()), length~, angle~, length_mode~),
-    )
+    ignore(b.flange(right_edge(b.sheet_local()), length~, angle~, length_mode~))
   })
   bs.sheet().flats().sort_by_key(f => f.area())[0].area() / 60.0
 }
@@ -668,10 +687,11 @@ fn wall_of(
 test "length_mode: height and run are sides of the wall's triangle" {
   let wall = wall_of(10, Diagonal, 60)
   let rad = @math.PI / 3.0
-  for item in [
-    (@enums.LengthMode::Vertical, 10.0 * @math.sin(rad)),
-    (Horizontal, 10.0 * @math.cos(rad)),
-  ] {
+  for
+    item in [
+      (@enums.LengthMode::Vertical, 10.0 * @math.sin(rad)),
+      (Horizontal, 10.0 * @math.cos(rad)),
+    ] {
     let (mode, side) = item
     for angle in [60.0, -60.0] {
       assert_true(approx(wall_of(side, mode, angle), wall, places=6))
@@ -695,7 +715,7 @@ test "length_mode: height and run are sides of the wall's triangle" {
 fn blank(
   cuts : Array[Double],
   width : Double,
-  depth? : Double = 5.0,
+  depth~ : Double = 5.0,
 ) -> @topology.Shell raise {
   let bounds = [0.0] + cuts + [width]
   let faces = []
@@ -772,12 +792,13 @@ test "bend: the face the edge came from stays" {
 
 ///|
 test "bend: position moves the bend along the line" {
-  for item in [
-    (@enums.BendPosition::BendOutside, 0.0),
-    (MaterialInside, 1.0),
-    (Center, @math.PI / 2.0 * 1.5 / 2.0),
-    (MaterialOutside, 2.0),
-  ] {
+  for
+    item in [
+      (@enums.BendPosition::BendOutside, 0.0),
+      (MaterialInside, 1.0),
+      (Center, @math.PI / 2.0 * 1.5 / 2.0),
+      (MaterialOutside, 2.0),
+    ] {
     let (position, setback) = item
     let (_, line) = leftmost_fold(blank([5.0], 10.0))
     let result = @build123d.bend(
@@ -941,7 +962,10 @@ test "bend: an edge of a bend, or a bend, cannot be folded" {
       "selected through a planar face",
     ),
   )
-  let base = folded.faces().filter_by_geom_type(Plane).sort_by(@geometry.Axis::x())[0]
+  let base = folded
+    .faces()
+    .filter_by_geom_type(Plane)
+    .sort_by(@geometry.Axis::x())[0]
   let shared = base
     .edges()
     .filter_by(e => {
@@ -958,12 +982,7 @@ test "bend: an edge of a bend, or a bend, cannot be folded" {
 ///|
 test "bend allowance: the legs share what the allowance leaves" {
   let allowance = (2.0 + 0.33 * 3.0) * @math.PI / 2.0
-  for surface in [
-    @enums.SheetSurface::Inside,
-    Outside,
-    Mid,
-    Neutral,
-  ] {
+  for surface in [@enums.SheetSurface::Inside, Outside, Mid, Neutral] {
     for angle in [90.0, -90.0] {
       let bs = @build123d.BuildSheet(
         thickness=3,
@@ -973,9 +992,7 @@ test "bend allowance: the legs share what the allowance leaves" {
         b => {
           ignore(b.sketch(s => s.add(@build123d.Rectangle(40, 100))))
           split_halves(b, axis_x=false)
-          let fold_line = b
-            .faces()
-            .sort_by(@geometry.Axis::y())[-1]
+          let fold_line = b.faces().sort_by(@geometry.Axis::y())[-1]
             .edges()
             .filter_by_axis(@geometry.Axis::x())
             .sort_by(@geometry.Axis::y())[0]
@@ -986,7 +1003,9 @@ test "bend allowance: the legs share what the allowance leaves" {
       let legs = sheet.faces().filter_by_geom_type(Plane)
       assert_eq(legs.length(), 2)
       for leg in legs {
-        assert_true(approx(leg.area() / 40.0, (100.0 - allowance) / 2.0, places=6))
+        assert_true(
+          approx(leg.area() / 40.0, (100.0 - allowance) / 2.0, places=6),
+        )
       }
       assert_true(
         approx(
@@ -1051,7 +1070,11 @@ test "selectors: a bend in builder mode through a flat" {
     assert_eq(b.bends().length(), 1)
     assert_eq(b.flats().length(), 2)
     assert_true(
-      approx(b.flats().sort_by(@geometry.Axis::z())[0].normal_at().z, 1, places=6),
+      approx(
+        b.flats().sort_by(@geometry.Axis::z())[0].normal_at().z,
+        1,
+        places=6,
+      ),
     )
     assert_true(
       approx(
@@ -1088,7 +1111,10 @@ test "selectors: LAST is what the operation made or moved" {
       split_halves(b)
       ignore(b.flange([b.rims().sort_by(@geometry.Axis::x())[-1]], length=10))
       ignore(
-        b.bend(b.flats().sort_by(@geometry.Axis::x())[0].fold_lines()[0], angle=30),
+        b.bend(
+          b.flats().sort_by(@geometry.Axis::x())[0].fold_lines()[0],
+          angle=30,
+        ),
       )
       let last = b.faces(select=Last)
       // the bend, the far flat, its bend and wall
@@ -1110,7 +1136,10 @@ test "selectors: a fold line survives a later operation" {
       ignore(b.flange([b.rims().sort_by(@geometry.Axis::y())[-1]], length=10))
       assert_eq(b.fold_lines().length(), 1)
       ignore(
-        b.bend(b.flats().sort_by(@geometry.Axis::x())[0].fold_lines()[0], angle=90),
+        b.bend(
+          b.flats().sort_by(@geometry.Axis::x())[0].fold_lines()[0],
+          angle=90,
+        ),
       )
       assert_eq(b.bends().length(), 2)
     }),
@@ -1141,8 +1170,8 @@ test "selectors: a sheet of one flat has only rims" {
 ///|
 fn jogged(
   offset : Double,
-  angle? : Double = 90.0,
-  position? : @enums.BendPosition = BendOutside,
+  angle~ : Double = 90.0,
+  position~ : @enums.BendPosition = BendOutside,
 ) -> @build123d.BuildSheet raise {
   rectangle_sheet(100, 60, bend_radius=2, body=b => {
     split_halves(b)
@@ -1188,7 +1217,10 @@ test "jog: the blank round trips and the far flat is carried" {
   for item in [(10.0, 90.0), (-10.0, 60.0), (10.0, 120.0)] {
     let (offset, angle) = item
     let bs = jogged(offset, angle~)
-    let flat = @build123d.unfold(bs.sheet(), sheet_parameters=bs.sheet_parameters()).flat
+    let flat = @build123d.unfold(
+        bs.sheet(),
+        sheet_parameters=bs.sheet_parameters(),
+      ).flat
     assert_true(approx(flat.bounding_box().size.x, 100, places=6))
     assert_true(approx(@topology.precise_area(flat), 6000, places=4))
   }
@@ -1370,7 +1402,7 @@ test "jog: validation" {
 
 ///|
 test "hem: the four types" {
-  let cases : Array[(@enums.HemType, Double?, Double?, Double?, Double?, Int)] = [
+  let cases : Array[(@enums.HemType, Double?, Double?, Double?, Double?, Int32)] = [
     (Flat, Some(8), None, None, None, 3),
     (Open, Some(8), Some(2), None, None, 3),
     (Rolled, None, None, Some(3), Some(270), 2),
@@ -1402,7 +1434,9 @@ test "hem: the four types" {
 ///|
 test "hem: open and rolled material volume" {
   let open = rectangle_sheet(100, 60, body=b => {
-    ignore(b.hem(right_edge(b.sheet_local()), hem_type=Open, width=8, opening=2))
+    ignore(
+      b.hem(right_edge(b.sheet_local()), hem_type=Open, width=8, opening=2),
+    )
   })
   let open_sector = @math.PI / 2.0 * (4.0 - 1.0) * 60.0
   assert_true(
@@ -1435,10 +1469,7 @@ test "hem: algebra mode" {
     sheet_parameters=ops_params(bend_radius=3),
   )
   assert_true(
-    approx(
-      rolled.faces().filter_by_geom_type(Cylinder)[0].radius().unwrap(),
-      3,
-    ),
+    approx(rolled.faces().filter_by_geom_type(Cylinder)[0].radius().unwrap(), 3),
   )
   assert_true(
     has_message(
@@ -1477,7 +1508,10 @@ test "hem: profile parameter validation" {
         () => b.hem(edge, hem_type=Teardrop, width=12, radius=3, roll_angle=270),
         "doesn't accept roll_angle",
       )
-      check(() => b.hem(edge, hem_type=Rolled, width=8), "radius and roll_angle")
+      check(
+        () => b.hem(edge, hem_type=Rolled, width=8),
+        "radius and roll_angle",
+      )
       check(() => b.hem(edge, hem_type=Flat), "width is required")
       check(() => b.hem(edge, hem_type=Open, opening=2), "width is required")
       check(() => b.hem(edge, hem_type=Teardrop, radius=3), "width is required")
@@ -1489,11 +1523,7 @@ test "hem: profile parameter validation" {
   )
   assert_true(
     has_message(
-      () => {
-        ignore(
-          @build123d.hem([], width=8, sheet_parameters=ops_params()),
-        )
-      },
+      () => ignore(@build123d.hem([], width=8, sheet_parameters=ops_params())),
       "at least one edge",
     ),
   )
@@ -1589,12 +1619,17 @@ test "hem_parameters: errors and special teardrops" {
 
 ///|
 fn flanged_blank(
-  k_factor? : Double = 0.4,
+  k_factor~ : Double = 0.4,
 ) -> (@topology.Shell, @build123d.SheetMetalParameters) raise {
   let parameters = ops_params(bend_radius=2, k_factor~)
   let base = @topology.Shell::from_face(@build123d.Rectangle(100, 60).face())
   let sheet = @build123d.flange(
-    [base.edges().filter_by_axis(@geometry.Axis::x()).sort_by(@geometry.Axis::y())[-1]],
+    [
+      base
+      .edges()
+      .filter_by_axis(@geometry.Axis::x())
+      .sort_by(@geometry.Axis::y())[-1],
+    ],
     length=20,
     sheet_parameters=parameters,
   )
@@ -1666,27 +1701,22 @@ test "unfold: the flat pattern lands on Plane.XY" {
 test "unfold: align places the pattern within Plane.XY" {
   let (sheet, parameters) = flanged_blank()
   let loose = @build123d.unfold(sheet, sheet_parameters=parameters).flat.bounding_box()
-  let cornered = @build123d.unfold(
-    sheet,
-    sheet_parameters=parameters,
-    align=[Min],
-  ).flat.bounding_box()
+  let cornered = @build123d.unfold(sheet, sheet_parameters=parameters, align=[
+    Min,
+  ]).flat.bounding_box()
   assert_true(approx(cornered.min.x, 0))
   assert_true(approx(cornered.min.y, 0))
   assert_true(approx(cornered.size.x, loose.size.x))
   assert_true(approx(cornered.size.y, loose.size.y))
-  let centred = @build123d.unfold(
-    sheet,
-    sheet_parameters=parameters,
-    align=[Center],
-  ).flat.bounding_box()
+  let centred = @build123d.unfold(sheet, sheet_parameters=parameters, align=[
+    Center,
+  ]).flat.bounding_box()
   assert_true(approx(centred.center().x, 0))
   assert_true(approx(centred.center().y, 0))
-  let mixed = @build123d.unfold(
-    sheet,
-    sheet_parameters=parameters,
-    align=[Min, Center],
-  ).flat.bounding_box()
+  let mixed = @build123d.unfold(sheet, sheet_parameters=parameters, align=[
+    Min,
+    Center,
+  ]).flat.bounding_box()
   assert_true(approx(mixed.min.x, 0))
   assert_true(approx(mixed.center().y, 0))
   // the default leaves the pattern registered with the sheet
@@ -1695,11 +1725,7 @@ test "unfold: align places the pattern within Plane.XY" {
 
 ///|
 test "unfold: a shell of bends alone cannot be unfolded" {
-  let arc = @topology.Edge::make_circle(
-    20,
-    start_angle=0,
-    end_angle=120,
-  )
+  let arc = @topology.Edge::make_circle(20, start_angle=0, end_angle=120)
   let rolled = @topology.Shell::from_face(
     @topology.Face::extrude(arc, v3(0, 0, 40)),
   )
@@ -1823,15 +1849,16 @@ test "unfold face map: a bend carries its angle, radii, line and direction" {
 test "unfold face map: bend lines follow the alignment" {
   let (sheet, parameters) = flanged_blank()
   let loose = @build123d.unfold(sheet, sheet_parameters=parameters)
-  let cornered = @build123d.unfold(
-    sheet,
-    sheet_parameters=parameters,
-    align=[Min],
-  )
+  let cornered = @build123d.unfold(sheet, sheet_parameters=parameters, align=[
+    Min,
+  ])
   let shift = cornered.flat.bounding_box().min - loose.flat.bounding_box().min
   assert_true(shift.length() > 1.0)
   let lines = (output : @build123d.UnfoldOutput) => {
-    output.face_map.values().filter(r => r.is_bend).map(r => r.bend_line.unwrap())
+    output.face_map
+    .values()
+    .filter(r => r.is_bend)
+    .map(r => r.bend_line.unwrap())
   }
   let loose_lines = lines(loose)
   let cornered_lines = lines(cornered)
@@ -1876,15 +1903,12 @@ test "unfold: a sharp fold is refused" {
 test "unfold: neutral axis development" {
   for angle in [90.0, -90.0] {
     let expected_area = 150.0 + 10.0 * 2.25 * @math.PI / 2.0
-    for surface in [
-      @enums.SheetSurface::Inside,
-      Outside,
-      Mid,
-      Neutral,
-    ] {
+    for surface in [@enums.SheetSurface::Inside, Outside, Mid, Neutral] {
       let parameters = ops_params(k_factor=0.25, sheet_surface=surface)
       let sheet = @build123d.flange(
-        right_edge(@topology.Shell::from_face(@build123d.Rectangle(10, 10).face())),
+        right_edge(
+          @topology.Shell::from_face(@build123d.Rectangle(10, 10).face()),
+        ),
         length=5,
         angle~,
         radius=2,
@@ -1900,10 +1924,7 @@ test "unfold: neutral axis development" {
     has_message(
       () => {
         ignore(
-          @build123d.unfold_sheet(
-            @topology.Shell::make_sheet([]),
-            ops_params(),
-          ),
+          @build123d.unfold_sheet(@topology.Shell::make_sheet([]), ops_params()),
         )
       },
       "non-empty Shell",
@@ -1994,9 +2015,9 @@ test "sheet_shells: a formed sheet comes apart and unfolds" {
   assert_true(approx(from_solid.0.area(), larger.area(), places=6))
   // a recovered surface is a usable reference shell
   let flat = @build123d.unfold(
-    smaller,
-    sheet_parameters=ops_params(thickness~, k_factor=0.4),
-  ).flat
+      smaller,
+      sheet_parameters=ops_params(thickness~, k_factor=0.4),
+    ).flat
   assert_true(flat.is_valid())
   for f in flat.faces() {
     assert_true(f.is_planar_face())
@@ -2067,7 +2088,10 @@ test "sheet_shells: refusals" {
 ///|
 /// Split every face of a builder's sheet a tool crosses (build123d's
 /// `split(bisect_by=..., keep=Keep.BOTH)` in a BuildSheet).
-fn split_sheet(b : @build123d.BuildSheet, tool : @topology.SplitTool) -> Unit raise {
+fn split_sheet(
+  b : @build123d.BuildSheet,
+  tool : @topology.SplitTool,
+) -> Unit raise {
   let pieces = []
   for face in b.sheet_local().faces() {
     for piece in face.split(tool, keep=All) {
@@ -2080,9 +2104,7 @@ fn split_sheet(b : @build123d.BuildSheet, tool : @topology.SplitTool) -> Unit ra
 ///|
 fn outline_sketches() -> Array[(String, @build123d.Sketch)] raise {
   let square = @build123d.Rectangle(40, 40)
-  let corner = square
-    .vertices()
-    .sort_by_distance(v3(20, -20, 0))[0]
+  let corner = square.vertices().sort_by_distance(v3(20, -20, 0))[0]
   [
     ("plain", square.sub(@topology.Compound::new([]))),
     (
@@ -2093,10 +2115,7 @@ fn outline_sketches() -> Array[(String, @build123d.Sketch)] raise {
       ).sub(@topology.Compound::new([])),
     ),
     ("rounded", square.fillet(20, [corner])),
-    (
-      "notched",
-      square.sub(@build123d.Circle(3).at(@build123d.Pos(x=20))),
-    ),
+    ("notched", square.sub(@build123d.Circle(3).at(@build123d.Pos(x=20)))),
     ("holed", square.sub(@build123d.Circle(1))),
   ]
 }
@@ -2116,9 +2135,7 @@ fn fold_blank(
     b => {
       b.add(blank, mode=Replace)
       split_sheet(b, ByPlane(@geometry.Plane::xz()))
-      let fold_line = b
-        .faces()
-        .sort_by(@geometry.Axis::y())[-1]
+      let fold_line = b.faces().sort_by(@geometry.Axis::y())[-1]
         .edges()
         .filter_by_axis(@geometry.Axis::x())
         .sort_by(@geometry.Axis::y())[0]
@@ -2148,10 +2165,12 @@ test "bend outline: unfolding returns the blank" {
         let bs = fold_blank(blank, angle, surface)
         assert_true(bs.sheet().is_valid())
         let flat = @build123d.unfold(
-          bs.sheet(),
-          sheet_parameters=bs.sheet_parameters(),
-        ).flat
-        assert_true(approx(@topology.precise_area(flat), blank.area(), places=6))
+            bs.sheet(),
+            sheet_parameters=bs.sheet_parameters(),
+          ).flat
+        assert_true(
+          approx(@topology.precise_area(flat), blank.area(), places=6),
+        )
       }
     }
   }
@@ -2170,7 +2189,9 @@ test "bend outline: the outline lands on the bend" {
   let bends = holed.bends()
   assert_eq(bends.length(), 1)
   assert_eq(bends[0].inner_wires().length(), 1)
-  assert_true(approx(bends[0].inner_wires()[0].length(), 2.0 * @math.PI, places=4))
+  assert_true(
+    approx(bends[0].inner_wires()[0].length(), 2.0 * @math.PI, places=4),
+  )
   let kinds = (sheet : @topology.Shell) => {
     let names = sheet.bends()[0].edges().to_array().map(e => "\{e.geom_type()}")
     names.sort()
@@ -2194,8 +2215,8 @@ test "bend outline: the outline lands on the bend" {
 /// A 60 x 40 body with a tab on its right side from Y=10, and a wider head
 /// past the tab if `head` is given.
 fn body_and_tab(
-  tab_width? : Double = 20.0,
-  head? : Double = 0.0,
+  tab_width~ : Double = 20.0,
+  head~ : Double = 0.0,
 ) -> @build123d.Sketch raise {
   let mut blank = @build123d.Rectangle(60, 40, align=Some((Min, Min))).add(
     @build123d.Rectangle(tab_width, 20, align=Some((Min, Min))).at(
@@ -2218,7 +2239,9 @@ fn body_and_tab(
 fn tabbed_body(joined_from : Double) -> @build123d.Sketch raise {
   @build123d.Rectangle(40, 40, align=Some((Min, Min)))
   .add(
-    @build123d.Rectangle(30, 10, align=Some((Min, Min))).at(@build123d.Pos(y=40)),
+    @build123d.Rectangle(30, 10, align=Some((Min, Min))).at(
+      @build123d.Pos(y=40),
+    ),
   )
   .sub(
     @build123d.Rectangle(joined_from, 1, align=Some((Min, Min))).at(
@@ -2280,7 +2303,10 @@ test "fold extent: a far face widening past the bend swings whole" {
     b.add(body_and_tab(tab_width=10, head=20), mode=Replace)
     split_sheet(b, ByPlane(@geometry.Plane::yz().offset(60)))
     ignore(
-      b.bend(b.flats().sort_by(@geometry.Axis::x())[0].fold_lines()[0], angle=90),
+      b.bend(
+        b.flats().sort_by(@geometry.Axis::x())[0].fold_lines()[0],
+        angle=90,
+      ),
     )
     let wall = b.flats().sort_by(@geometry.Axis::z())[-1]
     assert_true(approx(wall.normal_at().x.abs(), 1, places=6))
@@ -2397,7 +2423,10 @@ test "fold extent: a cut-out on the line folds on both sides of it" {
     blank_area = b.sheet_local().area()
     split_sheet(b, ByPlane(@geometry.Plane::yz()))
     ignore(
-      b.jog([b.flats().sort_by(@geometry.Axis::x())[0].fold_lines()[0]], offset=10),
+      b.jog(
+        [b.flats().sort_by(@geometry.Axis::x())[0].fold_lines()[0]],
+        offset=10,
+      ),
     )
     assert_eq(b.bends().length(), 4)
   })

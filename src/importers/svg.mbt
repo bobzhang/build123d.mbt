@@ -37,7 +37,7 @@ priv struct XmlElem {
 ///|
 priv struct XmlParser {
   src : Array[Char]
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
@@ -46,7 +46,7 @@ fn svg_error(msg : String) -> Error {
 }
 
 ///|
-fn chars_text(src : Array[Char], start : Int, end : Int) -> String {
+fn chars_text(src : Array[Char], start : Int32, end : Int32) -> String {
   let sb = StringBuilder()
   for i in start..<end {
     sb.write_char(src[i])
@@ -55,12 +55,12 @@ fn chars_text(src : Array[Char], start : Int, end : Int) -> String {
 }
 
 ///|
-fn tail(s : String, i : Int) -> String {
+fn tail(s : String, i : Int32) -> String {
   s.clamped_view(start=i, end=s.length()).to_owned()
 }
 
 ///|
-fn head(s : String, i : Int) -> String {
+fn head(s : String, i : Int32) -> String {
   s.clamped_view(start=0, end=i).to_owned()
 }
 
@@ -118,13 +118,18 @@ fn XmlParser::name(self : XmlParser) -> String raise {
 
 ///|
 /// A Unicode scalar value: a code point that is not a surrogate.
-fn is_scalar_value(v : Int) -> Bool {
+fn is_scalar_value(v : Int32) -> Bool {
   v >= 0 && v <= 0x10FFFF && !(v >= 0xD800 && v <= 0xDFFF)
 }
 
 ///|
 /// Character data with its entity references replaced.
-fn xml_unescape(src : Array[Char], start : Int, end : Int, attr : Bool) -> String {
+fn xml_unescape(
+  src : Array[Char],
+  start : Int32,
+  end : Int32,
+  attr : Bool,
+) -> String {
   let sb = StringBuilder()
   let mut i = start
   while i < end {
@@ -157,7 +162,7 @@ fn xml_unescape(src : Array[Char], start : Int, end : Int, attr : Bool) -> Strin
                 }
               }
               if ok && is_scalar_value(v) {
-                Some(Int::unsafe_to_char(v))
+                Some(Int32::unsafe_to_char(v))
               } else {
                 None
               }
@@ -179,7 +184,7 @@ fn xml_unescape(src : Array[Char], start : Int, end : Int, attr : Bool) -> Strin
                 }
               }
               if ok && is_scalar_value(v) {
-                Some(Int::unsafe_to_char(v))
+                Some(Int32::unsafe_to_char(v))
               } else {
                 None
               }
@@ -198,18 +203,24 @@ fn xml_unescape(src : Array[Char], start : Int, end : Int, attr : Bool) -> Strin
       }
     }
     // attribute values have their white space normalised (XML 3.3.3)
-    sb.write_char(if attr && (c == '\t' || c == '\n' || c == '\r') { ' ' } else { c })
+    sb.write_char(
+      if attr && (c == '\t' || c == '\n' || c == '\r') {
+        ' '
+      } else {
+        c
+      },
+    )
     i += 1
   }
   sb.to_string()
 }
 
 ///|
-fn hex_value(c : Char) -> Int? {
+fn hex_value(c : Char) -> Int32? {
   match c {
-    '0'..='9' => Some(c.to_int() - '0'.to_int())
-    'a'..='f' => Some(c.to_int() - 'a'.to_int() + 10)
-    'A'..='F' => Some(c.to_int() - 'A'.to_int() + 10)
+    '0'..<='9' => Some(c.to_int() - '0'.to_int())
+    'a'..<='f' => Some(c.to_int() - 'a'.to_int() + 10)
+    'A'..<='F' => Some(c.to_int() - 'A'.to_int() + 10)
     _ => None
   }
 }
@@ -352,7 +363,7 @@ fn XmlParser::element(
       }
     }
   }
-  { qname, tag, attrs, children, text: text.to_string() }
+  { qname, tag, attrs, children, text: text.to_string(), }
 }
 
 ///|
@@ -362,7 +373,7 @@ fn parse_xml(text : String) -> XmlElem raise {
   for c in text {
     src.push(c)
   }
-  let p : XmlParser = { src, pos: 0 }
+  let p : XmlParser = { src, pos: 0, }
   if src.length() > 0 && src[0] == '\u{feff}' {
     p.pos = 1
   }
@@ -416,22 +427,22 @@ fn same_point(a : Pt, b : Pt) -> Bool {
 
 ///|
 fn pt(x : Double, y : Double) -> Pt {
-  { x, y }
+  { x, y, }
 }
 
 ///|
 fn Pt::add(self : Pt, o : Pt) -> Pt {
-  { x: self.x + o.x, y: self.y + o.y }
+  { x: self.x + o.x, y: self.y + o.y, }
 }
 
 ///|
 fn Pt::sub(self : Pt, o : Pt) -> Pt {
-  { x: self.x - o.x, y: self.y - o.y }
+  { x: self.x - o.x, y: self.y - o.y, }
 }
 
 ///|
 fn Pt::scale(self : Pt, s : Double) -> Pt {
-  { x: self.x * s, y: self.y * s }
+  { x: self.x * s, y: self.y * s, }
 }
 
 ///|
@@ -448,7 +459,7 @@ fn Pt::len(self : Pt) -> Double {
 /// A scanner of the numbers of path data, points, transforms and lengths.
 priv struct NumScan {
   src : Array[Char]
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
@@ -457,7 +468,7 @@ fn NumScan::new(s : String) -> NumScan {
   for c in s {
     src.push(c)
   }
-  { src, pos: 0 }
+  { src, pos: 0, }
 }
 
 ///|
@@ -577,8 +588,8 @@ fn svg_length(s : String, relative : Double) -> Double? {
     None => None
     Some(v) => {
       let unit = chars_text(scan.src, scan.pos, scan.src.length()).trim(
-          chars=" \t\n\r",
-        )
+        chars=" \t\n\r",
+      )
       let ppi = 25.4
       Some(
         match unit.to_owned() {
@@ -608,7 +619,7 @@ priv struct Mat {
 
 ///|
 fn Mat::identity() -> Mat {
-  { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }
+  { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, }
 }
 
 ///|
@@ -626,12 +637,15 @@ fn Mat::mul(self : Mat, n : Mat) -> Mat {
 
 ///|
 fn Mat::apply(self : Mat, p : Pt) -> Pt {
-  { x: self.a * p.x + self.c * p.y + self.e, y: self.b * p.x + self.d * p.y + self.f }
+  {
+    x: self.a * p.x + self.c * p.y + self.e,
+    y: self.b * p.x + self.d * p.y + self.f,
+  }
 }
 
 ///|
 fn Mat::apply_vec(self : Mat, p : Pt) -> Pt {
-  { x: self.a * p.x + self.c * p.y, y: self.b * p.x + self.d * p.y }
+  { x: self.a * p.x + self.c * p.y, y: self.b * p.x + self.d * p.y, }
 }
 
 ///|
@@ -673,7 +687,7 @@ fn parse_transform(s : String) -> Mat {
     }
     let args = numbers_in(chars_text(src, open, i))
     i += 1
-    let arg = fn(k : Int, default : Double) {
+    let arg = fn(k : Int32, default : Double) {
       if k < args.length() {
         args[k]
       } else {
@@ -694,10 +708,10 @@ fn parse_transform(s : String) -> Mat {
         } else {
           None
         }
-      "translate" => Some({ ..Mat::identity(), e: arg(0, 0), f: arg(1, 0) })
+      "translate" => Some({ ..Mat::identity(), e: arg(0, 0), f: arg(1, 0), })
       "scale" => {
         let sx = arg(0, 1)
-        Some({ ..Mat::identity(), a: sx, d: arg(1, sx) })
+        Some({ ..Mat::identity(), a: sx, d: arg(1, sx), })
       }
       "rotate" => {
         let r = deg(arg(0, 0))
@@ -710,12 +724,12 @@ fn parse_transform(s : String) -> Mat {
           e: 0,
           f: 0,
         }
-        let to : Mat = { ..Mat::identity(), e: cx, f: cy }
-        let back : Mat = { ..Mat::identity(), e: -cx, f: -cy }
+        let to : Mat = { ..Mat::identity(), e: cx, f: cy, }
+        let back : Mat = { ..Mat::identity(), e: -cx, f: -cy, }
         Some(to.mul(rot).mul(back))
       }
-      "skewx" => Some({ ..Mat::identity(), c: @math.tan(deg(arg(0, 0))) })
-      "skewy" => Some({ ..Mat::identity(), b: @math.tan(deg(arg(0, 0))) })
+      "skewx" => Some({ ..Mat::identity(), c: @math.tan(deg(arg(0, 0))), })
+      "skewy" => Some({ ..Mat::identity(), b: @math.tan(deg(arg(0, 0))), })
       _ => None
     }
     match t {
@@ -787,7 +801,8 @@ fn parse_path_data(d : String) -> (Array[PSeg], String?) {
     }
     let point = fn() -> Pt? {
       match (num(), num()) {
-        (Some(x), Some(y)) => Some(if rel { pt(cur.x + x, cur.y + y) } else { pt(x, y) })
+        (Some(x), Some(y)) =>
+          Some(if rel { pt(cur.x + x, cur.y + y) } else { pt(x, y) })
         _ => None
       }
     }
@@ -984,11 +999,7 @@ fn subpaths_of(psegs : Array[PSeg], m : Mat) -> Array[Subpath] {
   let mut segs : Array[Seg] = []
   let mut closed = false
   let mut started = false
-  let flush = fn() {
-    if started {
-      out.push({ segs, closed })
-    }
-  }
+  let flush = fn() { if started { out.push({ segs, closed, }) } }
   for p in psegs {
     match p {
       PMove(_) => {
@@ -1023,7 +1034,13 @@ fn subpaths_of(psegs : Array[PSeg], m : Mat) -> Array[Subpath] {
           let u = pt(@math.cos(phi), @math.sin(phi)).scale(rx)
           let v = pt(-@math.sin(phi), @math.cos(phi)).scale(ry)
           segs.push(
-            SArc(m.apply(c), m.apply_vec(u), m.apply_vec(v), theta, theta + delta),
+            SArc(
+              m.apply(c),
+              m.apply_vec(u),
+              m.apply_vec(v),
+              theta,
+              theta + delta,
+            ),
           )
         }
       PMove(_) => ()
@@ -1120,7 +1137,7 @@ priv struct SvgDoc {
   mut height : Double
   mut root : Bool
   mut stop : Bool
-  mut use_depth : Int
+  mut use_depth : Int32
   // ocpsvg ViewBox of the root <svg>: width, height, x, y
   mut viewbox : (Double, Double, Double, Double)
 }
@@ -1258,7 +1275,7 @@ fn viewbox_transform(
   if align.contains("ymax") {
     ty += eh - vb[3] * sy
   }
-  { a: sx, b: 0, c: 0, d: sy, e: tx, f: ty }
+  { a: sx, b: 0, c: 0, d: sy, e: tx, f: ty, }
 }
 
 ///|
@@ -1481,7 +1498,7 @@ fn walk(
     "path" | "circle" | "ellipse" | "line" | "polyline" | "polygon" | "rect" =>
       if render {
         match shape_subpaths(doc, tag, values) {
-          Some(subpaths) => doc.shapes.push({ subpaths, values })
+          Some(subpaths) => doc.shapes.push({ subpaths, values, })
           None => ()
         }
       }
@@ -1531,7 +1548,7 @@ fn shape_subpaths(
       if u.len() == 0.0 || v.len() == 0.0 {
         return None
       }
-      return Some([{ segs: [SFull(m.apply(c), u, v)], closed: false }])
+      return Some([{ segs: [SFull(m.apply(c), u, v)], closed: false, }])
     }
     "line" => {
       let a = pt(len("x1", w, 0), len("y1", h, 0))
@@ -1581,8 +1598,16 @@ fn shape_subpaths(
         (0.0, 0.0)
       } else {
         (
-          if rx0 < width / 2.0 { rx0 } else { width / 2.0 },
-          if ry0 < height / 2.0 { ry0 } else { height / 2.0 },
+          if rx0 < width / 2.0 {
+            rx0
+          } else {
+            width / 2.0
+          },
+          if ry0 < height / 2.0 {
+            ry0
+          } else {
+            height / 2.0
+          },
         )
       }
       if rx == 0.0 {
@@ -1622,7 +1647,7 @@ fn shape_subpaths(
 ///|
 /// svgelements' colour of a fill or stroke value: None for "none",
 /// otherwise RGBA in 0..255.
-fn svg_color(s : String) -> (Int, Int, Int, Int)? {
+fn svg_color(s : String) -> (Int32, Int32, Int32, Int32)? {
   let s = s.trim(chars=" \t\n\r").to_owned()
   if s == "none" {
     return None
@@ -1638,10 +1663,7 @@ fn svg_color(s : String) -> (Int, Int, Int, Int)? {
   }
   if all_hex {
     return match digits.length() {
-      3 =>
-        Some(
-          (digits[0] * 17, digits[1] * 17, digits[2] * 17, 255),
-        )
+      3 => Some((digits[0] * 17, digits[1] * 17, digits[2] * 17, 255))
       4 =>
         Some((digits[0] * 17, digits[1] * 17, digits[2] * 17, digits[3] * 17))
       6 =>
@@ -1665,7 +1687,15 @@ fn svg_color(s : String) -> (Int, Int, Int, Int)? {
       _ => None
     }
   }
-  let crimp = fn(v : Int) { if v < 0 { 0 } else if v > 255 { 255 } else { v } }
+  let crimp = fn(v : Int32) {
+    if v < 0 {
+      0
+    } else if v > 255 {
+      255
+    } else {
+      v
+    }
+  }
   let lower = s.to_lower()
   if lower.has_prefix("rgb") {
     let n = numbers_in(lower)
@@ -1681,7 +1711,13 @@ fn svg_color(s : String) -> (Int, Int, Int, Int)? {
         )
       }
       let alpha = if n.length() >= 4 { n[3] } else { 1.0 }
-      let alpha = if alpha > 1.0 { 1.0 } else if alpha < 0.0 { 0.0 } else { alpha }
+      let alpha = if alpha > 1.0 {
+        1.0
+      } else if alpha < 0.0 {
+        0.0
+      } else {
+        alpha
+      }
       return Some(
         (ch(n[0]), ch(n[1]), ch(n[2]), crimp((alpha * 255.0).round().to_int())),
       )
@@ -1691,7 +1727,9 @@ fn svg_color(s : String) -> (Int, Int, Int, Int)? {
   if name == "transparent" {
     return Some((0, 0, 0, 0))
   }
-  let c = @geometry.Color::from_name(name) catch { _ => return Some((0, 0, 0, 255)) }
+  let c = @geometry.Color::from_name(name) catch {
+    _ => return Some((0, 0, 0, 255))
+  }
   let rgba = c.to_array()
   Some(
     (
@@ -1705,7 +1743,10 @@ fn svg_color(s : String) -> (Int, Int, Int, Int)? {
 
 ///|
 /// The colour of a fill or stroke with its opacity applied.
-fn paint(values : Map[String, String], key : String) -> (Int, Int, Int, Int)? {
+fn paint(
+  values : Map[String, String],
+  key : String,
+) -> (Int32, Int32, Int32, Int32)? {
   let color = match values.get(key) {
     Some(s) => svg_color(s)
     None => None
@@ -1726,7 +1767,7 @@ fn paint(values : Map[String, String], key : String) -> (Int, Int, Int, Int)? {
 }
 
 ///|
-fn to_color(c : (Int, Int, Int, Int)) -> @geometry.Color {
+fn to_color(c : (Int32, Int32, Int32, Int32)) -> @geometry.Color {
   let (r, g, b, a) = c
   @geometry.Color::new(
     r.to_double() / 255.0,
@@ -1778,14 +1819,13 @@ fn read_svg_document(
 /// document's view box (None: its origin at (0, 0)).
 pub fn import_svg_text(
   svg : String,
-  flip_y? : Bool = true,
-  align? : (@enums.Align, @enums.Align)? = Some((Min, Min)),
-  ignore_visibility? : Bool = false,
-  label_by? : String = "id",
+  flip_y~ : Bool = true,
+  align~ : (@enums.Align, @enums.Align)? = Some((Min, Min)),
+  ignore_visibility~ : Bool = false,
+  label_by~ : String = "id",
 ) -> @topology.ShapeList[@topology.Shape] raise {
   let label_by = if label_by.has_prefix("inkscape:") && label_by.length() > 9 {
-    "{http://www.inkscape.org/namespaces/inkscape}" +
-    tail(label_by, 9)
+    "{http://www.inkscape.org/namespaces/inkscape}" + tail(label_by, 9)
   } else {
     label_by
   }
@@ -1796,7 +1836,8 @@ pub fn import_svg_text(
   let doc_xy = @geometry.Vector::new(vx, doc_y, 0)
   let doc_wh = @geometry.Vector::new(vw, vh, 0)
   let offset = match align {
-    Some((ax, ay)) => @geometry.to_align_offset(doc_xy, doc_xy + doc_wh, [ax, ay])
+    Some((ax, ay)) =>
+      @geometry.to_align_offset(doc_xy, doc_xy + doc_wh, [ax, ay])
     None => @geometry.Vector::new(0, 0, 0)
   }
   let out : Array[@topology.Shape] = []
@@ -1863,10 +1904,10 @@ pub fn import_svg_text(
 /// `import_svg_text`.
 pub fn import_svg(
   svg_file : String,
-  flip_y? : Bool = true,
-  align? : (@enums.Align, @enums.Align)? = Some((Min, Min)),
-  ignore_visibility? : Bool = false,
-  label_by? : String = "id",
+  flip_y~ : Bool = true,
+  align~ : (@enums.Align, @enums.Align)? = Some((Min, Min)),
+  ignore_visibility~ : Bool = false,
+  label_by~ : String = "id",
 ) -> @topology.ShapeList[@topology.Shape] raise {
   if !@topology.path_exists(svg_file) {
     raise @topology.FileNotFoundError(svg_file)
@@ -2003,7 +2044,7 @@ fn svgpathtools_paths(root : XmlElem) -> Array[Array[PSeg]] raise {
 
 ///|
 /// A MoonBit Double literal of Python's `format(v, ".{precision}g")`.
-fn code_num(v : Double, precision : Int) -> String {
+fn code_num(v : Double, precision : Int32) -> String {
   let s = @geometry.py_format_g(v, precision)
   match s.find("e") {
     Some(i) => {
@@ -2024,17 +2065,17 @@ fn code_num(v : Double, precision : Int) -> String {
 }
 
 ///|
-fn code_pt(p : Pt, precision : Int) -> String {
+fn code_pt(p : Pt, precision : Int32) -> String {
   "(\{code_num(p.x, precision)}, \{code_num(p.y, precision)})"
 }
 
 ///|
 let moonbit_keywords : Array[String] = [
   "as", "async", "break", "catch", "const", "continue", "derive", "else", "enum",
-  "extern", "false", "fn", "for", "guard", "if", "impl", "import", "in", "is",
-  "let", "loop", "match", "mut", "noraise", "priv", "pub", "raise", "readonly",
-  "return", "struct", "test", "trait", "true", "try", "type", "typealias", "while",
-  "with", "suberror", "letrec", "using", "lexmatch", "defer", "declare", "move", "local",
+  "extern", "false", "fn", "for", "guard", "if", "impl", "import", "in", "is", "let",
+  "loop", "match", "mut", "noraise", "priv", "pub", "raise", "readonly", "return",
+  "struct", "test", "trait", "true", "try", "type", "typealias", "while", "with",
+  "suberror", "letrec", "using", "lexmatch", "defer", "declare", "move", "local",
 ]
 
 ///|
@@ -2055,7 +2096,7 @@ fn is_moonbit_identifier(s : String) -> Bool {
 
 ///|
 /// The code of one segment: a build123d curve object.
-fn segment_code(seg : PSeg, precision : Int) -> String? {
+fn segment_code(seg : PSeg, precision : Int32) -> String? {
   let p = fn(q : Pt) { code_pt(q, precision) }
   let n = fn(v : Double) { code_num(v, precision) }
   match seg {
@@ -2104,7 +2145,7 @@ fn segment_code(seg : PSeg, precision : Int) -> String? {
 /// with Line, Bezier, RadiusArc and EllipticalCenterArc objects.
 pub fn import_svg_as_buildline_code(
   file_name : String,
-  precision? : Int = 6,
+  precision~ : Int32 = 6,
 ) -> (String, String) raise {
   if !@topology.path_exists(file_name) {
     raise @topology.FileNotFoundError(file_name)

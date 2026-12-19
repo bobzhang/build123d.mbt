@@ -31,7 +31,7 @@ let bfs_inf : Double = 1.0 / 0.0
 
 ///|
 /// A stable merge sort (Python's sorted) by a three-way comparison.
-fn[T] stable_sort(items : Array[T], cmp : (T, T) -> Int) -> Unit {
+fn[T] stable_sort(items : Array[T], cmp : (T, T) -> Int32) -> Unit {
   let n = items.length()
   if n < 2 {
     return
@@ -56,7 +56,7 @@ fn[T] stable_sort(items : Array[T], cmp : (T, T) -> Int) -> Unit {
 
 ///|
 priv struct FaceSample {
-  index : Int
+  index : Int32
   face : @topology.Face
   center : @geometry.Vector
   normal : @geometry.Vector
@@ -64,7 +64,7 @@ priv struct FaceSample {
 
 ///|
 priv struct PlanePatch {
-  face_indices : Array[Int] // sorted
+  face_indices : Array[Int32] // sorted
   origin : @geometry.Vector
   normal : @geometry.Vector
   u_min : Double
@@ -75,17 +75,17 @@ priv struct PlanePatch {
 
 ///|
 priv struct CylinderPatch {
-  face_indices : Array[Int]
+  face_indices : Array[Int32]
   axis_point : @geometry.Vector
   axis_direction : @geometry.Vector
   radius : Double
-  normal_sign : Int
+  normal_sign : Int32
   residual : Double
 }
 
 ///|
 priv struct SpherePatch {
-  face_indices : Array[Int]
+  face_indices : Array[Int32]
   center : @geometry.Vector
   radius : Double
   residual : Double
@@ -102,15 +102,15 @@ priv enum Patch {
 priv struct MeshIndex {
   faces : Array[@topology.Face]
   samples : Array[FaceSample]
-  face_key_lookup : Map[String, Int]
-  mut adjacency : Array[Array[Int]]? // sorted neighbours of each face
+  face_key_lookup : Map[String, Int32]
+  mut adjacency : Array[Array[Int32]]? // sorted neighbours of each face
 }
 
 // ---------------------------------------------------------------------------
 // Index sets (Python sets of face indices, iterated in increasing order)
 
 ///|
-fn set_of(items : Array[Int]) -> Array[Int] {
+fn set_of(items : Array[Int32]) -> Array[Int32] {
   let out = items.copy()
   out.sort()
   let dedup = []
@@ -123,22 +123,22 @@ fn set_of(items : Array[Int]) -> Array[Int] {
 }
 
 ///|
-fn set_union(a : Array[Int], b : Array[Int]) -> Array[Int] {
+fn set_union(a : Array[Int32], b : Array[Int32]) -> Array[Int32] {
   set_of(a + b)
 }
 
 ///|
-fn set_contains(s : Array[Int], v : Int) -> Bool {
+fn set_contains(s : Array[Int32], v : Int32) -> Bool {
   s.binary_search(v) is Ok(_)
 }
 
 ///|
-fn set_minus(a : Array[Int], b : Array[Int]) -> Array[Int] {
+fn set_minus(a : Array[Int32], b : Array[Int32]) -> Array[Int32] {
   a.filter(v => !set_contains(b, v))
 }
 
 ///|
-fn set_intersect(a : Array[Int], b : Array[Int]) -> Array[Int] {
+fn set_intersect(a : Array[Int32], b : Array[Int32]) -> Array[Int32] {
   a.filter(v => set_contains(b, v))
 }
 
@@ -146,7 +146,7 @@ fn set_intersect(a : Array[Int], b : Array[Int]) -> Array[Int] {
 // Numeric helpers
 
 ///|
-fn vround(v : Double, digits : Int) -> Int64 {
+fn vround(v : Double, digits : Int32) -> Int64 {
   // Python's round(v, digits) as an exact key
   (v * @math.pow(10.0, digits.to_double())).round().to_int64()
 }
@@ -198,7 +198,7 @@ fn mean_vector(vectors : Array[@geometry.Vector]) -> @geometry.Vector {
 
 ///|
 /// Python's round(x) of a non-negative rational num / den (half to even).
-fn round_ratio(num : Int, den : Int) -> Int {
+fn round_ratio(num : Int32, den : Int32) -> Int32 {
   let q = num / den
   let r = num % den
   if 2 * r > den || (2 * r == den && q % 2 == 1) {
@@ -209,7 +209,7 @@ fn round_ratio(num : Int, den : Int) -> Int {
 }
 
 ///|
-fn[T] evenly_spaced_subset(values : Array[T], max_count : Int) -> Array[T] {
+fn[T] evenly_spaced_subset(values : Array[T], max_count : Int32) -> Array[T] {
   if max_count <= 0 {
     return []
   }
@@ -233,7 +233,9 @@ fn unit(v : @geometry.Vector) -> @geometry.Vector raise {
 
 ///|
 /// Flip a direction so that its largest component is positive.
-fn canonicalize_direction(direction : @geometry.Vector) -> @geometry.Vector raise {
+fn canonicalize_direction(
+  direction : @geometry.Vector,
+) -> @geometry.Vector raise {
   let u = unit(direction)
   let values = [u.x, u.y, u.z]
   let mut max_index = 0
@@ -250,7 +252,9 @@ fn canonicalize_direction(direction : @geometry.Vector) -> @geometry.Vector rais
 }
 
 ///|
-fn plane_basis(normal : @geometry.Vector) -> (@geometry.Vector, @geometry.Vector) raise {
+fn plane_basis(
+  normal : @geometry.Vector,
+) -> (@geometry.Vector, @geometry.Vector) raise {
   let helper = if @geometry.Vector::new(1, 0, 0).dot(normal).abs() > 0.9 {
     @geometry.Vector::new(0, 1, 0)
   } else {
@@ -310,12 +314,14 @@ fn circumradius_from_points(
 /// singular vectors (columns of V, as arrays) and the columns of A V.
 fn jacobi_svd(
   rows : Array[Array[Double]],
-  n : Int,
+  n : Int32,
 ) -> (Array[Double], Array[Array[Double]], Array[Array[Double]]) {
   let m = rows.length()
   // columns of A and of V
   let a = Array::makei(n, j => Array::makei(m, i => rows[i][j]))
-  let v = Array::makei(n, j => Array::makei(n, i => if i == j { 1.0 } else { 0.0 }))
+  let v = Array::makei(n, j => {
+    Array::makei(n, i => if i == j { 1.0 } else { 0.0 })
+  })
   for _sweep in 0..<60 {
     let mut rotated = false
     for p in 0..<n {
@@ -392,7 +398,11 @@ fn fit_plane_to_points(
 
 ///|
 /// numpy.linalg.lstsq: the minimum-norm solution and the rank.
-fn lstsq(rows : Array[Array[Double]], rhs : Array[Double], n : Int) -> (Array[Double], Int) {
+fn lstsq(
+  rows : Array[Array[Double]],
+  rhs : Array[Double],
+  n : Int32,
+) -> (Array[Double], Int32) {
   let m = rows.length()
   let (sigma, v, av) = jacobi_svd(rows, n)
   let mut smax = 0.0
@@ -401,7 +411,8 @@ fn lstsq(rows : Array[Array[Double]], rhs : Array[Double], n : Int) -> (Array[Do
       smax = s
     }
   }
-  let cutoff = 2.220446049250313e-16 * (if m > n { m } else { n }).to_double() *
+  let cutoff = 2.220446049250313e-16 *
+    (if m > n { m } else { n }).to_double() *
     smax
   let x = Array::make(n, 0.0)
   let mut rank = 0
@@ -426,7 +437,7 @@ fn lstsq(rows : Array[Array[Double]], rhs : Array[Double], n : Int) -> (Array[Do
 // Clustering
 
 ///|
-fn uf_find(parent : Array[Int], i : Int) -> Int {
+fn uf_find(parent : Array[Int32], i : Int32) -> Int32 {
   let mut r = i
   while parent[r] != r {
     r = parent[r]
@@ -444,9 +455,13 @@ fn uf_find(parent : Array[Int], i : Int) -> Int {
 /// DBSCAN by Euclidean distance: one mask per cluster, clusters numbered by
 /// their first core row; a border row joins the first-numbered cluster that
 /// reaches it.
-fn dbscan(rows : Array[Array[Double]], eps : Double, min_samples : Int) -> Array[Array[Bool]] {
+fn dbscan(
+  rows : Array[Array[Double]],
+  eps : Double,
+  min_samples : Int32,
+) -> Array[Array[Bool]] {
   let size = rows.length()
-  let pairs : Array[(Int, Int)] = []
+  let pairs : Array[(Int32, Int32)] = []
   let degree = Array::make(size, 0)
   for i in 0..<size {
     for j in (i + 1)..<size {
@@ -482,7 +497,7 @@ fn dbscan(rows : Array[Array[Double]], eps : Double, min_samples : Int) -> Array
     }
   }
   let labels = Array::make(size, -1)
-  let root_label : Map[Int, Int] = Map([])
+  let root_label : Map[Int32, Int32] = Map([])
   for i in 0..<size {
     if is_core[i] {
       let r = uf_find(parent, i)
@@ -516,7 +531,11 @@ fn dbscan(rows : Array[Array[Double]], eps : Double, min_samples : Int) -> Array
 }
 
 ///|
-fn cluster_points(points : Array[(Double, Double)], eps : Double, min_samples : Int) -> Array[Array[Bool]] {
+fn cluster_points(
+  points : Array[(Double, Double)],
+  eps : Double,
+  min_samples : Int32,
+) -> Array[Array[Bool]] {
   if points.length() < min_samples {
     return []
   }
@@ -528,7 +547,7 @@ fn cluster_points(points : Array[(Double, Double)], eps : Double, min_samples : 
 fn cluster_unit_vectors(
   vectors : Array[@geometry.Vector],
   eps : Double,
-  min_samples : Int,
+  min_samples : Int32,
 ) -> Array[Array[Bool]] {
   if vectors.length() < min_samples {
     return []
@@ -541,7 +560,7 @@ fn cluster_unit_vectors(
 }
 
 ///|
-fn mask_count(mask : Array[Bool]) -> Int {
+fn mask_count(mask : Array[Bool]) -> Int32 {
   mask.filter(b => b).length()
 }
 
@@ -578,7 +597,7 @@ fn face_key(face : @topology.Face) -> String raise {
 fn MeshIndex::from_shape(shape : @topology.Shape) -> MeshIndex raise {
   let faces = shape.faces().to_array()
   let samples = []
-  let lookup : Map[String, Int] = Map([])
+  let lookup : Map[String, Int32] = Map([])
   for index, face in faces {
     samples.push({
       index,
@@ -588,15 +607,15 @@ fn MeshIndex::from_shape(shape : @topology.Shape) -> MeshIndex raise {
     })
     lookup[face_key(face)] = index
   }
-  { faces, samples, face_key_lookup: lookup, adjacency: None }
+  { faces, samples, face_key_lookup: lookup, adjacency: None, }
 }
 
 ///|
-fn MeshIndex::neighbours(self : MeshIndex, index : Int) -> Array[Int] raise {
+fn MeshIndex::neighbours(self : MeshIndex, index : Int32) -> Array[Int32] raise {
   match self.adjacency {
     Some(a) => a[index]
     None => {
-      let edge_faces : Map[String, Array[Int]] = Map([])
+      let edge_faces : Map[String, Array[Int32]] = Map([])
       for i, face in self.faces {
         for edge in face.edges() {
           let k = edge_key(edge)
@@ -606,7 +625,9 @@ fn MeshIndex::neighbours(self : MeshIndex, index : Int) -> Array[Int] raise {
           }
         }
       }
-      let adjacency : Array[Array[Int]] = Array::makei(self.faces.length(), _ => [])
+      let adjacency : Array[Array[Int32]] = Array::makei(self.faces.length(), _ => {
+        []
+      })
       for _, indices in edge_faces {
         for i in indices {
           for j in indices {
@@ -624,17 +645,22 @@ fn MeshIndex::neighbours(self : MeshIndex, index : Int) -> Array[Int] raise {
 }
 
 ///|
-fn MeshIndex::face_set(self : MeshIndex, indices : Array[Int]) -> Array[@topology.Face] {
+fn MeshIndex::face_set(
+  self : MeshIndex,
+  indices : Array[Int32],
+) -> Array[@topology.Face] {
   indices.map(i => self.faces[i])
 }
 
 ///|
-fn MeshIndex::all_indices(self : MeshIndex) -> Array[Int] {
+fn MeshIndex::all_indices(self : MeshIndex) -> Array[Int32] {
   Array::makei(self.faces.length(), i => i)
 }
 
 ///|
-fn unique_face_vertices(faces : Array[@topology.Face]) -> Array[@geometry.Vector] raise {
+fn unique_face_vertices(
+  faces : Array[@topology.Face],
+) -> Array[@geometry.Vector] raise {
   let seen : Map[String, @geometry.Vector] = Map([])
   for face in faces {
     for vertex in face.vertices() {
@@ -651,10 +677,10 @@ fn unique_face_vertices(faces : Array[@topology.Face]) -> Array[@geometry.Vector
 ///|
 fn bfs_patch(
   mesh_index : MeshIndex,
-  seed : Int,
-  allowed : Array[Int],
-  max_depth : Int,
-) -> Array[Int] raise {
+  seed : Int32,
+  allowed : Array[Int32],
+  max_depth : Int32,
+) -> Array[Int32] raise {
   let visited = [seed]
   let frontier = [(seed, 0)]
   let patch = []
@@ -680,11 +706,11 @@ fn bfs_patch(
 ///|
 fn group_indices_by_area(
   mesh_index : MeshIndex,
-  allowed : Array[Int],
-  tol_digits : Int,
-) -> Array[Array[Int]] {
+  allowed : Array[Int32],
+  tol_digits : Int32,
+) -> Array[Array[Int32]] {
   let keys : Array[Int64] = []
-  let groups : Map[Int64, Array[Int]] = Map([])
+  let groups : Map[Int64, Array[Int32]] = Map([])
   for i in allowed {
     let k = vround(mesh_index.faces[i].area(), tol_digits)
     match groups.get(k) {
@@ -705,7 +731,7 @@ fn group_indices_by_area(
 fn indices_from_sewn_component(
   mesh_index : MeshIndex,
   component : @topology.ShapeList[@topology.Face],
-) -> Array[Int] raise {
+) -> Array[Int32] raise {
   let out = []
   for face in component {
     match mesh_index.face_key_lookup.get(face_key(face)) {
@@ -721,9 +747,9 @@ fn indices_from_sewn_component(
 /// two faces) and the midpoints of those edges.
 fn face_edge_midpoint_adjacency(
   mesh_index : MeshIndex,
-) -> Array[Array[(Int, @geometry.Vector)]] raise {
+) -> Array[Array[(Int32, @geometry.Vector)]] raise {
   let keys : Array[String] = []
-  let edge_faces : Map[String, Array[Int]] = Map([])
+  let edge_faces : Map[String, Array[Int32]] = Map([])
   let midpoints : Map[String, @geometry.Vector] = Map([])
   for i, face in mesh_index.faces {
     for edge in face.edges() {
@@ -739,7 +765,7 @@ fn face_edge_midpoint_adjacency(
       midpoints[k] = (vs[0] + vs[vs.length() - 1]).divide(2.0)
     }
   }
-  let adjacency : Array[Array[(Int, @geometry.Vector)]] = Array::makei(
+  let adjacency : Array[Array[(Int32, @geometry.Vector)]] = Array::makei(
     mesh_index.faces.length(),
     _ => [],
   )
@@ -787,7 +813,9 @@ fn build_cylinder_face(
   support_faces : Array[@topology.Face],
 ) -> @topology.Face raise {
   let vertices = unique_face_vertices(support_faces)
-  let axis_values = vertices.map(v => (v - patch.axis_point).dot(patch.axis_direction))
+  let axis_values = vertices.map(v => {
+    (v - patch.axis_point).dot(patch.axis_direction)
+  })
   let radial_distances = []
   for vertex in vertices {
     let offset = vertex - patch.axis_point
@@ -862,10 +890,10 @@ fn relative_radius_spread(signature : Array[Double]) -> Double {
 ///|
 /// The radii implied by the face's neighbours, sorted.
 fn face_radius_signature(
-  edge_adjacency : Array[Array[(Int, @geometry.Vector)]],
+  edge_adjacency : Array[Array[(Int32, @geometry.Vector)]],
   mesh_index : MeshIndex,
-  face_index : Int,
-  allowed : Array[Int],
+  face_index : Int32,
+  allowed : Array[Int32],
 ) -> Array[Double] {
   let sample = mesh_index.samples[face_index]
   let estimates = []
@@ -888,10 +916,10 @@ fn face_radius_signature(
 ///|
 fn connected_face_components(
   mesh_index : MeshIndex,
-  face_indices : Array[Int],
-) -> Array[Array[Int]] raise {
+  face_indices : Array[Int32],
+) -> Array[Array[Int32]] raise {
   let remaining = set_of(face_indices)
-  let in_remaining : Map[Int, Bool] = Map([])
+  let in_remaining : Map[Int32, Bool] = Map([])
   for i in remaining {
     in_remaining[i] = true
   }
@@ -922,13 +950,15 @@ fn connected_face_components(
 ///|
 fn sphere_like_face_components(
   mesh_index : MeshIndex,
-  allowed : Array[Int],
+  allowed : Array[Int32],
   similarity_tolerance : Double,
-) -> Array[Array[Int]] raise {
+) -> Array[Array[Int32]] raise {
   let edge_adjacency = face_edge_midpoint_adjacency(mesh_index)
   let sphere_like = []
   for i in allowed {
-    let signature = face_radius_signature(edge_adjacency, mesh_index, i, allowed)
+    let signature = face_radius_signature(
+      edge_adjacency, mesh_index, i, allowed,
+    )
     if signature.is_empty() {
       continue
     }
@@ -987,26 +1017,24 @@ fn bounding_boxes_overlap(
   b : @geometry.BoundBox,
   tolerance : Double,
 ) -> Bool {
-  !(
-    a.max.x < b.min.x - tolerance ||
-    b.max.x < a.min.x - tolerance ||
-    a.max.y < b.min.y - tolerance ||
-    b.max.y < a.min.y - tolerance ||
-    a.max.z < b.min.z - tolerance ||
-    b.max.z < a.min.z - tolerance
-  )
+  !(a.max.x < b.min.x - tolerance ||
+  b.max.x < a.min.x - tolerance ||
+  a.max.y < b.min.y - tolerance ||
+  b.max.y < a.min.y - tolerance ||
+  a.max.z < b.min.z - tolerance ||
+  b.max.z < a.min.z - tolerance)
 }
 
 ///|
 /// The faces reachable from the patch through compatible neighbours.
 fn grow_indices(
   mesh_index : MeshIndex,
-  start : Array[Int],
-  allowed : Array[Int],
+  start : Array[Int32],
+  allowed : Array[Int32],
   compatible : (FaceSample) -> Bool,
-) -> Array[Int] raise {
+) -> Array[Int32] raise {
   let claimed = set_intersect(set_of(start), allowed)
-  let in_claimed : Map[Int, Bool] = Map([])
+  let in_claimed : Map[Int32, Bool] = Map([])
   for i in claimed {
     in_claimed[i] = true
   }
@@ -1031,13 +1059,12 @@ fn grow_indices(
 fn grow_cylinder_patch(
   mesh_index : MeshIndex,
   patch : CylinderPatch,
-  allowed : Array[Int],
+  allowed : Array[Int32],
   shape_scale : Double,
 ) -> CylinderPatch raise {
-  let claimed = grow_indices(mesh_index, patch.face_indices, allowed, s => cylinder_face_error(
-      s, patch, shape_scale,
-    )
-    is Some(_))
+  let claimed = grow_indices(mesh_index, patch.face_indices, allowed, s => {
+    cylinder_face_error(s, patch, shape_scale) is Some(_)
+  })
   let radii = []
   let residuals = []
   for i in claimed {
@@ -1049,12 +1076,18 @@ fn grow_cylinder_patch(
       continue
     }
     radii.push(radial.length())
-    residuals.push(1.0 - radial.divide(radial.length()).dot(sample.normal).abs())
+    residuals.push(
+      1.0 - radial.divide(radial.length()).dot(sample.normal).abs(),
+    )
   }
   {
     ..patch,
     face_indices: claimed,
-    radius: if radii.is_empty() { patch.radius } else { mean_scalar(radii) },
+    radius: if radii.is_empty() {
+      patch.radius
+    } else {
+      mean_scalar(radii)
+    },
     residual: if residuals.is_empty() {
       patch.residual
     } else {
@@ -1067,13 +1100,12 @@ fn grow_cylinder_patch(
 fn grow_sphere_patch(
   mesh_index : MeshIndex,
   patch : SpherePatch,
-  allowed : Array[Int],
+  allowed : Array[Int32],
   shape_scale : Double,
 ) -> SpherePatch raise {
-  let claimed = grow_indices(mesh_index, patch.face_indices, allowed, s => sphere_face_error(
-      s, patch, shape_scale,
-    )
-    is Some(_))
+  let claimed = grow_indices(mesh_index, patch.face_indices, allowed, s => {
+    sphere_face_error(s, patch, shape_scale) is Some(_)
+  })
   let radii = []
   let residuals = []
   for i in claimed {
@@ -1083,12 +1115,18 @@ fn grow_sphere_patch(
       continue
     }
     radii.push(radial.length())
-    residuals.push(1.0 - radial.divide(radial.length()).dot(sample.normal).abs())
+    residuals.push(
+      1.0 - radial.divide(radial.length()).dot(sample.normal).abs(),
+    )
   }
   {
     ..patch,
     face_indices: claimed,
-    radius: if radii.is_empty() { patch.radius } else { mean_scalar(radii) },
+    radius: if radii.is_empty() {
+      patch.radius
+    } else {
+      mean_scalar(radii)
+    },
     residual: if residuals.is_empty() {
       patch.residual
     } else {
@@ -1103,11 +1141,11 @@ fn grow_sphere_patch(
 ///|
 fn plane_like_face_components(
   mesh_index : MeshIndex,
-  allowed : Array[Int],
-  normal_digits : Int,
-) -> Array[Array[Int]] raise {
+  allowed : Array[Int32],
+  normal_digits : Int32,
+) -> Array[Array[Int32]] raise {
   let keys : Array[String] = []
-  let groups : Map[String, Array[Int]] = Map([])
+  let groups : Map[String, Array[Int32]] = Map([])
   for i in allowed {
     let n = canonicalize_direction(mesh_index.samples[i].normal)
     let k = "\{vround(n.x, normal_digits)},\{vround(n.y, normal_digits)},\{vround(n.z, normal_digits)}"
@@ -1121,7 +1159,9 @@ fn plane_like_face_components(
   }
   let components = []
   for k in keys {
-    components.append(connected_face_components(mesh_index, groups.get(k).unwrap()))
+    components.append(
+      connected_face_components(mesh_index, groups.get(k).unwrap()),
+    )
   }
   stable_sort(components, fn(a, b) { b.length().compare(a.length()) })
   components
@@ -1131,12 +1171,12 @@ fn plane_like_face_components(
 fn detect_planes_from_clean_proxy(
   shape : @topology.Shape,
   mesh_index : MeshIndex,
-  normal_tolerance? : Double = 1.0e-3,
-  plane_tolerance_factor? : Double = 0.002,
-  bbox_tolerance_factor? : Double = 0.002,
-  inside_tolerance_factor? : Double = 0.002,
-  min_proxy_edges? : Int = 4,
-  min_proxy_area_ratio? : Double = 0.5,
+  normal_tolerance~ : Double = 1.0e-3,
+  plane_tolerance_factor~ : Double = 0.002,
+  bbox_tolerance_factor~ : Double = 0.002,
+  inside_tolerance_factor~ : Double = 0.002,
+  min_proxy_edges~ : Int32 = 4,
+  min_proxy_area_ratio~ : Double = 0.5,
 ) -> Array[PlanePatch] raise {
   let shape_scale = shape.bounding_box().diagonal()
   let plane_tolerance = shape_scale * plane_tolerance_factor
@@ -1156,7 +1196,9 @@ fn detect_planes_from_clean_proxy(
   for f in proxy_faces {
     max_area = max2(max_area, f.area())
   }
-  let proxy_faces = proxy_faces.filter(f => f.area() >= max_area * min_proxy_area_ratio)
+  let proxy_faces = proxy_faces.filter(f => {
+    f.area() >= max_area * min_proxy_area_ratio
+  })
   let patches = []
   for proxy in proxy_faces {
     let proxy_normal = canonicalize_direction(proxy.normal_at())
@@ -1228,10 +1270,10 @@ fn max_of(values : Array[Double]) -> Double {
 ///|
 fn build_plane_patch(
   mesh_index : MeshIndex,
-  face_indices : Array[Int],
+  face_indices : Array[Int32],
   shape_scale : Double,
-  plane_tolerance_factor? : Double = 0.003,
-  normal_tolerance? : Double = 0.01,
+  plane_tolerance_factor~ : Double = 0.003,
+  normal_tolerance~ : Double = 0.01,
 ) -> PlanePatch? raise {
   if face_indices.length() < 2 {
     return None
@@ -1269,15 +1311,18 @@ fn build_plane_patch(
 fn detect_planes_from_normals(
   shape : @topology.Shape,
   mesh_index : MeshIndex,
-  blocked : Array[Int],
-  normal_digits? : Int = 3,
-  min_component_size? : Int = 2,
-  min_two_face_area_factor? : Double = 0.05,
+  blocked : Array[Int32],
+  normal_digits~ : Int32 = 3,
+  min_component_size~ : Int32 = 2,
+  min_two_face_area_factor~ : Double = 0.05,
 ) -> Array[PlanePatch] raise {
   let shape_scale = shape.bounding_box().diagonal()
   let patches = []
   let mut remaining = set_minus(mesh_index.all_indices(), blocked)
-  for component in plane_like_face_components(mesh_index, remaining, normal_digits) {
+  for
+    component in plane_like_face_components(
+      mesh_index, remaining, normal_digits,
+    ) {
     let component = component.filter(i => set_contains(remaining, i))
     if component.length() < min_component_size {
       continue
@@ -1304,7 +1349,10 @@ fn detect_planes_from_normals(
 // Cylinders
 
 ///|
-fn direction_angle_delta(a : @geometry.Vector, b : @geometry.Vector) -> Double raise {
+fn direction_angle_delta(
+  a : @geometry.Vector,
+  b : @geometry.Vector,
+) -> Double raise {
   let dot = canonicalize_direction(a).dot(canonicalize_direction(b)).abs()
   @math.acos(min2(1.0, max2(-1.0, dot)))
 }
@@ -1331,9 +1379,9 @@ fn merge_equivalent_cylinders(
   mesh_index : MeshIndex,
   patches : Array[CylinderPatch],
   shape_scale : Double,
-  axis_angle_tolerance? : Double = 0.04,
-  axis_shift_factor? : Double = 0.015,
-  radius_ratio_tolerance? : Double = 0.12,
+  axis_angle_tolerance~ : Double = 0.04,
+  axis_shift_factor~ : Double = 0.015,
+  radius_ratio_tolerance~ : Double = 0.12,
 ) -> Array[CylinderPatch] raise {
   let groups : Array[Array[CylinderPatch]] = []
   for patch in patches {
@@ -1385,7 +1433,9 @@ fn merge_equivalent_cylinders(
         continue
       }
       radii.push(radial.length())
-      residuals.push(1.0 - radial.divide(radial.length()).dot(sample.normal).abs())
+      residuals.push(
+        1.0 - radial.divide(radial.length()).dot(sample.normal).abs(),
+      )
     }
     if radii.is_empty() {
       continue
@@ -1399,7 +1449,11 @@ fn merge_equivalent_cylinders(
       axis_point,
       axis_direction,
       radius: mean_scalar(radii),
-      normal_sign: if sign >= 0 { 1 } else { -1 },
+      normal_sign: if sign >= 0 {
+        1
+      } else {
+        -1
+      },
       residual: mean_scalar(residuals),
     })
   }
@@ -1411,12 +1465,12 @@ fn validate_bounded_cylinder(
   patch : CylinderPatch,
   support_faces : Array[@topology.Face],
   shape_scale : Double,
-  plane_tolerance_factor? : Double = 0.004,
-  radius_tolerance_factor? : Double = 0.01,
-  min_bin_fraction? : Double = 0.35,
-  max_radius_std_ratio? : Double = 0.08,
-  plane_parallel_tolerance? : Double = 0.02,
-  end_radius_ratio_tolerance? : Double = 0.12,
+  plane_tolerance_factor~ : Double = 0.004,
+  radius_tolerance_factor~ : Double = 0.01,
+  min_bin_fraction~ : Double = 0.35,
+  max_radius_std_ratio~ : Double = 0.08,
+  plane_parallel_tolerance~ : Double = 0.02,
+  end_radius_ratio_tolerance~ : Double = 0.12,
 ) -> Bool raise {
   let vertices = unique_face_vertices(support_faces)
   if vertices.length() < 6 {
@@ -1512,25 +1566,28 @@ fn intersect_2d_lines(
   point_b : (Double, Double),
   direction_b : (Double, Double),
 ) -> (Double, Double)? {
-  let determinant = direction_b.0 * direction_a.1 - direction_a.0 * direction_b.1
+  let determinant = direction_b.0 * direction_a.1 -
+    direction_a.0 * direction_b.1
   if determinant.abs() <= bfs_eps {
     return None
   }
   let dx = point_b.0 - point_a.0
   let dy = point_b.1 - point_a.1
   let scale_a = (direction_b.0 * dy - direction_b.1 * dx) / determinant
-  Some((point_a.0 + scale_a * direction_a.0, point_a.1 + scale_a * direction_a.1))
+  Some(
+    (point_a.0 + scale_a * direction_a.0, point_a.1 + scale_a * direction_a.1),
+  )
 }
 
 ///|
 fn fit_local_cylinder(
   samples : Array[FaceSample],
   shape_scale : Double,
-  max_pair_face_count? : Int = 64,
-  max_intersection_face_count? : Int = 64,
+  max_pair_face_count~ : Int32 = 64,
+  max_intersection_face_count~ : Int32 = 64,
 ) -> CylinderPatch? raise {
   let axis_samples = evenly_spaced_subset(samples, max_pair_face_count)
-  let records : Array[((Int, Int), @geometry.Vector)] = []
+  let records : Array[((Int32, Int32), @geometry.Vector)] = []
   for i in 0..<axis_samples.length() {
     for j in (i + 1)..<axis_samples.length() {
       let a = axis_samples[i]
@@ -1556,14 +1613,14 @@ fn fit_local_cylinder(
       cluster.push(r)
     }
   }
-  let face_indices = set_of(
-    cluster.map(r => r.0.0) + cluster.map(r => r.0.1),
-  )
+  let face_indices = set_of(cluster.map(r => r.0.0) + cluster.map(r => r.0.1))
   if face_indices.length() < 4 {
     return None
   }
   let face_group = samples.filter(s => set_contains(face_indices, s.index))
-  let axis_direction = canonicalize_direction(mean_vector(cluster.map(r => r.1)))
+  let axis_direction = canonicalize_direction(
+    mean_vector(cluster.map(r => r.1)),
+  )
   let (u_vec, v_vec) = plane_basis(axis_direction)
   let center_samples = evenly_spaced_subset(
     face_group, max_intersection_face_count,
@@ -1588,7 +1645,12 @@ fn fit_local_cylinder(
   for i in 0..<points_2d.length() {
     for j in (i + 1)..<points_2d.length() {
       match
-        intersect_2d_lines(points_2d[i], normals_2d[i], points_2d[j], normals_2d[j]) {
+        intersect_2d_lines(
+          points_2d[i],
+          normals_2d[i],
+          points_2d[j],
+          normals_2d[j],
+        ) {
         Some(p) => intersections.push(p)
         None => ()
       }
@@ -1644,7 +1706,11 @@ fn fit_local_cylinder(
     axis_point,
     axis_direction,
     radius,
-    normal_sign: if mean_scalar(alignments) >= 0.0 { 1 } else { -1 },
+    normal_sign: if mean_scalar(alignments) >= 0.0 {
+      1
+    } else {
+      -1
+    },
     residual,
   })
 }
@@ -1652,15 +1718,16 @@ fn fit_local_cylinder(
 ///|
 fn cylinder_like_face_indices(
   mesh_index : MeshIndex,
-  allowed : Array[Int],
-  pair_similarity_tolerance? : Double = 0.35,
-  anisotropy_ratio_threshold? : Double = 1.5,
-) -> Array[Int] raise {
+  allowed : Array[Int32],
+  pair_similarity_tolerance~ : Double = 0.35,
+  anisotropy_ratio_threshold~ : Double = 1.5,
+) -> Array[Int32] raise {
   let edge_adjacency = face_edge_midpoint_adjacency(mesh_index)
   let out = []
   for i in allowed {
-    let finite = face_radius_signature(edge_adjacency, mesh_index, i, allowed).filter(
-      v => !v.is_inf(),
+    let finite = face_radius_signature(edge_adjacency, mesh_index, i, allowed).filter(v => {
+        !v.is_inf()
+      },
     )
     if finite.length() < 2 {
       continue
@@ -1694,8 +1761,8 @@ fn cylinder_like_face_indices(
 fn fit_local_sphere(
   samples : Array[FaceSample],
   shape_scale : Double,
-  radius_std_ratio_limit? : Double = 0.2,
-  normal_error_limit? : Double = 0.08,
+  radius_std_ratio_limit~ : Double = 0.2,
+  normal_error_limit~ : Double = 0.08,
 ) -> SpherePatch? {
   if samples.length() < 4 {
     return None
@@ -1742,7 +1809,12 @@ fn fit_local_sphere(
   if normal_error > normal_error_limit {
     return None
   }
-  Some({ face_indices: set_of(samples.map(s => s.index)), center, radius, residual })
+  Some({
+    face_indices: set_of(samples.map(s => s.index)),
+    center,
+    radius,
+    residual,
+  })
 }
 
 ///|
@@ -1750,7 +1822,7 @@ fn cylinder_patch_looks_spherical(
   samples : Array[FaceSample],
   patch : CylinderPatch,
   shape_scale : Double,
-  residual_factor? : Double = 0.35,
+  residual_factor~ : Double = 0.35,
 ) -> Bool {
   match fit_local_sphere(samples, shape_scale) {
     None => false
@@ -1762,9 +1834,9 @@ fn cylinder_patch_looks_spherical(
 fn finalize_cylinder_patch(
   mesh_index : MeshIndex,
   patch : CylinderPatch,
-  remaining : Array[Int],
+  remaining : Array[Int32],
   shape_scale : Double,
-  min_component_size : Int,
+  min_component_size : Int32,
   require_bounded_validation : Bool,
 ) -> CylinderPatch? raise {
   let mut grown = grow_cylinder_patch(mesh_index, patch, remaining, shape_scale)
@@ -1800,21 +1872,22 @@ fn finalize_cylinder_patch(
 fn detect_cylinders(
   shape : @topology.Shape,
   mesh_index : MeshIndex,
-  blocked : Array[Int],
-  area_tol_digits? : Int = 5,
-  pair_similarity_tolerance? : Double = 0.35,
-  anisotropy_ratio_threshold? : Double = 1.5,
-  local_seed_depth? : Int = 2,
-  min_component_size? : Int = 4,
+  blocked : Array[Int32],
+  area_tol_digits~ : Int32 = 5,
+  pair_similarity_tolerance~ : Double = 0.35,
+  anisotropy_ratio_threshold~ : Double = 1.5,
+  local_seed_depth~ : Int32 = 2,
+  min_component_size~ : Int32 = 4,
 ) -> Array[CylinderPatch] raise {
   let mut remaining = set_minus(mesh_index.all_indices(), blocked)
   let shape_scale = shape.bounding_box().diagonal()
   let patches = []
-  for area_group in group_indices_by_area(mesh_index, remaining, area_tol_digits) {
+  for
+    area_group in group_indices_by_area(mesh_index, remaining, area_tol_digits) {
     for component in @topology.Face::sew_faces(mesh_index.face_set(area_group)) {
-      let indices = indices_from_sewn_component(mesh_index, component).filter(i => set_contains(
-        remaining, i,
-      ))
+      let indices = indices_from_sewn_component(mesh_index, component).filter(i => {
+        set_contains(remaining, i)
+      })
       if indices.length() < min_component_size {
         continue
       }
@@ -1851,7 +1924,8 @@ fn detect_cylinders(
     if local_ids.length() < min_component_size {
       continue
     }
-    match fit_local_cylinder(local_ids.map(i => mesh_index.samples[i]), shape_scale) {
+    match
+      fit_local_cylinder(local_ids.map(i => mesh_index.samples[i]), shape_scale) {
       None => continue
       Some(patch) =>
         match
@@ -1876,8 +1950,8 @@ fn detect_cylinders(
 fn suppress_duplicate_spheres(
   patches : Array[SpherePatch],
   center_tolerance : Double,
-  radius_ratio_tolerance? : Double = 0.1,
-  overlap_ratio_tolerance? : Double = 0.5,
+  radius_ratio_tolerance~ : Double = 0.1,
+  overlap_ratio_tolerance~ : Double = 0.5,
 ) -> Array[SpherePatch] {
   let ordered = patches.copy()
   stable_sort(ordered, fn(a, b) {
@@ -1922,25 +1996,31 @@ fn suppress_duplicate_spheres(
 fn detect_spheres(
   shape : @topology.Shape,
   mesh_index : MeshIndex,
-  blocked : Array[Int],
-  similarity_tolerance? : Double = 0.2,
-  min_component_size? : Int = 6,
+  blocked : Array[Int32],
+  similarity_tolerance~ : Double = 0.2,
+  min_component_size~ : Int32 = 6,
 ) -> Array[SpherePatch] raise {
   let mut remaining = set_minus(mesh_index.all_indices(), blocked)
   let shape_scale = shape.bounding_box().diagonal()
   let patches = []
-  for group in sphere_like_face_components(mesh_index, remaining, similarity_tolerance) {
+  for
+    group in sphere_like_face_components(
+      mesh_index, remaining, similarity_tolerance,
+    ) {
     for component in @topology.Face::sew_faces(mesh_index.face_set(group)) {
-      let indices = indices_from_sewn_component(mesh_index, component).filter(i => set_contains(
-        remaining, i,
-      ))
+      let indices = indices_from_sewn_component(mesh_index, component).filter(i => {
+        set_contains(remaining, i)
+      })
       if indices.length() < min_component_size {
         continue
       }
-      match fit_local_sphere(indices.map(i => mesh_index.samples[i]), shape_scale) {
+      match
+        fit_local_sphere(indices.map(i => mesh_index.samples[i]), shape_scale) {
         None => continue
         Some(patch) => {
-          let grown = grow_sphere_patch(mesh_index, patch, remaining, shape_scale)
+          let grown = grow_sphere_patch(
+            mesh_index, patch, remaining, shape_scale,
+          )
           if grown.face_indices.length() < min_component_size {
             continue
           }
@@ -2044,7 +2124,7 @@ fn find_plane_config(z_dir : @geometry.Vector) -> PlaneConfig? {
 }
 
 ///|
-fn round_digits(v : Double, digits : Int) -> Double {
+fn round_digits(v : Double, digits : Int32) -> Double {
   let s = @math.pow(10.0, digits.to_double())
   (v * s).round() / s
 }
@@ -2102,7 +2182,11 @@ fn shape_to_code(primitive : @topology.Face) -> CodeLine raise {
       let cfg = find_plane_config(pln.z_dir)
       match cfg {
         Some(c) =>
-          pln = @geometry.Plane::new(origin=pln.origin, x_dir=c.x_dir, z_dir=c.z_dir)
+          pln = @geometry.Plane::new(
+            origin=pln.origin,
+            x_dir=c.x_dir,
+            z_dir=c.z_dir,
+          )
         None => ()
       }
       let to_local = @geometry.Location::from_plane(pln).inverse()
@@ -2122,7 +2206,9 @@ fn shape_to_code(primitive : @topology.Face) -> CodeLine raise {
       let mut w = size.x
       let mut height = size.y
       let rect_plane = @geometry.Plane::new(
-        origin=pln.from_local_coords(@geometry.Vector::new(w / 2.0, height / 2.0, 0)),
+        origin=pln.from_local_coords(
+          @geometry.Vector::new(w / 2.0, height / 2.0, 0),
+        ),
         x_dir=pln.x_dir,
         z_dir=pln.z_dir,
       )
@@ -2134,7 +2220,11 @@ fn shape_to_code(primitive : @topology.Face) -> CodeLine raise {
       }
       match common_face {
         None =>
-          return { expr: "Error in generating planar rectangle", key_name: "ZZZ", key_offset: 0.0 }
+          return {
+            expr: "Error in generating planar rectangle",
+            key_name: "ZZZ",
+            key_offset: 0.0,
+          }
         Some(f) =>
           if (f.area() - primitive.area()).abs() > code_tolerance {
             let t = w
@@ -2151,7 +2241,10 @@ fn shape_to_code(primitive : @topology.Face) -> CodeLine raise {
       let rect_code = "@build123d.Rectangle(\{g6(w)}, \{g6(height)}, align=Some((@enums.Align::Min, @enums.Align::Min)))"
       match cfg {
         Some(c) => {
-          let (plane_code, offset) = offset_code(c, c.sign * (c.offset)(x, y, z))
+          let (plane_code, offset) = offset_code(
+            c,
+            c.sign * (c.offset)(x, y, z),
+          )
           let (a, b) = (c.pos)(x, y, z)
           let pos = match pos_code(a, b) {
             Some(p) => ".at(\{p})"
@@ -2180,10 +2273,16 @@ fn shape_to_code(primitive : @topology.Face) -> CodeLine raise {
       let cfg = find_plane_config(pln.z_dir)
       match cfg {
         Some(c) =>
-          pln = @geometry.Plane::new(origin=pln.origin, x_dir=c.x_dir, z_dir=c.z_dir)
+          pln = @geometry.Plane::new(
+            origin=pln.origin,
+            x_dir=c.x_dir,
+            z_dir=c.z_dir,
+          )
         None => ()
       }
-      let local_ids = primitive.moved(@geometry.Location::from_plane(pln).inverse())
+      let local_ids = primitive.moved(
+        @geometry.Location::from_plane(pln).inverse(),
+      )
       let height = local_ids.bounding_box().size.z
       let o = pln.origin
       let (x, y, z) = (
@@ -2195,14 +2294,21 @@ fn shape_to_code(primitive : @topology.Face) -> CodeLine raise {
       let face_code = "@topology.Face::extrude(@build123d.Circle(\{g6(radius)}).edge(), @geometry.Vector::new(0.0, 0.0, \{g6(height)}))"
       match cfg {
         Some(c) => {
-          let (plane_code, offset) = offset_code(c, c.sign * (c.offset)(x, y, z))
+          let (plane_code, offset) = offset_code(
+            c,
+            c.sign * (c.offset)(x, y, z),
+          )
           let (a, b) = (c.pos)(x, y, z)
           let loc = match pos_code(a, b) {
             Some(_) =>
               "@geometry.Location::from_plane(\{plane_code}) * @geometry.Location::new(position=@geometry.Vector::new(\{g6(a)}, \{g6(b)}, 0.0))"
             None => "@geometry.Location::from_plane(\{plane_code})"
           }
-          { expr: "\{face_code}.moved(\{loc})", key_name: c.name, key_offset: offset }
+          {
+            expr: "\{face_code}.moved(\{loc})",
+            key_name: c.name,
+            key_offset: offset,
+          }
         }
         None =>
           {
@@ -2221,7 +2327,10 @@ fn shape_to_code(primitive : @topology.Face) -> CodeLine raise {
         key_offset: 0.0,
       }
     }
-    _ => raise @geometry.ValueError("unexpected primitive \{primitive.geom_type()}")
+    _ =>
+      raise @geometry.ValueError(
+        "unexpected primitive \{primitive.geom_type()}",
+      )
   }
 }
 
@@ -2281,15 +2390,21 @@ pub fn detect_primitives(
       }
       CylinderP(p) => {
         claimed = set_union(claimed, p.face_indices)
-        primitives.push(build_cylinder_face(p, mesh_index.face_set(p.face_indices)))
+        primitives.push(
+          build_cylinder_face(p, mesh_index.face_set(p.face_indices)),
+        )
       }
       SphereP(p) => {
         claimed = set_union(claimed, p.face_indices)
-        primitives.push(build_sphere_face(p, mesh_index.face_set(p.face_indices)))
+        primitives.push(
+          build_sphere_face(p, mesh_index.face_set(p.face_indices)),
+        )
       }
     }
   }
-  let leftovers = mesh_index.face_set(set_minus(mesh_index.all_indices(), claimed))
+  let leftovers = mesh_index.face_set(
+    set_minus(mesh_index.all_indices(), claimed),
+  )
   let pairs = []
   for p in primitives {
     pairs.push((p, shape_to_code(p)))
@@ -2353,7 +2468,7 @@ fn min2(a : Double, b : Double) -> Double {
 
 ///|
 /// Python's string ordering (by characters, not by length first).
-fn lex_compare(a : String, b : String) -> Int {
+fn lex_compare(a : String, b : String) -> Int32 {
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<n {
     let c = a.code_unit_at(i).compare(b.code_unit_at(i))

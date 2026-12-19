@@ -18,7 +18,7 @@ pub fn draft(
       // build123d prints the enum member's name: <GeomType.SPHERE> -> SPHERE
       let shown = "\{t}"
       let name = match shown.rev_find(".") {
-        Some(i) => shown[i + 1:shown.length() - 1].to_string()
+        Some(i) => shown[i + 1:shown.length() - 1].to_owned()
         None => shown
       }
       if !unsupported.contains(name) {
@@ -87,8 +87,7 @@ pub fn project(
   let size = @topology.Compound::new(objects).bounding_box().diagonal()
   let target : &@topology.AnyShape = match target {
     Some(t) => t
-    None =>
-      @topology.Face::make_rect(3.0 * size, 3.0 * size, plane=workplane)
+    None => @topology.Face::make_rect(3.0 * size, 3.0 * size, plane=workplane)
   }
   let target_center = shape(target).center()
   let made : Array[&@topology.AnyShape] = []
@@ -185,12 +184,15 @@ fn equidistant_center(
     mid
   let inward = to_sides - tangent.multiply(to_sides.dot(tangent))
   let (start, size) = if inward.length() > @geometry.tolerance {
-    (mid + inward.normalized().multiply(edge.length() / 2.0), edge.length() / 4.0)
+    (
+      mid + inward.normalized().multiply(edge.length() / 2.0),
+      edge.length() / 4.0,
+    )
   } else {
     (
-      edges.fold(init=v3(0, 0, 0), (acc, e) => acc + e.position_at(0.5)).divide(
-        3.0,
-      ),
+      edges
+      .fold(init=v3(0, 0, 0), (acc, e) => acc + e.position_at(0.5))
+      .divide(3.0),
       edges.fold(init=0.0, (acc, e) => acc + e.length()) / 6.0,
     )
   }
@@ -261,7 +263,7 @@ fn equidistant_center(
 pub fn full_round(
   parent : &@topology.AnyShape,
   edge : @topology.Edge,
-  invert? : Bool = false,
+  invert~ : Bool = false,
 ) -> Sketch raise {
   let parent = shape(parent)
   let connected = connected_edges(edge, parent)
@@ -295,11 +297,11 @@ pub fn full_round(
     .filter(e => !group.iter().any(g => g.is_same(e)))
   let wires = @topology.Wire::combine(anys(trimmed + [arc] + others)).to_array()
   wires.sort_by((a, b) => b.length().compare(a.length()))
-  let mut face = @topology.Face::new(wires[0], inner_wires=wires[1:].to_array())
+  let mut face = @topology.Face::new(wires[0], inner_wires=wires[1:].to_owned())
   let reference = parent.faces()
   if reference.length() > 0 &&
     (reference[0].normal_at() - face.normal_at()).length() > 1.0e-6 {
     face = face.negate()
   }
-  { base: @topology.Compound::new([face]) }
+  { base: @topology.Compound::new([face]), }
 }

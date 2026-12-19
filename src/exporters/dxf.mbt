@@ -19,6 +19,7 @@
 
 ///|
 /// A DXF version (ezdxf's DXF2000 ... DXF2018; build123d's `version`).
+#derive(Eq, Compare, Show)
 pub(all) enum DxfVersion {
   R12
   R2000
@@ -27,7 +28,7 @@ pub(all) enum DxfVersion {
   R2010
   R2013
   R2018
-} derive(Eq, Compare, Show)
+}
 
 ///|
 /// The version's $ACADVER (ezdxf's version string, e.g. "AC1027").
@@ -214,7 +215,7 @@ pub fn ExportDXF::layer_color_index(
 
 ///|
 /// ezdxf's DXF_DEFAULT_COLORS: the RGB of each AutoCAD Color Index.
-let aci_colors : FixedArray[Int] = [
+let aci_colors : FixedArray[Int32] = [
   0x000000, 0xFF0000, 0xFFFF00, 0x00FF00, 0x00FFFF, 0x0000FF, 0xFF00FF, 0xFFFFFF,
   0x808080, 0xC0C0C0, 0xFF0000, 0xFF7F7F, 0xA50000, 0xA55252, 0x7F0000, 0x7F3F3F,
   0x4C0000, 0x4C2626, 0x260000, 0x261313, 0xFF3F00, 0xFF9F7F, 0xA52900, 0xA56752,
@@ -252,7 +253,7 @@ let aci_colors : FixedArray[Int] = [
 ///|
 /// The AutoCAD Color Index whose palette entry is closest to `rgb`
 /// (build123d `_nearest_aci`): the first of the closest, from 1 to 255.
-fn nearest_aci(rgb : (Int, Int, Int)) -> Int {
+fn nearest_aci(rgb : (Int32, Int32, Int32)) -> Int32 {
   let mut best = 1
   let mut best_distance = -1
   for index in 1..<256 {
@@ -528,7 +529,7 @@ fn DxfOut::point(
 ///|
 /// The tags of the DXF document.
 fn ExportDXF::document(self : ExportDXF) -> Array[(Int32, DxfValue)] {
-  let out = { tags: [], next_handle: 0x20 }
+  let out = { tags: [], next_handle: 0x20, }
   let (min, max) = match self.bounds {
     Some(b) => ((b.min.x, b.min.y), (b.max.x, b.max.y))
     None => ((1.0e20, 1.0e20), (-1.0e20, -1.0e20))
@@ -798,13 +799,16 @@ pub fn ExportDXF::to_dxf(self : ExportDXF) -> String {
 /// The DXF file's bytes, ASCII (the default) or binary (build123d's
 /// `write(..., ascii_format=False)`): text in UTF-8 from R2007, before it in
 /// cp1252 with other characters escaped as \U+XXXX, as ezdxf writes it.
-pub fn ExportDXF::to_bytes(self : ExportDXF, ascii_format~ : Bool = true) -> Bytes {
+pub fn ExportDXF::to_bytes(
+  self : ExportDXF,
+  ascii_format~ : Bool = true,
+) -> Bytes {
   let utf8 = self.version >= R2007
   if ascii_format {
     return dxf_encode(self.to_dxf(), utf8)
   }
   let buf = @buffer.new()
-  buf.write_bytes(b"AutoCAD Binary DXF\r\n\x1a\x00")
+  buf.write_bytesview(b"AutoCAD Binary DXF\r\n\x1a\x00")
   for t in self.document() {
     let (code, value) = t
     // group codes are 2 bytes from R2000
@@ -812,7 +816,7 @@ pub fn ExportDXF::to_bytes(self : ExportDXF, ascii_format~ : Bool = true) -> Byt
     buf.write_byte(((code >> 8) & 0xFF).to_byte())
     match value {
       Text(s) => {
-        buf.write_bytes(dxf_encode(s, utf8))
+        buf.write_bytesview(dxf_encode(s, utf8))
         buf.write_byte(b'\x00')
       }
       Real(x) => buf.write_double_le(x)
@@ -852,11 +856,10 @@ fn binary_int_size(code : Int32) -> Int32 {
 
 ///|
 /// The cp1252 bytes 0x80-0x9F and the characters they stand for.
-let cp1252_high : FixedArray[Int] = [
-  0x20AC, -1, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030,
-  0x0160, 0x2039, 0x0152, -1, 0x017D, -1, -1, 0x2018, 0x2019, 0x201C, 0x201D,
-  0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, -1, 0x017E,
-  0x0178,
+let cp1252_high : FixedArray[Int32] = [
+  0x20AC, -1, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160,
+  0x2039, 0x0152, -1, 0x017D, -1, -1, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013,
+  0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, -1, 0x017E, 0x0178,
 ]
 
 ///|
@@ -885,7 +888,7 @@ fn dxf_encode(text : String, utf8 : Bool) -> Bytes {
       _ => {
         let digits = hex(c)
         let padded = "0".repeat((4 - digits.length()).max(0)) + digits
-        for b in ("\\U+" + padded) {
+        for b in "\\U+" + padded {
           buf.write_byte(b.to_int().to_byte())
         }
       }

@@ -39,8 +39,12 @@ test "BSplineApproxInterp bounding box, closed, first and last" {
   let d = bounding_box_diagonal(simple_points())
   assert_near(d, p3(0, -1, 0).distance(p3(3, 1, 0)), tol=1.0e-12)
   assert_true(!BSplineApproxInterp::new(closed_points(), 5).is_closed())
-  assert_true(BSplineApproxInterp::new(closed_points(), 5, continuous_if_closed=true).is_closed())
-  assert_true(!BSplineApproxInterp::new(simple_points(), 5, continuous_if_closed=true).is_closed())
+  assert_true(
+    BSplineApproxInterp::new(closed_points(), 5, continuous_if_closed=true).is_closed(),
+  )
+  assert_true(
+    !BSplineApproxInterp::new(simple_points(), 5, continuous_if_closed=true).is_closed(),
+  )
   let interp = BSplineApproxInterp::new(simple_points(), 5)
   assert_true(!interp.first_and_last_interpolated())
   interp.interpolate_point(0)
@@ -56,7 +60,9 @@ test "BSplineApproxInterp compute_parameters and knots" {
   assert_eq(params.length(), 4)
   assert_near(params[0], 0.0)
   assert_near(params[3], 1.0)
-  assert_true(params[0] <= params[1] && params[1] <= params[2] && params[2] <= params[3])
+  assert_true(
+    params[0] <= params[1] && params[1] <= params[2] && params[2] <= params[3],
+  )
   let lin = BSplineApproxInterp::new(linear_points(), 3, degree=1)
   assert_list_near(lin.compute_parameters(0.5), [0.0, 0.5, 1.0])
   let (knots, mults) = interp.compute_knots(5, params)
@@ -76,7 +82,9 @@ test "BSplineApproxInterp compute_parameters and knots" {
     }
   }
   assert_true(found)
-  let e = error_of(fn() raise GordonError { interp.compute_knots(3, params) |> ignore })
+  let e = error_of(fn() raise GordonError {
+    interp.compute_knots(3, params) |> ignore
+  })
   assert_eq(e, Error("Number of control points too small!", MathError))
 }
 
@@ -111,7 +119,7 @@ test "BSplineApproxInterp fit_curve with interpolation and kinks" {
   let kink = params[1]
   let c = result.curve()
   let mut found = false
-  for i in 1..=c.nb_knots() {
+  for i in 1..<=c.nb_knots() {
     if (c.knot(i) - kink).abs() <= 1.0e-4 * kink {
       assert_true(c.multiplicity(i) >= 2)
       found = true
@@ -123,7 +131,12 @@ test "BSplineApproxInterp fit_curve with interpolation and kinks" {
 
 ///|
 test "BSplineApproxInterp closed curve" {
-  let interp = BSplineApproxInterp::new(closed_points(), 6, degree=3, continuous_if_closed=true)
+  let interp = BSplineApproxInterp::new(
+    closed_points(),
+    6,
+    degree=3,
+    continuous_if_closed=true,
+  )
   interp.interpolate_point(0)
   interp.interpolate_point(4)
   let c = interp.fit_curve().curve()
@@ -134,7 +147,12 @@ test "BSplineApproxInterp closed curve" {
 
 ///|
 test "project_on_curve" {
-  let curve = BSplineCurve::new([p3(0, 0, 0), p3(2, 0, 0)], [0.0, 1.0], [2, 2], 1)
+  let curve = BSplineCurve::new(
+    [p3(0, 0, 0), p3(2, 0, 0)],
+    [0.0, 1.0],
+    [2, 2],
+    1,
+  )
   let (t, d) = project_on_curve(p3(1, 0, 0), curve, 0.5)
   assert_near(t, 0.5, tol=1.0e-6)
   assert_true(d < 1.0e-6)

@@ -3,8 +3,8 @@
 // messages; SVG subpaths after a close, character references, opacity.
 
 ///|
-fn review_tags(tags : Array[(Int, String)]) -> Array[DxfTag] {
-  tags.map(t => { code: t.0, value: t.1 })
+fn review_tags(tags : Array[(Int32, String)]) -> Array[DxfTag] {
+  tags.map(t => { code: t.0, value: t.1, })
 }
 
 ///|
@@ -65,11 +65,11 @@ test "process_hatch: a clockwise arc edge (73 = 0) joins its lines" {
 ///|
 test "import_dxf_text: a block that inserts itself is an error, not a crash" {
   let text = [
-    "0", "SECTION", "2", "BLOCKS", "0", "BLOCK", "2", "LOOP", "10", "0", "20",
-    "0", "30", "0", "0", "LINE", "10", "0", "20", "0", "30", "0", "11", "1", "21",
-    "0", "31", "0", "0", "INSERT", "2", "LOOP", "10", "1", "20", "0", "30", "0",
-    "0", "ENDBLK", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES", "0", "INSERT",
-    "2", "LOOP", "10", "0", "20", "0", "30", "0", "0", "ENDSEC", "0", "EOF", "",
+    "0", "SECTION", "2", "BLOCKS", "0", "BLOCK", "2", "LOOP", "10", "0", "20", "0",
+    "30", "0", "0", "LINE", "10", "0", "20", "0", "30", "0", "11", "1", "21", "0",
+    "31", "0", "0", "INSERT", "2", "LOOP", "10", "1", "20", "0", "30", "0", "0",
+    "ENDBLK", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES", "0", "INSERT", "2",
+    "LOOP", "10", "0", "20", "0", "30", "0", "0", "ENDSEC", "0", "EOF", "",
   ].join("\n")
   inspect(
     review_failure(() => ignore(import_dxf_text(text))),
@@ -80,9 +80,9 @@ test "import_dxf_text: a block that inserts itself is an error, not a crash" {
 ///|
 test "import_dxf: R2007+ files are UTF-8; conversion errors keep their message" {
   let header = fn(version : String) {
-    ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", version, "0", "ENDSEC"].join(
-      "\n",
-    )
+    [
+      "0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", version, "0", "ENDSEC",
+    ].join("\n")
   }
   let utf8 = @utf8.encode(header("AC1032") + "\n999\n\u{00D8}\n")
   assert_true(dxf_decode(utf8).contains("\u{00D8}"))
@@ -94,8 +94,8 @@ test "import_dxf: R2007+ files are UTF-8; conversion errors keep their message" 
     file,
     @utf8.encode(
       [
-        "0", "SECTION", "2", "ENTITIES", "0", "INSERT", "2", "NOPE", "10", "0",
-        "20", "0", "30", "0", "0", "ENDSEC", "0", "EOF", "",
+        "0", "SECTION", "2", "ENTITIES", "0", "INSERT", "2", "NOPE", "10", "0", "20",
+        "0", "30", "0", "0", "ENDSEC", "0", "EOF", "",
       ].join("\n"),
     ),
   )

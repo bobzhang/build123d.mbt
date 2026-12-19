@@ -14,7 +14,9 @@ test "tower: the inside never dips below its floor" {
   let hollow = tower(p)
   assert_true(hollow.is_valid())
   let solid = tower(p.mapi((i, x) => if i == 6 { 0.0 } else { x }))
-  let slab = @topology.Solid::make_box(100, 100, 0.2).translate(v(-50, -50, 3.7))
+  let slab = @topology.Solid::make_box(100, 100, 0.2).translate(
+    v(-50, -50, 3.7),
+  )
   let volume = (part : @topology.Shape) => {
     let mut sum = 0.0
     for q in part.intersect(shapes([slab])) {
@@ -96,6 +98,8 @@ test "car: the suggested roof height is enough" {
     content="the roof needs to sit higher above the wheels: raise the height to 136.87 mm or use smaller wheels",
   )
   assert_false(
-    message([470.0, 185, 136.87, 0.16, 0, 40, 0, 0]).has_prefix("the roof needs"),
+    message([470.0, 185, 136.87, 0.16, 0, 40, 0, 0]).has_prefix(
+      "the roof needs",
+    ),
   )
 }

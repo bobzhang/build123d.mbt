@@ -2,7 +2,7 @@
 // (tests/test_direct_api) for the same calls.
 
 ///|
-fn near(a : Double, b : Double, tol? : Double = 1.0e-6) -> Bool {
+fn near(a : Double, b : Double, tol~ : Double = 1.0e-6) -> Bool {
   (a - b).abs() <= tol
 }
 
@@ -58,7 +58,10 @@ test "selectors: group, filter, sort" {
 ///|
 test "edges and wires: positions" {
   let b = @topology.Solid::make_box(1.0, 2.0, 3.0)
-  let zedge = b.edges().filter_by_axis(@geometry.Axis::z()).sort_by(@geometry.Axis::x())[0]
+  let zedge = b
+    .edges()
+    .filter_by_axis(@geometry.Axis::z())
+    .sort_by(@geometry.Axis::x())[0]
   assert_true(near(zedge.length(), 3.0))
   assert_true(near(zedge.center().z, 1.5))
   let top_wire = b.faces().sort_by(@geometry.Axis::z())[-1].wire()
@@ -92,14 +95,21 @@ test "primitives" {
   assert_true(near(half.volume(), pi / 2.0, tol=1.0e-6))
   let w = @topology.Solid::make_wedge(1.0, 1.0, 1.0, 0.0, 0.0, 0.5, 1.0)
   assert_true(w.is_valid())
-  let on_plane = @topology.Solid::make_box(1.0, 1.0, 1.0, plane=@geometry.Plane::xy().offset(10.0))
+  let on_plane = @topology.Solid::make_box(
+    1.0,
+    1.0,
+    1.0,
+    plane=@geometry.Plane::xy().offset(10.0),
+  )
   assert_true(near(on_plane.center().z, 10.5))
 }
 
 ///|
 test "booleans" {
   let a = @topology.Solid::make_box(2.0, 2.0, 2.0)
-  let b = @topology.Solid::make_box(2.0, 2.0, 2.0).translate(@geometry.Vector::new(1.0, 0.0, 0.0))
+  let b = @topology.Solid::make_box(2.0, 2.0, 2.0).translate(
+    @geometry.Vector::new(1.0, 0.0, 0.0),
+  )
   let fused = a.fuse([b])
   assert_true(near(fused.volume(), 12.0))
   // cleaning merges the coplanar faces
@@ -112,26 +122,41 @@ test "booleans" {
   let subtracted = a.sub([b])
   assert_true(near(subtracted.volume(), 4.0))
   // two disjoint solids fuse into a compound of both
-  let far = @topology.Solid::make_box(1.0, 1.0, 1.0).translate(@geometry.Vector::new(10.0, 0.0, 0.0))
+  let far = @topology.Solid::make_box(1.0, 1.0, 1.0).translate(
+    @geometry.Vector::new(10.0, 0.0, 0.0),
+  )
   let both = a.fuse([far])
   inspect(both.shape_type(), content="Compound")
   assert_eq(both.solids().length(), 2)
   assert_true(near(both.volume(), 9.0))
   // a face can't be subtracted from... the other way round
   let face = a.faces()[0]
-  let r = try a.sub([face]) catch { e => Err(e) } noraise { s => Ok(s) }
+  let r = try a.sub([face]) catch {
+    e => Err(e)
+  } noraise {
+    s => Ok(s)
+  }
   assert_true(r is Err(_))
 }
 
 ///|
 test "fillet and chamfer" {
   let b = @topology.Solid::make_box(10.0, 10.0, 10.0)
-  let filleted = b.fillet(1.0, b.edges().filter_by_axis(@geometry.Axis::z()).to_array())
+  let filleted = b.fillet(
+    1.0,
+    b.edges().filter_by_axis(@geometry.Axis::z()).to_array(),
+  )
   assert_true(filleted.volume() < 1000.0)
   assert_eq(filleted.faces().length(), 10)
   let chamfered = b.chamfer(1.0, b.edges().group_by()[-1].to_array())
-  assert_true(near(chamfered.volume(), 1000.0 - 4.0 * 10.0 * 0.5 + 4.0 / 3.0, tol=1.0e-6))
-  let r = try b.fillet(20.0, b.edges().to_array()) catch { e => Err(e) } noraise { s => Ok(s) }
+  assert_true(
+    near(chamfered.volume(), 1000.0 - 4.0 * 10.0 * 0.5 + 4.0 / 3.0, tol=1.0e-6),
+  )
+  let r = try b.fillet(20.0, b.edges().to_array()) catch {
+    e => Err(e)
+  } noraise {
+    s => Ok(s)
+  }
   assert_true(r is Err(_))
 }
 
@@ -161,9 +186,13 @@ test "placement" {
 ///|
 test "distance" {
   let a = @topology.Solid::make_box(1.0, 1.0, 1.0)
-  let b = @topology.Solid::make_box(1.0, 1.0, 1.0).translate(@geometry.Vector::new(3.0, 0.0, 0.0))
+  let b = @topology.Solid::make_box(1.0, 1.0, 1.0).translate(
+    @geometry.Vector::new(3.0, 0.0, 0.0),
+  )
   assert_true(near(a.distance_to(b), 2.0))
-  assert_true(near(a.distance_to_point(@geometry.Vector::new(0.5, 0.5, 5.0)), 4.0))
+  assert_true(
+    near(a.distance_to_point(@geometry.Vector::new(0.5, 0.5, 5.0)), 4.0),
+  )
   let (p1, p2) = a.closest_points(b)
   assert_true(near(p1.x, 1.0) && near(p2.x, 3.0))
 }
@@ -172,7 +201,10 @@ test "distance" {
 test "vertices" {
   let v = @topology.Vertex::new(1.0, 2.0, 3.0)
   inspect(v, content="Vertex(1.0, 2.0, 3.0)")
-  inspect(v.add(@geometry.Vector::new(1.0, 1.0, 1.0)), content="Vertex(2.0, 3.0, 4.0)")
+  inspect(
+    v.add(@geometry.Vector::new(1.0, 1.0, 1.0)),
+    content="Vertex(2.0, 3.0, 4.0)",
+  )
   assert_eq(v.to_tuple(), (1.0, 2.0, 3.0))
   assert_true(vec_near(v.center(), 1.0, 2.0, 3.0))
 }
@@ -204,7 +236,9 @@ test "empty shapes" {
 ///|
 test "compound" {
   let a = @topology.Solid::make_box(1.0, 1.0, 1.0)
-  let b = @topology.Solid::make_box(1.0, 1.0, 1.0).translate(@geometry.Vector::new(2.0, 0.0, 0.0))
+  let b = @topology.Solid::make_box(1.0, 1.0, 1.0).translate(
+    @geometry.Vector::new(2.0, 0.0, 0.0),
+  )
   let c = @topology.Compound::new([a, b])
   assert_eq(c.children().length(), 2)
   assert_eq(c.solids().length(), 2)

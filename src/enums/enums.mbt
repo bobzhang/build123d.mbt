@@ -13,7 +13,7 @@ pub(all) enum Align {
 }
 
 ///|
-pub impl Show for Align with output(self, logger) {
+pub impl Show for Align with fn output(self, logger) {
   logger.write_string(
     match self {
       Min => "<Align.MIN>"
@@ -59,15 +59,35 @@ pub(all) enum RotationOrder {
 
 ///|
 let rotation_orders : FixedArray[RotationOrder] = [
-  IntrinsicXYZ, IntrinsicXZY, IntrinsicYZX, IntrinsicYXZ, IntrinsicZXY, IntrinsicZYX,
-  IntrinsicXYX, IntrinsicXZX, IntrinsicYZY, IntrinsicYXY, IntrinsicZXZ, IntrinsicZYZ,
-  ExtrinsicXYZ, ExtrinsicXZY, ExtrinsicYZX, ExtrinsicYXZ, ExtrinsicZXY, ExtrinsicZYX,
-  ExtrinsicXYX, ExtrinsicXZX, ExtrinsicYZY, ExtrinsicYXY, ExtrinsicZXZ, ExtrinsicZYZ,
+  IntrinsicXYZ,
+  IntrinsicXZY,
+  IntrinsicYZX,
+  IntrinsicYXZ,
+  IntrinsicZXY,
+  IntrinsicZYX,
+  IntrinsicXYX,
+  IntrinsicXZX,
+  IntrinsicYZY,
+  IntrinsicYXY,
+  IntrinsicZXZ,
+  IntrinsicZYZ,
+  ExtrinsicXYZ,
+  ExtrinsicXZY,
+  ExtrinsicYZX,
+  ExtrinsicYXZ,
+  ExtrinsicZXY,
+  ExtrinsicZYX,
+  ExtrinsicXYX,
+  ExtrinsicXZX,
+  ExtrinsicYZY,
+  ExtrinsicYXY,
+  ExtrinsicZXZ,
+  ExtrinsicZYZ,
 ]
 
 ///|
 /// Position of this order in declaration order (0 = IntrinsicXYZ).
-pub fn RotationOrder::index(self : RotationOrder) -> Int {
+pub fn RotationOrder::index(self : RotationOrder) -> Int32 {
   for i in 0..<rotation_orders.length() {
     if rotation_orders[i] == self {
       return i
@@ -79,7 +99,7 @@ pub fn RotationOrder::index(self : RotationOrder) -> Int {
 ///|
 /// The order at position `i` (0..=23) of declaration order, the inverse of
 /// `index`; aborts for any other `i`.
-pub fn RotationOrder::from_index(i : Int) -> RotationOrder {
+pub fn RotationOrder::from_index(i : Int32) -> RotationOrder {
   rotation_orders[i]
 }
 
@@ -89,9 +109,10 @@ pub fn RotationOrder::is_intrinsic(self : RotationOrder) -> Bool {
 }
 
 ///|
-pub impl Show for RotationOrder with output(self, logger) {
+pub impl Show for RotationOrder with fn output(self, logger) {
   let names = [
-    "XYZ", "XZY", "YZX", "YXZ", "ZXY", "ZYX", "XYX", "XZX", "YZY", "YXY", "ZXZ", "ZYZ",
+    "XYZ", "XZY", "YZX", "YXZ", "ZXY", "ZYX", "XYX", "XZX", "YZY", "YXY", "ZXZ",
+    "ZYZ",
   ]
   let i = self.index()
   let kind = if i < 12 { "Intrinsic" } else { "Extrinsic" }
@@ -108,7 +129,7 @@ pub(all) enum CenterOf {
 }
 
 ///|
-pub impl Show for CenterOf with output(self, logger) {
+pub impl Show for CenterOf with fn output(self, logger) {
   logger.write_string(
     match self {
       Geometry => "<CenterOf.GEOMETRY>"
@@ -142,7 +163,7 @@ pub(all) enum GeomType {
 }
 
 ///|
-pub impl Show for GeomType with output(self, logger) {
+pub impl Show for GeomType with fn output(self, logger) {
   let name = match self {
     Plane => "PLANE"
     Cylinder => "CYLINDER"
@@ -174,7 +195,7 @@ pub(all) enum PositionMode {
 }
 
 ///|
-pub impl Show for PositionMode with output(self, logger) {
+pub impl Show for PositionMode with fn output(self, logger) {
   logger.write_string(
     match self {
       Length => "<PositionMode.LENGTH>"
@@ -192,7 +213,7 @@ pub(all) enum AngularDirection {
 }
 
 ///|
-pub impl Show for AngularDirection with output(self, logger) {
+pub impl Show for AngularDirection with fn output(self, logger) {
   logger.write_string(
     match self {
       Clockwise => "<AngularDirection.CLOCKWISE>"
@@ -213,7 +234,7 @@ pub(all) enum SweepFrame {
 }
 
 ///|
-pub impl Show for SweepFrame with output(self, logger) {
+pub impl Show for SweepFrame with fn output(self, logger) {
   logger.write_string(
     match self {
       Corrected => "<SweepFrame.CORRECTED>"
@@ -233,7 +254,7 @@ pub(all) enum Transition {
 }
 
 ///|
-pub impl Show for Transition with output(self, logger) {
+pub impl Show for Transition with fn output(self, logger) {
   logger.write_string(
     match self {
       Right => "<Transition.RIGHT>"
@@ -242,7 +263,6 @@ pub impl Show for Transition with output(self, logger) {
     },
   )
 }
-
 
 ///|
 /// Which parts of a split to keep (build123d `Keep`).
@@ -257,7 +277,7 @@ pub(all) enum Keep {
 }
 
 ///|
-pub impl Show for Keep with output(self, logger) {
+pub impl Show for Keep with fn output(self, logger) {
   logger.write_string(
     match self {
       All => "<Keep.ALL>"
@@ -280,7 +300,7 @@ pub(all) enum Kind {
 }
 
 ///|
-pub impl Show for Kind with output(self, logger) {
+pub impl Show for Kind with fn output(self, logger) {
   logger.write_string(
     match self {
       Arc => "<Kind.ARC>"
@@ -300,7 +320,7 @@ pub(all) enum Side {
 }
 
 ///|
-pub impl Show for Side with output(self, logger) {
+pub impl Show for Side with fn output(self, logger) {
   logger.write_string(
     match self {
       Left => "<Side.LEFT>"
@@ -321,7 +341,7 @@ pub(all) enum FrameMethod {
 }
 
 ///|
-pub impl Show for FrameMethod with output(self, logger) {
+pub impl Show for FrameMethod with fn output(self, logger) {
   logger.write_string(
     match self {
       Frenet => "<FrameMethod.FRENET>"
@@ -342,7 +362,7 @@ pub(all) enum Hit {
 }
 
 ///|
-pub impl Show for Hit with output(self, logger) {
+pub impl Show for Hit with fn output(self, logger) {
   logger.write_string(
     match self {
       All => "<Hit.ALL>"
@@ -364,7 +384,7 @@ pub(all) enum ContinuityLevel {
 }
 
 ///|
-pub impl Show for ContinuityLevel with output(self, logger) {
+pub impl Show for ContinuityLevel with fn output(self, logger) {
   logger.write_string(
     match self {
       C0 => "<ContinuityLevel.C0>"
@@ -385,7 +405,7 @@ pub(all) enum Until {
 }
 
 ///|
-pub impl Show for Until with output(self, logger) {
+pub impl Show for Until with fn output(self, logger) {
   logger.write_string(
     match self {
       Next => "<Until.NEXT>"
@@ -408,7 +428,7 @@ pub(all) enum Convexity {
 }
 
 ///|
-pub impl Show for Convexity with output(self, logger) {
+pub impl Show for Convexity with fn output(self, logger) {
   logger.write_string(
     match self {
       Convex => "<Convexity.CONVEX>"

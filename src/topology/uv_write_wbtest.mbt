@@ -114,9 +114,9 @@ test "uv_write geodesic: agrees with the closed forms" {
   let location = sphere.location_at_uv(0.3, 0.6, x_dir=uww_vec(1, 0, 0))
   let geodesic = geodesic_map(sphere, location, 1.0e-4)
   let closed_form = sphere_map(sphere, location)
-  let cylinder = Solid::make_cylinder(5.0, 10.0).faces().filter_by_geom_type(
-    Cylinder,
-  )[0]
+  let cylinder = Solid::make_cylinder(5.0, 10.0)
+    .faces()
+    .filter_by_geom_type(Cylinder)[0]
   let location = cylinder.location_at_uv(0.3, 0.6, x_dir=uww_vec(0, 0, 1))
   let unrolled = geodesic_map(cylinder, location, 1.0e-4)
   let affine = affine_map(cylinder, location)
@@ -174,7 +174,9 @@ test "uv_write: an empty face" {
   let target = @geometry.Location::identity()
   let edge = Edge::make_line(uww_vec(0, 0, 0), uww_vec(1, 1, 0))
   assert_true(
-    message(() => ignore(empty_face().wrap(edge, target))).contains("empty face"),
+    message(() => ignore(empty_face().wrap(edge, target))).contains(
+      "empty face",
+    ),
   )
   assert_true(
     message(() => ignore(empty_face().uv_face())).contains(

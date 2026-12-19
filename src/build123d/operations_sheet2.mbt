@@ -131,8 +131,8 @@ fn affine_frame(
   face : @topology.Face,
   origin : @geometry.Vector,
   axes : (@geometry.Vector, @geometry.Vector),
-  scales? : (Double, Double) = (1.0, 1.0),
-  origin_at? : (Double, Double) = (0.0, 0.0),
+  scales~ : (Double, Double) = (1.0, 1.0),
+  origin_at~ : (Double, Double) = (0.0, 0.0),
 ) -> @topology.UVFrame raise {
   let (u0, v0) = face.param_at_point(origin, normalize=false)
   let d_u = face.derivative_at(u0, v0, 1, 0, normalize=false)
@@ -341,7 +341,8 @@ fn meet_crossing_miters(
           // side beyond it, taking the whole rim with it
           let mut far_side = None
           for edge in face.edges() {
-            if !edge.is_same(first.rim) && contains_vertex(edge, first.far_vertex) {
+            if !edge.is_same(first.rim) &&
+              contains_vertex(edge, first.far_vertex) {
               far_side = Some(edge)
               break
             }
@@ -366,10 +367,7 @@ fn meet_crossing_miters(
 /// A flange with some of its corners moved, the rest of its outline kept:
 /// only edges ending on a moved corner are redrawn, as straight lines, and
 /// the holes come along untouched (build123d `_remodel_flange`).
-fn remodel_flange(
-  face : @topology.Face,
-  moved : Moves,
-) -> @topology.Face raise {
+fn remodel_flange(face : @topology.Face, moved : Moves) -> @topology.Face raise {
   let corner = (point : @geometry.Vector) => {
     for item in moved.items {
       if (item.0.to_vector() - point).length() < @geometry.tolerance {
@@ -563,7 +561,7 @@ fn miter_impl(
   let bend_cuts = []
   for selection in face_selections {
     let (face, items) = selection
-    let moves = { items: [] }
+    let moves = { items: [], }
     replacements.push((face, moves))
     let cuts = []
     for item in items {
@@ -646,8 +644,8 @@ fn miter_impl(
 /// pattern, and needs `sheet_parameters`.
 pub fn miter(
   vertices : Array[@topology.Vertex],
-  angle? : Double = 0.0,
-  through_bend? : Bool = false,
+  angle~ : Double = 0.0,
+  through_bend~ : Bool = false,
   sheet_parameters? : SheetMetalParameters,
 ) -> @topology.Shell raise {
   miter_impl(None, vertices, angle, through_bend, sheet_parameters)
@@ -659,8 +657,8 @@ pub fn miter(
 pub fn BuildSheet::miter(
   self : BuildSheet,
   vertices : Array[@topology.Vertex],
-  angle? : Double = 0.0,
-  through_bend? : Bool = false,
+  angle~ : Double = 0.0,
+  through_bend~ : Bool = false,
 ) -> @topology.Shell raise {
   miter_impl(Some(self), vertices, angle, through_bend, None)
 }
@@ -748,7 +746,10 @@ fn square_relief_profile(size : Double) -> @topology.Face raise {
 ///|
 /// A slot long on the corner's diagonal (build123d
 /// `_obround_relief_profile`).
-fn obround_relief_profile(length : Double, width : Double) -> @topology.Face raise {
+fn obround_relief_profile(
+  length : Double,
+  width : Double,
+) -> @topology.Face raise {
   let radius = width / 2.0
   let flank = length / 2.0 - radius
   let slot = @topology.Face::new(
@@ -816,9 +817,9 @@ fn flange_frame(
     if candidate.tangent_at().dot(along).abs() < 1.0 - @geometry.tolerance {
       continue
     }
-    let planes = neighbours(candidate, shell, kind=Plane).filter(f => !f.is_same(
-      base,
-    ))
+    let planes = neighbours(candidate, shell, kind=Plane).filter(f => {
+      !f.is_same(base)
+    })
     if !planes.is_empty() {
       far = Some((candidate, planes[0]))
       break
@@ -832,8 +833,10 @@ fn flange_frame(
   let origin = start + along.multiply(offset.dot(along))
   let into = -fold_outward(flat, far_edge)
   let axes = (
-    along.multiply(flat_axes.0.dot(along)) + into.multiply(flat_axes.0.dot(outward)),
-    along.multiply(flat_axes.1.dot(along)) + into.multiply(flat_axes.1.dot(outward)),
+    along.multiply(flat_axes.0.dot(along)) +
+    into.multiply(flat_axes.0.dot(outward)),
+    along.multiply(flat_axes.1.dot(along)) +
+    into.multiply(flat_axes.1.dot(outward)),
   )
   let origin_at = (
     width * outward.dot(flat_axes.0),
@@ -871,9 +874,9 @@ fn corner_at(
   // without moving the line it folds about
   let touching = []
   for edge in base.edges() {
-    let bends = neighbours(edge, shell, kind=Cylinder).filter(f => !f.is_same(
-      base,
-    ))
+    let bends = neighbours(edge, shell, kind=Cylinder).filter(f => {
+      !f.is_same(base)
+    })
     if bends.is_empty() {
       continue
     }
@@ -894,7 +897,7 @@ fn corner_at(
   let axis_dir = touching.map(t => fold_outward(base, t.0).normalized())
   let bisector = (axis_dir[0] + axis_dir[1]).normalized()
   let square = (axis_dir[0] - axis_dir[1]).normalized()
-  let root2 = (2.0).sqrt()
+  let root2 = 2.0.sqrt()
   let flat_axes = (
     (bisector + square).multiply(1.0 / root2),
     (bisector - square).multiply(1.0 / root2),
@@ -908,7 +911,11 @@ fn corner_at(
     guard cylinder.radius() is Some(radius) else {
       raise sheet_error("relief expects a cylindrical bend face")
     }
-    let rolling = neutral_radius(radius, parameters, cylinder.is_positive_bend())
+    let rolling = neutral_radius(
+      radius,
+      parameters,
+      cylinder.is_positive_bend(),
+    )
     let along = edge.tangent_at()
     let shrink = radius / rolling
     let on_bend = (
@@ -1051,9 +1058,7 @@ fn constant_width_cutter(
   let span = shell.bounding_box().diagonal()
   let length = depth + overshoot
   let body_plane = @geometry.Plane::new(
-    origin=corner +
-      along.multiply(overshoot - length / 2.0) -
-      up.multiply(span),
+    origin=corner + along.multiply(overshoot - length / 2.0) - up.multiply(span),
     z_dir=up,
     x_dir=along,
   )
@@ -1068,7 +1073,11 @@ fn constant_width_cutter(
     z_dir=up,
     x_dir=along,
   )
-  let cap = @topology.Solid::make_cylinder(width / 2.0, 2.0 * span, plane=cap_plane)
+  let cap = @topology.Solid::make_cylinder(
+    width / 2.0,
+    2.0 * span,
+    plane=cap_plane,
+  )
   body.fuse([cap]).clean()
 }
 
@@ -1116,7 +1125,9 @@ fn cut_corner_relief(
     }
   }
   if touching.is_empty() {
-    raise sheet_error("corner_relief vertices must be a corner of a planar face")
+    raise sheet_error(
+      "corner_relief vertices must be a corner of a planar face",
+    )
   }
   let mut base = touching[0]
   for face in touching[1:] {
@@ -1161,7 +1172,7 @@ fn cut_corner_relief(
     let profile = if offset != 0.0 {
       // the corner's flat axes are the miter line turned 45 degrees each
       // way, so a step along the miter is the same in x and y
-      let step = offset / (2.0).sqrt()
+      let step = offset / 2.0.sqrt()
       profile.translate(sv(step, step, 0))
     } else {
       profile
@@ -1255,17 +1266,26 @@ fn corner_relief_impl(
 /// `depth`, carrying the gap the flanges leave through the corner.
 pub fn corner_relief(
   vertices : Array[@topology.Vertex],
-  relief_type? : @enums.ReliefType = Round,
+  relief_type~ : @enums.ReliefType = Round,
   radius? : Double,
   size? : Double,
   length? : Double,
   width? : Double,
   depth? : Double,
-  offset? : Double = 0.0,
+  offset~ : Double = 0.0,
   sheet_parameters? : SheetMetalParameters,
 ) -> @topology.Shell raise {
   corner_relief_impl(
-    None, vertices, relief_type, radius, size, length, width, depth, offset, sheet_parameters,
+    None,
+    vertices,
+    relief_type,
+    radius,
+    size,
+    length,
+    width,
+    depth,
+    offset,
+    sheet_parameters,
   )
 }
 
@@ -1275,13 +1295,13 @@ pub fn corner_relief(
 pub fn BuildSheet::corner_relief(
   self : BuildSheet,
   vertices : Array[@topology.Vertex],
-  relief_type? : @enums.ReliefType = Round,
+  relief_type~ : @enums.ReliefType = Round,
   radius? : Double,
   size? : Double,
   length? : Double,
   width? : Double,
   depth? : Double,
-  offset? : Double = 0.0,
+  offset~ : Double = 0.0,
 ) -> @topology.Shell raise {
   corner_relief_impl(
     Some(self),
@@ -1471,7 +1491,12 @@ fn bend_end_frames(
   let rolling = neutral_radius(radius, parameters, cylinder.is_positive_bend())
   let frames = [
     affine_frame(base, point, (away, outward)),
-    affine_frame(cylinder, point, (away, outward), scales=(1.0, radius / rolling)),
+    affine_frame(
+      cylinder,
+      point,
+      (away, outward),
+      scales=(1.0, radius / rolling),
+    ),
   ]
   let step = relief_probe * @cmp.minimum(edge.length(), radius)
   // the notch's open ends stop where the base does, a probe's step past it
@@ -1548,18 +1573,8 @@ fn cut_bend_relief(
   )
   let profile = match relief_type {
     Round => round_relief_profile(values["radius"])
-    Square =>
-      bend_square_profile(
-        values["depth"],
-        values["width"],
-        reach,
-      )
-    _ =>
-      bend_obround_profile(
-        values["depth"],
-        values["width"],
-        reach,
-      )
+    Square => bend_square_profile(values["depth"], values["width"], reach)
+    _ => bend_obround_profile(values["depth"], values["width"], reach)
   }
   // a notch stops at the fold line, so it lands on the base alone; a round
   // relief is a hole centred on the end of the line and reaches into the
@@ -1612,13 +1627,13 @@ fn bend_relief_impl(
       let (point, away, bend_radius) = end
       let values : Map[String, Double] = Map([])
       for name in required {
-        values[name] = match supplied[supplied.search_by(s => s.0 == name).unwrap()].1 {
+        values[name] = match
+          supplied[supplied.search_by(s => s.0 == name).unwrap()].1 {
           Some(given) => given
           None => relief_default(name, bend_radius, parameters)
         }
       }
-      if relief_type == Obround &&
-        values["depth"] <= values["width"] / 2.0 {
+      if relief_type == Obround && values["depth"] <= values["width"] / 2.0 {
         raise sheet_error("depth must exceed half the width")
       }
       plans.push((point, away, values))
@@ -1628,7 +1643,9 @@ fn bend_relief_impl(
   target = @topology.unrecorded(target)
   for plan in plans {
     let (point, away, values) = plan
-    target = cut_bend_relief(target, point, away, relief_type, values, parameters)
+    target = cut_bend_relief(
+      target, point, away, relief_type, values, parameters,
+    )
   }
   publish(ctx, target)
 }
@@ -1642,14 +1659,20 @@ fn bend_relief_impl(
 /// `width` (default one thickness), a notch into the face beside the bend.
 pub fn bend_relief(
   bends : Array[@topology.Face],
-  relief_type? : @enums.ReliefType = Round,
+  relief_type~ : @enums.ReliefType = Round,
   radius? : Double,
   depth? : Double,
   width? : Double,
   sheet_parameters? : SheetMetalParameters,
 ) -> @topology.Shell raise {
   bend_relief_impl(
-    None, bends, relief_type, radius, depth, width, sheet_parameters,
+    None,
+    bends,
+    relief_type,
+    radius,
+    depth,
+    width,
+    sheet_parameters,
   )
 }
 
@@ -1659,7 +1682,7 @@ pub fn bend_relief(
 pub fn BuildSheet::bend_relief(
   self : BuildSheet,
   bends : Array[@topology.Face],
-  relief_type? : @enums.ReliefType = Round,
+  relief_type~ : @enums.ReliefType = Round,
   radius? : Double,
   depth? : Double,
   width? : Double,
@@ -1749,9 +1772,9 @@ pub fn fillet_sheet(
   vertices : Array[@topology.Vertex],
   radius : Double,
 ) -> @topology.Shell raise {
-  sheet_corner_op(None, vertices, "fillet", (face, mine) => face.fillet_2d(
-    radius, mine,
-  ))
+  sheet_corner_op(None, vertices, "fillet", (face, mine) => {
+    face.fillet_2d(radius, mine)
+  })
 }
 
 ///|
@@ -1762,9 +1785,9 @@ pub fn BuildSheet::fillet(
   vertices : Array[@topology.Vertex],
   radius : Double,
 ) -> @topology.Shell raise {
-  sheet_corner_op(Some(self), vertices, "fillet", (face, mine) => face.fillet_2d(
-    radius, mine,
-  ))
+  sheet_corner_op(Some(self), vertices, "fillet", (face, mine) => {
+    face.fillet_2d(radius, mine)
+  })
 }
 
 ///|
@@ -1779,12 +1802,9 @@ pub fn chamfer_sheet(
   reference? : @topology.Edge,
 ) -> @topology.Shell raise {
   let second = chamfer_length2(length, length2, angle)
-  sheet_corner_op(None, vertices, "chamfer", (face, mine) => face.chamfer_2d(
-    length,
-    second,
-    mine,
-    edge?=reference,
-  ))
+  sheet_corner_op(None, vertices, "chamfer", (face, mine) => {
+    face.chamfer_2d(length, second, mine, edge?=reference)
+  })
 }
 
 ///|
@@ -1799,12 +1819,9 @@ pub fn BuildSheet::chamfer(
   reference? : @topology.Edge,
 ) -> @topology.Shell raise {
   let second = chamfer_length2(length, length2, angle)
-  sheet_corner_op(Some(self), vertices, "chamfer", (face, mine) => face.chamfer_2d(
-    length,
-    second,
-    mine,
-    edge?=reference,
-  ))
+  sheet_corner_op(Some(self), vertices, "chamfer", (face, mine) => {
+    face.chamfer_2d(length, second, mine, edge?=reference)
+  })
 }
 
 ///|
@@ -1815,8 +1832,8 @@ pub fn BuildSheet::chamfer(
 pub fn BuildSheet::mirror(
   self : BuildSheet,
   faces? : Array[@topology.Face],
-  about? : @geometry.Plane = @geometry.Plane::xz(),
-  mode? : @enums.Mode = Add,
+  about~ : @geometry.Plane = @geometry.Plane::xz(),
+  mode~ : @enums.Mode = Add,
 ) -> @topology.Shell raise {
   let source = match faces {
     Some(f) => f
@@ -1847,9 +1864,9 @@ pub fn BuildSheet::mirror(
 pub fn BuildSheet::split(
   self : BuildSheet,
   faces? : Array[@topology.Face],
-  bisect_by? : @topology.SplitTool = ByPlane(@geometry.Plane::xz()),
-  keep? : @enums.Keep = Top,
-  mode? : @enums.Mode = Replace,
+  bisect_by~ : @topology.SplitTool = ByPlane(@geometry.Plane::xz()),
+  keep~ : @enums.Keep = Top,
+  mode~ : @enums.Mode = Replace,
 ) -> @topology.Shell raise {
   if mode != Replace && mode != Private {
     raise sheet_error("BuildSheet split requires Mode.REPLACE or Mode.PRIVATE")
@@ -1865,7 +1882,9 @@ pub fn BuildSheet::split(
     }
   }
   if selected.iter().any(f => !current_faces.iter().any(c => c.is_same(f))) {
-    raise sheet_error("BuildSheet split objects must belong to the current sheet")
+    raise sheet_error(
+      "BuildSheet split objects must belong to the current sheet",
+    )
   }
   let split_faces = []
   for face in selected {
@@ -1885,7 +1904,9 @@ pub fn BuildSheet::split(
       }
     }
   }
-  let untouched = current_faces.filter(f => !selected.iter().any(s => s.is_same(f)))
+  let untouched = current_faces.filter(f => {
+    !selected.iter().any(s => s.is_same(f))
+  })
   let all = untouched + split_faces
   if all.is_empty() {
     raise sheet_error("split removed the entire sheet")

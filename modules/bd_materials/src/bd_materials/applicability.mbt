@@ -42,41 +42,41 @@ pub fn typical_substrates() -> Array[(FinishKey, Array[String])] {
 /// What names a finish for the applicability queries: a group member
 /// (`Chemical::ANODIZED`), a FinishKey, a Finish or an AppliedFinish.
 pub(open) trait FinishRef {
-  finish_key(Self) -> FinishKey
+  fn finish_key(Self) -> FinishKey
 }
 
 ///|
-pub impl FinishRef for FinishKey with finish_key(self) {
+pub impl FinishRef for FinishKey with fn finish_key(self) {
   self
 }
 
 ///|
-pub impl FinishRef for Mechanical with finish_key(self) {
+pub impl FinishRef for Mechanical with fn finish_key(self) {
   Mechanical(self)
 }
 
 ///|
-pub impl FinishRef for Chemical with finish_key(self) {
+pub impl FinishRef for Chemical with fn finish_key(self) {
   Chemical(self)
 }
 
 ///|
-pub impl FinishRef for MetalPlating with finish_key(self) {
+pub impl FinishRef for MetalPlating with fn finish_key(self) {
   MetalPlating(self)
 }
 
 ///|
-pub impl FinishRef for Coating with finish_key(self) {
+pub impl FinishRef for Coating with fn finish_key(self) {
   Coating(self)
 }
 
 ///|
-pub impl FinishRef for Marking with finish_key(self) {
+pub impl FinishRef for Marking with fn finish_key(self) {
   Marking(self)
 }
 
 ///|
-pub impl FinishRef for Finish with finish_key(self) {
+pub impl FinishRef for Finish with fn finish_key(self) {
   for key in FinishKey::all() {
     if key.finish() == self {
       return key
@@ -86,7 +86,7 @@ pub impl FinishRef for Finish with finish_key(self) {
 }
 
 ///|
-pub impl FinishRef for AppliedFinish with finish_key(self) {
+pub impl FinishRef for AppliedFinish with fn finish_key(self) {
   FinishRef::finish_key(self.finish)
 }
 

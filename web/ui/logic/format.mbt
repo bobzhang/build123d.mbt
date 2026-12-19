@@ -43,14 +43,14 @@ pub fn parse_number(text : StringView) -> Double? {
 
 ///|
 /// A colour written #rrggbb as 0xRRGGBB, or None when it isn't one.
-pub fn hex_rgb(colour : String) -> Int? {
+pub fn hex_rgb(colour : String) -> Int32? {
   guard colour.length() == 7 && colour.has_prefix("#") else { return None }
   let mut rgb = 0
   for c in colour.exact_view(start=1) {
     let d = match c {
-      '0'..='9' => c.to_int() - '0'.to_int()
-      'a'..='f' => c.to_int() - 'a'.to_int() + 10
-      'A'..='F' => c.to_int() - 'A'.to_int() + 10
+      '0'..<='9' => c.to_int() - '0'.to_int()
+      'a'..<='f' => c.to_int() - 'a'.to_int() + 10
+      'A'..<='F' => c.to_int() - 'A'.to_int() + 10
       _ => return None
     }
     rgb = rgb * 16 + d

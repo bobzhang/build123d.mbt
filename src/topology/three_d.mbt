@@ -25,7 +25,7 @@ pub suberror DraftAngleError {
 }
 
 ///|
-pub impl Show for DraftAngleError with output(self, logger) {
+pub impl Show for DraftAngleError with fn output(self, logger) {
   match self {
     DraftAngleError(msg, _) => logger.write_string("DraftAngleError: " + msg)
   }
@@ -38,14 +38,14 @@ pub(open) trait ShapeOps: ShapeLike {
   /// The shapes where this shape and every one of `others` meet (build123d
   /// `intersect`): several arguments chain (a ∩ b ∩ c), a compound
   /// argument distributes over its children.
-  intersect(
+  fn intersect(
     Self,
     Array[&AnyShape],
     tolerance? : Double,
     include_touched? : Bool,
   ) -> ShapeList[Shape] raise = _
   /// `intersect` with points, locations, axes and planes.
-  intersect_geometry(
+  fn intersect_geometry(
     Self,
     Array[@geometry.GeomObj],
     tolerance? : Double,
@@ -53,45 +53,39 @@ pub(open) trait ShapeOps: ShapeLike {
   ) -> ShapeList[Shape] raise = _
   /// build123d's `&` operator: the intersection as one shape, the empty
   /// shape when there is none.
-  common(Self, Array[&AnyShape]) -> Shape raise = _
+  fn common(Self, Array[&AnyShape]) -> Shape raise = _
   /// Where the boundaries of this shape and `other` touch without their
   /// interiors overlapping.
-  touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise = _
+  fn touch(Self, &AnyShape, tolerance? : Double) -> ShapeList[Shape] raise = _
   /// The pieces on one side of `tool`: `Top` (default), `Bottom` or, with
   /// `All`, every piece.
-  split(Self, SplitTool, keep? : @enums.Keep) -> ShapeList[Shape] raise = _
+  fn split(Self, SplitTool, keep? : @enums.Keep) -> ShapeList[Shape] raise = _
   /// The pieces on each side of `tool` (build123d's `keep=Keep.BOTH`).
-  split_both(Self, SplitTool) -> (ShapeList[Shape], ShapeList[Shape]) raise = _
+  fn split_both(Self, SplitTool) -> (ShapeList[Shape], ShapeList[Shape]) raise = _
   /// Every piece of a split by several tools at once (`keep=Keep.ALL`).
-  split_all(Self, Array[SplitTool]) -> ShapeList[Shape] raise = _
+  fn split_all(Self, Array[SplitTool]) -> ShapeList[Shape] raise = _
   /// The faces a line along `axis` passes through, nearest its position
   /// first.
-  faces_intersected_by_axis(
-    Self,
-    @geometry.Axis,
-    tol? : Double,
-  ) -> ShapeList[Face] raise = _
+  fn faces_intersected_by_axis(Self, @geometry.Axis, tol? : Double) -> ShapeList[
+    Face,
+  ] raise = _
   /// A copy transformed by a rotation, translation, mirror or uniform
   /// scale, keeping the geometry types.
-  transform_shape(Self, @geometry.Matrix) -> Self raise = _
+  fn transform_shape(Self, @geometry.Matrix) -> Self raise = _
   /// A copy transformed by any affine matrix (stretches and shears turn
   /// curves and surfaces into B-splines).
-  transform_geometry(Self, @geometry.Matrix) -> Self raise = _
+  fn transform_geometry(Self, @geometry.Matrix) -> Self raise = _
   /// A copy rotated by the angles (degrees, about x, y then z) and moved.
-  transformed(
-    Self,
-    rotate? : @geometry.Vector,
-    offset? : @geometry.Vector,
-  ) -> Self raise = _
+  fn transformed(Self, rotate? : @geometry.Vector, offset? : @geometry.Vector) -> Self raise = _
   /// Is every edge shared by exactly two consistently oriented faces?
-  is_manifold(Self) -> Bool = _
+  fn is_manifold(Self) -> Bool = _
   /// A copy sharing the geometry (Python's `copy.copy`).
-  copy(Self) -> Self raise = _
+  fn copy(Self) -> Self raise = _
   /// A copy of the geometry (Python's `copy.deepcopy`).
-  deep_copy(Self) -> Self raise = _
+  fn deep_copy(Self) -> Self raise = _
   /// The vertices and edges of a BRepAlgoAPI_Section with `other`
   /// (build123d `_ocp_section`).
-  ocp_section(Self, &AnyShape) -> (ShapeList[Vertex], ShapeList[Edge]) raise = _
+  fn ocp_section(Self, &AnyShape) -> (ShapeList[Vertex], ShapeList[Edge]) raise = _
 }
 
 ///|
@@ -119,28 +113,152 @@ pub impl ShapeOps for Compound
 pub impl ShapeOps for Shape
 
 ///|
-pub extend Vertex with ShapeOps::{intersect, intersect_geometry, common, touch, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
+pub extend Vertex with ShapeOps::{
+  intersect,
+  intersect_geometry,
+  common,
+  touch,
+  split,
+  split_both,
+  split_all,
+  faces_intersected_by_axis,
+  transform_shape,
+  transform_geometry,
+  transformed,
+  is_manifold,
+  copy,
+  deep_copy,
+  ocp_section,
+}
 
 ///|
-pub extend Edge with ShapeOps::{intersect_geometry, common, touch, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
+pub extend Edge with ShapeOps::{
+  intersect_geometry,
+  common,
+  touch,
+  split,
+  split_both,
+  split_all,
+  faces_intersected_by_axis,
+  transform_shape,
+  transform_geometry,
+  transformed,
+  is_manifold,
+  copy,
+  deep_copy,
+  ocp_section,
+}
 
 ///|
-pub extend Wire with ShapeOps::{intersect_geometry, common, touch, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
+pub extend Wire with ShapeOps::{
+  intersect_geometry,
+  common,
+  touch,
+  split,
+  split_both,
+  split_all,
+  faces_intersected_by_axis,
+  transform_shape,
+  transform_geometry,
+  transformed,
+  is_manifold,
+  copy,
+  deep_copy,
+  ocp_section,
+}
 
 ///|
-pub extend Face with ShapeOps::{intersect, intersect_geometry, common, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
+pub extend Face with ShapeOps::{
+  intersect,
+  intersect_geometry,
+  common,
+  split,
+  split_both,
+  split_all,
+  faces_intersected_by_axis,
+  transform_shape,
+  transform_geometry,
+  transformed,
+  is_manifold,
+  copy,
+  deep_copy,
+  ocp_section,
+}
 
 ///|
-pub extend Shell with ShapeOps::{intersect, intersect_geometry, common, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
+pub extend Shell with ShapeOps::{
+  intersect,
+  intersect_geometry,
+  common,
+  split,
+  split_both,
+  split_all,
+  faces_intersected_by_axis,
+  transform_shape,
+  transform_geometry,
+  transformed,
+  is_manifold,
+  copy,
+  deep_copy,
+  ocp_section,
+}
 
 ///|
-pub extend Solid with ShapeOps::{intersect, intersect_geometry, common, touch, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
+pub extend Solid with ShapeOps::{
+  intersect,
+  intersect_geometry,
+  common,
+  touch,
+  split,
+  split_both,
+  split_all,
+  faces_intersected_by_axis,
+  transform_shape,
+  transform_geometry,
+  transformed,
+  is_manifold,
+  copy,
+  deep_copy,
+  ocp_section,
+}
 
 ///|
-pub extend Compound with ShapeOps::{intersect, intersect_geometry, common, touch, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
+pub extend Compound with ShapeOps::{
+  intersect,
+  intersect_geometry,
+  common,
+  touch,
+  split,
+  split_both,
+  split_all,
+  faces_intersected_by_axis,
+  transform_shape,
+  transform_geometry,
+  transformed,
+  is_manifold,
+  copy,
+  deep_copy,
+  ocp_section,
+}
 
 ///|
-pub extend Shape with ShapeOps::{intersect, intersect_geometry, common, touch, split, split_both, split_all, faces_intersected_by_axis, transform_shape, transform_geometry, transformed, is_manifold, copy, deep_copy, ocp_section}
+pub extend Shape with ShapeOps::{
+  intersect,
+  intersect_geometry,
+  common,
+  touch,
+  split,
+  split_both,
+  split_all,
+  faces_intersected_by_axis,
+  transform_shape,
+  transform_geometry,
+  transformed,
+  is_manifold,
+  copy,
+  deep_copy,
+  ocp_section,
+}
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -182,7 +300,7 @@ fn bool_op_list(
   base : Shape,
   args : Array[Shape],
   tools : Array[Shape],
-  op : Int,
+  op : Int32,
 ) -> Array[Shape] raise {
   let arg = args.filter(a => !a.is_empty()).map(a => a.shape_data().raw)
   let tool = tools.filter(t => !t.is_empty()).map(t => t.shape_data().raw)
@@ -242,8 +360,7 @@ fn expand(items : Array[Shape]) -> Array[Shape] raise {
   for s in items {
     let raw = s.shape_data().raw
     match raw_type(raw) {
-      Compound =>
-        out.append(expand(raw_children(raw).map(Shape::cast_raw)))
+      Compound => out.append(expand(raw_children(raw).map(Shape::cast_raw)))
       Shell => out.append(s.faces().to_array().map(f => Shape::Face(f)))
       Wire => out.append(s.edges().to_array().map(e => Shape::Edge(e)))
       _ => if !s.is_empty() { out.push(s) }
@@ -328,7 +445,8 @@ fn intersect_0d(
 ) -> Array[Shape] raise {
   let center = self.center()
   let other = match other {
-    Geo(Ax(a)) => return if a.intersect(Vec(center)) is Some(_) { [self] } else { [] }
+    Geo(Ax(a)) =>
+      return if a.intersect(Vec(center)) is Some(_) { [self] } else { [] }
     Geo(Pln(p)) =>
       return if p.contains(center, tolerance=tol) { [self] } else { [] }
     _ => operand_shape(self, other)
@@ -425,7 +543,9 @@ fn intersect_2d(
   if touched && is_2d(other) {
     let found_faces = results.filter(r => r is Face(_))
     let found_edges = results.filter(r => r is Edge(_))
-    results.append(touch_faces(self, other, tol, Some((found_faces, found_edges))))
+    results.append(
+      touch_faces(self, other, tol, Some((found_faces, found_edges))),
+    )
   }
   results
 }
@@ -459,7 +579,10 @@ fn intersect_3d(
 ///|
 /// Mixin3D._intersect's filter: vertices and edges lying on the
 /// higher-dimensional results go.
-fn filter_redundant_touches(items : Array[Shape], tol : Double) -> Array[Shape] raise {
+fn filter_redundant_touches(
+  items : Array[Shape],
+  tol : Double,
+) -> Array[Shape] raise {
   let edges = items.filter(r => r is Edge(_))
   let faces = items.filter(r => r is Face(_))
   let solid_faces = []
@@ -472,16 +595,16 @@ fn filter_redundant_touches(items : Array[Shape], tol : Double) -> Array[Shape] 
   for r in items {
     let redundant = match r {
       Vertex(_) =>
-        edges.iter().any(e => (try e.distance_to(r) catch { _ => 1.0e100 }) <= tol) ||
-        faces.iter().any(f => (try f.distance_to(r) catch { _ => 1.0e100 }) <= tol) ||
+        edges.iter().any(e => (e.distance_to(r) catch { _ => 1.0e100 }) <= tol) ||
+        faces.iter().any(f => (f.distance_to(r) catch { _ => 1.0e100 }) <= tol) ||
         solid_faces
         .iter()
-        .any(f => (try f.distance_to(r) catch { _ => 1.0e100 }) <= tol)
+        .any(f => (f.distance_to(r) catch { _ => 1.0e100 }) <= tol)
       Edge(_) => {
         let c = r.center()
         faces
         .iter()
-        .any(f => (try f.distance_to_point(c) catch { _ => 1.0e100 }) <= tol)
+        .any(f => (f.distance_to_point(c) catch { _ => 1.0e100 }) <= tol)
       }
       _ => false
     }
@@ -552,7 +675,7 @@ fn intersect_chain(
 
 ///|
 fn distance_or_far(a : Shape, b : Shape) -> Double {
-  try a.distance_to(b) catch {
+  a.distance_to(b) catch {
     _ => 1.0e100
   }
 }
@@ -703,9 +826,11 @@ fn is_duplicate(s : Shape, existing : Array[Shape], tol : Double) -> Bool raise 
     Edge(e) =>
       existing
       .iter()
-      .any(o => match o {
-        Edge(oe) => raw_edge_geom_equal(e.data.raw, oe.data.raw, tol)
-        _ => false
+      .any(o => {
+        match o {
+          Edge(oe) => raw_edge_geom_equal(e.data.raw, oe.data.raw, tol)
+          _ => false
+        }
       })
     Face(_) => {
       for o in existing {
@@ -756,8 +881,12 @@ fn touch_3d(
           intersect_faces.append(faces_of(s))
         }
       }
-      let self_faces = faces_of(self).map(f => (f, f.bounding_box(optimal=false)))
-      let other_faces = faces_of(other).map(f => (f, f.bounding_box(optimal=false)))
+      let self_faces = faces_of(self).map(f => {
+        (f, f.bounding_box(optimal=false))
+      })
+      let other_faces = faces_of(other).map(f => {
+        (f, f.bounding_box(optimal=false))
+      })
       let raw_results = []
       for sp in self_faces {
         let (sf, sf_bb) = sp
@@ -795,7 +924,9 @@ fn touch_3d(
       }
     }
     Edge(_) | Wire(_) => {
-      let self_faces = faces_of(self).map(f => (f, f.bounding_box(optimal=false)))
+      let self_faces = faces_of(self).map(f => {
+        (f, f.bounding_box(optimal=false))
+      })
       let other_bb = other.bounding_box(optimal=false)
       for ov in vertices_of(other) {
         for sp in self_faces {
@@ -875,8 +1006,10 @@ fn[S : ShapeLike] split_pieces(
   }
   for t in tools {
     match t {
-      ByFace(f) if f.is_empty() => raise value_error("Can't split with an empty tool")
-      ByShell(s) if s.is_empty() => raise value_error("Can't split with an empty tool")
+      ByFace(f) if f.is_empty() =>
+        raise value_error("Can't split with an empty tool")
+      ByShell(s) if s.is_empty() =>
+        raise value_error("Can't split with an empty tool")
       _ => ()
     }
   }
@@ -936,11 +1069,13 @@ fn[S : ShapeLike] split_pieces(
   // ShapeHistory.from_boolean of the splitter, before=[self], brought=the
   // tools (the faces the shim makes for planes are not among them)
   let history = taken_history([raw_of(self)], shapes)
-  let pieces = (r : RawShape) => raw_children(r).map(p => {
-    let piece = cast_from(data, p)
-    piece.shape_data().made_by(history)
-    piece
-  })
+  let pieces = (r : RawShape) => {
+    raw_children(r).map(p => {
+      let piece = cast_from(data, p)
+      piece.shape_data().made_by(history)
+      piece
+    })
+  }
   if keep == All {
     (pieces(raw), [])
   } else {
@@ -953,7 +1088,12 @@ fn[S : ShapeLike] split_pieces(
 // The ShapeOps defaults
 
 ///|
-impl ShapeOps with intersect(self, others, tolerance? = 1.0e-6, include_touched? = false) {
+impl ShapeOps with fn intersect(
+  self,
+  others,
+  tolerance~ = 1.0e-6,
+  include_touched~ = false,
+) {
   intersect_chain(
     self.as_shape(),
     others.map(o => Of(any_shape(o))),
@@ -963,11 +1103,11 @@ impl ShapeOps with intersect(self, others, tolerance? = 1.0e-6, include_touched?
 }
 
 ///|
-impl ShapeOps with intersect_geometry(
+impl ShapeOps with fn intersect_geometry(
   self,
   others,
-  tolerance? = 1.0e-6,
-  include_touched? = false,
+  tolerance~ = 1.0e-6,
+  include_touched~ = false,
 ) {
   intersect_chain(
     self.as_shape(),
@@ -979,7 +1119,7 @@ impl ShapeOps with intersect_geometry(
 
 ///|
 /// build123d's `__and__` (and Compound's, which keeps a Compound).
-impl ShapeOps with common(self, others) {
+impl ShapeOps with fn common(self, others) {
   let types = [AnyShape::class_type(self)]
   for o in others {
     if any_is_empty(o) {
@@ -989,13 +1129,14 @@ impl ShapeOps with common(self, others) {
   for r in operands(others) {
     types.push(raw_type(r))
   }
-  let wrap_compound = (s : Shape) => if AnyShape::class_type(self) == Compound &&
-    !(s is Compound(_)) {
-    let c = make_composite(if s.is_empty() { [] } else { [s] }, None)
-    copy_attributes(data_of(self), c.shape_data())
-    c
-  } else {
-    s
+  let wrap_compound = (s : Shape) => {
+    if AnyShape::class_type(self) == Compound && !(s is Compound(_)) {
+      let c = make_composite(if s.is_empty() { [] } else { [s] }, None)
+      copy_attributes(data_of(self), c.shape_data())
+      c
+    } else {
+      s
+    }
   }
   if self.is_empty() || others.iter().any(o => any_is_empty(o)) {
     return wrap_compound(zero_of(types))
@@ -1015,7 +1156,7 @@ impl ShapeOps with common(self, others) {
 }
 
 ///|
-impl ShapeOps with touch(self, other, tolerance? = 1.0e-6) {
+impl ShapeOps with fn touch(self, other, tolerance~ = 1.0e-6) {
   if self.is_empty() || any_is_empty(other) {
     return ShapeList::new([])
   }
@@ -1023,7 +1164,7 @@ impl ShapeOps with touch(self, other, tolerance? = 1.0e-6) {
 }
 
 ///|
-impl ShapeOps with split(self, tool, keep? = Top) {
+impl ShapeOps with fn split(self, tool, keep~ = Top) {
   if keep == Both {
     raise value_error("Keep.BOTH gives two sides: use split_both")
   }
@@ -1032,13 +1173,13 @@ impl ShapeOps with split(self, tool, keep? = Top) {
 }
 
 ///|
-impl ShapeOps with split_both(self, tool) {
+impl ShapeOps with fn split_both(self, tool) {
   let (top, bottom) = split_pieces(self, [tool], Both)
   (ShapeList::new(top), ShapeList::new(bottom))
 }
 
 ///|
-impl ShapeOps with split_all(self, tools) {
+impl ShapeOps with fn split_all(self, tools) {
   ShapeList::new(split_pieces(self, tools, All).0)
 }
 
@@ -1054,7 +1195,7 @@ fn line_hits(
   Array::makei(faces.length(), i => {
     let p = 8 * i
     (
-      { data: ShapeData::new(faces[i]) },
+      { data: ShapeData::new(faces[i]), },
       @geometry.Vector::new(buf[p], buf[p + 1], buf[p + 2]),
       @geometry.Vector::new(buf[p + 3], buf[p + 4], buf[p + 5]),
       buf[p + 6],
@@ -1064,7 +1205,7 @@ fn line_hits(
 }
 
 ///|
-impl ShapeOps with faces_intersected_by_axis(self, axis, tol? = 1.0e-4) {
+impl ShapeOps with fn faces_intersected_by_axis(self, axis, tol~ = 1.0e-4) {
   if self.is_empty() {
     return ShapeList::new([])
   }
@@ -1095,7 +1236,7 @@ fn matrix_values(m : @geometry.Matrix) -> FixedArray[Double] {
 }
 
 ///|
-impl ShapeOps with transform_shape(self, t_matrix) {
+impl ShapeOps with fn transform_shape(self, t_matrix) {
   if self.is_empty() {
     return self
   }
@@ -1113,7 +1254,7 @@ impl ShapeOps with transform_shape(self, t_matrix) {
 }
 
 ///|
-impl ShapeOps with transform_geometry(self, t_matrix) {
+impl ShapeOps with fn transform_geometry(self, t_matrix) {
   if self.is_empty() {
     return self
   }
@@ -1124,7 +1265,7 @@ impl ShapeOps with transform_geometry(self, t_matrix) {
 }
 
 ///|
-impl ShapeOps with transformed(self, rotate?, offset?) {
+impl ShapeOps with fn transformed(self, rotate?, offset?) {
   let r = rotate.unwrap_or(@geometry.Vector::zero())
   let o = offset.unwrap_or(@geometry.Vector::zero())
   if self.is_empty() {
@@ -1138,12 +1279,12 @@ impl ShapeOps with transformed(self, rotate?, offset?) {
 }
 
 ///|
-impl ShapeOps with is_manifold(self) {
+impl ShapeOps with fn is_manifold(self) {
   !self.is_empty() && raw_is_manifold(raw_of(self))
 }
 
 ///|
-impl ShapeOps with copy(self) {
+impl ShapeOps with fn copy(self) {
   if self.is_empty() {
     return placed(self, empty_compound_raw())
   }
@@ -1151,7 +1292,7 @@ impl ShapeOps with copy(self) {
 }
 
 ///|
-impl ShapeOps with deep_copy(self) {
+impl ShapeOps with fn deep_copy(self) {
   if self.is_empty() {
     return placed(self, empty_compound_raw())
   }
@@ -1159,7 +1300,7 @@ impl ShapeOps with deep_copy(self) {
 }
 
 ///|
-impl ShapeOps with ocp_section(self, other) {
+impl ShapeOps with fn ocp_section(self, other) {
   if self.is_empty() || any_is_empty(other) {
     return (ShapeList::new([]), ShapeList::new([]))
   }
@@ -1179,7 +1320,11 @@ impl ShapeOps with ocp_section(self, other) {
 // Mixin3D (methods of Solid and Compound)
 
 ///|
-fn[S : ShapeLike] is_inside_of(self : S, point : @geometry.Vector, tolerance : Double) -> Bool {
+fn[S : ShapeLike] is_inside_of(
+  self : S,
+  point : @geometry.Vector,
+  tolerance : Double,
+) -> Bool {
   if self.is_empty() {
     return false
   }
@@ -1191,7 +1336,7 @@ fn[S : ShapeLike] is_inside_of(self : S, point : @geometry.Vector, tolerance : D
 pub fn Solid::is_inside(
   self : Solid,
   point : @geometry.Vector,
-  tolerance? : Double = 1.0e-6,
+  tolerance~ : Double = 1.0e-6,
 ) -> Bool {
   is_inside_of(self, point, tolerance)
 }
@@ -1201,13 +1346,13 @@ pub fn Solid::is_inside(
 pub fn Compound::is_inside(
   self : Compound,
   point : @geometry.Vector,
-  tolerance? : Double = 1.0e-6,
+  tolerance~ : Double = 1.0e-6,
 ) -> Bool {
   is_inside_of(self, point, tolerance)
 }
 
 ///|
-fn kind_code(kind : @enums.Kind) -> Int {
+fn kind_code(kind : @enums.Kind) -> Int32 {
   match kind {
     Arc => 0
     Intersection => 1
@@ -1249,8 +1394,8 @@ pub fn Solid::offset_3d(
   self : Solid,
   openings : Array[Face],
   thickness : Double,
-  tolerance? : Double = 0.0001,
-  kind? : @enums.Kind = Arc,
+  tolerance~ : Double = 0.0001,
+  kind~ : @enums.Kind = Arc,
 ) -> Solid raise {
   placed(self, offset_3d_raw(self, openings, thickness, tolerance, kind))
 }
@@ -1261,10 +1406,13 @@ pub fn Compound::offset_3d(
   self : Compound,
   openings : Array[Face],
   thickness : Double,
-  tolerance? : Double = 0.0001,
-  kind? : @enums.Kind = Arc,
+  tolerance~ : Double = 0.0001,
+  kind~ : @enums.Kind = Arc,
 ) -> Shape raise {
-  cast_from(self.data, offset_3d_raw(self, openings, thickness, tolerance, kind))
+  cast_from(
+    self.data,
+    offset_3d_raw(self, openings, thickness, tolerance, kind),
+  )
 }
 
 ///|
@@ -1305,8 +1453,8 @@ pub fn Solid::hollow(
   self : Solid,
   faces : Array[Face],
   thickness : Double,
-  tolerance? : Double = 0.0001,
-  kind? : @enums.Kind = Arc,
+  tolerance~ : Double = 0.0001,
+  kind~ : @enums.Kind = Arc,
 ) -> Solid raise {
   placed(self, hollow_raw(self, faces, thickness, tolerance, kind))
 }
@@ -1317,8 +1465,8 @@ pub fn Compound::hollow(
   self : Compound,
   faces : Array[Face],
   thickness : Double,
-  tolerance? : Double = 0.0001,
-  kind? : @enums.Kind = Arc,
+  tolerance~ : Double = 0.0001,
+  kind~ : @enums.Kind = Arc,
 ) -> Shape raise {
   cast_from(self.data, hollow_raw(self, faces, thickness, tolerance, kind))
 }
@@ -1331,10 +1479,10 @@ fn bound_faces(bounds : Array[&AnyShape]) -> Array[Face] raise {
     raise value_error("dprism needs at least one profile")
   }
   if bounds[0].class_type() == Wire {
-    let wires : Array[Wire] = bounds.map(b => { data: b.shape_data() })
+    let wires : Array[Wire] = bounds.map(b => { data: b.shape_data(), })
     [Face::new(wires[0], inner_wires=wires[1:].to_owned())]
   } else {
-    bounds.map(b => { data: b.shape_data() })
+    bounds.map(b => { data: b.shape_data(), })
   }
 }
 
@@ -1392,14 +1540,16 @@ pub fn Solid::dprism(
   basis : Face?,
   bounds : Array[&AnyShape],
   depth? : Double,
-  taper? : Double = 0.0,
+  taper~ : Double = 0.0,
   up_to_face? : Face,
-  thru_all? : Bool = true,
-  additive? : Bool = true,
+  thru_all~ : Bool = true,
+  additive~ : Bool = true,
 ) -> Solid raise {
   placed(
     self,
-    dprism_raw(self, basis, bounds, depth, taper, up_to_face, thru_all, additive),
+    dprism_raw(
+      self, basis, bounds, depth, taper, up_to_face, thru_all, additive,
+    ),
   )
 }
 
@@ -1410,14 +1560,16 @@ pub fn Compound::dprism(
   basis : Face?,
   bounds : Array[&AnyShape],
   depth? : Double,
-  taper? : Double = 0.0,
+  taper~ : Double = 0.0,
   up_to_face? : Face,
-  thru_all? : Bool = true,
-  additive? : Bool = true,
+  thru_all~ : Bool = true,
+  additive~ : Bool = true,
 ) -> Compound raise {
   placed(
     self,
-    dprism_raw(self, basis, bounds, depth, taper, up_to_face, thru_all, additive),
+    dprism_raw(
+      self, basis, bounds, depth, taper, up_to_face, thru_all, additive,
+    ),
   )
 }
 
@@ -1449,7 +1601,7 @@ fn[S : ShapeLike] intersection_points_of(
 pub fn Solid::find_intersection_points(
   self : Solid,
   axis : @geometry.Axis,
-  tolerance? : Double = @geometry.tolerance,
+  tolerance~ : Double = @geometry.tolerance,
 ) -> Array[(@geometry.Vector, @geometry.Vector)] raise {
   intersection_points_of(self, axis, tolerance)
 }
@@ -1459,7 +1611,7 @@ pub fn Solid::find_intersection_points(
 pub fn Compound::find_intersection_points(
   self : Compound,
   axis : @geometry.Axis,
-  tolerance? : Double = @geometry.tolerance,
+  tolerance~ : Double = @geometry.tolerance,
 ) -> Array[(@geometry.Vector, @geometry.Vector)] raise {
   intersection_points_of(self, axis, tolerance)
 }
@@ -1516,13 +1668,13 @@ pub fn Solid::extrude_taper(
   profile : Face,
   direction : @geometry.Vector,
   taper : Double,
-  flip_inner? : Bool = true,
+  flip_inner~ : Bool = true,
 ) -> Solid raise {
   needs_geometry(profile, "profile")
   let dir = xyz([direction])
   let drafted = raw_taper_draft(profile.data.raw, dir, taper, flip_inner)
   if !raw_is_null(drafted) {
-    return { data: ShapeData::new(drafted) }
+    return { data: ShapeData::new(drafted), }
   }
   let lofts = raw_taper_loft(profile.data.raw, dir, taper, flip_inner)
   if raw_is_null(lofts) {
@@ -1538,7 +1690,8 @@ pub fn Solid::extrude_taper(
   }
   match result {
     Solid(s) => s
-    other => raise OcctError("extrude_taper made a \{other.class_type()}, not a Solid")
+    other =>
+      raise OcctError("extrude_taper made a \{other.class_type()}, not a Solid")
   }
 }
 
@@ -1552,8 +1705,8 @@ pub fn Solid::extrude_linear_with_rotation(
   center : @geometry.Vector,
   normal : @geometry.Vector,
   angle : Double,
-  inner_wires? : Array[Wire] = [],
-  tolerance? : Double = @geometry.tolerance,
+  inner_wires~ : Array[Wire] = [],
+  tolerance~ : Double = @geometry.tolerance,
 ) -> Solid raise {
   let (outer, inners) = match any_shape(section) {
     Face(f) => (f.outer_wire(), f.inner_wires().to_array())
@@ -1585,12 +1738,12 @@ pub fn Solid::extrude_linear_with_rotation(
 pub fn Solid::sweep_multi(
   profiles : Array[&AnyShape],
   path : Wire,
-  make_solid? : Bool = true,
-  frame? : @enums.SweepFrame = Corrected,
+  make_solid~ : Bool = true,
+  frame~ : @enums.SweepFrame = Corrected,
   normal? : @geometry.Vector,
   binormal? : @geometry.Vector,
   guide? : Wire,
-  tolerance? : Double = @geometry.tolerance,
+  tolerance~ : Double = @geometry.tolerance,
 ) -> Solid raise {
   needs_geometry(path, "path")
   let given = []
@@ -1637,7 +1790,10 @@ pub fn Solid::sweep_multi(
     let wire : Wire = match any_shape(p) {
       Wire(w) => w
       Face(f) => f.outer_wire()
-      other => raise value_error("A sweep profile must be a Wire or a Face, not a \{other.class_type()}")
+      other =>
+        raise value_error(
+          "A sweep profile must be a Wire or a Face, not a \{other.class_type()}",
+        )
     }
     check_sweep_profile(wire)
     wires.push(wire.data.raw)
@@ -1726,7 +1882,14 @@ pub fn Solid::draft(
   if raw_is_null(raw) {
     let msg = last_error()
     let index = take_buffer(1)[0].to_int()
-    raise DraftAngleError(msg, if index >= 0 { Some(faces[index]) } else { None })
+    raise DraftAngleError(
+      msg,
+      if index >= 0 {
+        Some(faces[index])
+      } else {
+        None
+      },
+    )
   }
   placed(self, raw)
 }
@@ -1745,8 +1908,8 @@ pub fn Solid::extrude_until(
   profile : Face,
   target : &AnyShape,
   direction : @geometry.Vector,
-  until? : @enums.Until = Next,
-  taper? : Double = 0.0,
+  until~ : @enums.Until = Next,
+  taper~ : Double = 0.0,
 ) -> Shape raise {
   let (direction, until) = match until {
     Previous => (direction.reverse(), @enums.Until::Next)
@@ -1758,9 +1921,11 @@ pub fn Solid::extrude_until(
   let extrusion = if taper == 0.0 {
     Solid::extrude(profile, direction.multiply(reach))
   } else {
-    let extrusion = try
-      Solid::extrude_taper(profile, direction.multiply(reach), taper)
-    catch {
+    let extrusion = Solid::extrude_taper(
+      profile,
+      direction.multiply(reach),
+      taper,
+    ) catch {
       OcctError(_) => {
         // the taper closes the profile before it is through the target:
         // no deeper than the straight extrusion is needed
@@ -1771,7 +1936,11 @@ pub fn Solid::extrude_until(
         )
         let depth = 1.05 *
           ahead.bound_box_to_local(straight.bounding_box()).max.z
-        Solid::extrude_taper(profile, direction.normalized().multiply(depth), taper)
+        Solid::extrude_taper(
+          profile,
+          direction.normalized().multiply(depth),
+          taper,
+        )
       }
       e => raise e
     }
@@ -1816,8 +1985,9 @@ fn extrusion_until_next(
   let ahead = @geometry.Plane::new(origin=profile.center(), z_dir=direction)
   let faces = any_shape(target)
     .faces()
-    .filter_by(f => ahead.bound_box_to_local(f.bounding_box()).max.z >
-      -@geometry.tolerance)
+    .filter_by(f => {
+      ahead.bound_box_to_local(f.bounding_box()).max.z > -@geometry.tolerance
+    })
   let pieces = extrusion.split_all(faces.to_array().map(f => ByFace(f)))
   // a piece holds the profile if it has a face lying on it (build123d
   // follows the profile through the split's history; here a point on the
@@ -1855,7 +2025,10 @@ fn extrusion_until_next(
 
 ///|
 /// Extrude a shell into a compound of solids (build123d `Compound.extrude`).
-pub fn Compound::extrude(obj : Shell, direction : @geometry.Vector) -> Compound raise {
+pub fn Compound::extrude(
+  obj : Shell,
+  direction : @geometry.Vector,
+) -> Compound raise {
   needs_geometry(obj, "profile")
   typed(extrude_raw(obj.data.raw, direction), Compound, "extrude")
 }
@@ -1870,7 +2043,7 @@ fn compounds_of(self : Compound) -> ShapeList[Compound] {
   let out = []
   for child in raw_children(self.data.raw) {
     if raw_shape_type(child) == 0 {
-      out.append(compounds_of({ data: ShapeData::new(child) }).to_array())
+      out.append(compounds_of({ data: ShapeData::new(child), }).to_array())
     }
   }
   out.push(self)
@@ -1881,7 +2054,10 @@ fn compounds_of(self : Compound) -> ShapeList[Compound] {
 /// The children of the given type of this compound and every compound in
 /// it (build123d `get_type`); unlike `faces()` etc., shapes inside other
 /// shapes are not reached.
-pub fn Compound::get_type(self : Compound, obj_type : ShapeType) -> Array[Shape] {
+pub fn Compound::get_type(
+  self : Compound,
+  obj_type : ShapeType,
+) -> Array[Shape] {
   let results = []
   for comp in compounds_of(self) {
     for child in raw_children(comp.data.raw) {
@@ -1896,7 +2072,7 @@ pub fn Compound::get_type(self : Compound, obj_type : ShapeType) -> Array[Shape]
 ///|
 /// Strip compound wrappers round a single shape (build123d `unwrap`); with
 /// `fully` false one compound is left.
-pub fn Compound::unwrap(self : Compound, fully? : Bool = true) -> Shape {
+pub fn Compound::unwrap(self : Compound, fully~ : Bool = true) -> Shape {
   let children = raw_children(self.data.raw)
   if children.length() != 1 {
     return Shape::Compound(self)
@@ -1908,7 +2084,7 @@ pub fn Compound::unwrap(self : Compound, fully? : Bool = true) -> Shape {
       let result = if fully {
         unwrapped
       } else {
-        Shape::Compound({ data: ShapeData::new(unwrapped.shape_data().raw) })
+        Shape::Compound({ data: ShapeData::new(unwrapped.shape_data().raw), })
       }
       copy_attributes(self.data, result.shape_data())
       result
@@ -1923,8 +2099,8 @@ pub fn Compound::unwrap(self : Compound, fully? : Bool = true) -> Shape {
 /// children are the compound's direct children, as for a flat assembly).
 pub fn Compound::do_children_intersect(
   self : Compound,
-  include_parent? : Bool = false,
-  tolerance? : Double = 1.0e-5,
+  include_parent~ : Bool = false,
+  tolerance~ : Double = 1.0e-5,
 ) -> (Bool, (Shape?, Shape?), Double) raise {
   let children = self.children()
   let placed_children = children.copy()
@@ -1939,7 +2115,9 @@ pub fn Compound::do_children_intersect(
       },
     )
   }
-  let boxes = placed_children.map(c => Solid::from_bounding_box(c.bounding_box()))
+  let boxes = placed_children.map(c => {
+    Solid::from_bounding_box(c.bounding_box())
+  })
   for i in 0..<children.length() {
     for j in (i + 1)..<children.length() {
       if !boxes[i].intersect([boxes[j]]).is_empty() {
@@ -1969,9 +2147,9 @@ pub fn topo_explore_common_vertex(edge1 : Edge, edge2 : Edge) -> Vertex raise {
   for v1 in edge1.vertices() {
     for v2 in edge2.vertices() {
       if raw_is_same(v1.data.raw, v2.data.raw) {
-        return { data: ShapeData::new(v1.data.raw) }
+        return { data: ShapeData::new(v1.data.raw), }
       }
     }
   }
-  { data: ShapeData::empty() }
+  { data: ShapeData::empty(), }
 }

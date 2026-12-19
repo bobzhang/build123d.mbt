@@ -6,7 +6,7 @@
 fn bb_assert_vec_almost(
   a : @geometry.Vector,
   b : @geometry.Vector,
-  places : Int,
+  places : Int32,
 ) -> Unit raise {
   if a == b {
     return
@@ -57,15 +57,15 @@ test "TestBoundBox: test_empty_shape_constructor" {
 test "TestBoundBox: test_empty_box_predicates" {
   let empty = @geometry.BoundBox::empty()
   let box = bb_box((0, 0, 0), (1, 1, 1))
-  assert_true(!(empty.covers(box)))
-  assert_true(!(empty.covered_by(box)))
-  assert_true(!(empty.contains(box)))
-  assert_true(!(empty.contains_properly(box)))
-  assert_true(!(empty.within(box)))
-  assert_true(!(empty.intersects(box)))
+  assert_true(!empty.covers(box))
+  assert_true(!empty.covered_by(box))
+  assert_true(!empty.contains(box))
+  assert_true(!empty.contains_properly(box))
+  assert_true(!empty.within(box))
+  assert_true(!empty.intersects(box))
   assert_true(empty.disjoint(box))
-  assert_true(!(empty.touches(box)))
-  assert_true(!(empty.overlaps(box)))
+  assert_true(!empty.touches(box))
+  assert_true(!empty.overlaps(box))
 }
 
 // skipped: test_basic_bounding_box - needs Vertex/Solid bounding boxes (and deprecated find_outside_box_2d)
@@ -86,26 +86,26 @@ test "TestBoundBox: test_spatial_predicates" {
   assert_true(outer.contains_properly(inner))
   assert_true(outer.contains(outer))
   assert_true(outer.within(outer))
-  assert_true(!(outer.contains_properly(outer)))
+  assert_true(!outer.contains_properly(outer))
   assert_true(outer.covers(boundary_face))
   assert_true(boundary_face.covered_by(outer))
-  assert_true(!(outer.contains(boundary_face)))
-  assert_true(!(boundary_face.within(outer)))
+  assert_true(!outer.contains(boundary_face))
+  assert_true(!boundary_face.within(outer))
   assert_true(outer.intersects(partial))
   assert_true(outer.overlaps(partial))
-  assert_true(!(outer.overlaps(outer)))
-  assert_true(!(outer.contains(partial)))
-  assert_true(!(partial.contains(outer)))
+  assert_true(!outer.overlaps(outer))
+  assert_true(!outer.contains(partial))
+  assert_true(!partial.contains(outer))
   assert_true(outer.intersects(touching))
   assert_true(outer.touches(touching))
-  assert_true(!(outer.overlaps(touching)))
+  assert_true(!outer.overlaps(touching))
   assert_true(outer.disjoint(disjoint))
-  assert_true(!(outer.intersects(disjoint)))
+  assert_true(!outer.intersects(disjoint))
   assert_true(outer.intersects(near))
-  assert_true(!(outer.overlaps(near)))
+  assert_true(!outer.overlaps(near))
   assert_true(outer.disjoint(near, tolerance=0.0))
   let diagonal_near = bb_box((3.0 + 0.8e-6, 3.0 + 0.8e-6, 0), (4, 4, 1))
-  assert_true(!(outer.intersects(diagonal_near)))
+  assert_true(!outer.intersects(diagonal_near))
   assert_true(outer.disjoint(diagonal_near))
   // skipped: inner.is_inside(outer) - deprecated BoundBox.is_inside has no MoonBit API
 }
@@ -123,7 +123,7 @@ test "TestBoundBox: test_lower_dimensional_predicates" {
   assert_true(outer_rectangle.overlaps(partial_rectangle))
   assert_true(outer_rectangle.touches(touching_rectangle))
   assert_true(outer_rectangle.disjoint(parallel_rectangle))
-  assert_true(!(outer_rectangle.overlaps(parallel_rectangle)))
+  assert_true(!outer_rectangle.overlaps(parallel_rectangle))
   let outer_line = bb_box((0, 0, 0), (3, 0, 0))
   let inner_line = bb_box((1, 0, 0), (2, 0, 0))
   let partial_line = bb_box((2, 0, 0), (4, 0, 0))

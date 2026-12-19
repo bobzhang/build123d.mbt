@@ -60,12 +60,12 @@ let m_hardwood_generic : Material = Material::make(
   "Hardwood_GENERIC",
   675.0,
   family="oak",
-  compressive_strength_parallel={ min: 45.0, max: 60.0 },
-  janka_hardness={ min: 4000.0, max: 7000.0 },
-  modulus_of_elasticity={ min: 10.0, max: 13.0 },
-  modulus_of_rupture={ min: 90.0, max: 110.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.12, max: 0.18 },
+  compressive_strength_parallel={ min: 45.0, max: 60.0, },
+  janka_hardness={ min: 4000.0, max: 7000.0, },
+  modulus_of_elasticity={ min: 10.0, max: 13.0, },
+  modulus_of_rupture={ min: 90.0, max: 110.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.12, max: 0.18, },
 )
 
 ///|
@@ -74,12 +74,12 @@ let m_hardwood_american_cherry : Material = Material::make(
   "Hardwood_AMERICAN_CHERRY",
   570.0,
   family="cherry",
-  compressive_strength_parallel={ min: 45.0, max: 55.0 },
-  janka_hardness={ min: 3900.0, max: 4500.0 },
-  modulus_of_elasticity={ min: 9.0, max: 11.0 },
-  modulus_of_rupture={ min: 80.0, max: 100.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.11, max: 0.16 },
+  compressive_strength_parallel={ min: 45.0, max: 55.0, },
+  janka_hardness={ min: 3900.0, max: 4500.0, },
+  modulus_of_elasticity={ min: 9.0, max: 11.0, },
+  modulus_of_rupture={ min: 80.0, max: 100.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.11, max: 0.16, },
 )
 
 ///|
@@ -88,12 +88,12 @@ let m_hardwood_ash : Material = Material::make(
   "Hardwood_ASH",
   670.0,
   family="ash",
-  compressive_strength_parallel={ min: 45.0, max: 58.0 },
-  janka_hardness={ min: 5500.0, max: 7000.0 },
-  modulus_of_elasticity={ min: 10.0, max: 13.0 },
-  modulus_of_rupture={ min: 90.0, max: 115.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.12, max: 0.18 },
+  compressive_strength_parallel={ min: 45.0, max: 58.0, },
+  janka_hardness={ min: 5500.0, max: 7000.0, },
+  modulus_of_elasticity={ min: 10.0, max: 13.0, },
+  modulus_of_rupture={ min: 90.0, max: 115.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.12, max: 0.18, },
 )
 
 ///|
@@ -102,12 +102,12 @@ let m_hardwood_beech : Material = Material::make(
   "Hardwood_BEECH",
   720.0,
   family="beech",
-  compressive_strength_parallel={ min: 44.0, max: 56.0 },
-  janka_hardness={ min: 5500.0, max: 7000.0 },
-  modulus_of_elasticity={ min: 11.0, max: 15.0 },
-  modulus_of_rupture={ min: 90.0, max: 115.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.12, max: 0.18 },
+  compressive_strength_parallel={ min: 44.0, max: 56.0, },
+  janka_hardness={ min: 5500.0, max: 7000.0, },
+  modulus_of_elasticity={ min: 11.0, max: 15.0, },
+  modulus_of_rupture={ min: 90.0, max: 115.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.12, max: 0.18, },
 )
 
 ///|
@@ -116,12 +116,12 @@ let m_hardwood_birch : Material = Material::make(
   "Hardwood_BIRCH",
   660.0,
   family="birch",
-  compressive_strength_parallel={ min: 50.0, max: 62.0 },
-  janka_hardness={ min: 4800.0, max: 6200.0 },
-  modulus_of_elasticity={ min: 11.0, max: 15.0 },
-  modulus_of_rupture={ min: 100.0, max: 125.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.12, max: 0.18 },
+  compressive_strength_parallel={ min: 50.0, max: 62.0, },
+  janka_hardness={ min: 4800.0, max: 6200.0, },
+  modulus_of_elasticity={ min: 11.0, max: 15.0, },
+  modulus_of_rupture={ min: 100.0, max: 125.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.12, max: 0.18, },
 )
 
 ///|
@@ -130,12 +130,12 @@ let m_hardwood_maple : Material = Material::make(
   "Hardwood_MAPLE",
   705.0,
   family="maple",
-  compressive_strength_parallel={ min: 48.0, max: 60.0 },
-  janka_hardness={ min: 5500.0, max: 7000.0 },
-  modulus_of_elasticity={ min: 11.0, max: 14.0 },
-  modulus_of_rupture={ min: 95.0, max: 120.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.12, max: 0.18 },
+  compressive_strength_parallel={ min: 48.0, max: 60.0, },
+  janka_hardness={ min: 5500.0, max: 7000.0, },
+  modulus_of_elasticity={ min: 11.0, max: 14.0, },
+  modulus_of_rupture={ min: 95.0, max: 120.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.12, max: 0.18, },
 )
 
 ///|
@@ -144,12 +144,12 @@ let m_hardwood_oak : Material = Material::make(
   "Hardwood_OAK",
   755.0,
   family="oak",
-  compressive_strength_parallel={ min: 45.0, max: 58.0 },
-  janka_hardness={ min: 5000.0, max: 6500.0 },
-  modulus_of_elasticity={ min: 10.0, max: 14.0 },
-  modulus_of_rupture={ min: 90.0, max: 115.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.14, max: 0.2 },
+  compressive_strength_parallel={ min: 45.0, max: 58.0, },
+  janka_hardness={ min: 5000.0, max: 6500.0, },
+  modulus_of_elasticity={ min: 10.0, max: 14.0, },
+  modulus_of_rupture={ min: 90.0, max: 115.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.14, max: 0.2, },
 )
 
 ///|
@@ -158,12 +158,12 @@ let m_hardwood_walnut : Material = Material::make(
   "Hardwood_WALNUT",
   640.0,
   family="walnut",
-  compressive_strength_parallel={ min: 46.0, max: 58.0 },
-  janka_hardness={ min: 4800.0, max: 5800.0 },
-  modulus_of_elasticity={ min: 10.0, max: 13.0 },
-  modulus_of_rupture={ min: 90.0, max: 110.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.12, max: 0.18 },
+  compressive_strength_parallel={ min: 46.0, max: 58.0, },
+  janka_hardness={ min: 4800.0, max: 5800.0, },
+  modulus_of_elasticity={ min: 10.0, max: 13.0, },
+  modulus_of_rupture={ min: 90.0, max: 110.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.12, max: 0.18, },
 )
 
 ///|
@@ -228,12 +228,12 @@ let m_softwood_generic : Material = Material::make(
   "Softwood_GENERIC",
   470.0,
   family="spruce",
-  compressive_strength_parallel={ min: 30.0, max: 40.0 },
-  janka_hardness={ min: 2000.0, max: 3000.0 },
-  modulus_of_elasticity={ min: 8.0, max: 11.0 },
-  modulus_of_rupture={ min: 60.0, max: 80.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.1, max: 0.15 },
+  compressive_strength_parallel={ min: 30.0, max: 40.0, },
+  janka_hardness={ min: 2000.0, max: 3000.0, },
+  modulus_of_elasticity={ min: 8.0, max: 11.0, },
+  modulus_of_rupture={ min: 60.0, max: 80.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.1, max: 0.15, },
 )
 
 ///|
@@ -242,12 +242,12 @@ let m_softwood_spruce : Material = Material::make(
   "Softwood_SPRUCE",
   430.0,
   family="spruce",
-  compressive_strength_parallel={ min: 33.0, max: 43.0 },
-  janka_hardness={ min: 2200.0, max: 2900.0 },
-  modulus_of_elasticity={ min: 8.0, max: 12.0 },
-  modulus_of_rupture={ min: 60.0, max: 80.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.1, max: 0.14 },
+  compressive_strength_parallel={ min: 33.0, max: 43.0, },
+  janka_hardness={ min: 2200.0, max: 2900.0, },
+  modulus_of_elasticity={ min: 8.0, max: 12.0, },
+  modulus_of_rupture={ min: 60.0, max: 80.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.1, max: 0.14, },
 )
 
 ///|
@@ -256,12 +256,12 @@ let m_softwood_pine : Material = Material::make(
   "Softwood_PINE",
   500.0,
   family="pine",
-  compressive_strength_parallel={ min: 35.0, max: 55.0 },
-  janka_hardness={ min: 1700.0, max: 4500.0 },
-  modulus_of_elasticity={ min: 8.0, max: 12.0 },
-  modulus_of_rupture={ min: 65.0, max: 100.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.1, max: 0.15 },
+  compressive_strength_parallel={ min: 35.0, max: 55.0, },
+  janka_hardness={ min: 1700.0, max: 4500.0, },
+  modulus_of_elasticity={ min: 8.0, max: 12.0, },
+  modulus_of_rupture={ min: 65.0, max: 100.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.1, max: 0.15, },
 )
 
 ///|
@@ -318,11 +318,11 @@ let m_engineeredwood_mdf : Material = Material::make(
   "EngineeredWood_MDF",
   750.0,
   family="mdf",
-  compressive_strength_parallel={ min: 10.0, max: 18.0 },
-  modulus_of_elasticity={ min: 3.0, max: 4.5 },
-  modulus_of_rupture={ min: 28.0, max: 42.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.1, max: 0.15 },
+  compressive_strength_parallel={ min: 10.0, max: 18.0, },
+  modulus_of_elasticity={ min: 3.0, max: 4.5, },
+  modulus_of_rupture={ min: 28.0, max: 42.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.1, max: 0.15, },
 )
 
 ///|
@@ -331,11 +331,11 @@ let m_engineeredwood_osb : Material = Material::make(
   "EngineeredWood_OSB",
   640.0,
   family="osb",
-  compressive_strength_parallel={ min: 10.0, max: 18.0 },
-  modulus_of_elasticity={ min: 4.5, max: 7.0 },
-  modulus_of_rupture={ min: 22.0, max: 35.0 },
-  specific_heat_capacity={ min: 1200.0, max: 1700.0 },
-  thermal_conductivity={ min: 0.1, max: 0.15 },
+  compressive_strength_parallel={ min: 10.0, max: 18.0, },
+  modulus_of_elasticity={ min: 4.5, max: 7.0, },
+  modulus_of_rupture={ min: 22.0, max: 35.0, },
+  specific_heat_capacity={ min: 1200.0, max: 1700.0, },
+  thermal_conductivity={ min: 0.1, max: 0.15, },
 )
 
 ///|
@@ -356,12 +356,12 @@ pub fn engineered_wood_materials() -> Array[(EngineeredWood, Material)] {
 ///|
 /// Hardwood as a `FinishedMaterial`.
 pub fn hardwood(
-  grade? : Hardwood = GENERIC,
+  grade~ : Hardwood = GENERIC,
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
   FinishedMaterial::make(
     with_density(grade.material(), density),
@@ -392,10 +392,17 @@ pub fn american_cherry(
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
-  hardwood(grade=Hardwood::AMERICAN_CHERRY, finish?, process?, density?, scale~, rotation~)
+  hardwood(
+    grade=Hardwood::AMERICAN_CHERRY,
+    finish?,
+    process?,
+    density?,
+    scale~,
+    rotation~,
+  )
 }
 
 ///|
@@ -404,8 +411,8 @@ pub fn ash(
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
   hardwood(grade=Hardwood::ASH, finish?, process?, density?, scale~, rotation~)
 }
@@ -416,10 +423,17 @@ pub fn beech(
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
-  hardwood(grade=Hardwood::BEECH, finish?, process?, density?, scale~, rotation~)
+  hardwood(
+    grade=Hardwood::BEECH,
+    finish?,
+    process?,
+    density?,
+    scale~,
+    rotation~,
+  )
 }
 
 ///|
@@ -428,10 +442,17 @@ pub fn birch(
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
-  hardwood(grade=Hardwood::BIRCH, finish?, process?, density?, scale~, rotation~)
+  hardwood(
+    grade=Hardwood::BIRCH,
+    finish?,
+    process?,
+    density?,
+    scale~,
+    rotation~,
+  )
 }
 
 ///|
@@ -440,10 +461,17 @@ pub fn maple(
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
-  hardwood(grade=Hardwood::MAPLE, finish?, process?, density?, scale~, rotation~)
+  hardwood(
+    grade=Hardwood::MAPLE,
+    finish?,
+    process?,
+    density?,
+    scale~,
+    rotation~,
+  )
 }
 
 ///|
@@ -452,8 +480,8 @@ pub fn oak(
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
   hardwood(grade=Hardwood::OAK, finish?, process?, density?, scale~, rotation~)
 }
@@ -464,21 +492,28 @@ pub fn walnut(
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
-  hardwood(grade=Hardwood::WALNUT, finish?, process?, density?, scale~, rotation~)
+  hardwood(
+    grade=Hardwood::WALNUT,
+    finish?,
+    process?,
+    density?,
+    scale~,
+    rotation~,
+  )
 }
 
 ///|
 /// Softwood as a `FinishedMaterial`.
 pub fn softwood(
-  grade? : Softwood = GENERIC,
+  grade~ : Softwood = GENERIC,
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
   FinishedMaterial::make(
     with_density(grade.material(), density),
@@ -509,10 +544,17 @@ pub fn spruce(
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
-  softwood(grade=Softwood::SPRUCE, finish?, process?, density?, scale~, rotation~)
+  softwood(
+    grade=Softwood::SPRUCE,
+    finish?,
+    process?,
+    density?,
+    scale~,
+    rotation~,
+  )
 }
 
 ///|
@@ -521,8 +563,8 @@ pub fn pine(
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
   softwood(grade=Softwood::PINE, finish?, process?, density?, scale~, rotation~)
 }
@@ -530,12 +572,12 @@ pub fn pine(
 ///|
 /// Engineered wood as a `FinishedMaterial`.
 pub fn engineered_wood(
-  grade? : EngineeredWood = MDF,
+  grade~ : EngineeredWood = MDF,
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
   FinishedMaterial::make(
     with_density(grade.material(), density),
@@ -566,10 +608,17 @@ pub fn mdf(
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
-  engineered_wood(grade=EngineeredWood::MDF, finish?, process?, density?, scale~, rotation~)
+  engineered_wood(
+    grade=EngineeredWood::MDF,
+    finish?,
+    process?,
+    density?,
+    scale~,
+    rotation~,
+  )
 }
 
 ///|
@@ -578,10 +627,17 @@ pub fn osb(
   finish? : &IntoFinish,
   process? : &IntoProcess,
   density? : Double,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
 ) -> FinishedMaterial raise MaterialError {
-  engineered_wood(grade=EngineeredWood::OSB, finish?, process?, density?, scale~, rotation~)
+  engineered_wood(
+    grade=EngineeredWood::OSB,
+    finish?,
+    process?,
+    density?,
+    scale~,
+    rotation~,
+  )
 }
 
 ///|
@@ -591,16 +647,16 @@ pub fn osb(
 pub fn custom_wood(
   name : String,
   density : Double,
-  family? : String = "oak",
-  transparent? : Bool = false,
+  family~ : String = "oak",
+  transparent~ : Bool = false,
   modulus_of_elasticity? : &RangeInput,
   modulus_of_rupture? : &RangeInput,
   compressive_strength_parallel? : &RangeInput,
   janka_hardness? : &RangeInput,
   specific_heat_capacity? : &RangeInput,
   thermal_conductivity? : &RangeInput,
-  scale? : (Double, Double) = (1.0, 1.0),
-  rotation? : Double = 0.0,
+  scale~ : (Double, Double) = (1.0, 1.0),
+  rotation~ : Double = 0.0,
   finish? : &IntoFinish,
   process? : &IntoProcess,
   pbr? : PbrProperties,
@@ -631,18 +687,8 @@ pub fn custom_wood(
 /// Every wood catalog material (Python's `ALL_WOODS`).
 pub fn all_woods() -> Array[Material] {
   [
-    m_hardwood_generic,
-    m_hardwood_american_cherry,
-    m_hardwood_ash,
-    m_hardwood_beech,
-    m_hardwood_birch,
-    m_hardwood_maple,
-    m_hardwood_oak,
-    m_hardwood_walnut,
-    m_softwood_generic,
-    m_softwood_spruce,
-    m_softwood_pine,
-    m_engineeredwood_mdf,
-    m_engineeredwood_osb,
+    m_hardwood_generic, m_hardwood_american_cherry, m_hardwood_ash, m_hardwood_beech,
+    m_hardwood_birch, m_hardwood_maple, m_hardwood_oak, m_hardwood_walnut, m_softwood_generic,
+    m_softwood_spruce, m_softwood_pine, m_engineeredwood_mdf, m_engineeredwood_osb,
   ]
 }

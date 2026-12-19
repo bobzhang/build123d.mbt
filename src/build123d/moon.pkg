@@ -17,10 +17,8 @@ import {
 
 supported_targets = "-all+native"
 
+pkgtype(kind: "library")
+
 options(
-  link: {
-    "native": {
-      "cc-link-flags": "-L./lib -locc_shim -Wl,-rpath,./lib",
-    },
-  },
+  link: { "native": { "cc-link-flags": "-L./lib -locc_shim -Wl,-rpath,./lib" } },
 )

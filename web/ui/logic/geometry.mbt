@@ -9,22 +9,22 @@ pub(all) struct V3 {
 
 ///|
 pub fn V3::new(x : Double, y : Double, z : Double) -> V3 {
-  { x, y, z }
+  { x, y, z, }
 }
 
 ///|
-pub impl Add for V3 with add(a, b) {
-  { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }
+pub impl Add for V3 with fn add(a, b) {
+  { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z, }
 }
 
 ///|
-pub impl Sub for V3 with sub(a, b) {
-  { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }
+pub impl Sub for V3 with fn sub(a, b) {
+  { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z, }
 }
 
 ///|
 pub fn V3::scale(self : V3, k : Double) -> V3 {
-  { x: self.x * k, y: self.y * k, z: self.z * k }
+  { x: self.x * k, y: self.y * k, z: self.z * k, }
 }
 
 ///|
@@ -58,7 +58,7 @@ pub fn V3::normalize(self : V3) -> V3 {
 
 ///|
 /// Component `axis` (0 = x, 1 = y, 2 = z).
-pub fn V3::get(self : V3, axis : Int) -> Double {
+pub fn V3::get(self : V3, axis : Int32) -> Double {
   match axis {
     0 => self.x
     1 => self.y
@@ -68,11 +68,11 @@ pub fn V3::get(self : V3, axis : Int) -> Double {
 
 ///|
 /// `self` with component `axis` set to `value`.
-pub fn V3::with_axis(self : V3, axis : Int, value : Double) -> V3 {
+pub fn V3::with_axis(self : V3, axis : Int32, value : Double) -> V3 {
   match axis {
-    0 => { ..self, x: value }
-    1 => { ..self, y: value }
-    _ => { ..self, z: value }
+    0 => { ..self, x: value, }
+    1 => { ..self, y: value, }
+    _ => { ..self, z: value, }
   }
 }
 
@@ -97,7 +97,7 @@ pub fn Frame::looking(back : V3, up~ : V3 = V3::new(0, 0, 1)) -> Frame {
     right = V3::new(0, 1, 0).cross(back)
   }
   let right = right.normalize()
-  { right, up: back.cross(right), back }
+  { right, up: back.cross(right), back, }
 }
 
 ///|
@@ -195,7 +195,7 @@ pub struct Fitter {
   mut y_hi : Double
   mut y_lo : Double
   mut z_hi : Double
-  mut count : Int
+  mut count : Int32
 }
 
 ///|
@@ -246,12 +246,14 @@ pub fn Fitter::fit(self : Fitter, distance? : Double) -> Fit? {
     None => self.nearest()
   }
   // sx lies in [x_hi - right D, x_lo + left D]: take the middle
-  let sx = 0.5 * (self.x_hi - w.right * distance + self.x_lo + w.left * distance)
-  let sy = 0.5 * (self.y_hi - w.top * distance + self.y_lo + w.bottom * distance)
+  let sx = 0.5 *
+    (self.x_hi - w.right * distance + self.x_lo + w.left * distance)
+  let sy = 0.5 *
+    (self.y_hi - w.top * distance + self.y_lo + w.bottom * distance)
   let target = self.origin +
     self.frame.right.scale(sx) +
     self.frame.up.scale(sy)
-  Some({ target, distance })
+  Some({ target, distance, })
 }
 
 ///|
@@ -264,7 +266,7 @@ pub(all) struct P2 {
 
 ///|
 pub fn P2::new(x : Double, y : Double) -> P2 {
-  { x, y }
+  { x, y, }
 }
 
 ///|
@@ -287,7 +289,7 @@ pub(all) struct Placed {
 pub fn place_dimension(
   lo : V3,
   hi : V3,
-  axis : Int,
+  axis : Int32,
   from : Double,
   to : Double,
   project : (V3) -> P2?,
@@ -334,7 +336,10 @@ pub fn place_dimension(
   Some({
     start: at(s0, offset),
     end: at(s1, offset),
-    extensions: [(at(s0, 5.0), at(s0, offset + 7.0)), (at(s1, 5.0), at(s1, offset + 7.0))],
+    extensions: [
+      (at(s0, 5.0), at(s0, offset + 7.0)),
+      (at(s1, 5.0), at(s1, offset + 7.0)),
+    ],
     label: at(P2::new(0.5 * (s0.x + s1.x), 0.5 * (s0.y + s1.y)), offset),
   })
 }

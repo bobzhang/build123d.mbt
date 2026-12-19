@@ -1,7 +1,7 @@
 // Algebra objects: values as build123d gives them for the same calls.
 
 ///|
-fn close(a : Double, b : Double, tol? : Double = 1.0e-6) -> Bool {
+fn close(a : Double, b : Double, tol~ : Double = 1.0e-6) -> Bool {
   (a - b).abs() <= tol
 }
 
@@ -17,11 +17,7 @@ test "box and cylinder are centred by default" {
   let bb = b.bounding_box()
   assert_true(at(bb.min, -5, -10, -15))
   assert_true(at(bb.max, 5, 10, 15))
-  let c = @build123d.Cylinder(
-    2,
-    10,
-    align=Some((Min, Min, Min)),
-  )
+  let c = @build123d.Cylinder(2, 10, align=Some((Min, Min, Min)))
   assert_true(at(c.bounding_box().min, 0, 0, 0))
   let r = @build123d.Box(10, 20, 30, rotation=(0, 0, 90))
   assert_true(close(r.bounding_box().size.x, 20.0))
@@ -57,7 +53,9 @@ test "the demo plate in algebra style" {
 ///|
 test "other part objects" {
   let pi = @math.PI
-  assert_true(close(@build123d.Sphere(2).volume(), 4.0 / 3.0 * pi * 8.0, tol=1.0e-6))
+  assert_true(
+    close(@build123d.Sphere(2).volume(), 4.0 / 3.0 * pi * 8.0, tol=1.0e-6),
+  )
   assert_true(
     close(@build123d.Cone(2, 0, 3).volume(), pi * 4.0 * 3.0 / 3.0, tol=1.0e-6),
   )

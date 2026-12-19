@@ -4,7 +4,7 @@
 
 ///|
 /// Python `assertAlmostEqual(a, b, places)` for floats.
-fn mat_t_almost_f(a : Double, b : Double, places? : Int = 7) -> Unit raise {
+fn mat_t_almost_f(a : Double, b : Double, places~ : Int32 = 7) -> Unit raise {
   if a == b {
     return
   }
@@ -17,7 +17,11 @@ fn mat_t_almost_f(a : Double, b : Double, places? : Int = 7) -> Unit raise {
 ///|
 /// Python `assertAlmostEqual(a, b, places)` for Vectors: passes when
 /// `a == b` (build123d Vector equality), else `round(abs(a - b), places) == 0`.
-fn mat_t_almost_v(a : @geometry.Vector, b : @geometry.Vector, places : Int) -> Unit raise {
+fn mat_t_almost_v(
+  a : @geometry.Vector,
+  b : @geometry.Vector,
+  places : Int32,
+) -> Unit raise {
   if a == b {
     return
   }
@@ -56,7 +60,10 @@ fn mat_t_raises(f : () -> Unit raise) -> Bool {
 }
 
 ///|
-fn mat_t_almost_equal(m : @geometry.Matrix, target : Array[Array[Double]]) -> Unit raise {
+fn mat_t_almost_equal(
+  m : @geometry.Matrix,
+  target : Array[Array[Double]],
+) -> Unit raise {
   for r, row in target {
     for c, target_value in row {
       mat_t_almost_f(m.get(r, c), target_value)
@@ -403,13 +410,14 @@ test "Matrix: test_product_keeps_a_similaritys_scale_and_mirror" {
     [1, 0, 0, 0],
     [0, 0, 1, 0],
   ])
-  for pair in [
-    (mirror, general),
-    (general, mirror),
-    (scale, general),
-    (swap, general),
-    (swap, scale),
-  ] {
+  for
+    pair in [
+      (mirror, general),
+      (general, mirror),
+      (scale, general),
+      (swap, general),
+      (swap, scale),
+    ] {
     let (left, right) = pair
     let product = left.multiply(right)
     for row in 0..<3 {

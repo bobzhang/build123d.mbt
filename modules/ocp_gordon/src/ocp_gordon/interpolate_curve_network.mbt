@@ -10,7 +10,7 @@
 pub fn interpolate_curve_network(
   ucurves : Array[BSplineCurve],
   vcurves : Array[BSplineCurve],
-  tolerance? : Double = 3.0e-4,
+  tolerance~ : Double = 3.0e-4,
 ) -> BSplineSurface raise GordonError {
   InterpolateCurveNetwork::new(
     to_bsplines(ucurves),
@@ -22,13 +22,13 @@ pub fn interpolate_curve_network(
 ///|
 /// Curve network interpolation with Gordon surfaces
 /// (InterpolateCurveNetwork).
-pub struct InterpolateCurveNetwork {
-  priv mut profiles : Array[BSplineCurve]
-  priv mut guides : Array[BSplineCurve]
-  priv spatial_tol : Double
-  priv mut intersection_params_u : Array[Double]
-  priv mut intersection_params_v : Array[Double]
-  priv mut result : (BSplineSurface, BSplineSurface, BSplineSurface, BSplineSurface)?
+struct InterpolateCurveNetwork {
+  mut profiles : Array[BSplineCurve]
+  mut guides : Array[BSplineCurve]
+  spatial_tol : Double
+  mut intersection_params_u : Array[Double]
+  mut intersection_params_v : Array[Double]
+  mut result : (BSplineSurface, BSplineSurface, BSplineSurface, BSplineSurface)?
 }
 
 ///|
@@ -186,8 +186,14 @@ fn InterpolateCurveNetwork::compute_intersections_matrix(
           pv[i][j] = ints[0].parm_on_curve2
         }
         2 => {
-          pu[i][j] = @cmp.minimum(ints[0].parm_on_curve1, ints[1].parm_on_curve1)
-          pv[i][j] = @cmp.minimum(ints[0].parm_on_curve2, ints[1].parm_on_curve2)
+          pu[i][j] = @cmp.minimum(
+            ints[0].parm_on_curve1,
+            ints[1].parm_on_curve1,
+          )
+          pv[i][j] = @cmp.minimum(
+            ints[0].parm_on_curve2,
+            ints[1].parm_on_curve2,
+          )
         }
         _ =>
           raise Intersection(
@@ -243,17 +249,23 @@ fn InterpolateCurveNetwork::make_curves_compatible(
   let first_profile = find_first_non_zero_length_index(self.profiles)
   let first_guide = find_first_non_zero_length_index(self.guides)
   if first_profile == -1 {
-    raise Compatibility("No non-zero-length profile found for closed curve check.")
+    raise Compatibility(
+      "No non-zero-length profile found for closed curve check.",
+    )
   }
   if first_guide == -1 {
-    raise Compatibility("No non-zero-length guide found for closed curve check.")
+    raise Compatibility(
+      "No non-zero-length guide found for closed curve check.",
+    )
   }
   let fp = self.profiles[first_profile]
   let fg = self.guides[first_guide]
   let is_closed_profile = fp.is_closed() || fp.is_periodic()
   let is_closed_guides = fg.is_closed() || fg.is_periodic()
   if is_closed_profile && is_closed_guides {
-    raise Compatibility("Both profiles and guides cannot be closed simultaneously.")
+    raise Compatibility(
+      "Both profiles and guides cannot be closed simultaneously.",
+    )
   }
   let mut final_u = sorted_u
   let mut final_v = sorted_v
@@ -346,10 +358,18 @@ fn InterpolateCurveNetwork::make_curves_compatible(
   let final_max_cp_u = clamp_int(max_cp_u + 10, min_u, max_u)
   let final_max_cp_v = clamp_int(max_cp_v + 10, min_v, max_v)
   // 8. reparametrize
-  let skip = (curve : BSplineCurve, old_p : Array[Double], new_p : Array[Double]) => !curve.is_rational() &&
+  let skip = (
+    curve : BSplineCurve,
+    old_p : Array[Double],
+    new_p : Array[Double],
+  ) => {
+    !curve.is_rational() &&
     !curve.is_periodic() &&
-    old_p.iter().zip(new_p.iter()).all(pair => (pair.0 - pair.1).abs() <
-      PRECISION_PCONFUSION)
+    old_p
+    .iter()
+    .zip(new_p.iter())
+    .all(pair => (pair.0 - pair.1).abs() < PRECISION_PCONFUSION)
+  }
   let fix_ends = (old_p : Array[Double], new_p : Array[Double]) => {
     let last = old_p.length() - 1
     if old_p[0].abs() < PAR_CHECK_TOL {
@@ -470,7 +490,11 @@ fn InterpolateCurveNetwork::ensure_c2(
 
 ///|
 /// _clamp.
-fn clamp_int(v : Int, min_val : Int, max_val : Int) -> Int raise GordonError {
+fn clamp_int(
+  v : Int32,
+  min_val : Int32,
+  max_val : Int32,
+) -> Int32 raise GordonError {
   if min_val > max_val {
     raise ValueError("Minimum may not be larger than maximum in clamp!")
   }

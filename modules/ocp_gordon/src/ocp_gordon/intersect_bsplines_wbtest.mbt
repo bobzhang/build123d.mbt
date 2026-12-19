@@ -11,7 +11,11 @@ fn approx_curve(points : Array[Pnt]) -> BSplineCurve raise {
 }
 
 ///|
-fn line_segment(a : Pnt, b : Pnt, num_points? : Int = 10) -> BSplineCurve raise {
+fn line_segment(
+  a : Pnt,
+  b : Pnt,
+  num_points~ : Int32 = 10,
+) -> BSplineCurve raise {
   approx_curve(
     Array::makei(num_points, i => {
       let t = i.to_double() / (num_points - 1).to_double()
@@ -74,7 +78,11 @@ test "intersect identical curves" {
   let r = intersect_bsplines(curve, curve, tolerance=1.0e-6)
   assert_true(r.length() > 0)
   for i in r {
-    assert_pnt_near(curve.value(i.parm_on_curve1()), curve.value(i.parm_on_curve2()), tol=1.0e-6)
+    assert_pnt_near(
+      curve.value(i.parm_on_curve1()),
+      curve.value(i.parm_on_curve2()),
+      tol=1.0e-6,
+    )
   }
 }
 
@@ -109,12 +117,14 @@ test "intersect 3d curves" {
     let c1 = approx_curve(dataset[2 * i])
     let c2 = approx_curve(dataset[2 * i + 1])
     let r = intersect_bsplines(c1, c2, tolerance=1.0e-6)
-    let found = r.iter().any(x => {
-      let p = x.point()
-      (p.x - t.x).abs() < 1.0e-6 &&
-      (p.y - t.y).abs() < 1.0e-6 &&
-      (p.z - t.z).abs() < 1.0e-6
-    })
+    let found = r
+      .iter()
+      .any(x => {
+        let p = x.point()
+        (p.x - t.x).abs() < 1.0e-6 &&
+        (p.y - t.y).abs() < 1.0e-6 &&
+        (p.z - t.z).abs() < 1.0e-6
+      })
     if !found {
       fail("#\{i} dataset failed: \{r.length()} found")
     }
@@ -164,7 +174,13 @@ fn rotate_about_y(curve : BSplineCurve, deg : Double) -> BSplineCurve raise {
   let a = deg * @math.PI / 180.0
   let poles = curve
     .poles()
-    .map(p => p3(p.x * @math.cos(a) + p.z * @math.sin(a), p.y, -p.x * @math.sin(a) + p.z * @math.cos(a)))
+    .map(p => {
+      p3(
+        p.x * @math.cos(a) + p.z * @math.sin(a),
+        p.y,
+        -p.x * @math.sin(a) + p.z * @math.cos(a),
+      )
+    })
   BSplineCurve::new(
     poles,
     curve.knots(),
@@ -177,13 +193,21 @@ fn rotate_about_y(curve : BSplineCurve, deg : Double) -> BSplineCurve raise {
 test "intersect spline and circle" {
   let c = circle_bspline(5.0, 2.0)
   // on the circle (the parametrisation is not angular between knots)
-  for i in 0..=24 {
+  for i in 0..<=24 {
     let p = c.value(i.to_double() * @math.PI / 12.0)
     assert_near(p.y, 5.0, tol=1.0e-12)
     assert_near((p.x * p.x + p.z * p.z).sqrt(), 2.0, tol=1.0e-12)
   }
-  assert_pnt_near(c.value(2.0 * @math.PI / 3.0), p3(-1.0, 5.0, 3.0.sqrt()), tol=1.0e-12)
-  assert_pnt_near(c.value(@math.PI / 3.0), p3(1.0, 5.0, 3.0.sqrt()), tol=1.0e-12)
+  assert_pnt_near(
+    c.value(2.0 * @math.PI / 3.0),
+    p3(-1.0, 5.0, 3.0.sqrt()),
+    tol=1.0e-12,
+  )
+  assert_pnt_near(
+    c.value(@math.PI / 3.0),
+    p3(1.0, 5.0, 3.0.sqrt()),
+    tol=1.0e-12,
+  )
   let radius = 10.0
   let length = 36.0
   let outer = approx_curve([p3(0.8, 1, 0), p3(1.1, 0.35, 0), p3(1.0, 0, 0)])
@@ -191,7 +215,7 @@ test "intersect spline and circle" {
   let n = 40
   let points = []
   for curve in [outer, inner] {
-    for i in 0..=n {
+    for i in 0..<=n {
       let p = curve.value(i.to_double() / n.to_double())
       points.push(p3(p.x * radius, p.y * length, 0.0))
     }
@@ -203,7 +227,9 @@ test "intersect spline and circle" {
     rotate_about_y(guide1, 180.0),
     rotate_about_y(guide1, 270.0),
   ]
-  let to_circle = (v : Pnt) => circle_bspline(v.y, (v.x * v.x + v.z * v.z).sqrt())
+  let to_circle = (v : Pnt) => {
+    circle_bspline(v.y, (v.x * v.x + v.z * v.z).sqrt())
+  }
   let profiles = [
     to_circle(guide1.value(guide1.first_parameter())),
     to_circle(guide1.value(guide1.last_parameter())),
@@ -235,7 +261,12 @@ test "intersect bspline with kink" {
     [4, 3, 4],
     3,
   )
-  let curve2 = BSplineCurve::new([p3(5, -4, 1), p3(8.0, 4.0, -13.0)], [0.0, 1.0], [2, 2], 1)
+  let curve2 = BSplineCurve::new(
+    [p3(5, -4, 1), p3(8.0, 4.0, -13.0)],
+    [0.0, 1.0],
+    [2, 2],
+    1,
+  )
   let r = intersect_bsplines(curve1, curve2, tolerance=1.0e-6)
   assert_eq(r.length(), 1)
   assert_pnt_near(r[0].point(), p3(5, -4, 1), tol=1.0e-6)
@@ -282,7 +313,12 @@ test "is_point_on_line_segment" {
   assert_true(!on && t > 1.0)
   let (_, on) = is_point_on_line_segment(p3(5, 1, 0), a, b)
   assert_true(!on)
-  let (t, on) = is_point_on_line_segment(p3(5, 1.0e-8, 0), a, b, max_curvature=1.0000001)
+  let (t, on) = is_point_on_line_segment(
+    p3(5, 1.0e-8, 0),
+    a,
+    b,
+    max_curvature=1.0000001,
+  )
   assert_true(on)
   assert_near(t, 0.5)
   let (_, on) = is_point_on_line_segment(p3(5, 1, 0), a, a)

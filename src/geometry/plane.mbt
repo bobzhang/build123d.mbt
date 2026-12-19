@@ -12,21 +12,26 @@ pub struct Plane {
 
 ///|
 fn Plane::from_frame(f : Frame) -> Plane {
-  { origin: f.origin, x_dir: f.x_dir, y_dir: f.y_dir, z_dir: f.z_dir }
+  { origin: f.origin, x_dir: f.x_dir, y_dir: f.y_dir, z_dir: f.z_dir, }
 }
 
 ///|
 fn Plane::frame(self : Plane) -> Frame {
-  { origin: self.origin, x_dir: self.x_dir, y_dir: self.y_dir, z_dir: self.z_dir }
+  {
+    origin: self.origin,
+    x_dir: self.x_dir,
+    y_dir: self.y_dir,
+    z_dir: self.z_dir,
+  }
 }
 
 ///|
 /// `Plane(origin, x_dir, z_dir)`. Without `x_dir`, OCCT's default for the
 /// normal is used. Raises for null directions or `x_dir` along `z_dir`.
 pub fn Plane::new(
-  origin? : Vector = Vector::zero(),
+  origin~ : Vector = Vector::zero(),
   x_dir? : Vector,
-  z_dir? : Vector = Vector::new(0, 0, 1),
+  z_dir~ : Vector = Vector::new(0, 0, 1),
 ) -> Plane raise ValueError {
   if z_dir.length() == 0.0 {
     raise ValueError("z_dir must be non null")
@@ -46,7 +51,11 @@ pub fn Plane::new(
 
 ///|
 /// `Plane(origin, x_dir, y_dir=...)`: normal is `x_dir x y_dir`.
-pub fn Plane::from_x_y(origin : Vector, x_dir : Vector, y_dir : Vector) -> Plane raise ValueError {
+pub fn Plane::from_x_y(
+  origin : Vector,
+  x_dir : Vector,
+  y_dir : Vector,
+) -> Plane raise ValueError {
   if x_dir.length() == 0.0 {
     raise ValueError("x_dir must be non null")
   }
@@ -67,7 +76,11 @@ pub fn Plane::from_x_y(origin : Vector, x_dir : Vector, y_dir : Vector) -> Plane
 
 ///|
 /// `Plane([p0, p1, p2])`: through three points, x along p0 -> p1.
-pub fn Plane::from_points(p0 : Vector, p1 : Vector, p2 : Vector) -> Plane raise ValueError {
+pub fn Plane::from_points(
+  p0 : Vector,
+  p1 : Vector,
+  p2 : Vector,
+) -> Plane raise ValueError {
   let x_dir = p1 - p0
   let z_dir = x_dir.cross(p2 - p0)
   Plane::new(origin=p0, x_dir~, z_dir~)
@@ -187,7 +200,7 @@ pub fn Plane::reverse(self : Plane) -> Plane {
 }
 
 ///|
-pub impl Neg for Plane with neg(self) {
+pub impl Neg for Plane with fn neg(self) {
   self.reverse()
 }
 
@@ -199,7 +212,10 @@ pub fn Plane::with_origin(self : Plane, origin : Vector) -> Plane {
 
 ///|
 /// New x direction, projected into the plane (build123d's `x_dir` setter).
-pub fn Plane::with_x_dir(self : Plane, direction : Vector) -> Plane raise ValueError {
+pub fn Plane::with_x_dir(
+  self : Plane,
+  direction : Vector,
+) -> Plane raise ValueError {
   if direction.length() <= gp_resolution {
     raise ValueError("x_dir must be non null")
   }
@@ -208,7 +224,10 @@ pub fn Plane::with_x_dir(self : Plane, direction : Vector) -> Plane raise ValueE
 
 ///|
 /// New y direction, projected into the plane (build123d's `y_dir` setter).
-pub fn Plane::with_y_dir(self : Plane, direction : Vector) -> Plane raise ValueError {
+pub fn Plane::with_y_dir(
+  self : Plane,
+  direction : Vector,
+) -> Plane raise ValueError {
   if direction.length() <= gp_resolution {
     raise ValueError("y_dir must be non null")
   }
@@ -218,7 +237,7 @@ pub fn Plane::with_y_dir(self : Plane, direction : Vector) -> Plane raise ValueE
   }
   let x = xr.normalized_unchecked()
   let y = self.z_dir.cross(x).normalized_unchecked()
-  { ..self, x_dir: x, y_dir: y }
+  { ..self, x_dir: x, y_dir: y, }
 }
 
 ///|
@@ -231,12 +250,12 @@ fn Plane::key(self : Plane) -> Array[Double] {
 }
 
 ///|
-pub impl Eq for Plane with equal(self, other) {
+pub impl Eq for Plane with fn equal(self, other) {
   self.key() == other.key()
 }
 
 ///|
-pub impl Hash for Plane with hash_combine(self, hasher) {
+pub impl Hash for Plane with fn hash_combine(self, hasher) {
   for v in self.key() {
     hasher.combine(v)
   }
@@ -256,7 +275,10 @@ pub fn Plane::mul_plane(self : Plane, other : Plane) -> Location {
 
 ///|
 /// `plane * [locations]`.
-pub fn Plane::mul_all(self : Plane, others : Array[Location]) -> Array[Location] {
+pub fn Plane::mul_all(
+  self : Plane,
+  others : Array[Location],
+) -> Array[Location] {
   let base = Location::from_plane(self)
   others.map(fn(o) { base * o })
 }
@@ -275,7 +297,7 @@ pub fn Plane::repr(self : Plane) -> String {
 }
 
 ///|
-pub impl Show for Plane with output(self, logger) {
+pub impl Show for Plane with fn output(self, logger) {
   let spec = ".\{tol_digits}g"
   logger.write_string(
     "Plane: (origin=\{self.origin.format(spec)}, x_dir=\{self.x_dir.format(spec)}, z_dir=\{self.z_dir.format(spec)})",
@@ -284,8 +306,11 @@ pub impl Show for Plane with output(self, logger) {
 
 ///|
 /// A plane with its origin moved to a global point within it.
-pub fn Plane::shift_origin(self : Plane, point : Vector) -> Plane raise ValueError {
-  if !(self.contains(point)) {
+pub fn Plane::shift_origin(
+  self : Plane,
+  point : Vector,
+) -> Plane raise ValueError {
+  if !self.contains(point) {
     raise ValueError("\{point.repr()} is not located within plane")
   }
   self.with_origin(point)
@@ -300,7 +325,10 @@ pub fn Plane::shift_origin_local(self : Plane, x : Double, y : Double) -> Plane 
 
 ///|
 /// A plane with its origin moved to where `axis` crosses it.
-pub fn Plane::shift_origin_axis(self : Plane, axis : Axis) -> Plane raise ValueError {
+pub fn Plane::shift_origin_axis(
+  self : Plane,
+  axis : Axis,
+) -> Plane raise ValueError {
   match self.intersect(Ax(axis)) {
     Some(Vec(p)) => self.with_origin(p)
     _ => raise ValueError("\{axis.repr()} doesn't intersect the plane")
@@ -312,8 +340,8 @@ pub fn Plane::shift_origin_axis(self : Plane, axis : Axis) -> Plane raise ValueE
 /// (default intrinsic XYZ). The origin does not move.
 pub fn Plane::rotated(
   self : Plane,
-  rotation? : Vector = Vector::zero(),
-  ordering? : @enums.RotationOrder = IntrinsicXYZ,
+  rotation~ : Vector = Vector::zero(),
+  ordering~ : @enums.RotationOrder = IntrinsicXYZ,
 ) -> Plane {
   Plane::from_location(
     self.location() *
@@ -382,13 +410,21 @@ pub fn Plane::location_between(self : Plane, other : Plane) -> Location {
 
 ///|
 /// Is the point within `tolerance` of the plane?
-pub fn Plane::contains(self : Plane, point : Vector, tolerance? : Double = tolerance) -> Bool {
+pub fn Plane::contains(
+  self : Plane,
+  point : Vector,
+  tolerance~ : Double = tolerance,
+) -> Bool {
   point.distance_to_plane(self) <= tolerance
 }
 
 ///|
 /// Does the whole axis lie in the plane?
-pub fn Plane::contains_axis(self : Plane, axis : Axis, tolerance? : Double = tolerance) -> Bool {
+pub fn Plane::contains_axis(
+  self : Plane,
+  axis : Axis,
+  tolerance~ : Double = tolerance,
+) -> Bool {
   self.contains(axis.position, tolerance~) &&
   dir_is_normal(self.z_dir, axis.direction, tolerance)
 }
@@ -423,7 +459,11 @@ fn Plane::intersect_axis(self : Plane, axis : Axis) -> GeomObj? {
   }
   let dis = a * l.x + b * l.y + c * l.z + d
   let param = -dis / direction
-  Some(Vec(Vector::new(l.x + param * dir.x, l.y + param * dir.y, l.z + param * dir.z)))
+  Some(
+    Vec(
+      Vector::new(l.x + param * dir.x, l.y + param * dir.y, l.z + param * dir.z),
+    ),
+  )
 }
 
 ///|
@@ -466,7 +506,7 @@ fn Plane::intersect_plane(self : Plane, plane : Plane) -> GeomObj? {
 ///|
 fn Plane::intersect_location(self : Plane, location : Location) -> GeomObj? {
   let location_plane = Plane::from_location(location)
-  if !(self.contains(location_plane.origin)) {
+  if !self.contains(location_plane.origin) {
     return None
   }
   if self.z_dir == location_plane.z_dir {

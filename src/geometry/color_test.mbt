@@ -4,7 +4,11 @@
 /// np.testing.assert_allclose(actual, desired, rtol) with atol = 0:
 /// |actual - desired| <= rtol * |desired|, element-wise. Returns an error
 /// message, or "" when the arrays agree.
-fn col_allclose(actual : Array[Double], desired : Array[Double], rtol : Double) -> String {
+fn col_allclose(
+  actual : Array[Double],
+  desired : Array[Double],
+  rtol : Double,
+) -> String {
   if actual.length() != desired.length() {
     return "shape mismatch: \{actual} vs \{desired}"
   }
@@ -26,11 +30,7 @@ fn col_check_cases(
   let failures = []
   for case in cases {
     let (id, make, expected) = case
-    let msg = try {
-      col_allclose(make(), expected, rtol)
-    } catch {
-      e => "raised \{e}"
-    }
+    let msg = col_allclose(make(), expected, rtol) catch { e => "raised \{e}" }
     if msg != "" {
       failures.push("[\{id}] \{msg}")
     }
@@ -81,7 +81,11 @@ fn col_hues(colors : Array[@geometry.Color]) -> Array[Double] {
 test "test_overload_name" {
   col_check_cases(
     [
-      ("name", () => @geometry.Color::from_name("blue").to_array(), [0, 0, 1, 1]),
+      (
+        "name",
+        () => @geometry.Color::from_name("blue").to_array(),
+        [0, 0, 1, 1],
+      ),
       (
         "name + kw alpha",
         () => @geometry.Color::from_name("blue", alpha=0.5).to_array(),
@@ -101,7 +105,11 @@ test "test_overload_name" {
 test "test_overload_rgba" {
   col_check_cases(
     [
-      ("rgb", () => @geometry.Color::new(0.0, 1.0, 0.0).to_array(), [0, 1, 0, 1]),
+      (
+        "rgb",
+        () => @geometry.Color::new(0.0, 1.0, 0.0).to_array(),
+        [0, 1, 0, 1],
+      ),
       (
         "rgba",
         () => @geometry.Color::new(1.0, 1.0, 0.0, alpha=0.5).to_array(),
@@ -243,7 +251,11 @@ test "test_color_likes" {
         name_alpha("#f00f", 0.6),
         expected,
       ),
-      ("hex int", () => @geometry.Color::from_code(0xFF0000).to_array(), expected),
+      (
+        "hex int",
+        () => @geometry.Color::from_code(0xFF0000).to_array(),
+        expected,
+      ),
       (
         "tuple hex int",
         () => @geometry.Color::from_code(0xFF0000).to_array(),
@@ -284,12 +296,16 @@ test "test_color_likes_incomplete" {
   col_check_cases(
     [
       ("empty Color()", () => @geometry.Color::white().to_array(), [1, 1, 1, 1]),
-      ("r float", () => @geometry.Color::from_array([1.0]).to_array(), [
-        1, 1, 1, 1,
-      ]),
-      ("tuple r float", () => @geometry.Color::from_array([1.0]).to_array(), [
-        1, 1, 1, 1,
-      ]),
+      (
+        "r float",
+        () => @geometry.Color::from_array([1.0]).to_array(),
+        [1, 1, 1, 1],
+      ),
+      (
+        "tuple r float",
+        () => @geometry.Color::from_array([1.0]).to_array(),
+        [1, 1, 1, 1],
+      ),
       (
         "tuple rg float",
         () => @geometry.Color::from_array([1.0, 0.0]).to_array(),
@@ -547,11 +563,12 @@ test "TestColorEquality: test_hash_matches_equality" {
     Hash::hash(@geometry.Color::new(1, 0, 0)),
   )
   let set : Map[@geometry.Color, Unit] = {}
-  for c in [
-    @geometry.Color::from_name("red"),
-    @geometry.Color::new(1, 0, 0),
-    @geometry.Color::from_name("blue"),
-  ] {
+  for
+    c in [
+      @geometry.Color::from_name("red"),
+      @geometry.Color::new(1, 0, 0),
+      @geometry.Color::from_name("blue"),
+    ] {
     set[c] = ()
   }
   assert_eq(set.length(), 2)

@@ -50,7 +50,10 @@ test "intersect: an empty shape gives nothing" {
   let zero = @topology.Compound::empty()
   assert_eq(box.intersect([zero]).length(), 0)
   assert_eq(zero.intersect([box]).length(), 0)
-  assert_eq(centred_box(1, 2, 3).split_all([ByPlane(@geometry.Plane::xy())]).length(), 2)
+  assert_eq(
+    centred_box(1, 2, 3).split_all([ByPlane(@geometry.Plane::xy())]).length(),
+    2,
+  )
   assert_eq(zero.split_all([ByPlane(@geometry.Plane::xy())]).length(), 0)
 }
 
@@ -65,7 +68,11 @@ test "intersect: solids, chained and with faces" {
   let c = @topology.Solid::make_box(2, 2, 2, plane=at(1.5, 1, 1))
   assert_true(near(total_volume(a.intersect([b, c])), 0.5))
   // a face through the box gives the face's part inside it
-  let face = @topology.Face::make_rect(10, 10, plane=@geometry.Plane::xy().offset(1))
+  let face = @topology.Face::make_rect(
+    10,
+    10,
+    plane=@geometry.Plane::xy().offset(1),
+  )
   let inside = a.intersect([face])
   assert_eq(inside.length(), 1)
   assert_true(near(inside[0].area(), 4.0))
@@ -96,7 +103,9 @@ test "intersect: a vertex is kept where it lies on the other shape" {
   assert_eq(vertex.intersect([@topology.Face::make_rect(1, 1)]).length(), 0)
   assert_eq(vertex.intersect_geometry([Pln(@geometry.Plane::xy())]).length(), 1)
   assert_eq(
-    vertex.intersect_geometry([Ax(@geometry.Axis::new(v(0, 2, 0), v(1, 0, 0)))]).length(),
+    vertex
+    .intersect_geometry([Ax(@geometry.Axis::new(v(0, 2, 0), v(1, 0, 0)))])
+    .length(),
     1,
   )
   let box = @topology.Solid::make_box(2, 3, 1)
@@ -159,8 +168,9 @@ test "intersect: a bar through two blocks" {
 
 ///|
 test "split: by a plane, top and bottom" {
-  let shape = centred_box(1, 1, 1)
-    .cut([centred_box(1, 0.5, 0.5).translate(v(0, 0, -0.25))])
+  let shape = centred_box(1, 1, 1).cut([
+    centred_box(1, 0.5, 0.5).translate(v(0, 0, -0.25)),
+  ])
   let bottom = shape.split(ByPlane(@geometry.Plane::xy()), keep=Bottom)
   assert_eq(bottom.length(), 2)
   assert_true(near(total_volume(bottom), 0.25, tol=1.0e-5))
@@ -175,7 +185,9 @@ test "split: by a plane, top and bottom" {
     2,
     plane=@geometry.Plane::yz().offset(10),
   )
-  let tool = @topology.Solid::make_sphere(11).rotate(@geometry.Axis::z(), 90).face()
+  let tool = @topology.Solid::make_sphere(11)
+    .rotate(@geometry.Axis::z(), 90)
+    .face()
   let piece = total_volume(cone.split(ByFace(tool), keep=Top))
   assert_true(piece < cone.volume())
   assert_true(piece > 0.0)
@@ -184,12 +196,20 @@ test "split: by a plane, top and bottom" {
 ///|
 test "split: by shells, both sides and all pieces" {
   let box = @topology.Solid::make_box(1, 1, 1)
-  let tool = @topology.Shell::extrude(@topology.Wire::make_circle(1.0), v(0, 0, 1))
+  let tool = @topology.Shell::extrude(
+    @topology.Wire::make_circle(1.0),
+    v(0, 0, 1),
+  )
   let (top, bottom) = box.split_both(ByShell(tool))
   assert_true(total_volume(top) > total_volume(bottom))
   let box = @topology.Solid::make_box(5, 5, 1)
-  let tool = @topology.Shell::extrude(@topology.Wire::make_rect(4, 4), v(0, 0, 1))
-  assert_true(near(total_volume(box.split(ByShell(tool))), 25.0 - 4.0, tol=1.0e-5))
+  let tool = @topology.Shell::extrude(
+    @topology.Wire::make_rect(4, 4),
+    v(0, 0, 1),
+  )
+  assert_true(
+    near(total_volume(box.split(ByShell(tool))), 25.0 - 4.0, tol=1.0e-5),
+  )
   let all = centred_box(1, 1, 1).split(ByPlane(@geometry.Plane::xy()), keep=All)
   assert_eq(all.length(), 2)
 }
@@ -217,7 +237,11 @@ test "split: shells and wires are reassembled" {
   assert_true(near(top[0].bounding_box().max.y, 0, tol=1.0e-5))
   let (top, bottom) = wire.split_both(ByPlane(@geometry.Plane::xz()))
   assert_true(
-    near(edge_length(top[0]) + edge_length(bottom[0]), wire.length(), tol=1.0e-5),
+    near(
+      edge_length(top[0]) + edge_length(bottom[0]),
+      wire.length(),
+      tol=1.0e-5,
+    ),
   )
   let u_wire = @topology.Wire::make_polygon(
     [v(-5, 5, 0), v(-5, -5, 0), v(5, -5, 0), v(5, 5, 0)],
@@ -232,7 +256,10 @@ test "split: shells and wires are reassembled" {
 ///|
 test "split: an edge by a shell" {
   let edge = @topology.Edge::make_line(v(-5, 0, 0), v(5, 0, 0))
-  let tool = @topology.Shell::extrude(@topology.Wire::make_rect(4, 4), v(0, 0, 1))
+  let tool = @topology.Shell::extrude(
+    @topology.Wire::make_rect(4, 4),
+    v(0, 0, 1),
+  )
   let top = edge.split(ByShell(tool))
   assert_eq(top.length(), 2)
   assert_true(near(edge_length(top[0]), 3.0, tol=1.0e-5))
@@ -259,7 +286,10 @@ test "split: several tools" {
   let vertical = @topology.Face::make_rect(6, 4, plane=@geometry.Plane::yz()).translate(
     v(0, 0, 1),
   )
-  let pieces = centred_box(4, 4, 4).split_all([ByFace(horizontal), ByFace(vertical)])
+  let pieces = centred_box(4, 4, 4).split_all([
+    ByFace(horizontal),
+    ByFace(vertical),
+  ])
   assert_eq(pieces.length(), 2)
   let volumes = pieces.to_array().map(p => p.volume())
   volumes.sort()
@@ -289,22 +319,29 @@ test "split: errors" {
     failure(() => box.split(ByPlane(@geometry.Plane::xy()), keep=Outside)),
     content="Keep.OUTSIDE is invalid",
   )
-  inspect(failure(() => box.split_all([])), content="Can't split without a tool")
+  inspect(
+    failure(() => box.split_all([])),
+    content="Can't split without a tool",
+  )
   inspect(
     failure(() => box.split(ByPlane(@geometry.Plane::xy()), keep=Both)),
     content="Keep.BOTH gives two sides: use split_both",
   )
   inspect(
-    failure(() => box.split_all([
-      ByPlane(@geometry.Plane::xy()),
-      ByPlane(@geometry.Plane::yz()),
-    ]).length()),
+    failure(() => {
+      box
+      .split_all([
+        ByPlane(@geometry.Plane::xy()),
+        ByPlane(@geometry.Plane::yz()),
+      ])
+      .length()
+    }),
     content="",
   )
   inspect(
-    failure(() => @topology.Vertex::new(0, 0, 0).split(
-      ByPlane(@geometry.Plane::xy()),
-    )),
+    failure(() => {
+      @topology.Vertex::new(0, 0, 0).split(ByPlane(@geometry.Plane::xy()))
+    }),
     content="Vertices cannot be split.",
   )
   assert_true(
@@ -394,7 +431,9 @@ test "transform_shape, transform_geometry and transformed" {
 
 ///|
 test "copy and deep_copy" {
-  let moved = @topology.Vertex::new(1, 0, 0).moved(@geometry.Location::pos(x=10))
+  let moved = @topology.Vertex::new(1, 0, 0).moved(
+    @geometry.Location::pos(x=10),
+  )
   let reference = moved.copy()
   assert_true(vec_near(reference.to_vector(), 11, 0, 0))
   assert_true(reference.is_same(moved))
@@ -410,7 +449,10 @@ test "copy and deep_copy" {
 test "is_manifold" {
   let box = @topology.Solid::make_box(1, 1, 1)
   assert_true(box.shell().is_manifold())
-  let open = @topology.Shell::extrude(@topology.Wire::make_rect(4, 4), v(0, 0, 1))
+  let open = @topology.Shell::extrude(
+    @topology.Wire::make_rect(4, 4),
+    v(0, 0, 1),
+  )
   assert_false(open.is_manifold())
 }
 
@@ -434,7 +476,9 @@ test "hollow" {
   )
   assert_true(near(closed.volume(), 1.2 * 1.2 * 1.2 - 1.0, tol=1.0e-5))
   inspect(
-    failure(() => @topology.Solid::make_box(1, 1, 1).hollow([], 0.1, kind=Tangent)),
+    failure(() => {
+      @topology.Solid::make_box(1, 1, 1).hollow([], 0.1, kind=Tangent)
+    }),
     content="Kind.TANGENT not supported",
   )
 }
@@ -442,7 +486,9 @@ test "hollow" {
 ///|
 test "offset_3d" {
   inspect(
-    failure(() => @topology.Solid::make_box(1, 1, 1).offset_3d([], 0.1, kind=Tangent)),
+    failure(() => {
+      @topology.Solid::make_box(1, 1, 1).offset_3d([], 0.1, kind=Tangent)
+    }),
     content="Kind.TANGENT not supported",
   )
   let box = @topology.Solid::make_box(30, 20, 10)
@@ -455,7 +501,11 @@ test "offset_3d" {
     }
   }
   // a closed offset grows each side by the amount
-  let grown = @topology.Solid::make_box(1, 1, 1).offset_3d([], 0.5, kind=Intersection)
+  let grown = @topology.Solid::make_box(1, 1, 1).offset_3d(
+    [],
+    0.5,
+    kind=Intersection,
+  )
   assert_true(near(grown.volume(), 8.0, tol=1.0e-5))
   let cone = @topology.Solid::make_cone(22.5, 33.75, 40)
   let cup = cone.offset_3d(
@@ -485,7 +535,13 @@ test "dprism" {
   assert_true(d.is_valid())
   assert_true(near(d.volume(), 1.0 - 0.125, tol=1.0e-5))
   let limit = @topology.Face::make_rect(1, 1, plane=at(0, 0, 0.5))
-  let d = base().dprism(None, [f], up_to_face=limit, thru_all=false, additive=false)
+  let d = base().dprism(
+    None,
+    [f],
+    up_to_face=limit,
+    thru_all=false,
+    additive=false,
+  )
   assert_true(d.is_valid())
   assert_true(near(d.volume(), 1.0 - 0.125, tol=1.0e-5))
   // from a wire
@@ -498,11 +554,16 @@ test "dprism" {
 
 ///|
 test "from_shell" {
-  let box = @topology.Solid::from_shell(@topology.Solid::make_box(1, 1, 1).shell())
+  let box = @topology.Solid::from_shell(
+    @topology.Solid::make_box(1, 1, 1).shell(),
+  )
   assert_true(near(box.area(), 6.0, tol=1.0e-5))
   assert_true(near(box.volume(), 1.0, tol=1.0e-5))
   assert_true(box.is_valid())
-  let open = @topology.Shell::extrude(@topology.Wire::make_rect(4, 4), v(0, 0, 1))
+  let open = @topology.Shell::extrude(
+    @topology.Wire::make_rect(4, 4),
+    v(0, 0, 1),
+  )
   inspect(
     failure(() => @topology.Solid::from_shell(open)),
     content="the shell is not closed, so it does not enclose a solid: check shell.is_manifold",
@@ -562,7 +623,10 @@ test "thicken" {
 ///|
 test "draft" {
   let box = centred_box(10, 10, 10)
-  let sides = box.faces().filter_by_axis(@geometry.Axis::z(), reverse=true).to_array()
+  let sides = box
+    .faces()
+    .filter_by_axis(@geometry.Axis::z(), reverse=true)
+    .to_array()
   let bottom = box.faces().sort_by(@geometry.Axis::z())[0]
   let neutral = @geometry.Plane::new(origin=bottom.center(), z_dir=v(0, 0, -1))
   let drafted = box.draft(sides, neutral, 5)
@@ -601,7 +665,12 @@ test "extrude_taper" {
     v(0, 0, 5),
     -10,
   )
-  assert_true(tapered.faces().iter().all(f => (try f.geom_type() catch { _ => Sphere }) == Plane))
+  assert_true(
+    tapered
+    .faces()
+    .iter()
+    .all(f => (f.geom_type() catch { _ => Sphere }) == Plane),
+  )
   // a hole widens as the outside narrows
   let holed = @topology.Face::new(@topology.Wire::make_rect(1, 1), inner_wires=[
     @topology.Wire::make_circle(0.25),
@@ -693,14 +762,18 @@ test "extrude_until" {
 ///|
 test "sweep_multi" {
   let f0 = @topology.Face::make_rect(1, 1)
-  let f1 = @topology.Face::new(@topology.Wire::make_circle(1.0)).translate(v(10, 0, 0))
+  let f1 = @topology.Face::new(@topology.Wire::make_circle(1.0)).translate(
+    v(10, 0, 0),
+  )
   let path = @topology.Wire::new([
     @topology.Edge::make_spline([v(0, 0, 0), v(10, 0, 0)], tangents=[
       v(0, 0, 1),
       v(0, 0, -1),
     ]),
   ])
-  let guide = @topology.Wire::new([@topology.Edge::make_line(v(0, 1, 0), v(10, 1, 0))])
+  let guide = @topology.Wire::new([
+    @topology.Edge::make_line(v(0, 1, 0), v(10, 1, 0)),
+  ])
   let swept = @topology.Solid::sweep_multi([f0, f1], path, guide~)
   assert_true((swept.volume() - 23.775).abs() < 0.01)
   let path = @topology.Wire::new([
@@ -712,12 +785,14 @@ test "sweep_multi" {
   let swept = @topology.Solid::sweep_multi([f0, f1], path, normal=v(5, 0, 1))
   assert_true((swept.volume() - 20.75).abs() < 0.01)
   inspect(
-    failure(() => @topology.Solid::sweep_multi(
-      [f0, f1],
-      path,
-      normal=v(0, 0, 1),
-      binormal=v(0, 0, 1),
-    )),
+    failure(() => {
+      @topology.Solid::sweep_multi(
+        [f0, f1],
+        path,
+        normal=v(0, 0, 1),
+        binormal=v(0, 0, 1),
+      )
+    }),
     content="Only one of normal, binormal, support and guide can be given, not normal and binormal",
   )
   let arc = @topology.Wire::new([
@@ -780,7 +855,9 @@ test "compound: is_inside, hollow and find_intersection_points" {
   let c = @topology.Compound::new([@topology.Solid::make_box(1, 1, 1)])
   assert_true(c.is_inside(v(0.5, 0.5, 0.5)))
   assert_eq(
-    c.find_intersection_points(@geometry.Axis::new(v(0.5, 0.5, 4), v(0, 0, -1))).length(),
+    c
+    .find_intersection_points(@geometry.Axis::new(v(0.5, 0.5, 4), v(0, 0, -1)))
+    .length(),
     2,
   )
   let hollow = c.hollow([], -0.1)
@@ -794,8 +871,7 @@ test "topo_explore_common_vertex" {
   let e0 = edges[0]
   let mut shared = 0
   for e in edges {
-    if !e.is_same(e0) &&
-      !@topology.topo_explore_common_vertex(e0, e).is_empty() {
+    if !e.is_same(e0) && !@topology.topo_explore_common_vertex(e0, e).is_empty() {
       shared += 1
     }
   }

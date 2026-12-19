@@ -36,9 +36,11 @@ pub fn io_svg_faces(wires : Array[Wire]) -> Array[Face]? raise OcctError {
   Some(
     compound
     .children()
-    .filter_map(s => match s {
-      Face(f) => Some(f)
-      _ => None
+    .filter_map(s => {
+      match s {
+        Face(f) => Some(f)
+        _ => None
+      }
     }),
   )
 }
@@ -46,6 +48,11 @@ pub fn io_svg_faces(wires : Array[Wire]) -> Array[Face]? raise OcctError {
 ///|
 /// ocpsvg's document transform: translate by (x, y), then (if `flip`)
 /// mirror about the X axis, keeping the orientation of faces.
-pub fn io_svg_place(shape : Shape, x : Double, y : Double, flip : Bool) -> Shape raise OcctError {
+pub fn io_svg_place(
+  shape : Shape,
+  x : Double,
+  y : Double,
+  flip : Bool,
+) -> Shape raise OcctError {
   Shape::cast_raw(check(raw_svg_place(raw_of(shape), x, y, flip)))
 }

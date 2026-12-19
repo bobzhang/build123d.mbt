@@ -157,7 +157,10 @@ fn surface_periods(face : Face) -> Array[Period] raise {
 ///|
 /// The points of a face's own surface (without its placement) at uv-plane
 /// points.
-fn surface_points(face : Face, uvs : Array[@geometry.Vector]) -> Array[@geometry.Vector] raise {
+fn surface_points(
+  face : Face,
+  uvs : Array[@geometry.Vector],
+) -> Array[@geometry.Vector] raise {
   let flat = FixedArray::make(uvs.length() * 2, 0.0)
   for i, uv in uvs {
     flat[2 * i] = uv.x
@@ -180,7 +183,10 @@ fn curve_range(edge : Edge) -> (Double, Double) raise {
 
 ///|
 /// Points of an edge's curve at its own parameters.
-fn curve_points(edge : Edge, params : Array[Double]) -> Array[@geometry.Vector] raise {
+fn curve_points(
+  edge : Edge,
+  params : Array[Double],
+) -> Array[@geometry.Vector] raise {
   let out = FixedArray::make(params.length() * 3, 0.0)
   raw_uv_edge_values(
     edge.data.raw,
@@ -223,7 +229,10 @@ fn split_edges(edge : Edge, cutter : @geometry.Plane) -> Array[Edge] raise {
 ///|
 /// An edge cut by the given planes, pieces in the edge's own direction
 /// (uv_write._edge_pieces).
-fn edge_pieces(edge : Edge, cutters : Array[@geometry.Plane]) -> Array[Edge] raise {
+fn edge_pieces(
+  edge : Edge,
+  cutters : Array[@geometry.Plane],
+) -> Array[Edge] raise {
   let mut pieces = [edge]
   for cutter in cutters {
     let next = []
@@ -233,7 +242,9 @@ fn edge_pieces(edge : Edge, cutters : Array[@geometry.Plane]) -> Array[Edge] rai
     pieces = next
   }
   if pieces.length() > 1 {
-    let keyed = pieces.map(piece => (edge.param_at_point(piece.position_at(0.5)), piece))
+    let keyed = pieces.map(piece => {
+      (edge.param_at_point(piece.position_at(0.5)), piece)
+    })
     keyed.sort_by((a, b) => a.0.compare(b.0))
     pieces = keyed.map(k => k.1)
   }
@@ -243,11 +254,15 @@ fn edge_pieces(edge : Edge, cutters : Array[@geometry.Plane]) -> Array[Edge] rai
 ///|
 /// The multiples of the period between two parameter values; touching a
 /// seam is not crossing it (uv_write._periods_crossed).
-fn periods_crossed(low : Double, high : Double, period : Double) -> Array[Int] {
+fn periods_crossed(
+  low : Double,
+  high : Double,
+  period : Double,
+) -> Array[Int32] {
   let out = []
   let first = @math.ceil(low / period).to_int()
   let last = @math.floor(high / period).to_int()
-  for k in first..=last {
+  for k in first..<=last {
     let at = k.to_double() * period
     if low + 1.0e-9 < at && at < high - 1.0e-9 {
       out.push(k)
@@ -266,8 +281,11 @@ fn[S : ShapeOps] overlaps_wrapped(
   extent : Double,
 ) -> Bool raise {
   let turns = @math.ceil(extent / period).to_int()
-  for k in 1..=turns {
-    let moved = ShapeLike::moved(shape, uv_shift(axis.multiply(k.to_double() * period)))
+  for k in 1..<=turns {
+    let moved = ShapeLike::moved(
+      shape,
+      uv_shift(axis.multiply(k.to_double() * period)),
+    )
     let common = shape.common([moved])
     for edge in common.edges() {
       if edge.length() > @geometry.tolerance {
@@ -282,7 +300,7 @@ fn[S : ShapeOps] overlaps_wrapped(
 /// Whether a uv-plane edge lies along the line where the parameter along
 /// `axis` is `value` (uv_write._on_line).
 fn on_line(edge : Edge, axis : @geometry.Vector, value : Double) -> Bool raise {
-  for i in 0..=4 {
+  for i in 0..<=4 {
     if (edge.position_at(i.to_double() / 4.0).dot(axis) - value).abs() >=
       uv_on_line {
       return false
@@ -327,7 +345,7 @@ pub fn UVFrame::new(
     raise value_error("tolerance must be positive")
   }
   needs_geometry(face, "surface")
-  { face, mapping, tolerance, periods: surface_periods(face) }
+  { face, mapping, tolerance, periods: surface_periods(face), }
 }
 
 ///|
@@ -367,7 +385,11 @@ pub fn Face::uv_frame(
 
 ///|
 /// The parameters a flat point lands on, as a point of the uv plane.
-pub fn UVFrame::to_uv(self : UVFrame, x : Double, y : Double) -> @geometry.Vector raise {
+pub fn UVFrame::to_uv(
+  self : UVFrame,
+  x : Double,
+  y : Double,
+) -> @geometry.Vector raise {
   match self.mapping {
     Affine(m) => m.multiply_vector(uv_vec(x, y))
     Mapping(f) => {
@@ -554,7 +576,10 @@ fn UVFrame::from_range_start(self : UVFrame, lifted : Face) -> Face raise {
 ///|
 /// The bounds the surface is trimmed to for a mapped face, NaN where it is
 /// left untouched (UVFrame._trimmed_to).
-fn UVFrame::trimmed_to(self : UVFrame, lifted : Face) -> FixedArray[Double] raise {
+fn UVFrame::trimmed_to(
+  self : UVFrame,
+  lifted : Face,
+) -> FixedArray[Double] raise {
   let box = lifted.bounding_box()
   let nan = uv_nan
   let trim : FixedArray[Double] = [nan, nan, nan, nan]
@@ -645,7 +670,10 @@ fn UVFrame::fitted(
   lifted : Face,
   turn : Period,
 ) -> Face raise {
-  let along = lifted.vertices().to_array().map(v => v.to_vector().dot(turn.axis))
+  let along = lifted
+    .vertices()
+    .to_array()
+    .map(v => v.to_vector().dot(turn.axis))
   let mut low = along[0]
   let mut high = along[0]
   for a in along {
@@ -718,9 +746,7 @@ fn UVFrame::write_around(
   let mut shift = if sides_on_seam {
     axis.multiply(sides - turn.start)
   } else {
-    axis.multiply(
-      @math.floor((sides - turn.start) / turn.period) * turn.period,
-    )
+    axis.multiply(@math.floor((sides - turn.start) / turn.period) * turn.period)
   }
   let box = lifted.bounding_box()
   for other in self.periods {
@@ -728,9 +754,7 @@ fn UVFrame::write_around(
       continue
     }
     let low = box.min.dot(other.axis)
-    let turns = @math.floor(
-      (low - other.start + uv_same_point) / other.period,
-    )
+    let turns = @math.floor((low - other.start + uv_same_point) / other.period)
     shift = shift + other.axis.multiply(turns * other.period)
     if box.max.dot(other.axis) - turns * other.period >
       other.start + other.period + uv_same_point {
@@ -777,7 +801,9 @@ fn UVFrame::write_around(
 ///|
 /// A uv-plane edge written onto the surface and placed with the face.
 fn UVFrame::write_lifted_edge(self : UVFrame, lifted : Edge) -> Edge raise {
-  uv_edge(raw_uv_write_edge(self.face.data.raw, lifted.data.raw, self.tolerance))
+  uv_edge(
+    raw_uv_write_edge(self.face.data.raw, lifted.data.raw, self.tolerance),
+  )
 }
 
 ///|
@@ -832,7 +858,10 @@ pub fn UVFrame::write_wire(self : UVFrame, wire : Wire) -> Wire raise {
 /// target's normal (build123d `UVFrame.write_face`): one face, across the
 /// seam or all the way round, unless the shape spans more than a whole
 /// turn, when it is cut into one face per period.
-pub fn UVFrame::write_face(self : UVFrame, planar : Face) -> ShapeList[Face] raise {
+pub fn UVFrame::write_face(
+  self : UVFrame,
+  planar : Face,
+) -> ShapeList[Face] raise {
   let lifted = self.lift_face(planar)
   let around = self.whole_turns(lifted)
   if !around.is_empty() {
@@ -841,7 +870,9 @@ pub fn UVFrame::write_face(self : UVFrame, planar : Face) -> ShapeList[Face] rai
   }
   let cutters = self.seam_cutters(lifted) // refuses a shape that overlaps
   let box = lifted.bounding_box()
-  if self.periods.iter().any(p => (box.max - box.min).dot(p.axis) >= p.period - 1.0e-9) {
+  if self.periods
+    .iter()
+    .any(p => (box.max - box.min).dot(p.axis) >= p.period - 1.0e-9) {
     let mut pieces = [lifted]
     for cutter in cutters {
       let next = []
@@ -857,9 +888,7 @@ pub fn UVFrame::write_face(self : UVFrame, planar : Face) -> ShapeList[Face] rai
     return ShapeList::new(written)
   }
   let lifted = self.from_range_start(lifted)
-  ShapeList::new([
-    self.write_lifted_face(lifted, trim=self.trimmed_to(lifted)),
-  ])
+  ShapeList::new([self.write_lifted_face(lifted, trim=self.trimmed_to(lifted))])
 }
 
 ///|
@@ -874,7 +903,9 @@ pub fn UVFrame::punch(self : UVFrame, planar : Face) -> ShapeList[Face] raise {
   let raw = uv_check(
     raw_uv_punch(self.face.data.raw, lifted.data.raw, self.tolerance),
   )
-  ShapeList::new(raw_children(raw).map(r => (ShapeLike::from_data(ShapeData::new(r)) : Face)))
+  ShapeList::new(
+    raw_children(raw).map(r => (ShapeLike::from_data(ShapeData::new(r)) : Face)),
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -977,10 +1008,7 @@ fn cone_sector(face : Face, location : @geometry.Location) -> ConeSector raise {
 
 ///|
 /// The exact unrolling of a cone: a sector about the apex (uv_write._cone_map).
-fn cone_map(
-  face : Face,
-  location : @geometry.Location,
-) -> PointMap raise {
+fn cone_map(face : Face, location : @geometry.Location) -> PointMap raise {
   let sector = cone_sector(face, location)
   (x, y) => {
     let q = sector.base +
@@ -1011,10 +1039,7 @@ fn cone_inverse_map(
 
 ///|
 /// Azimuthal equidistant projection about the location (uv_write._sphere_map).
-fn sphere_map(
-  face : Face,
-  location : @geometry.Location,
-) -> PointMap raise {
+fn sphere_map(face : Face, location : @geometry.Location) -> PointMap raise {
   let out = FixedArray::make(13, 0.0)
   let kind = raw_uv_surface_info(face.data.raw, out)
   uv_ok()
@@ -1236,9 +1261,7 @@ pub fn[P : Mixin1D] Face::wrap_faces(
     )
     let frame = self.uv_frame(surface_location, tolerance~)
     wrapped.append(
-      frame
-      .write_face(face.moved(uv_shift(uv_vec(-centre_x, 0.0))))
-      .to_array(),
+      frame.write_face(face.moved(uv_shift(uv_vec(-centre_x, 0.0)))).to_array(),
     )
   }
   ShapeList::new(wrapped)

@@ -25,11 +25,11 @@
 
 ///|
 /// Builds a sheet metal reference Shell (build123d `BuildSheet`).
-pub struct BuildSheet {
-  priv parameters : SheetMetalParameters
-  priv workplanes : Array[@geometry.Plane]
-  priv mut sheet : @topology.Shell
-  priv mut locations : Array[@geometry.Location]
+struct BuildSheet {
+  parameters : SheetMetalParameters
+  workplanes : Array[@geometry.Plane]
+  mut sheet : @topology.Shell
+  mut locations : Array[@geometry.Location]
 }
 
 ///|
@@ -37,11 +37,11 @@ pub struct BuildSheet {
 /// placed on each of `workplanes` when published.
 pub fn BuildSheet::BuildSheet(
   body : (BuildSheet) -> Unit raise,
-  workplanes? : Array[@geometry.Plane] = [@geometry.Plane::xy()],
+  workplanes~ : Array[@geometry.Plane] = [@geometry.Plane::xy()],
   thickness~ : Double,
   bend_radius? : Double,
-  k_factor? : Double = 0.5,
-  sheet_surface? : @enums.SheetSurface = Inside,
+  k_factor~ : Double = 0.5,
+  sheet_surface~ : @enums.SheetSurface = Inside,
 ) -> BuildSheet raise {
   let parameters = SheetMetalParameters::SheetMetalParameters(
     thickness~,
@@ -61,7 +61,7 @@ pub fn BuildSheet::BuildSheet(
 
 ///|
 fn empty_shell() -> @topology.Shell {
-  try @topology.Shell::make_sheet([]) catch {
+  @topology.Shell::make_sheet([]) catch {
     _ => panic()
   }
 }
@@ -102,7 +102,10 @@ pub fn BuildSheet::sheet_local(self : BuildSheet) -> @topology.Shell {
 
 ///|
 /// Replace the local reference shell (build123d's `sheet` setter).
-pub fn BuildSheet::set_sheet(self : BuildSheet, sheet : @topology.Shell) -> Unit {
+pub fn BuildSheet::set_sheet(
+  self : BuildSheet,
+  sheet : @topology.Shell,
+) -> Unit {
   self.sheet = sheet
 }
 
@@ -160,7 +163,7 @@ pub fn[L : Places] BuildSheet::locate(
 ///|
 pub fn BuildSheet::faces(
   self : BuildSheet,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Face] raise {
   self.sheet.faces(select~)
 }
@@ -168,7 +171,7 @@ pub fn BuildSheet::faces(
 ///|
 pub fn BuildSheet::edges(
   self : BuildSheet,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Edge] raise {
   self.sheet.edges(select~)
 }
@@ -177,7 +180,7 @@ pub fn BuildSheet::edges(
 /// The sheet's wires: all of them, or the selected edges joined up.
 pub fn BuildSheet::wires(
   self : BuildSheet,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Wire] raise {
   match select {
     All => self.sheet.wires()
@@ -188,7 +191,7 @@ pub fn BuildSheet::wires(
 ///|
 pub fn BuildSheet::vertices(
   self : BuildSheet,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Vertex] raise {
   self.sheet.vertices(select~)
 }
@@ -197,7 +200,7 @@ pub fn BuildSheet::vertices(
 /// The bends of the sheet: its cylindrical faces.
 pub fn BuildSheet::bends(
   self : BuildSheet,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Face] raise {
   self.faces(select~).filter_by_geom_type(Cylinder)
 }
@@ -206,7 +209,7 @@ pub fn BuildSheet::bends(
 /// The flats of the sheet: its planar faces.
 pub fn BuildSheet::flats(
   self : BuildSheet,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Face] raise {
   self.faces(select~).filter_by_geom_type(Plane)
 }
@@ -230,7 +233,7 @@ fn BuildSheet::sheet_edges(
 /// `flats()[i].fold_lines()`.
 pub fn BuildSheet::fold_lines(
   self : BuildSheet,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Edge] raise {
   self.sheet_edges(self.sheet.fold_lines(), select)
 }
@@ -240,7 +243,7 @@ pub fn BuildSheet::fold_lines(
 /// `hem` consume.
 pub fn BuildSheet::rims(
   self : BuildSheet,
-  select? : @enums.Select = All,
+  select~ : @enums.Select = All,
 ) -> @topology.ShapeList[@topology.Edge] raise {
   self.sheet_edges(self.sheet.rims(), select)
 }
@@ -309,7 +312,10 @@ fn BuildSheet::add_to_context(
   }
   let new_shell = match mode {
     Add =>
-      @topology.Shell::make_sheet(existing + incoming_faces, merge=incoming_faces)
+      @topology.Shell::make_sheet(
+        existing + incoming_faces,
+        merge=incoming_faces,
+      )
     Subtract => {
       if existing.is_empty() {
         raise @geometry.ValueError("Nothing to subtract from")
@@ -329,7 +335,9 @@ fn BuildSheet::add_to_context(
         @topology.Shell::make_sheet(incoming_faces)
       }
     Intersect =>
-      raise @geometry.ValueError("BuildSheet does not yet support Mode.INTERSECT")
+      raise @geometry.ValueError(
+        "BuildSheet does not yet support Mode.INTERSECT",
+      )
     Private => return
   }
   self.sheet = new_shell
@@ -367,8 +375,8 @@ fn BuildSheet::add_to_context(
 pub fn BuildSheet::add(
   self : BuildSheet,
   obj : &@topology.AnyShape,
-  mode? : @enums.Mode = Add,
-  rotation? : @geometry.Vector = @geometry.Vector::zero(),
+  mode~ : @enums.Mode = Add,
+  rotation~ : @geometry.Vector = @geometry.Vector::zero(),
 ) -> Unit raise {
   let s = shape(obj)
   match s {
@@ -397,7 +405,10 @@ pub fn BuildSheet::add(
 ///|
 /// Cut `obj` (a solid, a part, or faces coplanar with sheet faces), at each
 /// current location, out of the sheet.
-pub fn BuildSheet::sub(self : BuildSheet, obj : &@topology.AnyShape) -> Unit raise {
+pub fn BuildSheet::sub(
+  self : BuildSheet,
+  obj : &@topology.AnyShape,
+) -> Unit raise {
   self.add(obj, mode=Subtract)
 }
 
@@ -407,7 +418,7 @@ pub fn BuildSheet::sub(self : BuildSheet, obj : &@topology.AnyShape) -> Unit rai
 pub fn BuildSheet::add_sheet(
   self : BuildSheet,
   other : BuildSheet,
-  mode? : @enums.Mode = Add,
+  mode~ : @enums.Mode = Add,
 ) -> Unit raise {
   if other.parameters != self.parameters {
     raise @geometry.ValueError(
@@ -426,7 +437,7 @@ pub fn BuildSheet::add_sheet(
 pub fn BuildSheet::sketch(
   self : BuildSheet,
   body : (BuildSketch) -> Unit raise,
-  mode? : @enums.Mode = Add,
+  mode~ : @enums.Mode = Add,
 ) -> Sketch raise {
   let s = BuildSketch::BuildSketch(body)
   let placed = []
@@ -434,7 +445,7 @@ pub fn BuildSheet::sketch(
     placed.append(s.sketch_local().faces().to_array().map(f => f.moved(loc)))
   }
   self.add_to_context(placed.map(f => @topology.Shape::Face(f)), mode)
-  { base: @topology.Compound::new(anys(placed)) }
+  { base: @topology.Compound::new(anys(placed)), }
 }
 
 ///|
@@ -455,12 +466,12 @@ pub fn BuildSheet::flange(
   self : BuildSheet,
   edges : Array[@topology.Edge],
   length~ : Double,
-  angle? : Double = 90.0,
+  angle~ : Double = 90.0,
   radius? : Double,
-  gaps? : (Double, Double) = (0.0, 0.0),
-  position? : @enums.BendPosition = BendOutside,
-  length_mode? : @enums.LengthMode = Diagonal,
-  length_from? : @enums.LengthFrom = Tangent,
+  gaps~ : (Double, Double) = (0.0, 0.0),
+  position~ : @enums.BendPosition = BendOutside,
+  length_mode~ : @enums.LengthMode = Diagonal,
+  length_from~ : @enums.LengthFrom = Tangent,
 ) -> @topology.Shell raise {
   flange_impl(
     Some(self),
@@ -482,9 +493,9 @@ pub fn BuildSheet::flange(
 pub fn BuildSheet::bend(
   self : BuildSheet,
   bend_line : @topology.Edge,
-  angle? : Double = 90.0,
+  angle~ : Double = 90.0,
   radius? : Double,
-  position? : @enums.BendPosition = BendOutside,
+  position~ : @enums.BendPosition = BendOutside,
 ) -> @topology.Shell raise {
   bend_impl(Some(self), bend_line, angle, radius, position, None)
 }
@@ -496,11 +507,11 @@ pub fn BuildSheet::jog(
   self : BuildSheet,
   edges : Array[@topology.Edge],
   offset~ : Double,
-  angle? : Double = 90.0,
+  angle~ : Double = 90.0,
   length? : Double,
   radius? : Double,
-  gaps? : (Double, Double) = (0.0, 0.0),
-  position? : @enums.BendPosition = BendOutside,
+  gaps~ : (Double, Double) = (0.0, 0.0),
+  position~ : @enums.BendPosition = BendOutside,
 ) -> @topology.Shell raise {
   jog_impl(
     Some(self),
@@ -520,13 +531,22 @@ pub fn BuildSheet::jog(
 pub fn BuildSheet::hem(
   self : BuildSheet,
   edges : Array[@topology.Edge],
-  hem_type? : @enums.HemType = Flat,
+  hem_type~ : @enums.HemType = Flat,
   width? : Double,
   opening? : Double,
   radius? : Double,
   roll_angle? : Double,
 ) -> @topology.Shell raise {
-  hem_impl(Some(self), edges, hem_type, width, opening, radius, roll_angle, None)
+  hem_impl(
+    Some(self),
+    edges,
+    hem_type,
+    width,
+    opening,
+    radius,
+    roll_angle,
+    None,
+  )
 }
 
 ///|
@@ -534,7 +554,7 @@ pub fn BuildSheet::hem(
 pub fn BuildSheet::unfold(
   self : BuildSheet,
   sheet? : @topology.Shell,
-  align? : Array[@enums.Align] = [NoAlign],
+  align~ : Array[@enums.Align] = [NoAlign],
 ) -> UnfoldOutput raise {
   unfold_impl(Some(self), sheet, None, align)
 }
@@ -549,11 +569,11 @@ pub fn BuildSheet::unfold(
 pub fn BuildPart::sheet(
   self : BuildPart,
   body : (BuildSheet) -> Unit raise,
-  workplanes? : Array[@geometry.Plane] = [@geometry.Plane::xy()],
+  workplanes~ : Array[@geometry.Plane] = [@geometry.Plane::xy()],
   thickness~ : Double,
   bend_radius? : Double,
-  k_factor? : Double = 0.5,
-  sheet_surface? : @enums.SheetSurface = Inside,
+  k_factor~ : Double = 0.5,
+  sheet_surface~ : @enums.SheetSurface = Inside,
 ) -> BuildSheet raise {
   let s = BuildSheet::BuildSheet(
     body,
@@ -591,7 +611,7 @@ pub fn BuildPart::pending_sheets(
 /// pending BuildSheet).
 pub fn BuildPart::thicken_sheet(
   self : BuildPart,
-  mode? : @enums.Mode = Add,
+  mode~ : @enums.Mode = Add,
 ) -> Part raise {
   if self.pending_sheets.is_empty() {
     raise @geometry.ValueError("A face or sketch must be provided to thicken")

@@ -3,8 +3,8 @@
 // --- Part
 
 ///|
-pub struct Part {
-  priv base : @topology.Compound
+struct Part {
+  base : @topology.Compound
 }
 
 ///|
@@ -111,8 +111,8 @@ pub impl Show for Part with output(self, logger) {
 // --- Sketch
 
 ///|
-pub struct Sketch {
-  priv base : @topology.Compound
+struct Sketch {
+  base : @topology.Compound
 }
 
 ///|
@@ -269,8 +269,8 @@ pub impl Show for Sketch with output(self, logger) {
 // --- Curve
 
 ///|
-pub struct Curve {
-  priv base : @topology.Compound
+struct Curve {
+  base : @topology.Compound
 }
 
 ///|
@@ -371,8 +371,8 @@ pub impl Show for Curve with output(self, logger) {
 // --- Box
 
 ///|
-pub struct Box {
-  priv base : Part
+struct Box {
+  base : Part
 }
 
 ///|
@@ -485,8 +485,8 @@ pub impl Show for Box with output(self, logger) {
 // --- Cone
 
 ///|
-pub struct Cone {
-  priv base : Part
+struct Cone {
+  base : Part
 }
 
 ///|
@@ -599,8 +599,8 @@ pub impl Show for Cone with output(self, logger) {
 // --- Cylinder
 
 ///|
-pub struct Cylinder {
-  priv base : Part
+struct Cylinder {
+  base : Part
 }
 
 ///|
@@ -713,8 +713,8 @@ pub impl Show for Cylinder with output(self, logger) {
 // --- Sphere
 
 ///|
-pub struct Sphere {
-  priv base : Part
+struct Sphere {
+  base : Part
 }
 
 ///|
@@ -827,8 +827,8 @@ pub impl Show for Sphere with output(self, logger) {
 // --- Torus
 
 ///|
-pub struct Torus {
-  priv base : Part
+struct Torus {
+  base : Part
 }
 
 ///|
@@ -941,8 +941,8 @@ pub impl Show for Torus with output(self, logger) {
 // --- Wedge
 
 ///|
-pub struct Wedge {
-  priv base : Part
+struct Wedge {
+  base : Part
 }
 
 ///|
@@ -1055,8 +1055,8 @@ pub impl Show for Wedge with output(self, logger) {
 // --- Hole
 
 ///|
-pub struct Hole {
-  priv base : Part
+struct Hole {
+  base : Part
 }
 
 ///|
@@ -1169,8 +1169,8 @@ pub impl Show for Hole with output(self, logger) {
 // --- CounterBoreHole
 
 ///|
-pub struct CounterBoreHole {
-  priv base : Part
+struct CounterBoreHole {
+  base : Part
 }
 
 ///|
@@ -1283,8 +1283,8 @@ pub impl Show for CounterBoreHole with output(self, logger) {
 // --- CounterSinkHole
 
 ///|
-pub struct CounterSinkHole {
-  priv base : Part
+struct CounterSinkHole {
+  base : Part
 }
 
 ///|
@@ -1397,8 +1397,8 @@ pub impl Show for CounterSinkHole with output(self, logger) {
 // --- ConvexPolyhedron
 
 ///|
-pub struct ConvexPolyhedron {
-  priv base : Part
+struct ConvexPolyhedron {
+  base : Part
 }
 
 ///|
@@ -1511,8 +1511,8 @@ pub impl Show for ConvexPolyhedron with output(self, logger) {
 // --- Circle
 
 ///|
-pub struct Circle {
-  priv base : Sketch
+struct Circle {
+  base : Sketch
 }
 
 ///|
@@ -1675,8 +1675,8 @@ pub impl Show for Circle with output(self, logger) {
 // --- Ellipse
 
 ///|
-pub struct Ellipse {
-  priv base : Sketch
+struct Ellipse {
+  base : Sketch
 }
 
 ///|
@@ -1839,8 +1839,8 @@ pub impl Show for Ellipse with output(self, logger) {
 // --- Polygon
 
 ///|
-pub struct Polygon {
-  priv base : Sketch
+struct Polygon {
+  base : Sketch
 }
 
 ///|
@@ -2003,8 +2003,8 @@ pub impl Show for Polygon with output(self, logger) {
 // --- Rectangle
 
 ///|
-pub struct Rectangle {
-  priv base : Sketch
+struct Rectangle {
+  base : Sketch
 }
 
 ///|
@@ -2167,8 +2167,8 @@ pub impl Show for Rectangle with output(self, logger) {
 // --- RectangleRounded
 
 ///|
-pub struct RectangleRounded {
-  priv base : Sketch
+struct RectangleRounded {
+  base : Sketch
 }
 
 ///|
@@ -2331,8 +2331,8 @@ pub impl Show for RectangleRounded with output(self, logger) {
 // --- RegularPolygon
 
 ///|
-pub struct RegularPolygon {
-  priv base : Sketch
+struct RegularPolygon {
+  base : Sketch
 }
 
 ///|
@@ -2495,8 +2495,8 @@ pub impl Show for RegularPolygon with output(self, logger) {
 // --- Trapezoid
 
 ///|
-pub struct Trapezoid {
-  priv base : Sketch
+struct Trapezoid {
+  base : Sketch
 }
 
 ///|
@@ -2659,8 +2659,8 @@ pub impl Show for Trapezoid with output(self, logger) {
 // --- Triangle
 
 ///|
-pub struct Triangle {
-  priv base : Sketch
+struct Triangle {
+  base : Sketch
 }
 
 ///|
@@ -2823,8 +2823,8 @@ pub impl Show for Triangle with output(self, logger) {
 // --- SlotCenterToCenter
 
 ///|
-pub struct SlotCenterToCenter {
-  priv base : Sketch
+struct SlotCenterToCenter {
+  base : Sketch
 }
 
 ///|
@@ -2987,8 +2987,8 @@ pub impl Show for SlotCenterToCenter with output(self, logger) {
 // --- SlotOverall
 
 ///|
-pub struct SlotOverall {
-  priv base : Sketch
+struct SlotOverall {
+  base : Sketch
 }
 
 ///|
@@ -3151,8 +3151,8 @@ pub impl Show for SlotOverall with output(self, logger) {
 // --- SlotCenterPoint
 
 ///|
-pub struct SlotCenterPoint {
-  priv base : Sketch
+struct SlotCenterPoint {
+  base : Sketch
 }
 
 ///|
@@ -3315,8 +3315,8 @@ pub impl Show for SlotCenterPoint with output(self, logger) {
 // --- SlotCurve
 
 ///|
-pub struct SlotCurve {
-  priv base : Sketch
+struct SlotCurve {
+  base : Sketch
 }
 
 ///|
@@ -3479,8 +3479,8 @@ pub impl Show for SlotCurve with output(self, logger) {
 // --- SlotArc
 
 ///|
-pub struct SlotArc {
-  priv base : Sketch
+struct SlotArc {
+  base : Sketch
 }
 
 ///|
@@ -3643,8 +3643,8 @@ pub impl Show for SlotArc with output(self, logger) {
 // --- Superellipse
 
 ///|
-pub struct Superellipse {
-  priv base : Sketch
+struct Superellipse {
+  base : Sketch
 }
 
 ///|
@@ -3807,8 +3807,8 @@ pub impl Show for Superellipse with output(self, logger) {
 // --- Line
 
 ///|
-pub struct Line {
-  priv base : @topology.Edge
+struct Line {
+  base : @topology.Edge
 }
 
 ///|
@@ -3915,8 +3915,8 @@ pub impl Show for Line with output(self, logger) {
 // --- Spline
 
 ///|
-pub struct Spline {
-  priv base : @topology.Edge
+struct Spline {
+  base : @topology.Edge
 }
 
 ///|
@@ -4023,8 +4023,8 @@ pub impl Show for Spline with output(self, logger) {
 // --- Bezier
 
 ///|
-pub struct Bezier {
-  priv base : @topology.Edge
+struct Bezier {
+  base : @topology.Edge
 }
 
 ///|
@@ -4131,8 +4131,8 @@ pub impl Show for Bezier with output(self, logger) {
 // --- ThreePointArc
 
 ///|
-pub struct ThreePointArc {
-  priv base : @topology.Edge
+struct ThreePointArc {
+  base : @topology.Edge
 }
 
 ///|
@@ -4239,8 +4239,8 @@ pub impl Show for ThreePointArc with output(self, logger) {
 // --- CenterArc
 
 ///|
-pub struct CenterArc {
-  priv base : @topology.Edge
+struct CenterArc {
+  base : @topology.Edge
 }
 
 ///|
@@ -4347,8 +4347,8 @@ pub impl Show for CenterArc with output(self, logger) {
 // --- RadiusArc
 
 ///|
-pub struct RadiusArc {
-  priv base : @topology.Edge
+struct RadiusArc {
+  base : @topology.Edge
 }
 
 ///|
@@ -4455,8 +4455,8 @@ pub impl Show for RadiusArc with output(self, logger) {
 // --- SagittaArc
 
 ///|
-pub struct SagittaArc {
-  priv base : @topology.Edge
+struct SagittaArc {
+  base : @topology.Edge
 }
 
 ///|
@@ -4563,8 +4563,8 @@ pub impl Show for SagittaArc with output(self, logger) {
 // --- TangentArc
 
 ///|
-pub struct TangentArc {
-  priv base : @topology.Edge
+struct TangentArc {
+  base : @topology.Edge
 }
 
 ///|
@@ -4671,8 +4671,8 @@ pub impl Show for TangentArc with output(self, logger) {
 // --- JernArc
 
 ///|
-pub struct JernArc {
-  priv base : @topology.Edge
+struct JernArc {
+  base : @topology.Edge
 }
 
 ///|
@@ -4779,8 +4779,8 @@ pub impl Show for JernArc with output(self, logger) {
 // --- PolarLine
 
 ///|
-pub struct PolarLine {
-  priv base : @topology.Edge
+struct PolarLine {
+  base : @topology.Edge
 }
 
 ///|
@@ -4887,8 +4887,8 @@ pub impl Show for PolarLine with output(self, logger) {
 // --- Helix
 
 ///|
-pub struct Helix {
-  priv base : @topology.Edge
+struct Helix {
+  base : @topology.Edge
 }
 
 ///|
@@ -4995,8 +4995,8 @@ pub impl Show for Helix with output(self, logger) {
 // --- EllipticalCenterArc
 
 ///|
-pub struct EllipticalCenterArc {
-  priv base : @topology.Edge
+struct EllipticalCenterArc {
+  base : @topology.Edge
 }
 
 ///|
@@ -5103,8 +5103,8 @@ pub impl Show for EllipticalCenterArc with output(self, logger) {
 // --- BSpline
 
 ///|
-pub struct BSpline {
-  priv base : @topology.Edge
+struct BSpline {
+  base : @topology.Edge
 }
 
 ///|
@@ -5211,8 +5211,8 @@ pub impl Show for BSpline with output(self, logger) {
 // --- ParabolicCenterArc
 
 ///|
-pub struct ParabolicCenterArc {
-  priv base : @topology.Edge
+struct ParabolicCenterArc {
+  base : @topology.Edge
 }
 
 ///|
@@ -5319,8 +5319,8 @@ pub impl Show for ParabolicCenterArc with output(self, logger) {
 // --- HyperbolicCenterArc
 
 ///|
-pub struct HyperbolicCenterArc {
-  priv base : @topology.Edge
+struct HyperbolicCenterArc {
+  base : @topology.Edge
 }
 
 ///|
@@ -5427,8 +5427,8 @@ pub impl Show for HyperbolicCenterArc with output(self, logger) {
 // --- Polyline
 
 ///|
-pub struct Polyline {
-  priv base : @topology.Wire
+struct Polyline {
+  base : @topology.Wire
 }
 
 ///|
@@ -5540,8 +5540,8 @@ pub impl Show for Polyline with output(self, logger) {
 // --- FilletPolyline
 
 ///|
-pub struct FilletPolyline {
-  priv base : @topology.Wire
+struct FilletPolyline {
+  base : @topology.Wire
 }
 
 ///|
@@ -5826,8 +5826,8 @@ pub impl Show for Text with output(self, logger) {
 // --- ArrowHead
 
 ///|
-pub struct ArrowHead {
-  priv base : Sketch
+struct ArrowHead {
+  base : Sketch
 }
 
 ///|
@@ -5990,8 +5990,8 @@ pub impl Show for ArrowHead with output(self, logger) {
 // --- Arrow
 
 ///|
-pub struct Arrow {
-  priv base : Sketch
+struct Arrow {
+  base : Sketch
 }
 
 ///|
@@ -6486,8 +6486,8 @@ pub impl Show for ExtensionLine with output(self, logger) {
 // --- TechnicalDrawing
 
 ///|
-pub struct TechnicalDrawing {
-  priv base : Sketch
+struct TechnicalDrawing {
+  base : Sketch
 }
 
 ///|
@@ -6650,8 +6650,8 @@ pub impl Show for TechnicalDrawing with output(self, logger) {
 // --- ConstrainedArcs
 
 ///|
-pub struct ConstrainedArcs {
-  priv base : Curve
+struct ConstrainedArcs {
+  base : Curve
 }
 
 ///|
@@ -6758,8 +6758,8 @@ pub impl Show for ConstrainedArcs with output(self, logger) {
 // --- ConstrainedLines
 
 ///|
-pub struct ConstrainedLines {
-  priv base : Curve
+struct ConstrainedLines {
+  base : Curve
 }
 
 ///|
@@ -6866,8 +6866,8 @@ pub impl Show for ConstrainedLines with output(self, logger) {
 // --- DoubleTangentArc
 
 ///|
-pub struct DoubleTangentArc {
-  priv base : @topology.Edge
+struct DoubleTangentArc {
+  base : @topology.Edge
 }
 
 ///|
@@ -6974,8 +6974,8 @@ pub impl Show for DoubleTangentArc with output(self, logger) {
 // --- EllipticalStartArc
 
 ///|
-pub struct EllipticalStartArc {
-  priv base : @topology.Edge
+struct EllipticalStartArc {
+  base : @topology.Edge
 }
 
 ///|
@@ -7082,8 +7082,8 @@ pub impl Show for EllipticalStartArc with output(self, logger) {
 // --- BlendCurve
 
 ///|
-pub struct BlendCurve {
-  priv base : @topology.Edge
+struct BlendCurve {
+  base : @topology.Edge
 }
 
 ///|
@@ -7190,8 +7190,8 @@ pub impl Show for BlendCurve with output(self, logger) {
 // --- IntersectingLine
 
 ///|
-pub struct IntersectingLine {
-  priv base : @topology.Edge
+struct IntersectingLine {
+  base : @topology.Edge
 }
 
 ///|
@@ -7298,8 +7298,8 @@ pub impl Show for IntersectingLine with output(self, logger) {
 // --- Airfoil
 
 ///|
-pub struct Airfoil {
-  priv base : @topology.Wire
+struct Airfoil {
+  base : @topology.Wire
 }
 
 ///|

@@ -13,7 +13,7 @@ pub(all) enum SheetSurface {
 
 ///|
 /// Python's repr, `<SheetSurface.MEMBER>`.
-pub impl Show for SheetSurface with output(self, logger) {
+pub impl Show for SheetSurface with fn output(self, logger) {
   logger.write_string(
     match self {
       Inside => "<SheetSurface.INSIDE>"
@@ -50,7 +50,7 @@ pub(all) enum BendPosition {
 
 ///|
 /// Python's repr, `<BendPosition.MEMBER>`.
-pub impl Show for BendPosition with output(self, logger) {
+pub impl Show for BendPosition with fn output(self, logger) {
   logger.write_string(
     match self {
       Center => "<BendPosition.CENTER>"
@@ -84,7 +84,7 @@ pub(all) enum HemType {
 
 ///|
 /// Python's repr, `<HemType.MEMBER>`.
-pub impl Show for HemType with output(self, logger) {
+pub impl Show for HemType with fn output(self, logger) {
   logger.write_string(
     match self {
       Flat => "<HemType.FLAT>"
@@ -118,7 +118,7 @@ pub(all) enum ReliefType {
 
 ///|
 /// Python's repr, `<ReliefType.MEMBER>`.
-pub impl Show for ReliefType with output(self, logger) {
+pub impl Show for ReliefType with fn output(self, logger) {
   logger.write_string(
     match self {
       Round => "<ReliefType.ROUND>"
@@ -152,7 +152,7 @@ pub(all) enum LengthFrom {
 
 ///|
 /// Python's repr, `<LengthFrom.MEMBER>`.
-pub impl Show for LengthFrom with output(self, logger) {
+pub impl Show for LengthFrom with fn output(self, logger) {
   logger.write_string(
     match self {
       Tangent => "<LengthFrom.TANGENT>"

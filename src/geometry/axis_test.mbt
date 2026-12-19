@@ -6,7 +6,7 @@
 fn axt_almost_vec(
   a : @geometry.Vector,
   b : @geometry.Vector,
-  places? : Int = 7,
+  places~ : Int32 = 7,
 ) -> Unit raise {
   if a == b {
     return
@@ -19,7 +19,7 @@ fn axt_almost_vec(
 
 ///|
 /// unittest's assertAlmostEqual for floats.
-fn axt_almost(a : Double, b : Double, places? : Int = 7) -> Unit raise {
+fn axt_almost(a : Double, b : Double, places~ : Int32 = 7) -> Unit raise {
   if a == b {
     return
   }
@@ -188,7 +188,11 @@ test "Axis: test_axis_is_skew" {
 
 ///|
 test "Axis: test_axis_angle_between" {
-  axt_almost(@geometry.Axis::x().angle_between(@geometry.Axis::y()), 90, places=5)
+  axt_almost(
+    @geometry.Axis::x().angle_between(@geometry.Axis::y()),
+    90,
+    places=5,
+  )
   axt_almost(
     @geometry.Axis::x().angle_between(axt_axis(axt_v(1, 1, 1), axt_v(-1, 0, 0))),
     180,

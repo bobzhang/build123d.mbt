@@ -25,7 +25,12 @@ test "DoubleTangentArc radii are the exact tangent radii" {
   assert_true((l4.radius() - r).abs() < 1.0e-6)
   // a polyline symmetric about the X axis has both: TOP above, BOTTOM below
   let l5 = @build123d.Polyline([(20.0, -10.0), (10.0, 0.0), (20.0, 10.0)])
-  let bottom = @build123d.DoubleTangentArc((0.0, 0.0), (1.0, 0.0), l5, keep=Bottom)
+  let bottom = @build123d.DoubleTangentArc(
+    (0.0, 0.0),
+    (1.0, 0.0),
+    l5,
+    keep=Bottom,
+  )
   let top = @build123d.DoubleTangentArc((0.0, 0.0), (1.0, 0.0), l5, keep=Top)
   assert_true((bottom.radius() - r).abs() < 1.0e-6)
   assert_true((top.radius() - r).abs() < 1.0e-6)

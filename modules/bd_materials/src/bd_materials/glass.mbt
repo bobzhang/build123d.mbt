@@ -40,17 +40,17 @@ let m_sodalime_generic : Material = Material::make(
   family="soda_lime",
   transparent=true,
   hardness_scale="HV",
-  hardness={ min: 470.0, max: 570.0 },
-  modulus_of_elasticity={ min: 68.0, max: 74.0 },
-  poisson_ratio={ min: 0.21, max: 0.24 },
-  shear_modulus={ min: 26.0, max: 30.0 },
-  tensile_strength={ min: 30.0, max: 90.0 },
-  glass_transition_temperature={ min: 520.0, max: 570.0 },
-  max_service_temp={ min: 150.0, max: 300.0 },
-  melting_temperature={ min: 1400.0, max: 1600.0 },
-  specific_heat_capacity={ min: 750.0, max: 880.0 },
-  thermal_conductivity={ min: 0.9, max: 1.1 },
-  thermal_expansion={ min: 8.5e-06, max: 9.5e-06 },
+  hardness={ min: 470.0, max: 570.0, },
+  modulus_of_elasticity={ min: 68.0, max: 74.0, },
+  poisson_ratio={ min: 0.21, max: 0.24, },
+  shear_modulus={ min: 26.0, max: 30.0, },
+  tensile_strength={ min: 30.0, max: 90.0, },
+  glass_transition_temperature={ min: 520.0, max: 570.0, },
+  max_service_temp={ min: 150.0, max: 300.0, },
+  melting_temperature={ min: 1400.0, max: 1600.0, },
+  specific_heat_capacity={ min: 750.0, max: 880.0, },
+  thermal_conductivity={ min: 0.9, max: 1.1, },
+  thermal_expansion={ min: 8.5e-06, max: 9.5e-06, },
 )
 
 ///|
@@ -104,17 +104,17 @@ let m_borosilicate_generic : Material = Material::make(
   family="borosilicate",
   transparent=true,
   hardness_scale="HV",
-  hardness={ min: 480.0, max: 600.0 },
-  modulus_of_elasticity={ min: 60.0, max: 66.0 },
-  poisson_ratio={ min: 0.19, max: 0.22 },
-  shear_modulus={ min: 24.0, max: 28.0 },
-  tensile_strength={ min: 30.0, max: 90.0 },
-  glass_transition_temperature={ min: 490.0, max: 565.0 },
-  max_service_temp={ min: 230.0, max: 400.0 },
-  melting_temperature={ min: 1500.0, max: 1650.0 },
-  specific_heat_capacity={ min: 750.0, max: 830.0 },
-  thermal_conductivity={ min: 1.0, max: 1.2 },
-  thermal_expansion={ min: 3.0e-06, max: 3.5e-06 },
+  hardness={ min: 480.0, max: 600.0, },
+  modulus_of_elasticity={ min: 60.0, max: 66.0, },
+  poisson_ratio={ min: 0.19, max: 0.22, },
+  shear_modulus={ min: 24.0, max: 28.0, },
+  tensile_strength={ min: 30.0, max: 90.0, },
+  glass_transition_temperature={ min: 490.0, max: 565.0, },
+  max_service_temp={ min: 230.0, max: 400.0, },
+  melting_temperature={ min: 1500.0, max: 1650.0, },
+  specific_heat_capacity={ min: 750.0, max: 830.0, },
+  thermal_conductivity={ min: 1.0, max: 1.2, },
+  thermal_expansion={ min: 3.0e-06, max: 3.5e-06, },
 )
 
 ///|
@@ -134,7 +134,7 @@ pub fn borosilicate_materials() -> Array[(Borosilicate, Material)] {
 ///|
 /// Soda-lime glass as a `FinishedMaterial`.
 pub fn soda_lime(
-  grade? : SodaLime = GENERIC,
+  grade~ : SodaLime = GENERIC,
   color? : &IntoColor,
   thickness_mm? : Double,
   opacity? : Double,
@@ -173,7 +173,7 @@ fn call_soda_lime(
 ///|
 /// Borosilicate glass as a `FinishedMaterial`.
 pub fn borosilicate(
-  grade? : Borosilicate = GENERIC,
+  grade~ : Borosilicate = GENERIC,
   color? : &IntoColor,
   thickness_mm? : Double,
   opacity? : Double,
@@ -216,14 +216,14 @@ fn call_borosilicate(
 pub fn custom_glass(
   name : String,
   density : Double,
-  family? : String = "glass",
-  transparent? : Bool = true,
+  family~ : String = "glass",
+  transparent~ : Bool = true,
   tensile_strength? : &RangeInput,
   modulus_of_elasticity? : &RangeInput,
   shear_modulus? : &RangeInput,
   poisson_ratio? : &RangeInput,
   hardness? : &RangeInput,
-  hardness_scale? : String = "HV",
+  hardness_scale~ : String = "HV",
   glass_transition_temperature? : &RangeInput,
   melting_temperature? : &RangeInput,
   max_service_temp? : &RangeInput,
@@ -271,8 +271,5 @@ pub fn custom_glass(
 ///|
 /// Every glass catalog material (Python's `ALL_GLASSES`).
 pub fn all_glasses() -> Array[Material] {
-  [
-    m_sodalime_generic,
-    m_borosilicate_generic,
-  ]
+  [m_sodalime_generic, m_borosilicate_generic]
 }

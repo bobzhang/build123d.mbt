@@ -11,22 +11,22 @@
 // geometry and parameters, OCCT's SetNotPeriodic).
 
 ///|
-pub struct BSplineCurve {
-  priv mut degree : Int
-  priv mut periodic : Bool
-  priv mut knots : Array[Double]
-  priv mut mults : Array[Int]
-  priv mut poles : Array[Pnt]
-  priv mut weights : Array[Double]?
+struct BSplineCurve {
+  mut degree : Int32
+  mut periodic : Bool
+  mut knots : Array[Double]
+  mut mults : Array[Int32]
+  mut poles : Array[Pnt]
+  mut weights : Array[Double]?
 }
 
 ///|
 /// Geom_BSplineCurve's CheckCurveData.
 fn check_curve_data(
-  poles : Int,
+  poles : Int32,
   knots : Array[Double],
-  mults : Array[Int],
-  degree : Int,
+  mults : Array[Int32],
+  degree : Int32,
   periodic : Bool,
 ) -> Unit raise GordonError {
   if degree < 1 || degree > 25 {
@@ -66,10 +66,10 @@ fn weights_rational(weights : Array[Double]) -> Bool {
 pub fn BSplineCurve::new(
   poles : Array[Pnt],
   knots : Array[Double],
-  mults : Array[Int],
-  degree : Int,
+  mults : Array[Int32],
+  degree : Int32,
   weights? : Array[Double],
-  periodic? : Bool = false,
+  periodic~ : Bool = false,
 ) -> BSplineCurve raise GordonError {
   check_curve_data(poles.length(), knots, mults, degree, periodic)
   let w = match weights {
@@ -115,7 +115,7 @@ pub fn BSplineCurve::copy(self : BSplineCurve) -> BSplineCurve {
 }
 
 ///|
-pub fn BSplineCurve::degree(self : BSplineCurve) -> Int {
+pub fn BSplineCurve::degree(self : BSplineCurve) -> Int32 {
   self.degree
 }
 
@@ -130,36 +130,36 @@ pub fn BSplineCurve::is_rational(self : BSplineCurve) -> Bool {
 }
 
 ///|
-pub fn BSplineCurve::nb_poles(self : BSplineCurve) -> Int {
+pub fn BSplineCurve::nb_poles(self : BSplineCurve) -> Int32 {
   self.poles.length()
 }
 
 ///|
-pub fn BSplineCurve::nb_knots(self : BSplineCurve) -> Int {
+pub fn BSplineCurve::nb_knots(self : BSplineCurve) -> Int32 {
   self.knots.length()
 }
 
 ///|
 /// The knot of 1-based index `i`.
-pub fn BSplineCurve::knot(self : BSplineCurve, i : Int) -> Double {
+pub fn BSplineCurve::knot(self : BSplineCurve, i : Int32) -> Double {
   self.knots[i - 1]
 }
 
 ///|
 /// The multiplicity of the knot of 1-based index `i`.
-pub fn BSplineCurve::multiplicity(self : BSplineCurve, i : Int) -> Int {
+pub fn BSplineCurve::multiplicity(self : BSplineCurve, i : Int32) -> Int32 {
   self.mults[i - 1]
 }
 
 ///|
 /// The pole of 1-based index `i`.
-pub fn BSplineCurve::pole(self : BSplineCurve, i : Int) -> Pnt {
+pub fn BSplineCurve::pole(self : BSplineCurve, i : Int32) -> Pnt {
   self.poles[i - 1]
 }
 
 ///|
 /// The weight of 1-based index `i` (1 for a non-rational curve).
-pub fn BSplineCurve::weight(self : BSplineCurve, i : Int) -> Double {
+pub fn BSplineCurve::weight(self : BSplineCurve, i : Int32) -> Double {
   match self.weights {
     None => 1.0
     Some(w) => w[i - 1]
@@ -174,7 +174,7 @@ pub fn BSplineCurve::knots(self : BSplineCurve) -> Array[Double] {
 
 ///|
 /// The knot multiplicities.
-pub fn BSplineCurve::multiplicities(self : BSplineCurve) -> Array[Int] {
+pub fn BSplineCurve::multiplicities(self : BSplineCurve) -> Array[Int32] {
   self.mults.copy()
 }
 
@@ -231,7 +231,7 @@ pub fn BSplineCurve::last_parameter(self : BSplineCurve) -> Double {
 ///|
 /// The poles as one flat array: (x, y, z) or, for a rational curve, the
 /// weighted (w x, w y, w z, w).
-fn BSplineCurve::homogeneous(self : BSplineCurve) -> (Array[Double], Int) {
+fn BSplineCurve::homogeneous(self : BSplineCurve) -> (Array[Double], Int32) {
   let out = []
   match self.weights {
     None => {
@@ -259,7 +259,7 @@ fn BSplineCurve::homogeneous(self : BSplineCurve) -> (Array[Double], Int) {
 fn BSplineCurve::set_homogeneous(
   self : BSplineCurve,
   flat : Array[Double],
-  dim : Int,
+  dim : Int32,
 ) -> Unit {
   let n = flat.length() / dim
   if dim == 3 {
@@ -300,7 +300,7 @@ pub fn BSplineCurve::set_not_periodic(self : BSplineCurve) -> Unit {
 fn BSplineCurve::derivatives(
   self : BSplineCurve,
   u : Double,
-  n : Int,
+  n : Int32,
 ) -> Array[Pnt] {
   let c = if self.periodic {
     let c = self.copy()
@@ -328,10 +328,10 @@ fn BSplineCurve::derivatives(
   }
   // rational: C(k) = (A(k) - sum_{i=1..k} C(k,i) w(i) C(k-i)) / w
   let out : Array[Pnt] = []
-  for k in 0..=n {
+  for k in 0..<=n {
     let mut v = Pnt::new(d[k][0], d[k][1], d[k][2])
     let mut binom = 1.0
-    for i in 1..=k {
+    for i in 1..<=k {
       binom = binom * (k - i + 1).to_double() / i.to_double()
       v = v - out[k - i].scale(binom * d[i][3])
     }
@@ -362,7 +362,7 @@ pub fn BSplineCurve::d2(self : BSplineCurve, u : Double) -> (Pnt, Pnt, Pnt) {
 
 ///|
 /// The n-th derivative at `u` (DN).
-pub fn BSplineCurve::dn(self : BSplineCurve, u : Double, n : Int) -> Pnt {
+pub fn BSplineCurve::dn(self : BSplineCurve, u : Double, n : Int32) -> Pnt {
   self.derivatives(u, n)[n]
 }
 
@@ -392,7 +392,7 @@ pub fn BSplineCurve::is_closed(self : BSplineCurve) -> Bool {
 
 ///|
 /// Geom_BSplineCurve::IsCN: whether the curve is C^n everywhere.
-pub fn BSplineCurve::is_cn(self : BSplineCurve, n : Int) -> Bool {
+pub fn BSplineCurve::is_cn(self : BSplineCurve, n : Int32) -> Bool {
   let max = max_interior_mult(self.degree, self.periodic, self.mults)
   if max == 0 {
     return true
@@ -498,9 +498,9 @@ pub fn BSplineCurve::set_knots(
 pub fn BSplineCurve::insert_knots(
   self : BSplineCurve,
   knots : Array[Double],
-  mults : Array[Int],
-  tolerance? : Double = 0.0,
-  add? : Bool = false,
+  mults : Array[Int32],
+  tolerance~ : Double = 0.0,
+  add~ : Bool = false,
 ) -> Unit raise GordonError {
   self.set_not_periodic()
   let (h, dim) = self.homogeneous()
@@ -530,9 +530,9 @@ pub fn BSplineCurve::insert_knots(
 pub fn BSplineCurve::insert_knot(
   self : BSplineCurve,
   u : Double,
-  mult? : Int = 1,
-  tolerance? : Double = 0.0,
-  add? : Bool = true,
+  mult~ : Int32 = 1,
+  tolerance~ : Double = 0.0,
+  add~ : Bool = true,
 ) -> Unit raise GordonError {
   self.insert_knots([u], [mult], tolerance~, add~)
 }
@@ -542,8 +542,8 @@ pub fn BSplineCurve::insert_knot(
 /// to multiplicity `m`.
 pub fn BSplineCurve::increase_multiplicity(
   self : BSplineCurve,
-  index : Int,
-  m : Int,
+  index : Int32,
+  m : Int32,
 ) -> Unit raise GordonError {
   let k = self.knots[index - 1]
   let add = m - self.mults[index - 1]
@@ -554,7 +554,7 @@ pub fn BSplineCurve::increase_multiplicity(
 /// Geom_BSplineCurve::IncreaseDegree.
 pub fn BSplineCurve::increase_degree(
   self : BSplineCurve,
-  degree : Int,
+  degree : Int32,
 ) -> Unit raise GordonError {
   if degree == self.degree {
     return
@@ -583,8 +583,8 @@ pub fn BSplineCurve::increase_degree(
 /// multiplicity `m` if the curve moves by at most `tolerance`.
 pub fn BSplineCurve::remove_knot(
   self : BSplineCurve,
-  index : Int,
-  m : Int,
+  index : Int32,
+  m : Int32,
   tolerance : Double,
 ) -> Bool raise GordonError {
   if m < 0 {
@@ -632,7 +632,7 @@ pub fn BSplineCurve::segment(
   self : BSplineCurve,
   u1 : Double,
   u2 : Double,
-  tolerance? : Double = PRECISION_PCONFUSION,
+  tolerance~ : Double = PRECISION_PCONFUSION,
 ) -> Unit raise GordonError {
   if u2 < u1 {
     raise Occt("Geom_BSplineCurve::Segment")
@@ -673,6 +673,6 @@ pub fn BSplineCurve::segment(
 
 ///|
 /// Geom_BSplineCurve::SetPole.
-pub fn BSplineCurve::set_pole(self : BSplineCurve, i : Int, p : Pnt) -> Unit {
+pub fn BSplineCurve::set_pole(self : BSplineCurve, i : Int32, p : Pnt) -> Unit {
   self.poles[i - 1] = p
 }

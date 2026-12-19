@@ -7,7 +7,7 @@
 priv struct Decimal {
   negative : Bool
   digits : String // no leading or trailing zeros; "" for zero
-  point : Int
+  point : Int32
 }
 
 ///|
@@ -44,9 +44,9 @@ fn decimal_of(x : Double) -> Decimal {
     stop -= 1
   }
   if start == stop {
-    return { negative, digits: "", point: 0 }
+    return { negative, digits: "", point: 0, }
   }
-  { negative, digits: all[start:stop].to_owned(), point }
+  { negative, digits: all[start:stop].to_owned(), point, }
 }
 
 ///|
@@ -59,7 +59,7 @@ fn exact_decimal(x : Double) -> Decimal {
   let exp_bits = ((bits >> 52) & 0x7FFUL).to_int()
   let frac = bits & 0xFFFFFFFFFFFFFUL
   if exp_bits == 0 && frac == 0UL {
-    return { negative, digits: "", point: 0 }
+    return { negative, digits: "", point: 0, }
   }
   let (m, e) = if exp_bits == 0 {
     (frac, -1074)
@@ -74,12 +74,12 @@ fn exact_decimal(x : Double) -> Decimal {
     let s = (mb * @bigint.BigInt::from_int(5).pow(@bigint.BigInt::from_int(-e))).to_string()
     (s, s.length() + e)
   }
-  { negative, digits: strip_trailing_zeros(all), point }
+  { negative, digits: strip_trailing_zeros(all), point, }
 }
 
 ///|
 /// Round to `n` significant digits (n >= 1), half-to-even on the digits.
-fn Decimal::round_sig(self : Decimal, n : Int) -> Decimal {
+fn Decimal::round_sig(self : Decimal, n : Int32) -> Decimal {
   if self.digits.length() <= n {
     return self
   }
@@ -89,8 +89,8 @@ fn Decimal::round_sig(self : Decimal, n : Int) -> Decimal {
   let rest_nonzero = ds[n + 1:].iter().any(fn(c) { c != '0' })
   let last_odd = (keep[n - 1].to_int() - '0'.to_int()) % 2 == 1
   let round_up = next > '5' || (next == '5' && (rest_nonzero || last_odd))
-  if !(round_up) {
-    return { ..self, digits: strip_trailing_zeros(keep) }
+  if !round_up {
+    return { ..self, digits: strip_trailing_zeros(keep), }
   }
   // add one ulp in the last kept digit
   let arr = keep.to_array()
@@ -100,14 +100,14 @@ fn Decimal::round_sig(self : Decimal, n : Int) -> Decimal {
       arr[i] = '0'
       i -= 1
     } else {
-      arr[i] = Int::unsafe_to_char(arr[i].to_int() + 1)
+      arr[i] = Int32::unsafe_to_char(arr[i].to_int() + 1)
       break
     }
   }
   if i < 0 {
-    { ..self, digits: "1", point: self.point + 1 }
+    { ..self, digits: "1", point: self.point + 1, }
   } else {
-    { ..self, digits: strip_trailing_zeros(String::from_array(arr)) }
+    { ..self, digits: strip_trailing_zeros(String::from_array(arr)), }
   }
 }
 
@@ -121,7 +121,7 @@ fn strip_trailing_zeros(s : String) -> String {
 }
 
 ///|
-fn repeat_zero(n : Int) -> String {
+fn repeat_zero(n : Int32) -> String {
   let b = StringBuilder()
   for _ in 0..<n {
     b.write_char('0')
@@ -130,7 +130,7 @@ fn repeat_zero(n : Int) -> String {
 }
 
 ///|
-fn exp_string(e : Int) -> String {
+fn exp_string(e : Int32) -> String {
   let sign = if e < 0 { "-" } else { "+" }
   let a = e.abs()
   sign + (if a < 10 { "0" } else { "" }) + a.to_string()
@@ -138,7 +138,7 @@ fn exp_string(e : Int) -> String {
 
 ///|
 /// Fixed notation with exactly `frac` digits after the point (frac >= 0).
-fn Decimal::fixed(self : Decimal, frac : Int) -> String {
+fn Decimal::fixed(self : Decimal, frac : Int32) -> String {
   let ds = self.digits
   let int_digits = if self.point <= 0 {
     "0"
@@ -205,7 +205,7 @@ fn py_repr(x : Double) -> String {
 
 ///|
 /// Python's format(x, ".{precision}g") (rounding the exact binary value).
-fn py_format_g(x : Double, precision : Int) -> String {
+fn py_format_g(x : Double, precision : Int32) -> String {
   if special(x) is Some(s) {
     return s
   }
@@ -241,7 +241,7 @@ fn py_format_g(x : Double, precision : Int) -> String {
 ///|
 /// Python's round(x, digits) for a float: the exact binary value rounded to
 /// `digits` decimals (nearest, ties to even), read back as a double.
-fn py_round(x : Double, digits : Int) -> Double {
+fn py_round(x : Double, digits : Int32) -> Double {
   if x.is_nan() || x.is_inf() || x == 0.0 {
     return x
   }
@@ -256,9 +256,9 @@ fn py_round(x : Double, digits : Int) -> Double {
   } else if n == 0 &&
     (d.digits[0] > '5' || (d.digits[0] == '5' && d.digits.length() > 1)) {
     // above half a unit of the last kept decimal: rounds up to it
-    { ..d, digits: "1", point: d.point + 1 }
+    { ..d, digits: "1", point: d.point + 1, }
   } else {
-    { ..d, digits: "" }
+    { ..d, digits: "", }
   }
   if r.digits == "" {
     // keep the sign of x for results that round to zero, like Python
@@ -282,14 +282,14 @@ fn py_tuple(values : Array[Double]) -> String {
 
 ///|
 /// Parse an optionally signed decimal integer; 0 if malformed.
-fn parse_small_int(s : String) -> Int {
+fn parse_small_int(s : String) -> Int32 {
   let mut v = 0
   let mut sign = 1
   for i, c in s {
     match c {
       '-' if i == 0 => sign = -1
       '+' if i == 0 => ()
-      '0'..='9' => v = v * 10 + (c.to_int() - '0'.to_int())
+      '0'..<='9' => v = v * 10 + (c.to_int() - '0'.to_int())
       _ => return 0
     }
   }

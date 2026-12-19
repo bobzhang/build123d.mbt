@@ -24,7 +24,7 @@ pub(all) enum Tangent {
 /// An Edge as a curve to touch, a Vertex as a point to pass through.
 pub fn Tangent::of(
   shape : &AnyShape,
-  tangency? : @enums.Tangency = Unqualified,
+  tangency~ : @enums.Tangency = Unqualified,
 ) -> Tangent raise {
   match Shape::of_any(shape) {
     Edge(e) => OnEdge(e, tangency)
@@ -35,7 +35,7 @@ pub fn Tangent::of(
 
 ///|
 /// A point to pass through.
-pub fn Tangent::at(x : Double, y : Double, z? : Double = 0.0) -> Tangent {
+pub fn Tangent::at(x : Double, y : Double, z~ : Double = 0.0) -> Tangent {
   Through(@geometry.Vector::new(x, y, z))
 }
 
@@ -100,7 +100,7 @@ fn solver_args(
 
 ///|
 fn edges_of_compound(raw : RawShape) -> ShapeList[Edge] {
-  ShapeList::new(raw_children(raw).map(r => { data: ShapeData::new(r) }))
+  ShapeList::new(raw_children(raw).map(r => { data: ShapeData::new(r), }))
 }
 
 ///|
@@ -129,13 +129,17 @@ pub fn Edge::make_constrained_arcs(
   radius? : Double,
   center? : @geometry.Vector,
   center_on? : Edge,
-  sagitta? : @enums.Sagitta = Short,
+  sagitta~ : @enums.Sagitta = Short,
 ) -> ShapeList[Edge] raise {
   let given = tangencies.map(input_of)
   // points go last, remembering where the first two went: the arcs run
   // from the first tangency to the second
-  let order = Array::makei(given.length(), i => i).filter(i => !given[i].is_point())
-  order.append(Array::makei(given.length(), i => i).filter(i => given[i].is_point()))
+  let order = Array::makei(given.length(), i => i).filter(i => {
+    !given[i].is_point()
+  })
+  order.append(
+    Array::makei(given.length(), i => i).filter(i => given[i].is_point()),
+  )
   let inputs = order.map(i => given[i])
   let (arc_start, arc_end) = if order.length() > 1 {
     (order.search(0).unwrap(), order.search(1).unwrap())
@@ -155,7 +159,8 @@ pub fn Edge::make_constrained_arcs(
     (3, None, None, None) => 2
     (1, None, Some(_), None) => 3
     (1, Some(_), _, Some(_)) => 4
-    _ => raise value_error("Unsupported or ambiguous combination of constraints.")
+    _ =>
+      raise value_error("Unsupported or ambiguous combination of constraints.")
   }
   let c = center.unwrap_or(@geometry.Vector::new(0.0, 0.0, 0.0))
   let head = [
@@ -198,9 +203,11 @@ pub fn Edge::make_constrained_lines(
     }
   }
   // points and the reference axis go last (a stable partition)
-  let last = (item : (Input?, @geometry.Axis?)) => match item {
-    (Some(Point(_)), _) | (None, _) => true
-    _ => false
+  let last = (item : (Input?, @geometry.Axis?)) => {
+    match item {
+      (Some(Point(_)), _) | (None, _) => true
+      _ => false
+    }
   }
   let all_items = items
   let items = all_items.filter(item => !last(item))

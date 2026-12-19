@@ -8,7 +8,7 @@
 fn uo_flat_area(
   planar : @topology.Face,
   amount : Double,
-  kind? : @enums.Kind = Arc,
+  kind~ : @enums.Kind = Arc,
 ) -> Double raise {
   let mut total = 0.0
   for face in planar.offset_2d(amount, kind~) {
@@ -27,9 +27,7 @@ fn uo_one(faces : @topology.ShapeList[@topology.Face]) -> @topology.Face raise {
 ///|
 /// Two discs joined by a bar too thin to survive a shrink of 0.4.
 fn uo_dumbbell() -> @topology.Face raise {
-  uv_circle(1.5, x=-3)
-  .fuse([uv_rect(6, 0.6), uv_circle(1.5, x=3)])
-  .faces()[0]
+  uv_circle(1.5, x=-3).fuse([uv_rect(6, 0.6), uv_circle(1.5, x=3)]).faces()[0]
 }
 
 ///|
@@ -61,7 +59,10 @@ fn uo_wrap(
 
 ///|
 /// Valid, on the cylinder of radius 5 about Z, and facing as it does.
-fn uo_on_the_cylinder(surface : @topology.Face, face : @topology.Face) -> Unit raise {
+fn uo_on_the_cylinder(
+  surface : @topology.Face,
+  face : @topology.Face,
+) -> Unit raise {
   assert_true(face.is_valid())
   let middle = face.position_at(0.5, 0.5)
   assert_true(near(@math.hypot(middle.x, middle.y), 5.0, tol=1.0e-6))
@@ -80,7 +81,7 @@ fn uo_on_the_cylinder(surface : @topology.Face, face : @topology.Face) -> Unit r
 fn uo_on(
   surface : @topology.Face,
   face : @topology.Face,
-  tol? : Double = 1.0e-5,
+  tol~ : Double = 1.0e-5,
 ) -> Unit raise {
   assert_true(face.is_valid())
   let middle = face.position_at(0.5, 0.5)
@@ -106,7 +107,11 @@ test "offset_2d cylinder: a patch offsets as its flat pattern" {
           uo_on_the_cylinder(surface, result)
           assert_eq(uw_seams(result), 0)
           assert_true(
-            near(result.area(), uo_flat_area(pattern, amount, kind~), tol=1.0e-5),
+            near(
+              result.area(),
+              uo_flat_area(pattern, amount, kind~),
+              tol=1.0e-5,
+            ),
           )
         }
       }
@@ -148,7 +153,9 @@ test "offset_2d cylinder: all the way round stays so" {
     uv_circle(0.8),
   ])
   for where_ in [0.5, 0.2] {
-    let frame = surface.uv_frame(surface.location_at_uv(where_, 0.5, x_dir=v(1, 0, 0)))
+    let frame = surface.uv_frame(
+      surface.location_at_uv(where_, 0.5, x_dir=v(1, 0, 0)),
+    )
     let band = uo_one(frame.write_face(notched))
     for amount in [-0.3, 0.3] {
       let result = uo_one(band.offset_2d(amount))
@@ -193,7 +200,13 @@ test "offset_2d cylinder: grown until it meets itself" {
 ///|
 test "offset_2d cylinder: walls and moved cylinders" {
   let tube = uw_cylinder()
-    .cut([@topology.Solid::make_cylinder(3.0, 10.0, plane=@geometry.Plane::new(origin=v(0, 0, -5)))])
+    .cut([
+      @topology.Solid::make_cylinder(
+        3.0,
+        10.0,
+        plane=@geometry.Plane::new(origin=v(0, 0, -5)),
+      ),
+    ])
     .rotate(@geometry.Axis::x(), 20.0)
     .rotate(@geometry.Axis::y(), 30.0)
     .rotate(@geometry.Axis::z(), 40.0)
@@ -208,7 +221,8 @@ test "offset_2d cylinder: walls and moved cylinders" {
     let middle = grown.position_at(0.5, 0.5)
     assert_true(wall.distance_to_point(middle) < 1.0e-6)
     assert_true(
-      (grown.normal_at(surface_point=middle) - wall.normal_at(surface_point=middle)).length() <
+      (grown.normal_at(surface_point=middle) -
+      wall.normal_at(surface_point=middle)).length() <
       1.0e-6,
     )
   }
@@ -250,7 +264,11 @@ test "offset_2d cylinder: a corner the kernel cannot mitre" {
 
 ///|
 /// build123d's Cone(base, top, height): centred on the origin.
-fn uo_cone(base : Double, top : Double, height : Double) -> @topology.Solid raise {
+fn uo_cone(
+  base : Double,
+  top : Double,
+  height : Double,
+) -> @topology.Solid raise {
   @topology.Solid::make_cone(
     base,
     top,
@@ -298,7 +316,11 @@ test "offset_2d cone: a patch offsets as its flat pattern" {
           uo_on(surface, result)
           assert_eq(uw_seams(result), 0)
           assert_true(
-            near(result.area(), uo_flat_area(pattern, amount, kind~), tol=1.0e-3),
+            near(
+              result.area(),
+              uo_flat_area(pattern, amount, kind~),
+              tol=1.0e-3,
+            ),
           )
         }
       }
@@ -322,7 +344,9 @@ test "offset_2d cone: a curved outline unrolls into splines" {
       let result = uo_one(patch.offset_2d(amount))
       uo_on(surface, result)
       assert_eq(result.inner_wires().length(), 1)
-      assert_true(near(result.area(), uo_flat_area(pattern, amount), tol=5.0e-3))
+      assert_true(
+        near(result.area(), uo_flat_area(pattern, amount), tol=5.0e-3),
+      )
     }
   }
 }
@@ -434,7 +458,11 @@ test "offset_2d cone: the apex is out of reach" {
     ),
   )
   let patch_cone = uo_cone_side(uo_cone(5, 0.3, 10))
-  let patch = uo_wrap(patch_cone, uv_rect(1, 1), patch_cone.location_at_uv(0.25, 0.9))
+  let patch = uo_wrap(
+    patch_cone,
+    uv_rect(1, 1),
+    patch_cone.location_at_uv(0.25, 0.9),
+  )
   let grown = uo_one(patch.offset_2d(0.3))
   assert_true(near(grown.area(), 1.0 + 4.0 * 0.3 + pi * 0.09, tol=1.0e-3))
   assert_true(
@@ -444,10 +472,8 @@ test "offset_2d cone: the apex is out of reach" {
 
 ///|
 test "offset_2d cone: no room to lay the cone out" {
-  for item in [
-    ((5.0, 0.3, 10.0), [0.5, -0.5]),
-    ((10.0, 1.0, 1.6), [0.3, -0.05]),
-  ] {
+  for
+    item in [((5.0, 0.3, 10.0), [0.5, -0.5]), ((10.0, 1.0, 1.6), [0.3, -0.05])] {
     let ((a, b, h), amounts) = item
     let surface = uo_cone_side(uo_cone(a, b, h))
     for amount in amounts {
@@ -473,7 +499,11 @@ test "offset_2d cone: no room to lay the cone out" {
   assert_true(
     near(mitred.area(), uo_frustum_area(10, 1, 1.6, -0.01), tol=1.0e-4),
   )
-  let patch = uo_wrap(nearly_flat, uv_rect(3, 1.5), nearly_flat.location_at_uv(0.25, 0.5))
+  let patch = uo_wrap(
+    nearly_flat,
+    uv_rect(3, 1.5),
+    nearly_flat.location_at_uv(0.25, 0.5),
+  )
   let grown = uo_one(patch.offset_2d(0.3, kind=Intersection))
   assert_true(near(grown.area(), 3.6 * 2.1, tol=1.0e-3))
 }
@@ -658,8 +688,9 @@ test "offset_2d geodesic: only rounded corners" {
 ///|
 test "offset_2d geodesic: the poles are out of reach" {
   let ball = uo_ball()
-  let hemisphere = @topology.Solid::make_sphere(5.0)
-    .split(ByPlane(@geometry.Plane::xy()))[0]
+  let hemisphere = @topology.Solid::make_sphere(5.0).split(
+      ByPlane(@geometry.Plane::xy()),
+    )[0]
     .faces()
     .filter_by_geom_type(Sphere)[0]
   assert_true(
@@ -681,7 +712,11 @@ test "offset_2d geodesic: the end of a spline surface" {
   assert_true(near(whole.area(), surface.area(), tol=1.0e-4))
   let inset = uo_one(surface.offset_2d(-1.0))
   uo_moved_by(inset, surface, -1.0)
-  let by_the_edge = uo_wrap(surface, uv_rect(4, 3), surface.location_at_uv(0.85, 0.5))
+  let by_the_edge = uo_wrap(
+    surface,
+    uv_rect(4, 3),
+    surface.location_at_uv(0.85, 0.5),
+  )
   let clipped = uo_one(by_the_edge.offset_2d(1.0))
   assert_true(clipped.is_valid())
   assert_true(clipped.bounding_box().max.x < 6.0 + 1.0e-6)
@@ -846,4 +881,3 @@ test "offset_2d faces of solids: a kernel offset that comes back in pieces" {
     fail("unexpected outcome: \{message}")
   }
 }
-

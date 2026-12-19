@@ -17,22 +17,22 @@ pub fn clamp_bspline(curve : BSplineCurve) -> BSplineCurve? raise GordonError {
 ///|
 /// Skins a surface through curves: the curves run along U, the surface
 /// interpolates them along V at `parameters` (CurvesToSurface).
-pub struct CurvesToSurface {
-  priv input_curves : Array[BSplineCurve]
-  priv parameters : Array[Double]
-  priv continuous_if_closed : Bool
-  priv mut max_degree : Int
-  priv mut skinned_surface : BSplineSurface?
-  priv compatible_splines : Array[BSplineCurve]
+struct CurvesToSurface {
+  input_curves : Array[BSplineCurve]
+  parameters : Array[Double]
+  continuous_if_closed : Bool
+  mut max_degree : Int32
+  mut skinned_surface : BSplineSurface?
+  compatible_splines : Array[BSplineCurve]
 }
 
 ///|
 /// `parameters` default to averaged centripetal parameters of the poles.
 pub fn CurvesToSurface::new(
   curves : Array[BSplineCurve],
-  parameters? : Array[Double] = [],
-  continuous_if_closed? : Bool = false,
-  tolerance? : Double = 1.0e-14,
+  parameters~ : Array[Double] = [],
+  continuous_if_closed~ : Bool = false,
+  tolerance~ : Double = 1.0e-14,
 ) -> CurvesToSurface raise GordonError {
   let input_curves = curves.map(c => c.copy())
   match_degree(input_curves)
@@ -49,7 +49,6 @@ pub fn CurvesToSurface::new(
     input_curves,
     parameters: params,
     continuous_if_closed,
-
     max_degree: 3,
     skinned_surface: None,
     compatible_splines: compatible,
@@ -60,7 +59,7 @@ pub fn CurvesToSurface::new(
 /// Sets the maximum degree along V.
 pub fn CurvesToSurface::set_max_degree(
   self : CurvesToSurface,
-  degree : Int,
+  degree : Int32,
 ) -> Unit raise GordonError {
   if degree <= 0 {
     raise ValueError("Degree must be positive.")
@@ -114,9 +113,9 @@ fn CurvesToSurface::perform(
   let num_u = first_curve.nb_poles()
   let mut degree_v = 0
   let mut knots_v : Array[Double] = []
-  let mut mults_v : Array[Int] = []
+  let mut mults_v : Array[Int32] = []
   let cp_surf : Array[Array[Pnt]] = []
-  for cp_u_idx in 1..=num_u {
+  for cp_u_idx in 1..<=num_u {
     let pts = self.compatible_splines.map(s => s.pole(cp_u_idx))
     let interpolator = PointsToBSplineInterpolation::new(
       pts,

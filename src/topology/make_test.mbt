@@ -96,20 +96,23 @@ test "edges: ellipses, splines, beziers, helices" {
   assert_true(vec_near(spline.start_point(), 0, 0, 0))
   assert_true(vec_near(spline.end_point(), 4, 4, 1))
   inspect(spline.geom_type(), content="<GeomType.BSPLINE>")
-  let tangent_spline = @topology.Edge::make_spline(
-    [v(0, 0, 0), v(2, 0, 0)],
-    tangents=[v(0, 1, 0), v(0, -1, 0)],
-  )
+  let tangent_spline = @topology.Edge::make_spline([v(0, 0, 0), v(2, 0, 0)], tangents=[
+    v(0, 1, 0),
+    v(0, -1, 0),
+  ])
   assert_true(tangent_spline.position_at(0.5).y > 0.1)
   assert_true(
-    failure(() => @topology.Edge::make_spline(points, parameters=[0.0, 1.0])) != "",
+    failure(() => @topology.Edge::make_spline(points, parameters=[0.0, 1.0])) !=
+    "",
   )
   let bezier = @topology.Edge::make_bezier([v(0, 0, 0), v(1, 2, 0), v(2, 0, 0)])
   assert_true(vec_near(bezier.end_point(), 2, 0, 0))
   // the middle of a quadratic Bézier is halfway to the middle pole; the
   // arc length lookup (GCPnts_AbscissaPoint, as in build123d) is approximate
   let middle = bezier.position_at(0.5)
-  assert_true(near(middle.x, 1.0, tol=1.0e-2) && near(middle.y, 1.0, tol=1.0e-4))
+  assert_true(
+    near(middle.x, 1.0, tol=1.0e-2) && near(middle.y, 1.0, tol=1.0e-4),
+  )
   assert_true(failure(() => @topology.Edge::make_bezier([v(0, 0, 0)])) != "")
   let helix = @topology.Edge::make_helix(1.0, 3.0, 1.0)
   // three turns, each the diagonal of a 2π by 1 rectangle
@@ -183,11 +186,7 @@ test "faces: from wires, with holes, rectangles" {
   assert_eq(face.inner_wires().length(), 1)
   assert_eq(face.outer_wire().edges().length(), 4)
   assert_true(face.is_valid())
-  let rect = @topology.Face::make_rect(
-    2.0,
-    4.0,
-    plane=@geometry.Plane::xz(),
-  )
+  let rect = @topology.Face::make_rect(2.0, 4.0, plane=@geometry.Plane::xz())
   assert_true(near(rect.area(), 8.0))
   assert_true(near(rect.bounding_box().size.z, 4.0))
   let open = @topology.Wire::make_polygon(
@@ -195,7 +194,8 @@ test "faces: from wires, with holes, rectangles" {
     close=false,
   )
   assert_true(
-    failure(() => @topology.Face::new(open)) == "Face can only be created with closed wires",
+    failure(() => @topology.Face::new(open)) ==
+    "Face can only be created with closed wires",
   )
   let bent = @topology.Wire::make_polygon([
     v(0, 0, 0),
@@ -204,14 +204,18 @@ test "faces: from wires, with holes, rectangles" {
     v(0, 1, 0),
   ])
   assert_true(
-    failure(() => @topology.Face::new(bent)) == "Cannot build face(s): wires not planar",
+    failure(() => @topology.Face::new(bent)) ==
+    "Cannot build face(s): wires not planar",
   )
   let strip = @topology.Face::extrude(
     @topology.Edge::make_line(v(0, 0, 0), v(3, 0, 0)),
     v(0, 2, 0),
   )
   assert_true(near(strip.area(), 6.0))
-  let tube = @topology.Shell::extrude(@topology.Wire::make_circle(1.0), v(0, 0, 5))
+  let tube = @topology.Shell::extrude(
+    @topology.Wire::make_circle(1.0),
+    v(0, 0, 5),
+  )
   assert_true(near(tube.area(), 10.0 * pi, tol=1.0e-6))
   let wall = @topology.Face::revolve(
     @topology.Edge::make_line(v(2, 0, 0), v(2, 0, 3)),
@@ -270,10 +274,12 @@ test "solids: loft" {
   let sides = @topology.Shell::loft([square, small], ruled=true)
   assert_eq(sides.faces().length(), 4)
   assert_true(
-    failure(() => @topology.Solid::loft([square])) == "More than one wire is required",
+    failure(() => @topology.Solid::loft([square])) ==
+    "More than one wire is required",
   )
   assert_true(
-    failure(() => @topology.Solid::loft([square, apex, small])) == "The vertex must be either at the beginning or end of the list",
+    failure(() => @topology.Solid::loft([square, apex, small])) ==
+    "The vertex must be either at the beginning or end of the list",
   )
 }
 
@@ -321,7 +327,10 @@ test "solids: sweep" {
   assert_true(coil.is_valid())
   assert_true(coil.volume() > 0.0)
   assert_true(
-    failure(() => @topology.Solid::sweep(disc, path, normal=v(0, 0, 1), binormal=v(0, 1, 0))) != "",
+    failure(() => {
+      @topology.Solid::sweep(disc, path, normal=v(0, 0, 1), binormal=v(0, 1, 0))
+    }) !=
+    "",
   )
 }
 

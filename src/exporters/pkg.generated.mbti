@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/build123d/exporters"
 
 import {
@@ -169,9 +169,7 @@ pub fn LineType::definition(Self) -> (String, Array[Double])
 pub fn LineType::value(Self) -> String
 pub impl Show for LineType
 
-pub struct Mesher {
-  // private fields
-}
+type Mesher
 pub fn Mesher::add_assembly(Self, @topology.Assembly, linear_deflection? : Double, angular_deflection? : Double, mesh_type? : @enums.MeshType, part_number? : String, uuid_value? : String) -> Unit raise
 pub fn Mesher::add_code_to_metadata(Self, String, String) -> Unit
 pub fn Mesher::add_meta_data(Self, String, String, String, String, Bool) -> Unit

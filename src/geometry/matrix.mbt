@@ -6,37 +6,41 @@
 /// Like gp_GTrsf, a similarity (rotation, mirror, uniform scale and
 /// translation) is held as a scale factor and an orthonormal matrix; any
 /// other affine map (shear, non-uniform scale, projection) as a plain matrix.
-pub struct Matrix {
-  priv general : Bool
-  priv mut scale : Double
-  priv mut m : Mat3
-  priv mut loc : Vector
+struct Matrix {
+  general : Bool
+  mut scale : Double
+  mut m : Mat3
+  mut loc : Vector
 }
 
 ///|
 /// The identity transform (`Matrix()`).
 pub fn Matrix::identity() -> Matrix {
-  { general: false, scale: 1.0, m: Mat3::identity(), loc: Vector::zero() }
+  { general: false, scale: 1.0, m: Mat3::identity(), loc: Vector::zero(), }
 }
 
 ///|
 fn Matrix::from_trsf(t : Trsf) -> Matrix {
-  { general: false, scale: t.scale, m: t.rot, loc: t.loc }
+  { general: false, scale: t.scale, m: t.rot, loc: t.loc, }
 }
 
 ///|
 /// The similarity this matrix holds (gp_GTrsf::Trsf).
 fn Matrix::to_trsf(self : Matrix) -> Trsf raise ValueError {
   if self.general {
-    raise ValueError("Matrix is not a rotation, translation, mirror or uniform scale")
+    raise ValueError(
+      "Matrix is not a rotation, translation, mirror or uniform scale",
+    )
   }
-  { scale: self.scale, rot: self.m, loc: self.loc }
+  { scale: self.scale, rot: self.m, loc: self.loc, }
 }
 
 ///|
 /// `Matrix([[m11, m12, m13, m14], [m21, ...], [m31, ...]])`, optionally with
 /// a fourth row that must be `[0, 0, 0, 1]`.
-pub fn Matrix::from_rows(rows : Array[Array[Double]]) -> Matrix raise ValueError {
+pub fn Matrix::from_rows(
+  rows : Array[Array[Double]],
+) -> Matrix raise ValueError {
   if !(rows.length() is (3 | 4)) || rows.iter().any(fn(r) { r.length() != 4 }) {
     raise ValueError("Matrix constructor requires 2d list of 4x3 or 4x4")
   }
@@ -76,7 +80,7 @@ pub fn Matrix::from_rows(rows : Array[Array[Double]]) -> Matrix raise ValueError
 ///|
 /// Is the 3x3 part a rotation or reflection times a uniform scale?
 fn is_similarity(v : FixedArray[Double]) -> Bool {
-  let m = Mat3::{ a: [v[0], v[1], v[2], v[4], v[5], v[6], v[8], v[9], v[10]] }
+  let m = Mat3::{ a: [v[0], v[1], v[2], v[4], v[5], v[6], v[8], v[9], v[10]], }
   let det = m.determinant()
   if det.abs() < tolerance * tolerance * tolerance {
     return false
@@ -105,15 +109,17 @@ fn is_similarity(v : FixedArray[Double]) -> Bool {
 ///|
 /// gp_Trsf::SetValues: factor out the scale and orthogonalise.
 fn trsf_from_values(v : FixedArray[Double]) -> Trsf {
-  let m = Mat3::{ a: [v[0], v[1], v[2], v[4], v[5], v[6], v[8], v[9], v[10]] }
+  let m = Mat3::{ a: [v[0], v[1], v[2], v[4], v[5], v[6], v[8], v[9], v[10]], }
   let det = m.determinant()
-  let s = if det > 0.0 { @math.pow(det, 1.0 / 3.0) } else { -@math.pow(-det, 1.0 / 3.0) }
-  let unit = Mat3::{ a: FixedArray::from_iter(m.a.iter().map(fn(x) { x / s })) }
-  {
-    scale: s,
-    rot: orthogonalize(unit),
-    loc: Vector::new(v[3], v[7], v[11]),
+  let s = if det > 0.0 {
+    @math.pow(det, 1.0 / 3.0)
+  } else {
+    -@math.pow(-det, 1.0 / 3.0)
   }
+  let unit = Mat3::{
+    a: FixedArray::from_iter(m.a.iter().map(fn(x) { x / s })),
+  }
+  { scale: s, rot: orthogonalize(unit), loc: Vector::new(v[3], v[7], v[11]), }
 }
 
 ///|
@@ -127,7 +133,7 @@ fn orthogonalize(m : Mat3) -> Mat3 {
   }
   let (c1, c2, c3) = gs(m.col(1), m.col(2), m.col(3))
   let by_cols = Mat3::from_cols(c1, c2, c3)
-  let row = fn(r : Int) {
+  let row = fn(r : Int32) {
     Vector::new(by_cols.at(r, 1), by_cols.at(r, 2), by_cols.at(r, 3))
   }
   let (r1, r2, r3) = gs(row(1), row(2), row(3))
@@ -136,7 +142,11 @@ fn orthogonalize(m : Mat3) -> Mat3 {
 
 ///|
 /// Element (row, col), zero-based; row 3 is the implied [0, 0, 0, 1].
-pub fn Matrix::get(self : Matrix, row : Int, col : Int) -> Double raise ValueError {
+pub fn Matrix::get(
+  self : Matrix,
+  row : Int32,
+  col : Int32,
+) -> Double raise ValueError {
   if row < 0 || row > 3 || col < 0 || col > 3 {
     raise ValueError("Out of bounds access into 4x4 matrix: (\{row}, \{col})")
   }
@@ -148,7 +158,7 @@ pub fn Matrix::get(self : Matrix, row : Int, col : Int) -> Double raise ValueErr
 
 ///|
 /// gp_GTrsf::Value, 1-based.
-fn Matrix::value(self : Matrix, r : Int, c : Int) -> Double {
+fn Matrix::value(self : Matrix, r : Int32, c : Int32) -> Double {
   if c == 4 {
     match r {
       1 => self.loc.x
@@ -166,7 +176,7 @@ fn Matrix::value(self : Matrix, r : Int, c : Int) -> Double {
 /// gp_GTrsf::Transforms: M v + t.
 fn Matrix::apply(self : Matrix, v : Vector) -> Vector {
   let p = self.m.apply(v)
-  let p = if !(self.general) && self.scale != 1.0 {
+  let p = if !self.general && self.scale != 1.0 {
     p.multiply(self.scale)
   } else {
     p
@@ -183,7 +193,7 @@ pub fn Matrix::rotate(self : Matrix, axis : Axis, angle : Double) -> Unit {
     self.loc = self.loc + self.m.apply(r.loc)
     self.m = self.m.mul(r.rot)
   } else {
-    let t = Trsf::{ scale: self.scale, rot: self.m, loc: self.loc }.mul(r)
+    let t = Trsf::{ scale: self.scale, rot: self.m, loc: self.loc, }.mul(r)
     self.scale = t.scale
     self.m = t.rot
     self.loc = t.loc
@@ -193,9 +203,9 @@ pub fn Matrix::rotate(self : Matrix, axis : Axis, angle : Double) -> Unit {
 ///|
 /// The inverse transform. Raises for a singular (projecting) matrix.
 pub fn Matrix::inverse(self : Matrix) -> Matrix raise ValueError {
-  if !(self.general) {
+  if !self.general {
     return Matrix::from_trsf(
-      Trsf::{ scale: self.scale, rot: self.m, loc: self.loc }.inverse(),
+      Trsf::{ scale: self.scale, rot: self.m, loc: self.loc, }.inverse(),
     )
   }
   let a = self.m.a
@@ -214,8 +224,10 @@ pub fn Matrix::inverse(self : Matrix) -> Matrix raise ValueError {
   if det.abs() <= gp_resolution {
     raise ValueError("Matrix has zero determinant")
   }
-  let inv = Mat3::{ a: FixedArray::from_iter(adj.iter().map(fn(x) { x / det })) }
-  { general: true, scale: 1.0, m: inv, loc: -inv.apply(self.loc) }
+  let inv = Mat3::{
+    a: FixedArray::from_iter(adj.iter().map(fn(x) { x / det })),
+  }
+  { general: true, scale: 1.0, m: inv, loc: -inv.apply(self.loc), }
 }
 
 ///|
@@ -250,7 +262,7 @@ pub fn Matrix::multiply(self : Matrix, other : Matrix) -> Matrix {
 }
 
 ///|
-pub impl Mul for Matrix with mul(self, other) {
+pub impl Mul for Matrix with fn mul(self, other) {
   self.multiply(other)
 }
 
@@ -258,9 +270,9 @@ pub impl Mul for Matrix with mul(self, other) {
 /// All 16 values, column by column (glTF order).
 pub fn Matrix::transposed_list(self : Matrix) -> Array[Double] {
   let data = []
-  for i in 1..=3 {
+  for i in 1..<=3 {
     let r = []
-    for j in 1..=4 {
+    for j in 1..<=4 {
       r.push(self.value(i, j))
     }
     data.push(r)
@@ -279,8 +291,13 @@ pub fn Matrix::transposed_list(self : Matrix) -> Array[Double] {
 /// The four rows as nested arrays.
 pub fn Matrix::to_rows(self : Matrix) -> Array[Array[Double]] {
   let rows = []
-  for i in 1..=3 {
-    rows.push([self.value(i, 1), self.value(i, 2), self.value(i, 3), self.value(i, 4)])
+  for i in 1..<=3 {
+    rows.push([
+      self.value(i, 1),
+      self.value(i, 2),
+      self.value(i, 3),
+      self.value(i, 4),
+    ])
   }
   rows.push([0.0, 0.0, 0.0, 1.0])
   rows
@@ -292,13 +309,15 @@ pub fn Matrix::repr(self : Matrix) -> String {
   let t = self.transposed_list()
   let rows = []
   for i in 0..<4 {
-    rows.push("[" + [t[i], t[i + 4], t[i + 8], t[i + 12]].map(py_repr).join(", ") + "]")
+    rows.push(
+      "[" + [t[i], t[i + 4], t[i + 8], t[i + 12]].map(py_repr).join(", ") + "]",
+    )
   }
   "Matrix([" + rows.join(",\n        ") + "])"
 }
 
 ///|
-pub impl Show for Matrix with output(self, logger) {
+pub impl Show for Matrix with fn output(self, logger) {
   logger.write_string(self.repr())
 }
 
@@ -325,13 +344,13 @@ pub fn Matrix::svd(self : Matrix) -> (Matrix, Vector, Matrix) {
   let s = s.copy()
   let u = u.a.copy()
   let vt = vt.a.copy()
-  if Mat3::{ a: u }.determinant() < 0.0 {
+  if Mat3::{ a: u, }.determinant() < 0.0 {
     for r in 0..<3 {
       u[r * 3 + 2] = -u[r * 3 + 2]
     }
     s[2] = -s[2]
   }
-  if Mat3::{ a: vt }.determinant() < 0.0 {
+  if Mat3::{ a: vt, }.determinant() < 0.0 {
     for c in 0..<3 {
       vt[6 + c] = -vt[6 + c]
     }

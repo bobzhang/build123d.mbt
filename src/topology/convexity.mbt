@@ -2,7 +2,7 @@
 // edge's is in one_d.mbt) and Face.interior_point.
 
 ///|
-fn convexity_of_code(code : Int) -> @enums.Convexity raise {
+fn convexity_of_code(code : Int32) -> @enums.Convexity raise {
   match code {
     0 => Convex
     1 => Concave
@@ -204,7 +204,7 @@ pub fn convexity_of(shape : &AnyShape) -> @enums.Convexity raise {
 pub fn[T : ShapeLike] ShapeList::filter_by_convexity(
   self : ShapeList[T],
   convexity : @enums.Convexity,
-  reverse? : Bool = false,
+  reverse~ : Bool = false,
 ) -> ShapeList[T] raise {
   self.filter_by(reverse~, s => convexity_of(s) == convexity)
 }

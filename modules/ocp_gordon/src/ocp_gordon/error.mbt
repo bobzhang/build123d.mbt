@@ -35,7 +35,7 @@ pub(all) suberror GordonError {
 }
 
 ///|
-pub impl Show for GordonError with output(self, logger) {
+pub impl Show for GordonError with fn output(self, logger) {
   let (kind, msg) = match self {
     Error(msg, _) => ("error", msg)
     ValueError(msg) => ("ValueError", msg)
@@ -76,6 +76,6 @@ pub fn GordonError::get_code(self : GordonError) -> ErrorCode? {
 
 ///|
 /// ocp_gordon's `error(message, code)`.
-fn error(msg : String, code? : ErrorCode = GenericError) -> GordonError {
+fn error(msg : String, code~ : ErrorCode = GenericError) -> GordonError {
   Error(msg, code)
 }

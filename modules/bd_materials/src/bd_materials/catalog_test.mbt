@@ -67,32 +67,40 @@ test "density override is per part" {
       @bd_materials.Alu::G6061_T6.material(),
     ),
   )
-  assert_true(!physical_equal(overridden, @bd_materials.Alu::G6061_T6.material()))
+  assert_true(
+    !physical_equal(overridden, @bd_materials.Alu::G6061_T6.material()),
+  )
 }
 
 ///|
 test "finish and process are mutually exclusive" {
-  let r = raises(() => @bd_materials.aluminum(
-    finish=@bd_materials.anodize("black"),
-    process=@bd_materials.machined(),
-  ))
+  let r = raises(() => {
+    @bd_materials.aluminum(
+      finish=@bd_materials.anodize("black"),
+      process=@bd_materials.machined(),
+    )
+  })
   assert_true(r is Some(ValueError(_)))
 }
 
 ///|
 test "pbr override excludes other look inputs" {
   let look = @bd_materials.aluminum().pbr()
-  let r = raises(() => @bd_materials.FinishedMaterial::new(
-    @bd_materials.aluminum().material,
-    color="red",
-    pbr=look,
-  ))
+  let r = raises(() => {
+    @bd_materials.FinishedMaterial::new(
+      @bd_materials.aluminum().material,
+      color="red",
+      pbr=look,
+    )
+  })
   assert_true(r is Some(ValueError(_)))
-  let r2 = raises(() => @bd_materials.FinishedMaterial::new(
-    @bd_materials.brass().material,
-    pbr=look,
-    scale=(2, 2),
-  ))
+  let r2 = raises(() => {
+    @bd_materials.FinishedMaterial::new(
+      @bd_materials.brass().material,
+      pbr=look,
+      scale=(2, 2),
+    )
+  })
   assert_true(r2 is Some(ValueError(_)))
 }
 
@@ -199,10 +207,10 @@ test "str shows n/a and missing" {
     ),
   )
   let x = @bd_materials.custom_metal(
-    "X",
-    100,
-    hardness=@bd_materials.not_suitable(),
-  ).material
+      "X",
+      100,
+      hardness=@bd_materials.not_suitable(),
+    ).material
   assert_eq(
     x.to_string(),
     (
@@ -314,12 +322,12 @@ test "custom material builds" {
 ///|
 test "custom scalar becomes exact range" {
   let m = @bd_materials.custom_metal(
-    "C",
-    8000,
-    tensile_strength=500,
-    yield_strength=@bd_materials.Range::new(300, 420),
-    hardness=@bd_materials.not_suitable(),
-  ).material
+      "C",
+      8000,
+      tensile_strength=500,
+      yield_strength=@bd_materials.Range::new(300, 420),
+      hardness=@bd_materials.not_suitable(),
+    ).material
   assert_eq(m.tensile_strength, Some(@bd_materials.Range::exact(500)))
   assert_eq(m.yield_strength, Some(@bd_materials.Range::new(300, 420)))
   assert_eq(m.shear_strength, None)
@@ -332,11 +340,11 @@ test "custom scalar becomes exact range" {
 ///|
 test "custom matches direct construction" {
   let built = @bd_materials.custom_metal(
-    "C",
-    8000,
-    tensile_strength=500,
-    yield_strength=@bd_materials.Range::new(300, 420),
-  ).material
+      "C",
+      8000,
+      tensile_strength=500,
+      yield_strength=@bd_materials.Range::new(300, 420),
+    ).material
   let direct = @bd_materials.Material::new(
     Metal,
     "C",
@@ -352,12 +360,14 @@ test "custom matches direct construction" {
     "MetalMaterial(name='C', density=8000, family='stainless', transparent=False, tensile_strength=Range(min=500, max=500), modulus_of_elasticity=None, shear_modulus=None, poisson_ratio=None, specific_heat_capacity=None, max_service_temp=None, thermal_expansion=None, thermal_conductivity=None, yield_strength=Range(min=300, max=420), shear_strength=None, hardness=None, hardness_scale='HB', melting_temperature=None)",
   )
   // a field the category does not have is refused
-  let bad = raises(() => @bd_materials.Material::new(
-    Wood,
-    "W",
-    600,
-    tensile_strength=@bd_materials.Range::exact(1),
-  ))
+  let bad = raises(() => {
+    @bd_materials.Material::new(
+      Wood,
+      "W",
+      600,
+      tensile_strength=@bd_materials.Range::exact(1),
+    )
+  })
   assert_true(bad is Some(TypeError(_)))
 }
 
@@ -374,7 +384,9 @@ test "custom material accepts pbr override" {
 ///|
 test "typical finishes and materials" {
   assert_eq(
-    @bd_materials.typical_finishes(@bd_materials.aluminum().material).map(f => f.name),
+    @bd_materials.typical_finishes(@bd_materials.aluminum().material).map(f => {
+      f.name
+    }),
     [
       "Bead Blast", "Brushed", "Fine Sanding", "Smooth machining (Ra1.6µm)", "Anodized",
       "Chemical conversion coat (Chem film)", "Electrically conductive oxidation",
@@ -390,7 +402,9 @@ test "typical finishes and materials" {
     ],
   )
   assert_eq(
-    @bd_materials.typical_materials(@bd_materials.Chemical::ANODIZED).map(m => m.name),
+    @bd_materials.typical_materials(@bd_materials.Chemical::ANODIZED).map(m => {
+      m.name
+    }),
     [
       "Alu_G6061_T6", "Alu_G7075_T6", "Alu_G5052_H32", "Alu_G2A12_T4", "Alu_ALSI10MG_AS_BUILT",
       "Alu_G2024_AEROSPACE", "Titanium_GR5_ANNEALED", "Titanium_TC4_AS_BUILT",

@@ -4,7 +4,11 @@
 
 ///|
 /// A new shape of the expected type from an OpenCascade result.
-fn[S : ShapeLike] typed(raw : RawShape, expected : ShapeType, what : String) -> S raise {
+fn[S : ShapeLike] typed(
+  raw : RawShape,
+  expected : ShapeType,
+  what : String,
+) -> S raise {
   let raw = check(raw)
   let t = raw_type(raw)
   if t != expected {
@@ -46,10 +50,10 @@ pub fn Edge::make_line(
 /// `start_angle` to `end_angle` (equal angles give the full circle).
 pub fn Edge::make_circle(
   radius : Double,
-  plane? : @geometry.Plane = @geometry.Plane::xy(),
-  start_angle? : Double = 360.0,
-  end_angle? : Double = 360.0,
-  angular_direction? : @enums.AngularDirection = CounterClockwise,
+  plane~ : @geometry.Plane = @geometry.Plane::xy(),
+  start_angle~ : Double = 360.0,
+  end_angle~ : Double = 360.0,
+  angular_direction~ : @enums.AngularDirection = CounterClockwise,
 ) -> Edge raise {
   typed(
     raw_make_circle(
@@ -70,10 +74,10 @@ pub fn Edge::make_circle(
 pub fn Edge::make_ellipse(
   x_radius : Double,
   y_radius : Double,
-  plane? : @geometry.Plane = @geometry.Plane::xy(),
-  start_angle? : Double = 360.0,
-  end_angle? : Double = 360.0,
-  angular_direction? : @enums.AngularDirection = CounterClockwise,
+  plane~ : @geometry.Plane = @geometry.Plane::xy(),
+  start_angle~ : Double = 360.0,
+  end_angle~ : Double = 360.0,
+  angular_direction~ : @enums.AngularDirection = CounterClockwise,
 ) -> Edge raise {
   typed(
     raw_make_ellipse(
@@ -125,11 +129,11 @@ pub fn Edge::make_tangent_arc(
 /// only the tangents' directions.
 pub fn Edge::make_spline(
   points : Array[@geometry.Vector],
-  tangents? : Array[@geometry.Vector] = [],
-  periodic? : Bool = false,
+  tangents~ : Array[@geometry.Vector] = [],
+  periodic~ : Bool = false,
   parameters? : Array[Double],
-  scale? : Bool = true,
-  tol? : Double = 1.0e-6,
+  scale~ : Bool = true,
+  tol~ : Double = 1.0e-6,
 ) -> Edge raise {
   let params = match parameters {
     None => []
@@ -172,7 +176,7 @@ pub fn Edge::make_spline(
 /// (one per point) are given.
 pub fn Edge::make_bezier(
   points : Array[@geometry.Vector],
-  weights? : Array[Double] = [],
+  weights~ : Array[Double] = [],
 ) -> Edge raise {
   if points.length() < 2 {
     raise value_error(
@@ -204,13 +208,20 @@ pub fn Edge::make_helix(
   pitch : Double,
   height : Double,
   radius : Double,
-  center? : @geometry.Vector = @geometry.Vector::new(0, 0, 0),
-  normal? : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
-  angle? : Double = 0.0,
-  lefthand? : Bool = false,
+  center~ : @geometry.Vector = @geometry.Vector::new(0, 0, 0),
+  normal~ : @geometry.Vector = @geometry.Vector::new(0, 0, 1),
+  angle~ : Double = 0.0,
+  lefthand~ : Bool = false,
 ) -> Edge raise {
   typed(
-    raw_make_helix(pitch, height, radius, xyz([center, normal]), angle, lefthand),
+    raw_make_helix(
+      pitch,
+      height,
+      radius,
+      xyz([center, normal]),
+      angle,
+      lefthand,
+    ),
     Edge,
     "make_helix",
   )
@@ -248,7 +259,7 @@ pub fn Edge::arc_center(self : Edge) -> @geometry.Vector raise {
 ///|
 /// A wire of the edges (build123d `Wire(edges, sequenced)`). With
 /// `sequenced`, each next edge is the one nearest the end so far.
-pub fn Wire::new(edges : Array[Edge], sequenced? : Bool = false) -> Wire raise {
+pub fn Wire::new(edges : Array[Edge], sequenced~ : Bool = false) -> Wire raise {
   let edges = if sequenced && edges.length() > 1 {
     let placed = [edges[0]]
     let unplaced = edges[1:].to_owned()
@@ -279,7 +290,7 @@ pub fn Wire::new(edges : Array[Edge], sequenced? : Bool = false) -> Wire raise {
 /// A circle centred on the plane's origin.
 pub fn Wire::make_circle(
   radius : Double,
-  plane? : @geometry.Plane = @geometry.Plane::xy(),
+  plane~ : @geometry.Plane = @geometry.Plane::xy(),
 ) -> Wire raise {
   Wire::new([Edge::make_circle(radius, plane~)])
 }
@@ -289,11 +300,11 @@ pub fn Wire::make_circle(
 pub fn Wire::make_ellipse(
   x_radius : Double,
   y_radius : Double,
-  plane? : @geometry.Plane = @geometry.Plane::xy(),
-  start_angle? : Double = 360.0,
-  end_angle? : Double = 360.0,
-  angular_direction? : @enums.AngularDirection = CounterClockwise,
-  closed? : Bool = true,
+  plane~ : @geometry.Plane = @geometry.Plane::xy(),
+  start_angle~ : Double = 360.0,
+  end_angle~ : Double = 360.0,
+  angular_direction~ : @enums.AngularDirection = CounterClockwise,
+  closed~ : Bool = true,
 ) -> Wire raise {
   let arc = Edge::make_ellipse(
     x_radius,
@@ -315,13 +326,14 @@ pub fn Wire::make_ellipse(
 /// `close` is false.
 pub fn Wire::make_polygon(
   points : Array[@geometry.Vector],
-  close? : Bool = true,
+  close~ : Bool = true,
 ) -> Wire raise {
   if points.is_empty() {
     raise value_error("A polygon needs points")
   }
   let points = points.copy()
-  if close && (points[0] - points[points.length() - 1]).length() > @geometry.tolerance {
+  if close &&
+    (points[0] - points[points.length() - 1]).length() > @geometry.tolerance {
     points.push(points[0])
   }
   typed(raw_make_polygon(xyz(points), points.length()), Wire, "make_polygon")
@@ -333,7 +345,7 @@ pub fn Wire::make_polygon(
 pub fn Wire::make_rect(
   width : Double,
   height : Double,
-  plane? : @geometry.Plane = @geometry.Plane::xy(),
+  plane~ : @geometry.Plane = @geometry.Plane::xy(),
 ) -> Wire raise {
   let corners = [
     (width / 2, height / 2),
@@ -368,7 +380,10 @@ pub fn Edge::close(self : Edge) -> Wire raise {
 ///|
 /// A planar face bounded by `outer_wire`, with `inner_wires` as holes
 /// (build123d `Face(outer_wire, inner_wires)`).
-pub fn Face::new(outer_wire : Wire, inner_wires? : Array[Wire] = []) -> Face raise {
+pub fn Face::new(
+  outer_wire : Wire,
+  inner_wires~ : Array[Wire] = [],
+) -> Face raise {
   needs_geometry(outer_wire, "face boundary")
   let inners = FixedArray::from_array(inner_wires.map(w => w.data.raw))
   typed(raw_make_face(outer_wire.data.raw, inners), Face, "Face")
@@ -379,7 +394,7 @@ pub fn Face::new(outer_wire : Wire, inner_wires? : Array[Wire] = []) -> Face rai
 pub fn Face::make_rect(
   width : Double,
   height : Double,
-  plane? : @geometry.Plane = @geometry.Plane::xy(),
+  plane~ : @geometry.Plane = @geometry.Plane::xy(),
 ) -> Face raise {
   typed(raw_make_plane_face(ax2_of(plane), width, height), Face, "make_rect")
 }
@@ -432,7 +447,10 @@ pub fn Shell::extrude(obj : Wire, direction : @geometry.Vector) -> Shell raise {
 
 ///|
 /// The surface through the sections (build123d `Shell.loft`).
-pub fn Shell::loft(sections : Array[&AnyShape], ruled? : Bool = false) -> Shell raise {
+pub fn Shell::loft(
+  sections : Array[&AnyShape],
+  ruled~ : Bool = false,
+) -> Shell raise {
   typed(loft_raw(sections, false, ruled), Shell, "loft")
 }
 
@@ -496,13 +514,20 @@ pub fn Solid::revolve(
   axis : @geometry.Axis,
 ) -> Solid raise {
   needs_geometry(section, "section")
-  typed(raw_revolve(section.data.raw, axis_parts(axis), angle), Solid, "revolve")
+  typed(
+    raw_revolve(section.data.raw, axis_parts(axis), angle),
+    Solid,
+    "revolve",
+  )
 }
 
 ///|
 /// The solid through the sections: wires, optionally with a vertex at
 /// either end (build123d `Solid.loft`).
-pub fn Solid::loft(sections : Array[&AnyShape], ruled? : Bool = false) -> Solid raise {
+pub fn Solid::loft(
+  sections : Array[&AnyShape],
+  ruled~ : Bool = false,
+) -> Solid raise {
   typed(loft_raw(sections, true, ruled), Solid, "loft")
 }
 
@@ -514,11 +539,11 @@ pub fn Solid::loft(sections : Array[&AnyShape], ruled? : Bool = false) -> Solid 
 pub fn Solid::sweep(
   section : Face,
   path : Wire,
-  transition? : @enums.Transition = Transformed,
-  frame? : @enums.SweepFrame = Corrected,
+  transition~ : @enums.Transition = Transformed,
+  frame~ : @enums.SweepFrame = Corrected,
   normal? : @geometry.Vector,
   binormal? : @geometry.Vector,
-  tolerance? : Double = @geometry.tolerance,
+  tolerance~ : Double = @geometry.tolerance,
 ) -> Solid raise {
   needs_geometry(section, "section")
   needs_geometry(path, "path")
@@ -577,7 +602,6 @@ pub fn Solid::sweep(
   }
   match result {
     Solid(s) => s
-    other =>
-      raise OcctError("sweep made a \{other.class_type()}, not a Solid")
+    other => raise OcctError("sweep made a \{other.class_type()}, not a Solid")
   }
 }

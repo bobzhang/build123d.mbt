@@ -5,7 +5,7 @@
 // build123d's geometry package: this module depends on no other package.
 
 ///|
-let css3_colors : FixedArray[(String, Int)] = [
+let css3_colors : FixedArray[(String, Int32)] = [
   ("aliceblue", 0xf0f8ff),
   ("antiquewhite", 0xfaebd7),
   ("aqua", 0x00ffff),
@@ -157,7 +157,7 @@ let css3_colors : FixedArray[(String, Int)] = [
 ]
 
 ///|
-fn css3_code_of(name : String) -> Int? {
+fn css3_code_of(name : String) -> Int32? {
   for entry in css3_colors {
     if entry.0 == name {
       return Some(entry.1)

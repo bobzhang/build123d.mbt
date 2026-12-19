@@ -2,7 +2,11 @@
 // test_make_gordon_surface and test_make_gordon_surface_input_types.
 
 ///|
-fn gordon_vec_near(a : @geometry.Vector, b : @geometry.Vector, tol : Double) -> Bool {
+fn gordon_vec_near(
+  a : @geometry.Vector,
+  b : @geometry.Vector,
+  tol : Double,
+) -> Bool {
   near(a.x, b.x, tol~) && near(a.y, b.y, tol~) && near(a.z, b.z, tol~)
 }
 
@@ -13,36 +17,62 @@ fn any_edges(edges : Array[@topology.Edge]) -> Array[&@topology.AnyShape] {
 
 ///|
 test "make_gordon_surface" {
-  let pts = Array::makei(3, i => Array::makei(4, j => {
-    let u = i.to_double() / 2.0
-    let w = j.to_double() / 3.0
-    v(u, w, 0.2 * @math.sin(u * pi) * @math.cos(w * pi))
-  }))
+  let pts = Array::makei(3, i => {
+    Array::makei(4, j => {
+      let u = i.to_double() / 2.0
+      let w = j.to_double() / 3.0
+      v(u, w, 0.2 * @math.sin(u * pi) * @math.cos(w * pi))
+    })
+  })
   let profiles = any_edges(pts.map(row => @topology.Edge::make_spline(row)))
-  let guide_edges = Array::makei(4, j => @topology.Edge::make_spline(pts.map(row => row[j])))
+  let guide_edges = Array::makei(4, j => {
+    @topology.Edge::make_spline(pts.map(row => row[j]))
+  })
   let guides = any_edges(guide_edges)
   let tolerance = 3.0e-4
   let face = @topology.Face::make_gordon_surface(profiles, guides, tolerance~)
   let p0 = @topology.Edge::make_spline(pts[0])
   let p2 = @topology.Edge::make_spline(pts[2])
-  assert_true(gordon_vec_near(face.position_at(0.0, 0.0), guide_edges[0].position_at(0.0), tolerance))
-  assert_true(gordon_vec_near(face.position_at(1.0, 0.0), p0.position_at(1.0), tolerance))
-  assert_true(gordon_vec_near(face.position_at(0.0, 1.0), guide_edges[0].position_at(1.0), tolerance))
-  assert_true(gordon_vec_near(face.position_at(1.0, 1.0), p2.position_at(1.0), tolerance))
+  assert_true(
+    gordon_vec_near(
+      face.position_at(0.0, 0.0),
+      guide_edges[0].position_at(0.0),
+      tolerance,
+    ),
+  )
+  assert_true(
+    gordon_vec_near(face.position_at(1.0, 0.0), p0.position_at(1.0), tolerance),
+  )
+  assert_true(
+    gordon_vec_near(
+      face.position_at(0.0, 1.0),
+      guide_edges[0].position_at(1.0),
+      tolerance,
+    ),
+  )
+  assert_true(
+    gordon_vec_near(face.position_at(1.0, 1.0), p2.position_at(1.0), tolerance),
+  )
   // the surface passes through the network's intersection points
-  assert_true(gordon_vec_near(face.position_at(0.5, 0.5), v(0.5, 0.5, 0.0), 1.0e-3))
+  assert_true(
+    gordon_vec_near(face.position_at(0.5, 0.5), v(0.5, 0.5, 0.0), 1.0e-3),
+  )
   // the area of z = 0.2 sin(pi u) cos(pi v) over the unit square is 1.0933
   assert_true(near(face.area(), 1.0933, tol=0.01))
   let saved = profiles[0]
   profiles[0] = @topology.Edge::empty()
   assert_eq(
-    failure(() => @topology.Face::make_gordon_surface(profiles, guides, tolerance~)),
+    failure(() => {
+      @topology.Face::make_gordon_surface(profiles, guides, tolerance~)
+    }),
     "input Edge cannot be empty",
   )
   profiles[0] = saved
   guides[0] = @topology.Edge::empty()
   assert_eq(
-    failure(() => @topology.Face::make_gordon_surface(profiles, guides, tolerance~)),
+    failure(() => {
+      @topology.Face::make_gordon_surface(profiles, guides, tolerance~)
+    }),
     "input Edge cannot be empty",
   )
 }
@@ -64,7 +94,12 @@ test "make_gordon_surface input types" {
     [line(points[0], points[3]), line(points[1], points[2])],
     tolerance~,
   )
-  check(face, 0.5, 0.5, (points[0] + points[1] + points[2] + points[3]).multiply(0.25))
+  check(
+    face,
+    0.5,
+    0.5,
+    (points[0] + points[1] + points[2] + points[3]).multiply(0.25),
+  )
   // three-point arcs (conics, approximated)
   let arcs = [
     @topology.Edge::make_three_point_arc(
@@ -82,7 +117,11 @@ test "make_gordon_surface input types" {
     line(arcs[0].position_at(0.0), arcs[1].position_at(0.0)),
     line(arcs[0].position_at(1.0), arcs[1].position_at(1.0)),
   ]
-  let face = @topology.Face::make_gordon_surface(any_edges(arcs), any_edges(guides), tolerance~)
+  let face = @topology.Face::make_gordon_surface(
+    any_edges(arcs),
+    any_edges(guides),
+    tolerance~,
+  )
   check(face, 0.0, 0.5, guides[0].position_at(0.5))
   check(face, 1.0, 0.5, guides[1].position_at(0.5))
   // the middle of the first arc, which an approximation would miss
@@ -106,7 +145,11 @@ test "make_gordon_surface input types" {
     line(beziers[0].position_at(0.0), beziers[1].position_at(0.0)),
     line(beziers[0].position_at(1.0), beziers[1].position_at(1.0)),
   ]
-  let face = @topology.Face::make_gordon_surface(any_edges(beziers), any_edges(guides), tolerance~)
+  let face = @topology.Face::make_gordon_surface(
+    any_edges(beziers),
+    any_edges(guides),
+    tolerance~,
+  )
   check(face, 0.0, 0.5, guides[0].position_at(0.5))
   check(face, 1.0, 0.5, guides[1].position_at(0.5))
   // full ellipses (closed periodic curves)
@@ -118,7 +161,11 @@ test "make_gordon_surface input types" {
     line(ellipses[0].position_at(0.0), ellipses[1].position_at(0.0)),
     line(ellipses[0].position_at(0.5), ellipses[1].position_at(0.5)),
   ]
-  let face = @topology.Face::make_gordon_surface(any_edges(ellipses), any_edges(guides), tolerance~)
+  let face = @topology.Face::make_gordon_surface(
+    any_edges(ellipses),
+    any_edges(guides),
+    tolerance~,
+  )
   check(face, 0.0, 0.5, guides[0].position_at(0.5))
   check(face, 1.0, 0.5, guides[0].position_at(0.5))
   // point profiles at both ends
@@ -144,13 +191,23 @@ test "make_gordon_surface input types" {
   let first = line(points[0], points[1])
   let last = line(points[3], points[2])
   let guides : Array[&@topology.AnyShape] = [
-    @topology.Edge::make_spline([first.position_at(0.0), middle, last.position_at(0.0)]),
-    @topology.Edge::make_spline([first.position_at(1.0), middle, last.position_at(1.0)]),
+    @topology.Edge::make_spline([
+      first.position_at(0.0),
+      middle,
+      last.position_at(0.0),
+    ]),
+    @topology.Edge::make_spline([
+      first.position_at(1.0),
+      middle,
+      last.position_at(1.0),
+    ]),
   ]
-  let msg = failure(() => @topology.Face::make_gordon_surface(
-    [first, @topology.Vertex::new(middle.x, middle.y, middle.z), last],
-    guides,
-    tolerance~,
-  ))
+  let msg = failure(() => {
+    @topology.Face::make_gordon_surface(
+      [first, @topology.Vertex::new(middle.x, middle.y, middle.z), last],
+      guides,
+      tolerance~,
+    )
+  })
   assert_true(msg.has_prefix("Profile#1 is a point"))
 }

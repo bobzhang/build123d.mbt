@@ -3,7 +3,7 @@
 ///|
 /// `random.seed(123456); [(randint(1, 20), randint(1, 20)) for _ in range(50)]`
 /// from Python, for test_random_boxes.
-let random_box_sizes : Array[(Int, Int)] = [
+let random_box_sizes : Array[(Int32, Int32)] = [
   (10, 1),
   (6, 1),
   (3, 2),
@@ -59,7 +59,7 @@ let random_box_sizes : Array[(Int, Int)] = [
 ///|
 /// The widths and heights test_random_slots draws after
 /// `random.seed(123456)`.
-let random_slot_sizes : Array[(Int, Int)] = [
+let random_slot_sizes : Array[(Int32, Int32)] = [
   (11, 4),
   (2, 1),
   (7, 6),
@@ -114,11 +114,9 @@ let random_slot_sizes : Array[(Int, Int)] = [
 
 ///|
 test "pack2d grows right when that keeps the atlas squarish" {
-  let packed = @build123d.pack2d(
-    [(2.0, 10.0), (3.0, 2.0)],
-    size => size.0,
-    size => size.1,
-  )
+  let packed = @build123d.pack2d([(2.0, 10.0), (3.0, 2.0)], size => size.0, size => {
+    size.1
+  })
   inspect(packed, content="[(0, 0), (2, 0)]")
 }
 
@@ -136,11 +134,7 @@ test "pack2d needs objects" {
 ///|
 test "pack simple" {
   let packed = @build123d.pack(
-    [
-      @build123d.Box(10, 2, 1),
-      @build123d.Box(1, 5, 1),
-      @build123d.Box(1, 5, 1),
-    ],
+    [@build123d.Box(10, 2, 1), @build123d.Box(1, 5, 1), @build123d.Box(1, 5, 1)],
     1,
   )
   // padding is working, as is the preference towards square(ish) output
@@ -168,11 +162,9 @@ test "pack align_z puts the bottoms on Plane.XY" {
 
 ///|
 test "pack random boxes" {
-  let boxes = random_box_sizes.map(s => @build123d.Box(
-    s.0.to_double(),
-    s.1.to_double(),
-    1,
-  ))
+  let boxes = random_box_sizes.map(s => {
+    @build123d.Box(s.0.to_double(), s.1.to_double(), 1)
+  })
   // not raising shows the packing doesn't overlap
   let packed = @build123d.pack(boxes, 1)
   let all = @build123d.Part(packed.map(p => (p : &@topology.AnyShape)))
@@ -184,10 +176,9 @@ test "pack random boxes" {
 
 ///|
 test "pack random slots" {
-  let slots = random_slot_sizes.map(s => @build123d.SlotOverall(
-    s.0.to_double(),
-    s.1.to_double(),
-  ))
+  let slots = random_slot_sizes.map(s => {
+    @build123d.SlotOverall(s.0.to_double(), s.1.to_double())
+  })
   let packed = @build123d.pack(slots, 1)
   let bb = @build123d.Sketch(packed.map(p => (p : &@topology.AnyShape))).bounding_box()
   assert_true(bb.min == @geometry.Vector::new(0, 0, 0))

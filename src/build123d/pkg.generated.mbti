@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/build123d/build123d"
 
 import {
@@ -115,9 +115,7 @@ pub suberror TypeError {
 pub impl Show for TypeError
 
 // Types and methods
-pub struct Airfoil {
-  // private fields
-}
+type Airfoil
 pub fn Airfoil::Airfoil(String, n_points? : Int32, finite_te? : Bool) -> Self raise
 pub fn Airfoil::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn Airfoil::area(Self) -> Double
@@ -243,9 +241,7 @@ pub struct AirfoilSection {
 }
 pub fn AirfoilSection::camber_line(Self) -> @topology.Edge raise
 
-pub struct Arrow {
-  // private fields
-}
+type Arrow
 pub fn[P : PathDescriptor] Arrow::Arrow(Double, P, Double, head_at_start? : Bool, head_type? : @enums.HeadType) -> Self raise
 pub fn Arrow::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Arrow::area(Self) -> Double
@@ -335,9 +331,7 @@ pub impl @topology.AnyShape for Arrow
 pub impl @topology.ShapeLike for Arrow
 pub impl Show for Arrow
 
-pub struct ArrowHead {
-  // private fields
-}
+type ArrowHead
 pub fn ArrowHead::ArrowHead(Double, head_type? : @enums.HeadType, rotation? : Double) -> Self raise
 pub fn ArrowHead::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn ArrowHead::area(Self) -> Double
@@ -427,9 +421,7 @@ pub impl @topology.AnyShape for ArrowHead
 pub impl @topology.ShapeLike for ArrowHead
 pub impl Show for ArrowHead
 
-pub struct BSpline {
-  // private fields
-}
+type BSpline
 pub fn[P : VectorLike] BSpline::BSpline(Array[P], Array[Double], Int32, weights? : Array[Double], periodic? : Bool) -> Self raise
 pub fn BSpline::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn BSpline::area(Self) -> Double
@@ -560,9 +552,7 @@ pub fn BallJoint::relative_to(Self, RigidJoint, angles? : (Double, Double, Doubl
 pub fn BallJoint::symbol(Self) -> @topology.Compound raise
 pub impl IsJoint for BallJoint
 
-pub struct Bezier {
-  // private fields
-}
+type Bezier
 pub fn[P : VectorLike] Bezier::Bezier(Array[P], weights? : Array[Double]) -> Self raise
 pub fn Bezier::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn Bezier::area(Self) -> Double
@@ -675,9 +665,7 @@ pub impl @topology.Mixin1D for Bezier
 pub impl @topology.ShapeLike for Bezier
 pub impl Show for Bezier
 
-pub struct BlendCurve {
-  // private fields
-}
+type BlendCurve
 pub fn BlendCurve::BlendCurve(&@topology.AnyShape, &@topology.AnyShape, continuity? : @enums.ContinuityLevel, end_points? : (@geometry.Vector, @geometry.Vector), tangent_scalars? : (Double, Double)) -> Self raise
 pub fn BlendCurve::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn BlendCurve::area(Self) -> Double
@@ -790,9 +778,7 @@ pub impl @topology.Mixin1D for BlendCurve
 pub impl @topology.ShapeLike for BlendCurve
 pub impl Show for BlendCurve
 
-pub struct Box {
-  // private fields
-}
+type Box
 pub fn Box::Box(Double, Double, Double, rotation? : (Double, Double, Double), align? : (@enums.Align, @enums.Align, @enums.Align)?) -> Self raise
 pub fn Box::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Box::area(Self) -> Double
@@ -882,9 +868,7 @@ pub impl @topology.Mixin3D for Box
 pub impl @topology.ShapeLike for Box
 pub impl Show for Box
 
-pub struct BuildLine {
-  // private fields
-}
+type BuildLine
 pub fn BuildLine::BuildLine((Self) -> Unit raise, workplane? : @geometry.Plane) -> Self raise
 pub fn BuildLine::add(Self, &@topology.AnyShape, mode? : @enums.Mode) -> Unit raise
 pub fn BuildLine::edges(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Edge] raise
@@ -897,9 +881,7 @@ pub fn BuildLine::set_material_name(Self, String) -> Unit raise
 pub fn BuildLine::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn BuildLine::workplane(Self) -> @geometry.Plane
 
-pub struct BuildPart {
-  // private fields
-}
+type BuildPart
 pub fn BuildPart::BuildPart((Self) -> Unit raise, workplanes? : Array[@geometry.Plane]) -> Self raise
 pub fn BuildPart::add(Self, &@topology.AnyShape, mode? : @enums.Mode) -> Unit raise
 pub fn BuildPart::chamfer(Self, Array[@topology.Edge], Double, length2? : Double, angle? : Double, reference? : @topology.Face) -> Part raise
@@ -935,9 +917,7 @@ pub fn BuildPart::thicken_sheet(Self, mode? : @enums.Mode) -> Part raise
 pub fn BuildPart::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn BuildPart::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 
-pub struct BuildSheet {
-  // private fields
-}
+type BuildSheet
 pub fn BuildSheet::BuildSheet((Self) -> Unit raise, workplanes? : Array[@geometry.Plane], thickness~ : Double, bend_radius? : Double, k_factor? : Double, sheet_surface? : @enums.SheetSurface) -> Self raise
 pub fn BuildSheet::add(Self, &@topology.AnyShape, mode? : @enums.Mode, rotation? : @geometry.Vector) -> Unit raise
 pub fn BuildSheet::add_sheet(Self, Self, mode? : @enums.Mode) -> Unit raise
@@ -975,9 +955,7 @@ pub fn BuildSheet::unfold(Self, sheet? : @topology.Shell, align? : Array[@enums.
 pub fn BuildSheet::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn BuildSheet::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 
-pub struct BuildSketch {
-  // private fields
-}
+type BuildSketch
 pub fn BuildSketch::BuildSketch((Self) -> Unit raise, workplanes? : Array[@geometry.Plane]) -> Self raise
 pub fn BuildSketch::add(Self, &@topology.AnyShape, mode? : @enums.Mode) -> Unit raise
 pub fn BuildSketch::chamfer(Self, Array[@topology.Vertex], Double, length2? : Double, angle? : Double) -> Sketch raise
@@ -1001,9 +979,7 @@ pub fn BuildSketch::sub(Self, &@topology.AnyShape) -> Unit raise
 pub fn BuildSketch::vertices(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Vertex] raise
 pub fn BuildSketch::wires(Self, select? : @enums.Select) -> @topology.ShapeList[@topology.Wire] raise
 
-pub struct CenterArc {
-  // private fields
-}
+type CenterArc
 pub fn[P : VectorLike] CenterArc::CenterArc(P, Double, Double, Double) -> Self raise
 pub fn CenterArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn CenterArc::area(Self) -> Double
@@ -1116,9 +1092,7 @@ pub impl @topology.Mixin1D for CenterArc
 pub impl @topology.ShapeLike for CenterArc
 pub impl Show for CenterArc
 
-pub struct Circle {
-  // private fields
-}
+type Circle
 pub fn Circle::Circle(Double, arc_size? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn Circle::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Circle::area(Self) -> Double
@@ -1217,9 +1191,7 @@ pub fn Compound3::curve(Self) -> Curve raise
 pub fn Compound3::part(Self) -> Part raise
 pub fn Compound3::sketch(Self) -> Sketch raise
 
-pub struct Cone {
-  // private fields
-}
+type Cone
 pub fn Cone::Cone(Double, Double, Double, arc_size? : Double, rotation? : (Double, Double, Double), align? : (@enums.Align, @enums.Align, @enums.Align)?) -> Self raise
 pub fn Cone::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Cone::area(Self) -> Double
@@ -1309,9 +1281,7 @@ pub impl @topology.Mixin3D for Cone
 pub impl @topology.ShapeLike for Cone
 pub impl Show for Cone
 
-pub struct ConstrainedArcs {
-  // private fields
-}
+type ConstrainedArcs
 pub fn ConstrainedArcs::ConstrainedArcs(Array[@topology.Tangent], radius? : Double, center? : @geometry.Vector, center_on? : &@topology.AnyShape, sagitta? : @enums.Sagitta, selector? : (@topology.ShapeList[@topology.Edge]) -> @topology.ShapeList[@topology.Edge] raise) -> Self raise
 pub fn ConstrainedArcs::add(Self, &@topology.AnyShape) -> Curve raise
 pub fn ConstrainedArcs::area(Self) -> Double
@@ -1396,9 +1366,7 @@ pub impl @topology.AnyShape for ConstrainedArcs
 pub impl @topology.ShapeLike for ConstrainedArcs
 pub impl Show for ConstrainedArcs
 
-pub struct ConstrainedLines {
-  // private fields
-}
+type ConstrainedLines
 pub fn ConstrainedLines::ConstrainedLines(@topology.Tangent, @topology.Tangent, angle? : Double, direction? : @geometry.Vector, selector? : (@topology.ShapeList[@topology.Edge]) -> @topology.ShapeList[@topology.Edge] raise) -> Self raise
 pub fn ConstrainedLines::add(Self, &@topology.AnyShape) -> Curve raise
 pub fn ConstrainedLines::area(Self) -> Double
@@ -1483,9 +1451,7 @@ pub impl @topology.AnyShape for ConstrainedLines
 pub impl @topology.ShapeLike for ConstrainedLines
 pub impl Show for ConstrainedLines
 
-pub struct ConvexPolyhedron {
-  // private fields
-}
+type ConvexPolyhedron
 pub fn[P : VectorLike] ConvexPolyhedron::ConvexPolyhedron(Array[P], rotation? : (Double, Double, Double), align? : (@enums.Align, @enums.Align, @enums.Align)?) -> Self raise
 pub fn ConvexPolyhedron::add(Self, &@topology.AnyShape) -> Part raise
 pub fn ConvexPolyhedron::area(Self) -> Double
@@ -1575,9 +1541,7 @@ pub impl @topology.Mixin3D for ConvexPolyhedron
 pub impl @topology.ShapeLike for ConvexPolyhedron
 pub impl Show for ConvexPolyhedron
 
-pub struct CounterBoreHole {
-  // private fields
-}
+type CounterBoreHole
 pub fn CounterBoreHole::CounterBoreHole(Double, Double, Double, depth? : Double, point_angle? : Double) -> Self raise
 pub fn CounterBoreHole::add(Self, &@topology.AnyShape) -> Part raise
 pub fn CounterBoreHole::area(Self) -> Double
@@ -1667,9 +1631,7 @@ pub impl @topology.Mixin3D for CounterBoreHole
 pub impl @topology.ShapeLike for CounterBoreHole
 pub impl Show for CounterBoreHole
 
-pub struct CounterSinkHole {
-  // private fields
-}
+type CounterSinkHole
 pub fn CounterSinkHole::CounterSinkHole(Double, Double, depth? : Double, counter_sink_angle? : Double, point_angle? : Double) -> Self raise
 pub fn CounterSinkHole::add(Self, &@topology.AnyShape) -> Part raise
 pub fn CounterSinkHole::area(Self) -> Double
@@ -1759,9 +1721,7 @@ pub impl @topology.Mixin3D for CounterSinkHole
 pub impl @topology.ShapeLike for CounterSinkHole
 pub impl Show for CounterSinkHole
 
-pub struct Curve {
-  // private fields
-}
+type Curve
 pub fn Curve::Curve(Array[&@topology.AnyShape]) -> Self raise
 pub fn Curve::add(Self, &@topology.AnyShape) -> Self raise
 pub fn Curve::area(Self) -> Double
@@ -1850,9 +1810,7 @@ pub impl @topology.ShapeLike for Curve
 pub impl Add for Curve
 pub impl Show for Curve
 
-pub struct Cylinder {
-  // private fields
-}
+type Cylinder
 pub fn Cylinder::Cylinder(Double, Double, arc_size? : Double, rotation? : (Double, Double, Double), align? : (@enums.Align, @enums.Align, @enums.Align)?) -> Self raise
 pub fn Cylinder::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Cylinder::area(Self) -> Double
@@ -2070,9 +2028,7 @@ pub(all) enum DimensionTolerance {
   Asymmetric(Double, Double)
 }
 
-pub struct DoubleTangentArc {
-  // private fields
-}
+type DoubleTangentArc
 pub fn[P : VectorLike, T : VectorLike, C : @topology.Mixin1D] DoubleTangentArc::DoubleTangentArc(P, T, C, keep? : @enums.Keep) -> Self raise
 pub fn DoubleTangentArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn DoubleTangentArc::area(Self) -> Double
@@ -2205,9 +2161,7 @@ pub fn Drafting::is_metric(Self) -> Bool
 pub fn[P : PathDescriptor] Drafting::label_to_str(Self, String?, P, Bool, DimensionTolerance?) -> String raise
 pub fn Drafting::number_with_units(Self, Double, tolerance? : DimensionTolerance, display_units? : Bool) -> String
 
-pub struct Ellipse {
-  // private fields
-}
+type Ellipse
 pub fn Ellipse::Ellipse(Double, Double, rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn Ellipse::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Ellipse::area(Self) -> Double
@@ -2297,9 +2251,7 @@ pub impl @topology.AnyShape for Ellipse
 pub impl @topology.ShapeLike for Ellipse
 pub impl Show for Ellipse
 
-pub struct EllipticalCenterArc {
-  // private fields
-}
+type EllipticalCenterArc
 pub fn[P : VectorLike] EllipticalCenterArc::EllipticalCenterArc(P, Double, Double, start_angle? : Double, arc_size? : Double, rotation? : Double) -> Self raise
 pub fn EllipticalCenterArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn EllipticalCenterArc::area(Self) -> Double
@@ -2412,9 +2364,7 @@ pub impl @topology.Mixin1D for EllipticalCenterArc
 pub impl @topology.ShapeLike for EllipticalCenterArc
 pub impl Show for EllipticalCenterArc
 
-pub struct EllipticalStartArc {
-  // private fields
-}
+type EllipticalStartArc
 pub fn[P : VectorLike, T : VectorLike] EllipticalStartArc::EllipticalStartArc(P, T, Double, Double, Double, start_angle? : Double, major_axis_dir? : @geometry.Vector, limit? : &@topology.AnyShape) -> Self raise
 pub fn EllipticalStartArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn EllipticalStartArc::area(Self) -> Double
@@ -2621,9 +2571,7 @@ pub impl @topology.AnyShape for ExtensionLine
 pub impl @topology.ShapeLike for ExtensionLine
 pub impl Show for ExtensionLine
 
-pub struct FaceMap[T] {
-  // private fields
-}
+type FaceMap[T]
 pub fn[T] FaceMap::at(Self[T], @topology.Face) -> T raise
 pub fn[T] FaceMap::contains(Self[T], @topology.Face) -> Bool
 pub fn[T] FaceMap::faces(Self[T]) -> Array[@topology.Face]
@@ -2633,9 +2581,7 @@ pub fn[T] FaceMap::new() -> Self[T]
 pub fn[T] FaceMap::set(Self[T], @topology.Face, T) -> Unit
 pub fn[T] FaceMap::values(Self[T]) -> Array[T]
 
-pub struct FilletPolyline {
-  // private fields
-}
+type FilletPolyline
 pub fn[P : VectorLike] FilletPolyline::FilletPolyline(Array[P], Array[Double], close? : Bool) -> Self raise
 pub fn FilletPolyline::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn FilletPolyline::area(Self) -> Double
@@ -2758,9 +2704,7 @@ pub fn GridLocations::GridLocations(Double, Double, Int32, Int32, align? : (@enu
 pub fn GridLocations::locations(Self) -> Array[@geometry.Location]
 pub impl Places for GridLocations
 
-pub struct Helix {
-  // private fields
-}
+type Helix
 pub fn Helix::Helix(Double, Double, Double, center? : @geometry.Vector, direction? : @geometry.Vector, cone_angle? : Double, lefthand? : Bool) -> Self raise
 pub fn Helix::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn Helix::area(Self) -> Double
@@ -2882,9 +2826,7 @@ pub fn HexLocations::HexLocations(Double, Int32, Int32, major_radius? : Bool, al
 pub fn HexLocations::locations(Self) -> Array[@geometry.Location]
 pub impl Places for HexLocations
 
-pub struct Hole {
-  // private fields
-}
+type Hole
 pub fn Hole::Hole(Double, depth? : Double, point_angle? : Double) -> Self raise
 pub fn Hole::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Hole::area(Self) -> Double
@@ -2974,9 +2916,7 @@ pub impl @topology.Mixin3D for Hole
 pub impl @topology.ShapeLike for Hole
 pub impl Show for Hole
 
-pub struct HyperbolicCenterArc {
-  // private fields
-}
+type HyperbolicCenterArc
 pub fn[P : VectorLike] HyperbolicCenterArc::HyperbolicCenterArc(P, Double, Double, start_angle? : Double, arc_size? : Double, rotation? : Double) -> Self raise
 pub fn HyperbolicCenterArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn HyperbolicCenterArc::area(Self) -> Double
@@ -3089,9 +3029,7 @@ pub impl @topology.Mixin1D for HyperbolicCenterArc
 pub impl @topology.ShapeLike for HyperbolicCenterArc
 pub impl Show for HyperbolicCenterArc
 
-pub struct IntersectingLine {
-  // private fields
-}
+type IntersectingLine
 pub fn[P : VectorLike, D : VectorLike, C : @topology.AnyShape] IntersectingLine::IntersectingLine(P, D, C) -> Self raise
 pub fn IntersectingLine::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn IntersectingLine::area(Self) -> Double
@@ -3204,9 +3142,7 @@ pub impl @topology.Mixin1D for IntersectingLine
 pub impl @topology.ShapeLike for IntersectingLine
 pub impl Show for IntersectingLine
 
-pub struct JernArc {
-  // private fields
-}
+type JernArc
 pub fn[P : VectorLike, T : VectorLike] JernArc::JernArc(P, T, Double, Double) -> Self raise
 pub fn JernArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn JernArc::area(Self) -> Double
@@ -3366,9 +3302,7 @@ pub fn JointDict::set_joint(Self, String, Joint) -> Unit
 pub fn JointDict::transform_to(Self, &@topology.AnyShape, @geometry.Matrix) -> Self raise
 pub fn[J : IsJoint] JointDict::update(Self, Array[J]) -> Unit raise
 
-pub struct Line {
-  // private fields
-}
+type Line
 pub fn[P : VectorLike] Line::Line(P, P) -> Self raise
 pub fn Line::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn Line::area(Self) -> Double
@@ -3509,9 +3443,7 @@ pub fn Locations::locations(Self) -> Array[@geometry.Location]
 pub fn[P : VectorLike] Locations::points(Array[P]) -> Self
 pub impl Places for Locations
 
-pub struct ParabolicCenterArc {
-  // private fields
-}
+type ParabolicCenterArc
 pub fn[P : VectorLike] ParabolicCenterArc::ParabolicCenterArc(P, Double, start_angle? : Double, arc_size? : Double, rotation? : Double) -> Self raise
 pub fn ParabolicCenterArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn ParabolicCenterArc::area(Self) -> Double
@@ -3624,9 +3556,7 @@ pub impl @topology.Mixin1D for ParabolicCenterArc
 pub impl @topology.ShapeLike for ParabolicCenterArc
 pub impl Show for ParabolicCenterArc
 
-pub struct Part {
-  // private fields
-}
+type Part
 pub fn Part::Part(Array[&@topology.AnyShape]) -> Self raise
 pub fn Part::add(Self, &@topology.AnyShape) -> Self raise
 pub fn Part::area(Self) -> Double
@@ -3726,9 +3656,7 @@ pub(all) enum PathInput {
   PathPoints(Array[@geometry.Vector])
 }
 
-pub struct PolarLine {
-  // private fields
-}
+type PolarLine
 pub fn[P : VectorLike] PolarLine::PolarLine(P, Double, angle? : Double, direction? : @geometry.Vector, length_mode? : @enums.LengthMode) -> Self raise
 pub fn PolarLine::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn PolarLine::area(Self) -> Double
@@ -3848,9 +3776,7 @@ pub fn PolarLocations::PolarLocations(Double, Int32, start_angle? : Double, angu
 pub fn PolarLocations::locations(Self) -> Array[@geometry.Location]
 pub impl Places for PolarLocations
 
-pub struct Polygon {
-  // private fields
-}
+type Polygon
 pub fn[P : VectorLike] Polygon::Polygon(Array[P], rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn Polygon::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Polygon::area(Self) -> Double
@@ -3940,9 +3866,7 @@ pub impl @topology.AnyShape for Polygon
 pub impl @topology.ShapeLike for Polygon
 pub impl Show for Polygon
 
-pub struct Polyline {
-  // private fields
-}
+type Polyline
 pub fn[P : VectorLike] Polyline::Polyline(Array[P], close? : Bool) -> Self raise
 pub fn Polyline::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn Polyline::area(Self) -> Double
@@ -4055,9 +3979,7 @@ pub impl @topology.Mixin1D for Polyline
 pub impl @topology.ShapeLike for Polyline
 pub impl Show for Polyline
 
-pub struct Pos {
-  // private fields
-}
+type Pos
 pub fn Pos::Pos(x? : Double, y? : Double, z? : Double) -> Self
 pub fn Pos::of(@geometry.Vector) -> Self
 pub fn Pos::then(Self, &Placement) -> @geometry.Location
@@ -4065,9 +3987,7 @@ pub impl Placement for Pos
 pub impl Mul for Pos
 pub impl Show for Pos
 
-pub struct RadiusArc {
-  // private fields
-}
+type RadiusArc
 pub fn[P : VectorLike] RadiusArc::RadiusArc(P, P, Double, short_sagitta? : Bool) -> Self raise
 pub fn RadiusArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn RadiusArc::area(Self) -> Double
@@ -4180,9 +4100,7 @@ pub impl @topology.Mixin1D for RadiusArc
 pub impl @topology.ShapeLike for RadiusArc
 pub impl Show for RadiusArc
 
-pub struct Rectangle {
-  // private fields
-}
+type Rectangle
 pub fn Rectangle::Rectangle(Double, Double, rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn Rectangle::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Rectangle::area(Self) -> Double
@@ -4272,9 +4190,7 @@ pub impl @topology.AnyShape for Rectangle
 pub impl @topology.ShapeLike for Rectangle
 pub impl Show for Rectangle
 
-pub struct RectangleRounded {
-  // private fields
-}
+type RectangleRounded
 pub fn RectangleRounded::RectangleRounded(Double, Double, Double, rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn RectangleRounded::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn RectangleRounded::area(Self) -> Double
@@ -4364,9 +4280,7 @@ pub impl @topology.AnyShape for RectangleRounded
 pub impl @topology.ShapeLike for RectangleRounded
 pub impl Show for RectangleRounded
 
-pub struct RegularPolygon {
-  // private fields
-}
+type RegularPolygon
 pub fn RegularPolygon::RegularPolygon(Double, Int32, major_radius? : Bool, rotation? : Double, align? : (@enums.Align, @enums.Align)) -> Self raise
 pub fn RegularPolygon::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn RegularPolygon::area(Self) -> Double
@@ -4492,18 +4406,14 @@ pub fn[J : IsJoint] RigidJoint::relative_to(Self, J, angle? : Double, position? 
 pub fn RigidJoint::symbol(Self) -> @topology.Compound raise
 pub impl IsJoint for RigidJoint
 
-pub struct Rot {
-  // private fields
-}
+type Rot
 pub fn Rot::Rot(x? : Double, y? : Double, z? : Double, ordering? : @enums.RotationOrder) -> Self
 pub fn Rot::then(Self, &Placement) -> @geometry.Location
 pub impl Placement for Rot
 pub impl Mul for Rot
 pub impl Show for Rot
 
-pub struct SagittaArc {
-  // private fields
-}
+type SagittaArc
 pub fn[P : VectorLike] SagittaArc::SagittaArc(P, P, Double) -> Self raise
 pub fn SagittaArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn SagittaArc::area(Self) -> Double
@@ -4626,9 +4536,7 @@ pub struct SheetMetalParameters {
 pub fn SheetMetalParameters::SheetMetalParameters(thickness~ : Double, bend_radius? : Double, k_factor? : Double, sheet_surface? : @enums.SheetSurface) -> Self raise
 pub fn SheetMetalParameters::resolved_bend_radius(Self) -> Double
 
-pub struct Sketch {
-  // private fields
-}
+type Sketch
 pub fn Sketch::Sketch(Array[&@topology.AnyShape]) -> Self raise
 pub fn Sketch::add(Self, &@topology.AnyShape) -> Self raise
 pub fn Sketch::area(Self) -> Double
@@ -4723,9 +4631,7 @@ pub impl BitAnd for Sketch
 pub impl Show for Sketch
 pub impl Sub for Sketch
 
-pub struct SlotArc {
-  // private fields
-}
+type SlotArc
 pub fn SlotArc::SlotArc(&@topology.AnyShape, Double, rotation? : Double) -> Self raise
 pub fn SlotArc::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotArc::area(Self) -> Double
@@ -4815,9 +4721,7 @@ pub impl @topology.AnyShape for SlotArc
 pub impl @topology.ShapeLike for SlotArc
 pub impl Show for SlotArc
 
-pub struct SlotCenterPoint {
-  // private fields
-}
+type SlotCenterPoint
 pub fn[P : VectorLike] SlotCenterPoint::SlotCenterPoint(P, P, Double, rotation? : Double) -> Self raise
 pub fn SlotCenterPoint::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterPoint::area(Self) -> Double
@@ -4907,9 +4811,7 @@ pub impl @topology.AnyShape for SlotCenterPoint
 pub impl @topology.ShapeLike for SlotCenterPoint
 pub impl Show for SlotCenterPoint
 
-pub struct SlotCenterToCenter {
-  // private fields
-}
+type SlotCenterToCenter
 pub fn SlotCenterToCenter::SlotCenterToCenter(Double, Double, rotation? : Double) -> Self raise
 pub fn SlotCenterToCenter::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCenterToCenter::area(Self) -> Double
@@ -4999,9 +4901,7 @@ pub impl @topology.AnyShape for SlotCenterToCenter
 pub impl @topology.ShapeLike for SlotCenterToCenter
 pub impl Show for SlotCenterToCenter
 
-pub struct SlotCurve {
-  // private fields
-}
+type SlotCurve
 pub fn SlotCurve::SlotCurve(&@topology.AnyShape, Double, rotation? : Double) -> Self raise
 pub fn SlotCurve::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotCurve::area(Self) -> Double
@@ -5091,9 +4991,7 @@ pub impl @topology.AnyShape for SlotCurve
 pub impl @topology.ShapeLike for SlotCurve
 pub impl Show for SlotCurve
 
-pub struct SlotOverall {
-  // private fields
-}
+type SlotOverall
 pub fn SlotOverall::SlotOverall(Double, Double, rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn SlotOverall::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn SlotOverall::area(Self) -> Double
@@ -5183,9 +5081,7 @@ pub impl @topology.AnyShape for SlotOverall
 pub impl @topology.ShapeLike for SlotOverall
 pub impl Show for SlotOverall
 
-pub struct Sphere {
-  // private fields
-}
+type Sphere
 pub fn Sphere::Sphere(Double, arc_size1? : Double, arc_size2? : Double, arc_size3? : Double, rotation? : (Double, Double, Double), align? : (@enums.Align, @enums.Align, @enums.Align)?) -> Self raise
 pub fn Sphere::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Sphere::area(Self) -> Double
@@ -5275,9 +5171,7 @@ pub impl @topology.Mixin3D for Sphere
 pub impl @topology.ShapeLike for Sphere
 pub impl Show for Sphere
 
-pub struct Spline {
-  // private fields
-}
+type Spline
 pub fn[P : VectorLike] Spline::Spline(Array[P], tangents? : Array[@geometry.Vector], tangent_scalars? : Array[Double], periodic? : Bool) -> Self raise
 pub fn Spline::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn Spline::area(Self) -> Double
@@ -5390,9 +5284,7 @@ pub impl @topology.Mixin1D for Spline
 pub impl @topology.ShapeLike for Spline
 pub impl Show for Spline
 
-pub struct Superellipse {
-  // private fields
-}
+type Superellipse
 pub fn Superellipse::Superellipse(Double, Double, order? : Double, point_count? : Int32, rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn Superellipse::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Superellipse::area(Self) -> Double
@@ -5482,9 +5374,7 @@ pub impl @topology.AnyShape for Superellipse
 pub impl @topology.ShapeLike for Superellipse
 pub impl Show for Superellipse
 
-pub struct TangentArc {
-  // private fields
-}
+type TangentArc
 pub fn[P : VectorLike, T : VectorLike] TangentArc::TangentArc(P, P, tangent~ : T, tangent_from_first? : Bool) -> Self raise
 pub fn TangentArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn TangentArc::area(Self) -> Double
@@ -5597,9 +5487,7 @@ pub impl @topology.Mixin1D for TangentArc
 pub impl @topology.ShapeLike for TangentArc
 pub impl Show for TangentArc
 
-pub struct TechnicalDrawing {
-  // private fields
-}
+type TechnicalDrawing
 pub fn TechnicalDrawing::TechnicalDrawing(designed_by? : String, design_date? : String, page_size? : @enums.PageSize, title? : String, sub_title? : String, drawing_number? : String, sheet_number? : Int32, drawing_scale? : Double, nominal_text_size? : Double, line_width? : Double) -> Self raise
 pub fn TechnicalDrawing::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn TechnicalDrawing::area(Self) -> Double
@@ -5790,9 +5678,7 @@ pub impl @topology.AnyShape for Text
 pub impl @topology.ShapeLike for Text
 pub impl Show for Text
 
-pub struct ThreePointArc {
-  // private fields
-}
+type ThreePointArc
 pub fn[P : VectorLike] ThreePointArc::ThreePointArc(P, P, P) -> Self raise
 pub fn ThreePointArc::add(Self, Array[&@topology.AnyShape]) -> @topology.Shape raise
 pub fn ThreePointArc::area(Self) -> Double
@@ -5905,9 +5791,7 @@ pub impl @topology.Mixin1D for ThreePointArc
 pub impl @topology.ShapeLike for ThreePointArc
 pub impl Show for ThreePointArc
 
-pub struct Torus {
-  // private fields
-}
+type Torus
 pub fn Torus::Torus(Double, Double, minor_start_angle? : Double, minor_end_angle? : Double, major_angle? : Double, rotation? : (Double, Double, Double), align? : (@enums.Align, @enums.Align, @enums.Align)?) -> Self raise
 pub fn Torus::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Torus::area(Self) -> Double
@@ -5997,9 +5881,7 @@ pub impl @topology.Mixin3D for Torus
 pub impl @topology.ShapeLike for Torus
 pub impl Show for Torus
 
-pub struct Trapezoid {
-  // private fields
-}
+type Trapezoid
 pub fn Trapezoid::Trapezoid(Double, Double, Double, right_side_angle? : Double, rotation? : Double, align? : (@enums.Align, @enums.Align)?) -> Self raise
 pub fn Trapezoid::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Trapezoid::area(Self) -> Double
@@ -6089,9 +5971,7 @@ pub impl @topology.AnyShape for Trapezoid
 pub impl @topology.ShapeLike for Trapezoid
 pub impl Show for Trapezoid
 
-pub struct Triangle {
-  // private fields
-}
+type Triangle
 pub fn Triangle::Triangle(a? : Double, b? : Double, c? : Double, a_angle? : Double, b_angle? : Double, c_angle? : Double, align? : (@enums.Align, @enums.Align), rotation? : Double) -> Self raise
 pub fn Triangle::add(Self, &@topology.AnyShape) -> Sketch raise
 pub fn Triangle::area(Self) -> Double
@@ -6186,9 +6066,7 @@ pub struct UnfoldOutput {
   face_map : FaceMap[@topology.UnfoldedFace]
 }
 
-pub struct Wedge {
-  // private fields
-}
+type Wedge
 pub fn Wedge::Wedge(Double, Double, Double, Double, Double, Double, Double, rotation? : (Double, Double, Double), align? : (@enums.Align, @enums.Align, @enums.Align)?) -> Self raise
 pub fn Wedge::add(Self, &@topology.AnyShape) -> Part raise
 pub fn Wedge::area(Self) -> Double

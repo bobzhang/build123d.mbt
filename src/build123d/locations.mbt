@@ -5,11 +5,11 @@
 ///|
 /// Anything that gives a list of locations.
 pub(open) trait Places {
-  locations(Self) -> Array[@geometry.Location]
+  fn locations(Self) -> Array[@geometry.Location]
 }
 
 ///|
-pub impl[P : Placement] Places for Array[P] with locations(self) {
+pub impl[P : Placement] Places for Array[P] with fn locations(self) {
   self.map(p => p.location())
 }
 
@@ -22,17 +22,17 @@ pub struct Locations {
 ///|
 /// `Locations([Pos(x=1), Rot(z=45)])`.
 pub fn[P : Placement] Locations::Locations(places : Array[P]) -> Locations {
-  { locs: places.map(p => p.location()) }
+  { locs: places.map(p => p.location()), }
 }
 
 ///|
 /// Locations at the given points.
 pub fn[P : VectorLike] Locations::points(points : Array[P]) -> Locations {
-  { locs: points.map(p => @geometry.Location::new(position=p.to_vector())) }
+  { locs: points.map(p => @geometry.Location::new(position=p.to_vector())), }
 }
 
 ///|
-pub impl Places for Locations with locations(self) {
+pub impl Places for Locations with fn locations(self) {
   self.locs
 }
 
@@ -52,9 +52,9 @@ pub struct GridLocations {
 pub fn GridLocations::GridLocations(
   x_spacing : Double,
   y_spacing : Double,
-  x_count : Int,
-  y_count : Int,
-  align? : (@enums.Align, @enums.Align) = center2,
+  x_count : Int32,
+  y_count : Int32,
+  align~ : (@enums.Align, @enums.Align) = center2,
 ) -> GridLocations raise {
   if x_count < 1 || y_count < 1 {
     raise @geometry.ValueError(
@@ -70,15 +70,16 @@ pub fn GridLocations::GridLocations(
   let locs = []
   for i in 0..<x_count {
     for j in 0..<y_count {
-      let p = offset + v3(i.to_double() * x_spacing, j.to_double() * y_spacing, 0)
+      let p = offset +
+        v3(i.to_double() * x_spacing, j.to_double() * y_spacing, 0)
       locs.push(@geometry.Location::new(position=p))
     }
   }
-  { locs, size, min: offset, max: offset + size }
+  { locs, size, min: offset, max: offset + size, }
 }
 
 ///|
-pub impl Places for GridLocations with locations(self) {
+pub impl Places for GridLocations with fn locations(self) {
   self.locs
 }
 
@@ -93,11 +94,11 @@ pub struct PolarLocations {
 ///|
 pub fn PolarLocations::PolarLocations(
   radius : Double,
-  count : Int,
-  start_angle? : Double = 0.0,
-  angular_range? : Double = 360.0,
-  rotate? : Bool = true,
-  endpoint? : Bool = false,
+  count : Int32,
+  start_angle~ : Double = 0.0,
+  angular_range~ : Double = 360.0,
+  rotate~ : Bool = true,
+  endpoint~ : Bool = false,
 ) -> PolarLocations raise {
   if count < 1 {
     raise @geometry.ValueError(
@@ -119,7 +120,7 @@ pub fn PolarLocations::PolarLocations(
 }
 
 ///|
-pub impl Places for PolarLocations with locations(self) {
+pub impl Places for PolarLocations with fn locations(self) {
   self.locs
 }
 
@@ -136,10 +137,10 @@ pub struct HexLocations {
 ///|
 pub fn HexLocations::HexLocations(
   radius : Double,
-  x_count : Int,
-  y_count : Int,
-  major_radius? : Bool = false,
-  align? : (@enums.Align, @enums.Align) = center2,
+  x_count : Int32,
+  y_count : Int32,
+  major_radius~ : Bool = false,
+  align~ : (@enums.Align, @enums.Align) = center2,
 ) -> HexLocations raise {
   let (diagonal, apothem) = if major_radius {
     (2.0 * radius, radius * @math.cos(@math.PI / 6.0))
@@ -178,11 +179,11 @@ pub fn HexLocations::HexLocations(
   let locs = points.map(p => {
     @geometry.Location::new(position=p + offset - min_corner)
   })
-  { locs, apothem, diagonal }
+  { locs, apothem, diagonal, }
 }
 
 ///|
-pub impl Places for HexLocations with locations(self) {
+pub impl Places for HexLocations with fn locations(self) {
   self.locs
 }
 

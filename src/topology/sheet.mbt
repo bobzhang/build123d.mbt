@@ -34,7 +34,7 @@ pub fn topo_explore_connected_faces(
     raise value_error("edge has no valid parent")
   }
   let found = check(raw_sheet_connected_faces(edge.data.raw, any_raw(parent)))
-  raw_children(found).map(raw => { data: ShapeData::new(raw) })
+  raw_children(found).map(raw => { data: ShapeData::new(raw), })
 }
 
 ///|
@@ -42,10 +42,7 @@ pub fn topo_explore_connected_faces(
 /// face normal crossed with the edge's tangent as the face walks it
 /// (build123d `_topods_material_side`). A reversed or moved copy of the
 /// edge gives the same answer.
-pub fn Face::material_side(
-  self : Face,
-  edge : Edge,
-) -> @geometry.Vector raise {
+pub fn Face::material_side(self : Face, edge : Edge) -> @geometry.Vector raise {
   needs_geometry(self, "material side")
   let out = FixedArray::make(3, 0.0)
   if !raw_sheet_material_side(self.data.raw, edge.data.raw, out) {
@@ -160,10 +157,7 @@ pub fn Face::fold_lines(self : Face) -> ShapeList[Edge] raise {
       continue
     }
     match coplanar_pair(edge, sheet) {
-      Some((a, b)) =>
-        if !a.is_same(self) || !b.is_same(self) {
-          out.push(edge)
-        }
+      Some((a, b)) => if !a.is_same(self) || !b.is_same(self) { out.push(edge) }
       None => ()
     }
   }
@@ -192,9 +186,11 @@ pub fn merge_coplanar_faces(
   fresh? : Array[Face],
 ) -> Array[Face] raise {
   let merged = faces.copy()
-  let movable = merged.map(face => match fresh {
-    None => true
-    Some(list) => list.iter().any(other => face.is_same(other))
+  let movable = merged.map(face => {
+    match fresh {
+      None => true
+      Some(list) => list.iter().any(other => face.is_same(other))
+    }
   })
   let mut changed = true
   while changed {
@@ -241,7 +237,7 @@ pub fn merge_coplanar_faces(
 /// faces is in.
 pub fn Shell::make_sheet(
   faces : Array[Face],
-  merge_coplanar? : Bool = false,
+  merge_coplanar~ : Bool = false,
   merge? : Array[Face],
 ) -> Shell raise {
   let faces = if merge_coplanar {
@@ -271,7 +267,7 @@ fn Shell::sewn_sheet(
   records : Array[ShapeHistory],
 ) -> Shell raise {
   if faces.is_empty() {
-    return { data: ShapeData::empty() }
+    return { data: ShapeData::empty(), }
   }
   for face in faces {
     match face.geom_type() {
@@ -408,7 +404,13 @@ pub fn unfold_shell(
     Mid => 2
     Neutral => 3
   }
-  let raw = raw_sheet_unfold(shell.data.raw, has, thickness, k_factor, surface_code)
+  let raw = raw_sheet_unfold(
+    shell.data.raw,
+    has,
+    thickness,
+    k_factor,
+    surface_code,
+  )
   if raw_is_null(raw) {
     raise value_error(last_error())
   }
@@ -421,8 +423,8 @@ pub fn unfold_shell(
   }
   let records = []
   for i in 0..<count {
-    let flat_face : Face = { data: ShapeData::new(parts[1 + 2 * i]) }
-    let source : Face = { data: ShapeData::new(parts[2 + 2 * i]) }
+    let flat_face : Face = { data: ShapeData::new(parts[1 + 2 * i]), }
+    let source : Face = { data: ShapeData::new(parts[2 + 2 * i]), }
     let b = 11 * i
     let is_bend = buffer[b] > 0.5
     let bend_line = if is_bend {
@@ -430,18 +432,20 @@ pub fn unfold_shell(
     } else {
       None
     }
-    records.push((
-      flat_face,
-      {
-        sheet_face: source,
-        is_bend,
-        angle: buffer[b + 1],
-        inside_radius: buffer[b + 2],
-        neutral_radius: buffer[b + 3],
-        bend_line,
-        up: buffer[b + 10] > 0.5,
-      },
-    ))
+    records.push(
+      (
+        flat_face,
+        {
+          sheet_face: source,
+          is_bend,
+          angle: buffer[b + 1],
+          inside_radius: buffer[b + 2],
+          neutral_radius: buffer[b + 3],
+          bend_line,
+          up: buffer[b + 10] > 0.5,
+        },
+      ),
+    )
   }
   (flat, records)
 }
@@ -478,14 +482,14 @@ pub fn Face::wrap_strip(
   if raw_is_null(raw) {
     raise OcctError(last_error())
   }
-  { data: ShapeData::new(raw) }
+  { data: ShapeData::new(raw), }
 }
 
 ///|
 /// The surface area of a shape integrated to a relative precision `eps`:
 /// the default integrator loses ~1e-4 on faces bounded by B-splines, which
 /// rolled bends and their flat patterns are.
-pub fn precise_area(shape : &AnyShape, eps? : Double = 1.0e-9) -> Double {
+pub fn precise_area(shape : &AnyShape, eps~ : Double = 1.0e-9) -> Double {
   if any_is_empty(shape) {
     return 0.0
   }

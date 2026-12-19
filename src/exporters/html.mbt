@@ -171,7 +171,7 @@ let template_js : String =
 /// `normals` the normal of each point and of each triangle.
 pub struct VtkPolyData {
   points : Array[@geometry.Vector]
-  triangles : Array[(Int, Int, Int)]
+  triangles : Array[(Int32, Int32, Int32)]
   /// one per point; empty without normals
   point_normals : Array[@geometry.Vector]
   /// one per triangle; empty without normals
@@ -206,7 +206,7 @@ pub fn to_vtk_poly_data(
   shape : &@topology.AnyShape,
   tolerance? : Double,
   angular_tolerance? : Double,
-  normals? : Bool = false,
+  normals~ : Bool = false,
 ) -> VtkPolyData raise {
   if @topology.Shape::of_any(shape).is_empty() {
     raise @geometry.ValueError("Cannot convert an empty shape")
@@ -218,7 +218,7 @@ pub fn to_vtk_poly_data(
     angular_tolerance.unwrap_or(0.1),
   )
   if !normals {
-    return { points: vertices, triangles, point_normals: [], cell_normals: [] }
+    return { points: vertices, triangles, point_normals: [], cell_normals: [], }
   }
   let points = []
   let flat = []
@@ -237,7 +237,7 @@ pub fn to_vtk_poly_data(
     point_normals.push(n)
     cell_normals.push(n)
   }
-  { points, triangles: flat, point_normals, cell_normals }
+  { points, triangles: flat, point_normals, cell_normals, }
 }
 
 ///|
@@ -265,8 +265,8 @@ fn vector_array(
 fn cell_array(
   out : StringBuilder,
   tag : String,
-  connectivity : Array[Int],
-  offsets : Array[Int],
+  connectivity : Array[Int32],
+  offsets : Array[Int32],
 ) -> Unit {
   out.write_string("      <\{tag}>\n")
   for item in [("connectivity", connectivity), ("offsets", offsets)] {
@@ -337,8 +337,8 @@ pub fn VtkPolyData::to_xml(self : VtkPolyData) -> String {
 /// `to_vtkpoly_string`).
 pub fn to_vtkpoly_string(
   shape : &@topology.AnyShape,
-  tolerance? : Double = 1.0e-3,
-  angular_tolerance? : Double = 0.1,
+  tolerance~ : Double = 1.0e-3,
+  angular_tolerance~ : Double = 0.1,
 ) -> String raise {
   to_vtk_poly_data(shape, tolerance~, angular_tolerance~, normals=true).to_xml()
 }
@@ -360,7 +360,9 @@ fn json_string(s : String) -> String {
         let code = c.to_int()
         if code < 0x20 || code > 0x7e {
           let hex = (code + 0x10000).to_string(radix=16)
-          out.write_string("\\u" + hex.exact_view(start=hex.length() - 4).to_owned())
+          out.write_string(
+            "\\u" + hex.exact_view(start=hex.length() - 4).to_owned(),
+          )
         } else {
           out.write_char(c)
         }
@@ -372,7 +374,7 @@ fn json_string(s : String) -> String {
 }
 
 ///|
-let html_counter : Ref[Int] = Ref(0)
+let html_counter : Ref[Int32] = Ref(0)
 
 ///|
 /// "shape-" and eight hex digits, from the data and a call counter (FNV-1a).
@@ -432,7 +434,7 @@ fn substitute(template : String, values : Array[(String, String)]) -> String {
 /// A whole HTML page showing the shape: `shape_to_html` in a page's body.
 pub fn to_html(
   shape : &@topology.AnyShape,
-  title? : String = "build123d",
+  title~ : String = "build123d",
   div_id? : String,
 ) -> String raise {
   let title = title
@@ -448,7 +450,7 @@ pub fn to_html(
 pub fn export_html(
   shape : &@topology.AnyShape,
   file_path : String,
-  title? : String = "build123d",
+  title~ : String = "build123d",
 ) -> Unit raise {
   @topology.write_file(file_path, @utf8.encode(to_html(shape, title~)))
 }

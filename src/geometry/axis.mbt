@@ -14,12 +14,18 @@ pub fn Axis::new(origin : Vector, direction : Vector) -> Axis raise ValueError {
     raise ValueError("Invalid Axis parameters")
   }
   // build123d normalises, then gp_Dir normalises again
-  { position: origin, direction: direction.normalized_unchecked().normalized_unchecked() }
+  {
+    position: origin,
+    direction: direction.normalized_unchecked().normalized_unchecked(),
+  }
 }
 
 ///|
 /// `Axis(origin, end_point=...)`.
-pub fn Axis::from_points(origin : Vector, end_point : Vector) -> Axis raise ValueError {
+pub fn Axis::from_points(
+  origin : Vector,
+  end_point : Vector,
+) -> Axis raise ValueError {
   Axis::new(origin, end_point - origin)
 }
 
@@ -32,7 +38,7 @@ pub fn Axis::from_location(location : Location) -> Axis {
 ///|
 /// Unchecked constructor for directions that are already unit length.
 fn Axis::raw(position : Vector, direction : Vector) -> Axis {
-  { position, direction }
+  { position, direction, }
 }
 
 ///|
@@ -56,14 +62,19 @@ pub fn Axis::with_position(self : Axis, position : Vector) -> Axis {
 }
 
 ///|
-pub fn Axis::with_direction(self : Axis, direction : Vector) -> Axis raise ValueError {
+pub fn Axis::with_direction(
+  self : Axis,
+  direction : Vector,
+) -> Axis raise ValueError {
   Axis::new(self.position, direction)
 }
 
 ///|
 /// The axis as a location: origin at `position`, Z along `direction`.
 pub fn Axis::location(self : Axis) -> Location {
-  Location::from_plane(Plane::from_frame(Frame::from_normal(self.position, self.direction)))
+  Location::from_plane(
+    Plane::from_frame(Frame::from_normal(self.position, self.direction)),
+  )
 }
 
 ///|
@@ -81,8 +92,8 @@ pub fn Axis::located(self : Axis, new_location : Location) -> Axis {
 pub fn Axis::is_coaxial(
   self : Axis,
   other : Axis,
-  angular_tolerance? : Double = 1.0e-5,
-  linear_tolerance? : Double = 1.0e-5,
+  angular_tolerance~ : Double = 1.0e-5,
+  linear_tolerance~ : Double = 1.0e-5,
 ) -> Bool {
   let d1 = (self.position - other.position).cross(other.direction).length()
   let d2 = (other.position - self.position).cross(self.direction).length()
@@ -95,33 +106,49 @@ pub fn Axis::is_coaxial(
 pub fn Axis::is_normal(
   self : Axis,
   other : Axis,
-  angular_tolerance? : Double = 1.0e-5,
+  angular_tolerance~ : Double = 1.0e-5,
 ) -> Bool {
-  dir_is_normal(self.direction, other.direction, angular_tolerance * (pi / 180.0))
+  dir_is_normal(
+    self.direction,
+    other.direction,
+    angular_tolerance * (pi / 180.0),
+  )
 }
 
 ///|
 pub fn Axis::is_opposite(
   self : Axis,
   other : Axis,
-  angular_tolerance? : Double = 1.0e-5,
+  angular_tolerance~ : Double = 1.0e-5,
 ) -> Bool {
-  dir_is_opposite(self.direction, other.direction, angular_tolerance * (pi / 180.0))
+  dir_is_opposite(
+    self.direction,
+    other.direction,
+    angular_tolerance * (pi / 180.0),
+  )
 }
 
 ///|
 pub fn Axis::is_parallel(
   self : Axis,
   other : Axis,
-  angular_tolerance? : Double = 1.0e-5,
+  angular_tolerance~ : Double = 1.0e-5,
 ) -> Bool {
-  dir_is_parallel(self.direction, other.direction, angular_tolerance * (pi / 180.0))
+  dir_is_parallel(
+    self.direction,
+    other.direction,
+    angular_tolerance * (pi / 180.0),
+  )
 }
 
 ///|
 /// The axes never meet: either distinct parallel axes, or axes that are
 /// neither parallel nor coplanar. Coincident axes are not skew.
-pub fn Axis::is_skew(self : Axis, other : Axis, tolerance? : Double = 1.0e-5) -> Bool {
+pub fn Axis::is_skew(
+  self : Axis,
+  other : Axis,
+  tolerance~ : Double = 1.0e-5,
+) -> Bool {
   if self.is_parallel(other, angular_tolerance=tolerance) {
     let parallel_offset = (self.position - other.position).cross(self.direction)
     return parallel_offset.length() > tolerance
@@ -145,22 +172,24 @@ pub fn Axis::reverse(self : Axis) -> Axis {
 }
 
 ///|
-pub impl Neg for Axis with neg(self) {
+pub impl Neg for Axis with fn neg(self) {
   self.reverse()
 }
 
 ///|
-fn Axis::key(self : Axis) -> ((Double, Double, Double), (Double, Double, Double)) {
+fn Axis::key(
+  self : Axis,
+) -> ((Double, Double, Double), (Double, Double, Double)) {
   (self.position.key(), self.direction.key())
 }
 
 ///|
-pub impl Eq for Axis with equal(self, other) {
+pub impl Eq for Axis with fn equal(self, other) {
   self.key() == other.key()
 }
 
 ///|
-pub impl Hash for Axis with hash_combine(self, hasher) {
+pub impl Hash for Axis with fn hash_combine(self, hasher) {
   Hash::hash_combine(self.position, hasher)
   Hash::hash_combine(self.direction, hasher)
 }
@@ -182,7 +211,7 @@ pub fn Axis::repr(self : Axis) -> String {
 }
 
 ///|
-pub impl Show for Axis with output(self, logger) {
+pub impl Show for Axis with fn output(self, logger) {
   let spec = ".\{tol_digits}g"
   logger.write_string(
     "Axis: (position=\{self.position.format(spec)}, direction=\{self.direction.format(spec)})",

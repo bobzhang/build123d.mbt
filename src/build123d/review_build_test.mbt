@@ -41,13 +41,16 @@ test "review: BuildPart::sheet places the sheet at the current locations" {
   // Locations context times each of its own placements
   ignore(
     @build123d.BuildPart(p => {
-      p.locate(@build123d.Locations::points([(0.0, 0.0, 20.0), (0.0, 30.0, 20.0)]), () => {
-        ignore(
-          p.sheet(thickness=1, b => {
-            ignore(b.sketch(s => s.add(@build123d.Rectangle(10, 10))))
-          }),
-        )
-      })
+      p.locate(
+        @build123d.Locations::points([(0.0, 0.0, 20.0), (0.0, 30.0, 20.0)]),
+        () => {
+          ignore(
+            p.sheet(thickness=1, b => {
+              ignore(b.sketch(s => s.add(@build123d.Rectangle(10, 10))))
+            }),
+          )
+        },
+      )
       let pending = p.pending_sheets()
       assert_eq(pending.length(), 2)
       assert_true(close(pending[0].0.center().z, 20.0))
@@ -81,7 +84,9 @@ test "review: full_round on long rectangles" {
     let r = @build123d.Rectangle(10, h)
     let top = r.edges().sort_by(@geometry.Axis::y())[-1]
     let rounded = @build123d.full_round(r, top)
-    assert_true(close(rounded.area(), 10.0 * h - 50.0 + pi * 25.0 / 2.0, tol=1.0e-4))
+    assert_true(
+      close(rounded.area(), 10.0 * h - 50.0 + pi * 25.0 / 2.0, tol=1.0e-4),
+    )
     let arc = rounded.edges().to_array().filter(e => e.geom_type() == Circle)
     assert_eq(arc.length(), 1)
     assert_true(close(arc[0].radius(), 5.0, tol=1.0e-5))
@@ -102,13 +107,16 @@ test "review: full_round on long rectangles" {
 ///|
 test "review: offset reaches faces in nested compounds" {
   let pi = @math.PI
-  let grown = @build123d.offset([@build123d.Sketch([@build123d.Rectangle(10, 10)])], 1).sketch()
+  let grown = @build123d.offset(
+    [@build123d.Sketch([@build123d.Rectangle(10, 10)])],
+    1,
+  ).sketch()
   assert_true(close(grown.area(), 140.0 + pi, tol=1.0e-5))
 }
 
 ///|
 fn review_message(f : () -> Unit raise) -> String {
-  f() catch {
+  try f() catch {
     e => "\{e}"
   } noraise {
     _ => ""

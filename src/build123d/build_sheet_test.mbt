@@ -5,7 +5,12 @@
 ///|
 /// The +X edge of an XY rectangular sheet (test_build_sheet.right_edge).
 fn right_edge(sheet : @topology.Shell) -> Array[@topology.Edge] raise {
-  [sheet.edges().filter_by_axis(@geometry.Axis::y()).sort_by(@geometry.Axis::x())[-1]]
+  [
+    sheet
+    .edges()
+    .filter_by_axis(@geometry.Axis::y())
+    .sort_by(@geometry.Axis::x())[-1],
+  ]
 }
 
 ///|
@@ -17,7 +22,7 @@ fn materialize(bs : @build123d.BuildSheet) -> @build123d.Part raise {
 ///|
 /// The message a failing call raises, or "" when it succeeds.
 fn sheet_message(f : () -> Unit raise) -> String {
-  f() catch {
+  try f() catch {
     e => "\{e}"
   } noraise {
     _ => ""
@@ -30,7 +35,7 @@ fn has_message(f : () -> Unit raise, part : String) -> Bool {
 }
 
 ///|
-fn approx(a : Double, b : Double, places? : Int = 5) -> Bool {
+fn approx(a : Double, b : Double, places~ : Int32 = 5) -> Bool {
   (a - b).abs() < 0.5 * @math.pow(10.0, -places.to_double())
 }
 
@@ -38,22 +43,16 @@ fn approx(a : Double, b : Double, places? : Int = 5) -> Bool {
 fn rectangle_sheet(
   w : Double,
   h : Double,
-  thickness? : Double = 1.0,
+  thickness~ : Double = 1.0,
   bend_radius? : Double,
-  k_factor? : Double = 0.5,
-  sheet_surface? : @enums.SheetSurface = Inside,
-  body? : (@build123d.BuildSheet) -> Unit raise = _ => (),
+  k_factor~ : Double = 0.5,
+  sheet_surface~ : @enums.SheetSurface = Inside,
+  body~ : (@build123d.BuildSheet) -> Unit raise = _ => (),
 ) -> @build123d.BuildSheet raise {
-  @build123d.BuildSheet(
-    thickness~,
-    bend_radius?,
-    k_factor~,
-    sheet_surface~,
-    b => {
-      ignore(b.sketch(s => s.add(@build123d.Rectangle(w, h))))
-      body(b)
-    },
-  )
+  @build123d.BuildSheet(thickness~, bend_radius?, k_factor~, sheet_surface~, b => {
+    ignore(b.sketch(s => s.add(@build123d.Rectangle(w, h))))
+    body(b)
+  })
 }
 
 ///|
@@ -103,9 +102,7 @@ test "BuildSheet: edges are refused" {
     assert_true(
       has_message(
         () => {
-          ignore(
-            b.line(l => l.add(@build123d.Line((0.0, 0.0), (5.0, 0.0)))),
-          )
+          ignore(b.line(l => l.add(@build123d.Line((0.0, 0.0), (5.0, 0.0)))))
         },
         "no edges or wires",
       ),
@@ -119,7 +116,6 @@ test "BuildSheet: edges are refused" {
   })
   assert_eq(built.sheet().faces().length(), 1)
 }
-
 
 ///|
 test "BuildSheet: bends and flats" {
@@ -414,11 +410,9 @@ test "BuildSheet: insert a face, a shell and a builder" {
   assert_eq(from_shell.sheet().faces().length(), 1)
   assert_true(approx(materialize(from_shell).volume(), 100))
   let source = rectangle_sheet(10, 10, sheet_surface=Neutral)
-  let target = @build123d.BuildSheet(
-    thickness=1,
-    sheet_surface=Neutral,
-    b => b.add_sheet(source),
-  )
+  let target = @build123d.BuildSheet(thickness=1, sheet_surface=Neutral, b => {
+    b.add_sheet(source)
+  })
   assert_true(approx(target.sheet().area(), source.sheet().area()))
   assert_true(
     approx(materialize(target).volume(), materialize(source).volume()),
@@ -481,9 +475,7 @@ test "BuildSheet: insert refuses solids and other parameters" {
       let original = b.sheet_local()
       assert_true(
         has_message(
-          () => {
-            b.add(@topology.Face::make_rect(10, 10).translate(v3(20, 0, 0)))
-          },
+          () => b.add(@topology.Face::make_rect(10, 10).translate(v3(20, 0, 0))),
           "connected shell",
         ),
       )
@@ -494,17 +486,14 @@ test "BuildSheet: insert refuses solids and other parameters" {
 
 ///|
 /// A 100 x 60 base with one 20mm wall, optionally cut.
-fn walled(cut? : (@build123d.BuildSheet) -> Unit raise = _ => ()) -> @topology.Shell raise {
+fn walled(
+  cut~ : (@build123d.BuildSheet) -> Unit raise = _ => (),
+) -> @topology.Shell raise {
   @build123d.BuildSheet(thickness=1, bend_radius=2, b => {
     ignore(b.sketch(s => s.add(@build123d.Rectangle(100, 60))))
     ignore(
       b.flange(
-        [
-          b
-          .edges()
-          .filter_by_geom_type(Line)
-          .sort_by(@geometry.Axis::y())[-1],
-        ],
+        [b.edges().filter_by_geom_type(Line).sort_by(@geometry.Axis::y())[-1]],
         length=20,
       ),
     )
@@ -569,12 +558,7 @@ test "solid cutters: a cut may not sever the sheet" {
 test "thicken_sheet: every reference surface gives one solid" {
   let sheet = walled()
   let counts = []
-  for surface in [
-    @enums.SheetSurface::Inside,
-    Outside,
-    Mid,
-    Neutral,
-  ] {
+  for surface in [@enums.SheetSurface::Inside, Outside, Mid, Neutral] {
     let parameters = @build123d.SheetMetalParameters(
       thickness=1,
       bend_radius=2,
