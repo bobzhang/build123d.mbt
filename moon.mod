@@ -1,6 +1,6 @@
 name = "bobzhang/build123d"
 
-version = "0.1.1"
+version = "0.1.2"
 
 description = "build123d's CAD API in MoonBit, on OpenCascade (native target)"
 
@@ -17,6 +17,6 @@ preferred_target = "native"
 source = "src"
 
 import {
-  "bobzhang/ocp_gordon@0.1.0",
+  "bobzhang/ocp_gordon@0.1.1",
   "bobzhang/bd_materials@0.1.0",
 }
