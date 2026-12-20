@@ -44,8 +44,8 @@ fn write_text(path : String, text : String) -> Unit {
 fn lex_less(a : String, b : String) -> Bool {
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<n {
-    if a.code_unit_at(i) != b.code_unit_at(i) {
-      return a.code_unit_at(i) < b.code_unit_at(i)
+    if a[i] != b[i] {
+      return a[i] < b[i]
     }
   }
   a.length() < b.length()
@@ -122,21 +122,21 @@ fn parse(spec : String) -> Array[Func] {
     // <ret> <name>(<args>)
     let n = line.length()
     let mut i = 0
-    while i < n && is_word(line.code_unit_at(i)) {
+    while i < n && is_word(line[i]) {
       i += 1
     }
     let ret_end = i
-    let ok_ret = ret_end > 0 && i < n && line.code_unit_at(i) == ' '
+    let ok_ret = ret_end > 0 && i < n && line[i] == ' '
     i += 1
     let name_start = i
-    while i < n && is_word(line.code_unit_at(i)) {
+    while i < n && is_word(line[i]) {
       i += 1
     }
     guard ok_ret &&
       i > name_start &&
       i < n &&
-      line.code_unit_at(i) == '(' &&
-      line.code_unit_at(n - 1) == ')' else {
+      line[i] == '(' &&
+      line[n - 1] == ')' else {
       abort("bad spec line: \{line}")
     }
     guard line.exact_view(start=name_start, end=i).has_prefix("tp_") &&
