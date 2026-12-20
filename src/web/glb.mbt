@@ -20,8 +20,8 @@ fn linear_rgb(hex : String) -> (Double, Double, Double) {
       }
     }
     let s = if hex.length() >= 7 {
-      (digit(hex.code_unit_at(1 + 2 * i)) * 16 +
-      digit(hex.code_unit_at(2 + 2 * i))).to_double() /
+      (digit(hex[1 + 2 * i]) * 16 +
+      digit(hex[2 + 2 * i])).to_double() /
       255.0
     } else {
       0.8

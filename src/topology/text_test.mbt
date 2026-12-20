@@ -218,7 +218,7 @@ test "available_fonts and FontInfo (test_text)" {
   sorted.sort_by((a, b) => {
     let n = if a.length() < b.length() { a.length() } else { b.length() }
     for j in 0..<n {
-      let c = a.code_unit_at(j).to_int() - b.code_unit_at(j).to_int()
+      let c = a[j].to_int() - b[j].to_int()
       if c != 0 {
         return c
       }

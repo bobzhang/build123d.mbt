@@ -27,7 +27,7 @@ fn lines(text : String) -> Array[String] {
   let out = []
   let mut start = 0
   for i in 0..<text.length() {
-    match text.code_unit_at(i) {
+    match text[i] {
       '\n' | '\u{0B}' | '\u{0C}' | '\u{1C}' | '\u{1D}' | '\u{1E}' | '\u{85}' | '\u{2028}'
       | '\u{2029}' => {
         out.push(text.exact_view(start~, end=i).to_owned())
@@ -49,7 +49,7 @@ fn json_string(s : String) -> String {
   let out = StringBuilder()
   out.write_char('"')
   for i in 0..<s.length() {
-    let c = s.code_unit_at(i)
+    let c = s[i]
     match c {
       '"' => out.write_string("\\\"")
       '\\' => out.write_string("\\\\")
@@ -66,7 +66,7 @@ fn json_string(s : String) -> String {
           let n = c.to_int()
           out.write_string("\\u")
           for shift in [12, 8, 4, 0] {
-            out.write_char(hex.code_unit_at((n >> shift) & 15).to_int().unsafe_to_char())
+            out.write_char(hex[(n >> shift) & 15].to_int().unsafe_to_char())
           }
         }
     }

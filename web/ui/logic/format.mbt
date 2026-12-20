@@ -20,7 +20,7 @@ pub fn fmt_value(x : Double) -> String {
   }
   let digits = (frac + 1000L).to_string() // "1xyz": keeps leading zeros
   let mut end = 4
-  while digits.code_unit_at(end - 1) == '0' {
+  while digits[end - 1] == '0' {
     end = end - 1
   }
   sign + whole.to_string() + "." + digits.exact_view(start=1, end~).to_owned()

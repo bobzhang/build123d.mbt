@@ -37,7 +37,7 @@ fn is_digit(c : UInt16) -> Bool {
 pub fn highlight(src : String) -> Array[(Token, String)] {
   let out : Array[(Token, String)] = []
   let n = src.length()
-  let at = (i : Int32) => if i < n { src.code_unit_at(i) } else { 0 }
+  let at = (i : Int32) => if i < n { src[i] } else { 0 }
   let piece = (kind : Token, start : Int32, end : Int32) => {
     let text = src.exact_view(start~, end~).to_owned()
     // runs of plain text join up

@@ -2471,7 +2471,7 @@ fn min2(a : Double, b : Double) -> Double {
 fn lex_compare(a : String, b : String) -> Int32 {
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<n {
-    let c = a.code_unit_at(i).compare(b.code_unit_at(i))
+    let c = a[i].compare(b[i])
     if c != 0 {
       return c
     }

@@ -31,8 +31,8 @@ fn write_text(path : String, text : String) -> Unit {
 fn lex_less(a : String, b : String) -> Bool {
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<n {
-    if a.code_unit_at(i) != b.code_unit_at(i) {
-      return a.code_unit_at(i) < b.code_unit_at(i)
+    if a[i] != b[i] {
+      return a[i] < b[i]
     }
   }
   a.length() < b.length()
@@ -73,7 +73,7 @@ fn trait_body(src : String, name : String) -> String {
   while src.exact_view(start=from).find(head) is Some(k) {
     let at = from + k
     from = at + 1
-    if at > 0 && src.code_unit_at(at - 1) != '\n' {
+    if at > 0 && src[at - 1] != '\n' {
       continue
     }
     let eol = match src.exact_view(start=at).find("\n") {
@@ -82,15 +82,15 @@ fn trait_body(src : String, name : String) -> String {
     }
     // optional spaces, optional `: supertraits`, then `{` on the same line
     let mut j = at + head.length()
-    while j < eol && src.code_unit_at(j) == ' ' {
+    while j < eol && src[j] == ' ' {
       j += 1
     }
-    if j < eol && src.code_unit_at(j) == ':' {
-      while j < eol && src.code_unit_at(j) != '{' {
+    if j < eol && src[j] == ':' {
+      while j < eol && src[j] != '{' {
         j += 1
       }
     }
-    if j >= eol || src.code_unit_at(j) != '{' {
+    if j >= eol || src[j] != '{' {
       continue
     }
     let start = j + 1
@@ -108,24 +108,24 @@ fn methods(src : String, trait_name : String) -> Array[String] {
   let n = body.length()
   let mut pos = 0
   while pos < n {
-    if pos == 0 || body.code_unit_at(pos - 1) == '\n' {
+    if pos == 0 || body[pos - 1] == '\n' {
       // at least one space, a name, then `(`
       let mut q = pos
-      while q < n && is_space(body.code_unit_at(q)) {
+      while q < n && is_space(body[q]) {
         q += 1
       }
       let mut s = q
       if body.exact_view(start=s).has_prefix("fn ") {
         s += 3
-        while s < n && is_space(body.code_unit_at(s)) {
+        while s < n && is_space(body[s]) {
           s += 1
         }
         q = s
       }
-      while q < n && is_name(body.code_unit_at(q)) {
+      while q < n && is_name(body[q]) {
         q += 1
       }
-      if s > pos && q > s && q < n && body.code_unit_at(q) == '(' {
+      if s > pos && q > s && q < n && body[q] == '(' {
         out.push(body.exact_view(start=s, end=q).to_owned())
         pos = q + 1
         continue
@@ -145,7 +145,7 @@ fn inherent(src : String, ty : String) -> Map[String, Bool] {
   while src.exact_view(start=from).find(head) is Some(k) {
     let s = from + k + head.length()
     let mut q = s
-    while q < src.length() && is_name(src.code_unit_at(q)) {
+    while q < src.length() && is_name(src[q]) {
       q += 1
     }
     if q > s {
