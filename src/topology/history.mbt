@@ -75,7 +75,8 @@ fn raws_of_any(shapes : Array[&AnyShape]) -> Array[RawShape] {
 
 ///|
 /// An empty record: every sub-shape of the inputs untouched.
-pub fn ShapeHistory::new(
+#alias(new, pending_deprecated="Use `ShapeHistory(...)` instead")
+pub fn ShapeHistory::ShapeHistory(
   before~ : Array[&AnyShape] = [],
   brought~ : Array[&AnyShape] = [],
 ) -> ShapeHistory {

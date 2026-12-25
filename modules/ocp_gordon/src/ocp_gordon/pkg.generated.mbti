@@ -115,10 +115,11 @@ pub fn ApproxResult::curve(Self) -> BSplineCurve
 pub fn ApproxResult::error(Self) -> Double
 
 type BSplineApproxInterp
+#alias(new, pending_deprecated)
+pub fn BSplineApproxInterp::BSplineApproxInterp(Array[Pnt], Int32, degree? : Int32, continuous_if_closed? : Bool) -> Self
 pub fn BSplineApproxInterp::fit_curve(Self, initial_params? : Array[Double]) -> ApproxResult raise GordonError
 pub fn BSplineApproxInterp::fit_curve_optimal(Self, initial_params? : Array[Double], max_iter? : Int32) -> ApproxResult raise GordonError
 pub fn BSplineApproxInterp::interpolate_point(Self, Int32, with_kink? : Bool) -> Unit raise GordonError
-pub fn BSplineApproxInterp::new(Array[Pnt], Int32, degree? : Int32, continuous_if_closed? : Bool) -> Self
 
 type BSplineCurve
 pub fn BSplineCurve::copy(Self) -> Self
@@ -225,7 +226,8 @@ pub(all) enum ErrorCode {
 }
 
 type GordonSurfaceBuilder
-pub fn GordonSurfaceBuilder::new(Array[BSplineCurve], Array[BSplineCurve], Array[Double], Array[Double], Double) -> Self
+#alias(new, pending_deprecated)
+pub fn GordonSurfaceBuilder::GordonSurfaceBuilder(Array[BSplineCurve], Array[BSplineCurve], Array[Double], Array[Double], Double) -> Self
 pub fn GordonSurfaceBuilder::surface_gordon(Self) -> BSplineSurface raise GordonError
 pub fn GordonSurfaceBuilder::surface_guides(Self) -> BSplineSurface raise GordonError
 pub fn GordonSurfaceBuilder::surface_intersections(Self) -> BSplineSurface raise GordonError
@@ -255,6 +257,8 @@ pub(all) struct Pnt {
   y : Double
   z : Double
 }
+#alias(new, pending_deprecated)
+pub fn Pnt::Pnt(Double, Double, Double) -> Self
 pub fn Pnt::angle(Self, Self) -> Double
 pub fn Pnt::bary_center(Self, Double, Self, Double) -> Self
 pub fn Pnt::cross(Self, Self) -> Self
@@ -262,7 +266,6 @@ pub fn Pnt::distance(Self, Self) -> Double
 pub fn Pnt::dot(Self, Self) -> Double
 pub fn Pnt::is_equal(Self, Self, Double) -> Bool
 pub fn Pnt::magnitude(Self) -> Double
-pub fn Pnt::new(Double, Double, Double) -> Self
 pub fn Pnt::scale(Self, Double) -> Self
 pub fn Pnt::square_distance(Self, Self) -> Double
 pub fn Pnt::square_magnitude(Self) -> Double

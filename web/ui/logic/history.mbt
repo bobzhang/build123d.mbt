@@ -24,7 +24,8 @@ pub(all) struct Edits {
 pub let history_limit : Int32 = 100
 
 ///|
-pub fn Edits::new(start : Snapshot) -> Edits {
+#alias(new, pending_deprecated="Use `Edits(...)` instead")
+pub fn Edits::Edits(start : Snapshot) -> Edits {
   { current: start, committed: start, past: [], future: [], }
 }
 

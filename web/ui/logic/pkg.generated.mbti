@@ -54,10 +54,11 @@ pub(all) struct Edits {
   past : Array[Snapshot]
   future : Array[Snapshot]
 }
+#alias(new, pending_deprecated)
+pub fn Edits::Edits(Snapshot) -> Self
 pub fn Edits::can_redo(Self) -> Bool
 pub fn Edits::can_undo(Self) -> Bool
 pub fn Edits::commit(Self, Snapshot) -> Self
-pub fn Edits::new(Snapshot) -> Self
 pub fn Edits::preview(Self, Snapshot) -> Self
 pub fn Edits::redo(Self) -> Self
 pub fn Edits::settle(Self) -> Self
@@ -80,10 +81,11 @@ pub struct Fitter {
   mut z_hi : Double
   mut count : Int32
 }
+#alias(new, pending_deprecated)
+pub fn Fitter::Fitter(V3, Frame, Window) -> Self
 pub fn Fitter::add(Self, V3) -> Unit
 pub fn Fitter::fit(Self, distance? : Double) -> Fit?
 pub fn Fitter::nearest(Self) -> Double
-pub fn Fitter::new(V3, Frame, Window) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Frame {
@@ -98,7 +100,8 @@ pub(all) struct P2 {
   x : Double
   y : Double
 }
-pub fn P2::new(Double, Double) -> Self
+#alias(new, pending_deprecated)
+pub fn P2::P2(Double, Double) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Placed {
@@ -140,11 +143,12 @@ pub(all) struct V3 {
   y : Double
   z : Double
 }
+#alias(new, pending_deprecated)
+pub fn V3::V3(Double, Double, Double) -> Self
 pub fn V3::cross(Self, Self) -> Self
 pub fn V3::dot(Self, Self) -> Double
 pub fn V3::get(Self, Int32) -> Double
 pub fn V3::length(Self) -> Double
-pub fn V3::new(Double, Double, Double) -> Self
 pub fn V3::normalize(Self) -> Self
 pub fn V3::scale(Self, Double) -> Self
 pub fn V3::with_axis(Self, Int32, Double) -> Self

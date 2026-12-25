@@ -15,7 +15,8 @@ pub impl Show for Pnt with fn output(self, logger) {
 }
 
 ///|
-pub fn Pnt::new(x : Double, y : Double, z : Double) -> Pnt {
+#alias(new, pending_deprecated="Use `Pnt(...)` instead")
+pub fn Pnt::Pnt(x : Double, y : Double, z : Double) -> Pnt {
   { x, y, z, }
 }
 

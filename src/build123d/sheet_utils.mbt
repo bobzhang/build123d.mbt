@@ -165,7 +165,8 @@ struct FaceMap[T] {
 }
 
 ///|
-pub fn[T] FaceMap::new() -> FaceMap[T] {
+#alias(new, pending_deprecated="Use `FaceMap(...)` instead")
+pub fn[T] FaceMap::FaceMap() -> FaceMap[T] {
   { entries: [], }
 }
 

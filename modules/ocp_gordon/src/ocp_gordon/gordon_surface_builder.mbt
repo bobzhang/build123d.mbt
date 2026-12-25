@@ -96,7 +96,8 @@ struct GordonSurfaceBuilder {
 }
 
 ///|
-pub fn GordonSurfaceBuilder::new(
+#alias(new, pending_deprecated="Use `GordonSurfaceBuilder(...)` instead")
+pub fn GordonSurfaceBuilder::GordonSurfaceBuilder(
   profiles : Array[BSplineCurve],
   guides : Array[BSplineCurve],
   intersection_params_spline_u : Array[Double],

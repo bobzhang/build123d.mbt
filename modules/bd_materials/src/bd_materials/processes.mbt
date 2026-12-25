@@ -82,7 +82,8 @@ pub(all) struct AppliedProcess {
 
 ///|
 /// `AppliedProcess(process)` with that route's defaults.
-pub fn AppliedProcess::new(
+#alias(new, pending_deprecated="Use `AppliedProcess(...)` instead")
+pub fn AppliedProcess::AppliedProcess(
   process : Process,
   scale~ : (Double, Double) = (1.0, 1.0),
   rotation~ : Double = 0.0,

@@ -111,7 +111,8 @@ pub struct PbrProperties {
 ///|
 /// A PBR material from its parts (threejs_materials' `PbrProperties(...)` /
 /// `from_dict`, without normalization).
-pub fn PbrProperties::new(
+#alias(new, pending_deprecated="Use `PbrProperties(...)` instead")
+pub fn PbrProperties::PbrProperties(
   id : String,
   name~ : String = id,
   source~ : String = "custom",

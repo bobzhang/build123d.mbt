@@ -31,7 +31,8 @@ fn linear_to_srgb(v : Double) -> Double {
 
 ///|
 /// `Color(red, green, blue, alpha)`, sRGB components in 0..1.
-pub fn Color::new(
+#alias(new, pending_deprecated="Use `Color(...)` instead")
+pub fn Color::Color(
   red : Double,
   green : Double,
   blue : Double,

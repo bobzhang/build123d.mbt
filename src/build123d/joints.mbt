@@ -1215,7 +1215,8 @@ pub struct JointDict {
 
 ///|
 /// The (initially empty) joints of `owner`.
-pub fn JointDict::new(owner : &@topology.AnyShape) -> JointDict {
+#alias(new, pending_deprecated="Use `JointDict(...)` instead")
+pub fn JointDict::JointDict(owner : &@topology.AnyShape) -> JointDict {
   { owner: @topology.Shape::of_any(owner), labels: [], map: {}, }
 }
 
