@@ -161,7 +161,8 @@ fn font_or_none(length : Int32) -> SystemFont? raise OcctError {
 pub struct FontManager {}
 
 ///|
-pub fn FontManager::new() -> FontManager {
+#alias(new, pending_deprecated="Use `FontManager(...)` instead")
+pub fn FontManager::FontManager() -> FontManager {
   FontManager::{ }
 }
 

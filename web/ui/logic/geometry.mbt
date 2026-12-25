@@ -8,7 +8,8 @@ pub(all) struct V3 {
 }
 
 ///|
-pub fn V3::new(x : Double, y : Double, z : Double) -> V3 {
+#alias(new, pending_deprecated="Use `V3(...)` instead")
+pub fn V3::V3(x : Double, y : Double, z : Double) -> V3 {
   { x, y, z, }
 }
 
@@ -201,7 +202,8 @@ pub struct Fitter {
 ///|
 /// A fitter for a camera with `frame`, around `origin` (any point near
 /// the part: the box's centre).
-pub fn Fitter::new(origin : V3, frame : Frame, window : Window) -> Fitter {
+#alias(new, pending_deprecated="Use `Fitter(...)` instead")
+pub fn Fitter::Fitter(origin : V3, frame : Frame, window : Window) -> Fitter {
   let inf = 1.0e300
   {
     origin,
@@ -265,7 +267,8 @@ pub(all) struct P2 {
 }
 
 ///|
-pub fn P2::new(x : Double, y : Double) -> P2 {
+#alias(new, pending_deprecated="Use `P2(...)` instead")
+pub fn P2::P2(x : Double, y : Double) -> P2 {
   { x, y, }
 }
 

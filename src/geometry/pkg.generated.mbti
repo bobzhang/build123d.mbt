@@ -103,12 +103,13 @@ pub fn BoundBox::within(Self, Self, tolerance? : Double) -> Bool
 pub impl Show for BoundBox
 
 type Color
+#alias(new, pending_deprecated)
+pub fn Color::Color(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::categorical_set(Int32, starting_hue? : Double, alpha? : Double, alphas? : Array[Double]) -> Array[Self] raise ValueError
 pub fn Color::categorical_set_from_code(Int32, Int32, alpha? : Double, alphas? : Array[Double]) -> Array[Self] raise ValueError
 pub fn Color::from_array(ArrayView[Double]) -> Self raise ValueError
 pub fn Color::from_code(Int32, alpha? : Int32) -> Self
 pub fn Color::from_name(String, alpha? : Double) -> Self raise ValueError
-pub fn Color::new(Double, Double, Double, alpha? : Double) -> Self
 pub fn Color::repr(Self) -> String
 pub fn Color::to_array(Self) -> Array[Double]
 pub fn Color::white() -> Self
@@ -135,6 +136,8 @@ pub(all) enum GeomValue {
 }
 
 type Location
+#alias(new, pending_deprecated)
+pub fn Location::Location(position? : Vector, orientation? : Vector, ordering? : @enums.RotationOrder) -> Self
 pub fn Location::center(Self) -> Vector
 pub fn Location::flipped(Self) -> Self
 pub fn Location::format(Self, String) -> String
@@ -148,7 +151,6 @@ pub fn Location::mirror(Self, Plane) -> Self
 pub fn Location::mul(Self, Self) -> Self
 pub fn Location::mul_all(Self, Array[Self]) -> Array[Self]
 pub fn Location::mul_plane(Self, Plane) -> Plane
-pub fn Location::new(position? : Vector, orientation? : Vector, ordering? : @enums.RotationOrder) -> Self
 pub fn Location::orientation(Self) -> Vector
 pub fn Location::pos(x? : Double, y? : Double, z? : Double) -> Self
 pub fn Location::position(Self) -> Vector
@@ -248,6 +250,8 @@ pub(all) struct Vector {
   y : Double
   z : Double
 }
+#alias(new, pending_deprecated)
+pub fn Vector::Vector(Double, Double, Double) -> Self
 pub fn Vector::abs(Self) -> Double
 pub fn Vector::add(Self, Self) -> Self
 pub fn Vector::center(Self) -> Self
@@ -265,7 +269,6 @@ pub fn Vector::is_opposite(Self, Self, angular_tolerance? : Double) -> Bool rais
 pub fn Vector::is_parallel(Self, Self, angular_tolerance? : Double) -> Bool raise ValueError
 pub fn Vector::length(Self) -> Double
 pub fn Vector::multiply(Self, Double) -> Self
-pub fn Vector::new(Double, Double, Double) -> Self
 pub fn Vector::normalized(Self) -> Self raise ValueError
 pub fn Vector::project_to_line(Self, Self) -> Self
 pub fn Vector::project_to_plane(Self, Plane) -> Self

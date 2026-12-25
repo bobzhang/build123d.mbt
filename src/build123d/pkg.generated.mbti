@@ -2572,12 +2572,13 @@ pub impl @topology.ShapeLike for ExtensionLine
 pub impl Show for ExtensionLine
 
 type FaceMap[T]
+#alias(new, pending_deprecated)
+pub fn[T] FaceMap::FaceMap() -> Self[T]
 pub fn[T] FaceMap::at(Self[T], @topology.Face) -> T raise
 pub fn[T] FaceMap::contains(Self[T], @topology.Face) -> Bool
 pub fn[T] FaceMap::faces(Self[T]) -> Array[@topology.Face]
 pub fn[T] FaceMap::get(Self[T], @topology.Face) -> T?
 pub fn[T] FaceMap::length(Self[T]) -> Int32
-pub fn[T] FaceMap::new() -> Self[T]
 pub fn[T] FaceMap::set(Self[T], @topology.Face, T) -> Unit
 pub fn[T] FaceMap::values(Self[T]) -> Array[T]
 
@@ -3281,6 +3282,8 @@ pub struct JointDict {
   owner : @topology.Shape
   // private fields
 }
+#alias(new, pending_deprecated)
+pub fn JointDict::JointDict(&@topology.AnyShape) -> Self
 #alias("_[_]")
 pub fn JointDict::at(Self, String) -> Joint
 pub fn JointDict::clear(Self) -> Unit
@@ -3291,7 +3294,6 @@ pub fn JointDict::joints(Self) -> Array[Joint]
 pub fn JointDict::labels(Self) -> Array[String]
 pub fn JointDict::length(Self) -> Int32
 pub fn JointDict::mirror_to(Self, &@topology.AnyShape, mirror_plane? : @geometry.Plane) -> Self raise
-pub fn JointDict::new(&@topology.AnyShape) -> Self
 pub fn[J : IsJoint] JointDict::of(&@topology.AnyShape, Array[J]) -> Self raise
 pub fn JointDict::rebind_to(Self, &@topology.AnyShape) -> Self
 pub fn JointDict::remove(Self, String) -> Joint?

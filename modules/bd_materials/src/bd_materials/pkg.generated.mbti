@@ -455,7 +455,8 @@ pub(all) struct AppliedProcess {
   skin : Bool
   mm_per_uv : Double
 }
-pub fn AppliedProcess::new(Process, scale? : (Double, Double), rotation? : Double, pitch_mm? : Double, skin? : Bool, mm_per_uv? : Double) -> Self
+#alias(new, pending_deprecated)
+pub fn AppliedProcess::AppliedProcess(Process, scale? : (Double, Double), rotation? : Double, pitch_mm? : Double, skin? : Bool, mm_per_uv? : Double) -> Self
 pub fn AppliedProcess::repr(Self) -> String
 pub impl IntoProcess for AppliedProcess
 pub impl Show for AppliedProcess
@@ -987,8 +988,9 @@ pub struct PbrProperties {
   normalize_uvs : Bool
   maps_dir : String?
 }
+#alias(new, pending_deprecated)
+pub fn PbrProperties::PbrProperties(String, name? : String, source? : String, url? : String, license? : String, values? : PbrValues, maps? : PbrMaps, texture_repeat? : (Double, Double), texture_rotation? : Double, normalize_uvs? : Bool, maps_dir? : String) -> Self
 pub fn PbrProperties::interpolate_color(Self, override_color? : &IntoColor) -> (Double, Double, Double, Double) raise MaterialError
-pub fn PbrProperties::new(String, name? : String, source? : String, url? : String, license? : String, values? : PbrValues, maps? : PbrMaps, texture_repeat? : (Double, Double), texture_rotation? : Double, normalize_uvs? : Bool, maps_dir? : String) -> Self
 pub fn PbrProperties::overridden(Self, color? : &IntoColor, roughness? : Double, metalness? : Double, ior? : Double, transmission? : Double, opacity? : Double, transparent? : Bool, alpha_test? : Double, clearcoat? : Double, clearcoat_roughness? : Double, sheen? : Double, sheen_color? : &IntoColor, sheen_roughness? : Double, anisotropy? : Double, anisotropy_rotation? : Double, specular_intensity? : Double, specular_color? : &IntoColor, emissive? : &IntoColor, emissive_intensity? : Double, attenuation_color? : &IntoColor, attenuation_distance? : Double, thickness? : Double, iridescence? : Double, iridescence_ior? : Double, dispersion? : Double, displacement_scale? : Double, side? : Int32) -> Self raise MaterialError
 pub fn PbrProperties::scale(Self, Double, Double, fixed? : Bool, rotation? : Double) -> Self
 pub impl Show for PbrProperties

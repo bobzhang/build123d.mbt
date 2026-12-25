@@ -631,10 +631,11 @@ pub impl Show for FontInfo
 
 pub struct FontManager {
 }
+#alias(new, pending_deprecated)
+pub fn FontManager::FontManager() -> Self
 pub fn FontManager::available_fonts(Self) -> Array[FontInfo] raise OcctError
 pub fn FontManager::check_font(Self, String) -> SystemFont? raise OcctError
 pub fn FontManager::find_font(Self, String, @enums.FontStyle) -> SystemFont? raise OcctError
-pub fn FontManager::new() -> Self
 pub fn FontManager::register_folder(Self, String, override_? : Bool, single_stroke? : Bool) -> Array[String] raise OcctError
 pub fn FontManager::register_font(Self, String, override_? : Bool, single_stroke? : Bool) -> Array[String] raise OcctError
 
@@ -770,6 +771,8 @@ pub impl Show for Shape
 type ShapeData
 
 type ShapeHistory
+#alias(new, pending_deprecated)
+pub fn ShapeHistory::ShapeHistory(before? : Array[&AnyShape], brought? : Array[&AnyShape]) -> Self
 pub fn ShapeHistory::add_modified(Self, &AnyShape, &AnyShape) -> Self
 pub fn ShapeHistory::before(Self) -> Array[Shape]
 pub fn ShapeHistory::brought(Self) -> Array[Shape]
@@ -783,13 +786,14 @@ pub fn ShapeHistory::is_new(Self, &AnyShape) -> Bool
 pub fn ShapeHistory::is_removed(Self, &AnyShape) -> Bool
 pub fn ShapeHistory::merge(Self, Self?) -> Self
 pub fn ShapeHistory::modified(Self, &AnyShape) -> Array[Shape]
-pub fn ShapeHistory::new(before? : Array[&AnyShape], brought? : Array[&AnyShape]) -> Self
 pub fn ShapeHistory::of(Array[&AnyShape]) -> Self?
 pub fn ShapeHistory::trace(Self, Array[&AnyShape]) -> Trace
 pub fn ShapeHistory::with_inputs(Self, Array[&AnyShape], Array[&AnyShape]) -> Self
 pub impl Show for ShapeHistory
 
 type ShapeList[T]
+#alias(new, pending_deprecated)
+pub fn[T] ShapeList::ShapeList(Array[T]) -> Self[T]
 pub fn[T : AnyShape] ShapeList::as_any(Self[T]) -> Array[&AnyShape]
 #alias("_[_]")
 pub fn[T] ShapeList::at(Self[T], Int32) -> T
@@ -812,7 +816,6 @@ pub fn[T] ShapeList::is_empty(Self[T]) -> Bool
 pub fn[T] ShapeList::iter(Self[T]) -> Iter[T]
 pub fn[T] ShapeList::last(Self[T]) -> T raise
 pub fn[T] ShapeList::length(Self[T]) -> Int32
-pub fn[T] ShapeList::new(Array[T]) -> Self[T]
 pub fn[T : ShapeLike] ShapeList::shells(Self[T]) -> Self[Shell] raise
 pub fn[T : ShapeLike] ShapeList::solids(Self[T]) -> Self[Solid] raise
 pub fn[T : ShapeLike, C : Mixin1D] ShapeList::sort_along(Self[T], C, reverse? : Bool) -> Self[T] raise
@@ -1418,7 +1421,8 @@ pub struct XdeNode {
   color : @geometry.Color?
   sub_shape_colors : Int32
 }
-pub fn XdeNode::new(&AnyShape, Int32, String, @geometry.Color?, Int32) -> Self
+#alias(new, pending_deprecated)
+pub fn XdeNode::XdeNode(&AnyShape, Int32, String, @geometry.Color?, Int32) -> Self
 
 // Type aliases
 pub type PointMap = (Double, Double) -> (Double, Double) raise

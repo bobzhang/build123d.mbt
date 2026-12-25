@@ -11,7 +11,8 @@ pub(all) struct Vector {
 
 ///|
 /// `Vector(x, y, z)`.
-pub fn Vector::new(x : Double, y : Double, z : Double) -> Vector {
+#alias(new, pending_deprecated="Use `Vector(...)` instead")
+pub fn Vector::Vector(x : Double, y : Double, z : Double) -> Vector {
   { x, y, z, }
 }
 

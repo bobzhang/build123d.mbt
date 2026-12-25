@@ -22,7 +22,8 @@ pub fn Location::identity() -> Location {
 ///|
 /// `Location(position, orientation, ordering)`: Euler angles in degrees,
 /// applied in `ordering` (default intrinsic XYZ).
-pub fn Location::new(
+#alias(new, pending_deprecated="Use `Location(...)` instead")
+pub fn Location::Location(
   position~ : Vector = Vector::zero(),
   orientation? : Vector,
   ordering~ : @enums.RotationOrder = IntrinsicXYZ,

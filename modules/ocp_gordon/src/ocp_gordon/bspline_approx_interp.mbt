@@ -33,7 +33,8 @@ struct BSplineApproxInterp {
 }
 
 ///|
-pub fn BSplineApproxInterp::new(
+#alias(new, pending_deprecated="Use `BSplineApproxInterp(...)` instead")
+pub fn BSplineApproxInterp::BSplineApproxInterp(
   points : Array[Pnt],
   n_control_points : Int32,
   degree~ : Int32 = 3,

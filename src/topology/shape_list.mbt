@@ -9,7 +9,8 @@ struct ShapeList[T] {
 }
 
 ///|
-pub fn[T] ShapeList::new(items : Array[T]) -> ShapeList[T] {
+#alias(new, pending_deprecated="Use `ShapeList(...)` instead")
+pub fn[T] ShapeList::ShapeList(items : Array[T]) -> ShapeList[T] {
   { items, }
 }
 

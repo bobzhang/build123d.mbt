@@ -158,7 +158,8 @@ pub struct XdeNode {
 }
 
 ///|
-pub fn XdeNode::new(
+#alias(new, pending_deprecated="Use `XdeNode(...)` instead")
+pub fn XdeNode::XdeNode(
   shape : &AnyShape,
   parent : Int32,
   name : String,
